@@ -16,18 +16,22 @@ class VaultSlotFolderWriter
 
     private VaultRecordCreateExtensionCatalog $recordCreateExtensionCatalog;
 
+    private SlugGenerator $slugGenerator;
+
     public function __construct(
         VaultService $vaultService,
         VaultNodeScanner $vaultNodeScanner,
         TypeSchemaRegistry $typeSchemaRegistry,
         VaultManifestReader $manifestReader,
-        VaultRecordCreateExtensionCatalog $recordCreateExtensionCatalog
+        VaultRecordCreateExtensionCatalog $recordCreateExtensionCatalog,
+        SlugGenerator $slugGenerator
     ) {
         $this->vaultService = $vaultService;
         $this->vaultNodeScanner = $vaultNodeScanner;
         $this->typeSchemaRegistry = $typeSchemaRegistry;
         $this->manifestReader = $manifestReader;
         $this->recordCreateExtensionCatalog = $recordCreateExtensionCatalog;
+        $this->slugGenerator = $slugGenerator;
     }
 
     public function isStorageFolderDiskPath(string $folderDiskPath): bool
@@ -73,13 +77,13 @@ class VaultSlotFolderWriter
         string $description
     ): array {
         $this->assertStorageFolder($folderDiskPath);
-        $slug = trim($slug);
         $name = trim($name);
         $description = trim($description);
-        if ($slug === '' || $name === '') {
-            throw new \InvalidArgumentException('Укажите slug и название раздела.');
+        if ($name === '') {
+            throw new \InvalidArgumentException('Укажите название раздела.');
         }
-        if (!$this->isValidSlug($slug)) {
+        $slug = $this->slugGenerator->resolveFromRequest($slug, $name, 'section');
+        if (!$this->slugGenerator->isValidSlug($slug)) {
             throw new \InvalidArgumentException('Slug: kebab-case, латиница и цифры.');
         }
 
@@ -144,11 +148,8 @@ class VaultSlotFolderWriter
             throw new \InvalidArgumentException('Недопустимое расширение файла для этого слота.');
         }
 
-        $slug = trim($slug);
-        if ($slug === '') {
-            $slug = 'record-' . (new \DateTimeImmutable('now', new \DateTimeZone('UTC')))->format('Ymd-His');
-        }
-        if (!$this->isValidSlug($slug)) {
+        $slug = $this->slugGenerator->resolveFromRequest($slug, $title, 'record');
+        if (!$this->slugGenerator->isValidSlug($slug)) {
             throw new \InvalidArgumentException('Slug: kebab-case, латиница и цифры.');
         }
 

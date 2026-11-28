@@ -7,17 +7,28 @@
         <section class="rounded-lg border border-zinc-200 bg-white p-6 shadow-sm">
             <h1 class="text-xl font-semibold tracking-tight text-zinc-900">{{ page_title }}</h1>
 
-            {{ form_start(form, {attr: {class: 'mt-6 space-y-4', enctype: 'multipart/form-data', novalidate: 'novalidate'}}) }}
+            {% set slug_locked = vault_slug_locked|default(false) %}
+            {{ form_start(form, {attr: {
+                class: 'acms-slug-form mt-6 space-y-4',
+                enctype: 'multipart/form-data',
+                novalidate: 'novalidate',
+                'data-acms-slug-locked': slug_locked ? '1' : '0',
+            }}) }}
 
             <div>
                 {{ form_label(form.name, null, {label_attr: {class: 'mb-1 block text-sm font-medium text-zinc-700'}}) }}
-                {{ form_widget(form.name, {attr: {class: 'block w-full rounded-lg border border-zinc-300 bg-zinc-50 px-3 py-2 text-sm text-zinc-900 focus:border-blue-500 focus:ring-blue-500'}}) }}
+                {{ form_widget(form.name, {attr: {class: 'acms-slug-source block w-full rounded-lg border border-zinc-300 bg-zinc-50 px-3 py-2 text-sm text-zinc-900 focus:border-blue-500 focus:ring-blue-500'}}) }}
                 {{ form_errors(form.name) }}
             </div>
 
             <div>
                 {{ form_label(form.slug, null, {label_attr: {class: 'mb-1 block text-sm font-medium text-zinc-700'}}) }}
-                {{ form_widget(form.slug, {attr: {class: 'block w-full rounded-lg border border-zinc-300 bg-zinc-50 px-3 py-2 font-mono text-sm text-zinc-900 focus:border-blue-500 focus:ring-blue-500'}}) }}
+                <input type="hidden" name="{{ form.slug.vars.full_name }}" class="acms-slug-value" value="{{ form.slug.vars.value }}">
+                <input type="text" disabled
+                       class="acms-slug-preview block w-full cursor-not-allowed rounded-lg border border-zinc-300 bg-zinc-100 px-3 py-2 font-mono text-sm text-zinc-600"
+                       value="{{ form.slug.vars.value }}"
+                       tabindex="-1"
+                       aria-label="Ключ папки">
                 {% if form.slug.vars.help is not empty %}
                     <p class="mt-1 text-xs text-zinc-500">{{ form.slug.vars.help }}</p>
                 {% endif %}

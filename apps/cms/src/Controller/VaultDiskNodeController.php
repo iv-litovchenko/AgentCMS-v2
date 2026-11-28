@@ -11,6 +11,7 @@ use App\Service\VaultNodeCreator;
 use App\Service\VaultNodeScanner;
 use App\Service\VaultNodeStorage;
 use App\Service\VaultService;
+use App\Service\SlugGenerator;
 use App\Service\VaultSlotFolderWriter;
 use App\Service\VaultSlotTocIndexBuilder;
 use App\Service\VaultViewAssembler;
@@ -44,6 +45,8 @@ class VaultDiskNodeController extends AbstractController
 
     private VaultSlotTocIndexBuilder $vaultSlotTocIndexBuilder;
 
+    private SlugGenerator $slugGenerator;
+
     public function __construct(
         VaultService $vaultService,
         VaultNodeScanner $vaultNodeScanner,
@@ -55,7 +58,8 @@ class VaultDiskNodeController extends AbstractController
         VaultDiskNodeEditService $vaultDiskNodeEditService,
         VaultNodeCreator $vaultNodeCreator,
         VaultSlotFolderWriter $vaultSlotFolderWriter,
-        VaultSlotTocIndexBuilder $vaultSlotTocIndexBuilder
+        VaultSlotTocIndexBuilder $vaultSlotTocIndexBuilder,
+        SlugGenerator $slugGenerator
     ) {
         $this->vaultService = $vaultService;
         $this->vaultNodeScanner = $vaultNodeScanner;
@@ -68,6 +72,7 @@ class VaultDiskNodeController extends AbstractController
         $this->vaultNodeCreator = $vaultNodeCreator;
         $this->vaultSlotFolderWriter = $vaultSlotFolderWriter;
         $this->vaultSlotTocIndexBuilder = $vaultSlotTocIndexBuilder;
+        $this->slugGenerator = $slugGenerator;
     }
 
     /** @var list<string> */
@@ -486,9 +491,13 @@ class VaultDiskNodeController extends AbstractController
             string $folderDiskPath,
             Request $request
         ): string {
-            $sectionSlug = $request->request->getString('section_slug');
             $sectionName = $request->request->getString('section_name');
             $sectionDescription = $request->request->getString('section_description');
+            $sectionSlug = $this->slugGenerator->resolveFromRequest(
+                $request->request->getString('section_slug'),
+                $sectionName,
+                'section'
+            );
             $created = $this->vaultSlotFolderWriter->createCategory(
                 $vaultSlug,
                 $folderDiskPath,
@@ -510,9 +519,13 @@ class VaultDiskNodeController extends AbstractController
             Request $request
         ): string {
             $title = $request->request->getString('record_title');
-            $recordSlug = $request->request->getString('record_slug');
             $recordDescription = $request->request->getString('record_description');
             $recordExtension = $request->request->getString('record_extension');
+            $recordSlug = $this->slugGenerator->resolveFromRequest(
+                $request->request->getString('record_slug'),
+                $title,
+                'record'
+            );
             $created = $this->vaultSlotFolderWriter->createRecord(
                 $vaultSlug,
                 $folderDiskPath,

@@ -1,0 +1,73 @@
+<script>
+(function () {
+    var CYRILLIC = {
+        '\u0430': 'a', '\u0431': 'b', '\u0432': 'v', '\u0433': 'g', '\u0434': 'd', '\u0435': 'e', '\u0451': 'e',
+        '\u0436': 'zh', '\u0437': 'z', '\u0438': 'i', '\u0439': 'y', '\u043a': 'k', '\u043b': 'l', '\u043c': 'm',
+        '\u043d': 'n', '\u043e': 'o', '\u043f': 'p', '\u0440': 'r', '\u0441': 's', '\u0442': 't', '\u0443': 'u',
+        '\u0444': 'f', '\u0445': 'h', '\u0446': 'ts', '\u0447': 'ch', '\u0448': 'sh', '\u0449': 'sch',
+        '\u044a': '', '\u044b': 'y', '\u044c': '', '\u044d': 'e', '\u044e': 'yu', '\u044f': 'ya'
+    };
+
+    function slugify(value) {
+        if (!value) {
+            return '';
+        }
+        value = value.toLowerCase().trim();
+        var out = '';
+        var i;
+        for (i = 0; i < value.length; i = i + 1) {
+            var ch = value.charAt(i);
+            if (CYRILLIC[ch] !== undefined) {
+                out = out + CYRILLIC[ch];
+            } else if (/[a-z0-9]/.test(ch)) {
+                out = out + ch;
+            } else {
+                out = out + '-';
+            }
+        }
+        out = out.replace(/-+/g, '-').replace(/^-|-$/g, '');
+
+        return out;
+    }
+
+    function syncForm(form) {
+        if (form.getAttribute('data-acms-slug-locked') === '1') {
+            return;
+        }
+
+        var source = form.querySelector('.acms-slug-source');
+        var valueInput = form.querySelector('.acms-slug-value');
+        var preview = form.querySelector('.acms-slug-preview');
+        if (!source || !valueInput) {
+            return;
+        }
+
+        var slug = slugify(source.value);
+        valueInput.value = slug;
+        if (preview) {
+            preview.value = slug;
+        }
+    }
+
+    function bindForm(form) {
+        var source = form.querySelector('.acms-slug-source');
+        if (!source) {
+            return;
+        }
+        source.addEventListener('input', function () {
+            syncForm(form);
+        });
+        source.addEventListener('change', function () {
+            syncForm(form);
+        });
+        form.addEventListener('submit', function () {
+            syncForm(form);
+        });
+        syncForm(form);
+    }
+
+    document.querySelectorAll('form.acms-slug-form').forEach(function (form) {
+        bindForm(form);
+    });
+})();
+</script>

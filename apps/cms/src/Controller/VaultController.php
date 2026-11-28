@@ -4,6 +4,7 @@ namespace App\Controller;
 
 use App\Form\VaultData;
 use App\Form\VaultFormType;
+use App\Service\SlugGenerator;
 use App\Service\TypeSchemaRegistry;
 use App\Service\TypeViewResolver;
 use App\Service\VaultBreadcrumbBuilder;
@@ -51,6 +52,8 @@ class VaultController extends AbstractController
 
     private VaultsCatalogTocIndexBuilder $vaultsCatalogTocIndexBuilder;
 
+    private SlugGenerator $slugGenerator;
+
     public function __construct(
         VaultService $vaultService,
         TypeSchemaRegistry $typeSchemaRegistry,
@@ -64,7 +67,8 @@ class VaultController extends AbstractController
         VaultBreadcrumbBuilder $vaultBreadcrumbBuilder,
         VaultHubTocIndexBuilder $vaultHubTocIndexBuilder,
         VaultStorageTocIndexBuilder $vaultStorageTocIndexBuilder,
-        VaultsCatalogTocIndexBuilder $vaultsCatalogTocIndexBuilder
+        VaultsCatalogTocIndexBuilder $vaultsCatalogTocIndexBuilder,
+        SlugGenerator $slugGenerator
     ) {
         $this->vaultService = $vaultService;
         $this->typeSchemaRegistry = $typeSchemaRegistry;
@@ -79,6 +83,7 @@ class VaultController extends AbstractController
         $this->vaultHubTocIndexBuilder = $vaultHubTocIndexBuilder;
         $this->vaultStorageTocIndexBuilder = $vaultStorageTocIndexBuilder;
         $this->vaultsCatalogTocIndexBuilder = $vaultsCatalogTocIndexBuilder;
+        $this->slugGenerator = $slugGenerator;
     }
 
     #[Route('/storages/build-vaults-toc-index', name: 'vault_build_vaults_toc_index', methods: ['POST'], priority: 14)]
@@ -180,6 +185,10 @@ class VaultController extends AbstractController
         ]);
         $form->handleRequest($request);
 
+        if ($form->isSubmitted()) {
+            $data->slug = $this->slugGenerator->resolveFromRequest($data->slug, $data->name, 'vault');
+        }
+
         if ($form->isSubmitted() && $form->isValid()) {
             try {
                 $this->vaultService->create([
@@ -194,6 +203,7 @@ class VaultController extends AbstractController
                 return $this->render('vault/form.html.twig', [
                     'form' => $form->createView(),
                     'page_title' => 'Новое хранилище',
+                    'vault_slug_locked' => false,
                 ]);
             }
 
@@ -205,6 +215,7 @@ class VaultController extends AbstractController
         return $this->render('vault/form.html.twig', [
             'form' => $form->createView(),
             'page_title' => 'Новое хранилище',
+            'vault_slug_locked' => false,
         ]);
     }
 
@@ -242,6 +253,7 @@ class VaultController extends AbstractController
                     'form' => $form->createView(),
                     'page_title' => 'Редактирование: ' . $vault['name'],
                     'current_avatar' => $vault['avatar'],
+                    'vault_slug_locked' => true,
                 ]);
             }
 
@@ -258,6 +270,7 @@ class VaultController extends AbstractController
             'form' => $form->createView(),
             'page_title' => 'Редактирование: ' . $vault['name'],
             'current_avatar' => $vault['avatar'],
+            'vault_slug_locked' => true,
         ]);
     }
 
@@ -348,9 +361,13 @@ class VaultController extends AbstractController
         }
 
         $nodeTypeId = trim($request->request->getString('node_type'));
-        $nodeSlug = trim($request->request->getString('node_slug'));
         $nodeName = trim($request->request->getString('node_name'));
         $nodeDescription = trim($request->request->getString('node_description'));
+        $nodeSlug = $this->slugGenerator->resolveFromRequest(
+            $request->request->getString('node_slug'),
+            $nodeName,
+            'node'
+        );
 
         try {
             $created = $this->vaultNodeCreator->createInHub(
