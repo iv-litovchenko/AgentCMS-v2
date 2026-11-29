@@ -363,6 +363,7 @@ class VaultController extends AbstractController
         $nodeTypeId = trim($request->request->getString('node_type'));
         $nodeName = trim($request->request->getString('node_name'));
         $nodeDescription = trim($request->request->getString('node_description'));
+        $nodeTags = trim($request->request->getString('node_tags'));
         $nodeSlug = $this->slugGenerator->resolveFromRequest(
             $request->request->getString('node_slug'),
             $nodeName,
@@ -376,7 +377,8 @@ class VaultController extends AbstractController
                 $nodeTypeId,
                 $nodeSlug,
                 $nodeName,
-                $nodeDescription
+                $nodeDescription,
+                $nodeTags
             );
         } catch (\InvalidArgumentException $exception) {
             $this->addFlash('error', $exception->getMessage());

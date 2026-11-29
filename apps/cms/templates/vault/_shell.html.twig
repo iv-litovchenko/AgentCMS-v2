@@ -39,27 +39,30 @@
             <p class="mt-1 font-mono text-[10px] leading-snug" style="color:rgba(255,255,255,0.9);">resource_* — возможно объединим все эти методы</p>
             <ul class="mt-1 list-none font-mono text-[11px]" style="color:#fff;" aria-label="План MCP tools">
                 <li><span style="color:rgba(255,255,255,0.75);">[ ]</span> session_context_get</li>
+                <li><span style="color:rgba(255,255,255,0.75);">[ ]</span> session_state_get</li>
+                <li><span style="color:rgba(255,255,255,0.75);">[ ]</span> session_state_write</li>
                 <li class="mt-1.5 pt-1.5" style="border-top:1px solid rgba(255,255,255,0.2);"><span style="color:rgba(255,255,255,0.75);">[ ]</span> vaults_indexmap_read</li>
                 <li><span style="color:rgba(255,255,255,0.75);">[ ]</span> vaults_indexmap_rebuild</li>
                 <li><span style="color:rgba(255,255,255,0.75);">[ ]</span> vaults_list</li>
                 <li><span style="color:rgba(255,255,255,0.75);">[ ]</span> vault_read</li>
-                <li><span style="color:rgba(255,255,255,0.75);">[ ]</span> vault_create</li>
+                <li style="text-decoration:line-through;opacity:0.65;"><span style="color:rgba(255,255,255,0.75);">[ ]</span> vault_create</li>
                 <li><span style="color:rgba(255,255,255,0.75);">[ ]</span> vault_update</li>
                 <li><span style="color:rgba(255,255,255,0.75);">[ ]</span> vault_exists</li>
                 <li><span style="color:rgba(255,255,255,0.75);">[ ]</span> vault_indexmap_read</li>
                 <li><span style="color:rgba(255,255,255,0.75);">[ ]</span> vault_indexmap_rebuild</li>
-                <li class="mt-1.5 pt-1.5" style="border-top:1px solid rgba(255,255,255,0.2);"><span style="color:rgba(255,255,255,0.75);">[ ]</span> sections_indexmap_read</li>
-                <li><span style="color:rgba(255,255,255,0.75);">[ ]</span> sections_indexmap_rebuild</li>
+                <li class="mt-1.5 pt-1.5" style="border-top:1px solid rgba(255,255,255,0.2);"><span style="color:rgba(255,255,255,0.75);">[ ]</span> section_indexmap_read</li>
+                <li><span style="color:rgba(255,255,255,0.75);">[ ]</span> section_indexmap_rebuild</li>
                 <li><span style="color:rgba(255,255,255,0.75);">[ ]</span> sections_list</li>
+                <li><span style="color:rgba(255,255,255,0.75);">[ ]</span> sections_search</li>
                 <li><span style="color:rgba(255,255,255,0.75);">[ ]</span> section_read</li>
-                <li><span style="color:rgba(255,255,255,0.75);">[ ]</span> section_create</li>
+                <li style="text-decoration:line-through;opacity:0.65;"><span style="color:rgba(255,255,255,0.75);">[ ]</span> section_create</li>
                 <li><span style="color:rgba(255,255,255,0.75);">[ ]</span> section_update</li>
-                <li><span style="color:rgba(255,255,255,0.75);">[ ]</span> section_delete</li>
-                <li><span style="color:rgba(255,255,255,0.75);">[ ]</span> section_move</li>
+                <li style="text-decoration:line-through;opacity:0.65;"><span style="color:rgba(255,255,255,0.75);">[ ]</span> section_delete</li>
+                <li style="text-decoration:line-through;opacity:0.65;"><span style="color:rgba(255,255,255,0.75);">[ ]</span> section_move</li>
                 <li><span style="color:rgba(255,255,255,0.75);">[ ]</span> section_exists</li>
-                <li class="mt-1.5 pt-1.5" style="border-top:1px solid rgba(255,255,255,0.2);"><span style="color:rgba(255,255,255,0.75);">[ ]</span> contents_indexmap_read</li>
-                <li><span style="color:rgba(255,255,255,0.75);">[ ]</span> contents_indexmap_rebuild</li>
-                <li><span style="color:rgba(255,255,255,0.75);">[ ]</span> contents_list</li>
+                <li class="mt-1.5 pt-1.5" style="border-top:1px solid rgba(255,255,255,0.2);"><span style="color:rgba(255,255,255,0.75);">[ ]</span> contents_list</li>
+                <li><span style="color:rgba(255,255,255,0.75);">[ ]</span> contents_list_with_archive</li>
+                <li><span style="color:rgba(255,255,255,0.75);">[ ]</span> contents_search</li>
                 <li><span style="color:rgba(255,255,255,0.75);">[ ]</span> content_read</li>
                 <li><span style="color:rgba(255,255,255,0.75);">[ ]</span> content_create</li>
                 <li><span style="color:rgba(255,255,255,0.75);">[ ]</span> content_update</li>
@@ -83,8 +86,15 @@ content_*   vault_slug, disk_path (файл в vault)
             + body | properties на write; upload/download — bytes, без YAML
 
 list        vault_slug, parent_disk_path ('' = корень vault)
-indexmap_read    vault_slug, index_disk_path (INDEX.md | …/index.md | …)
-indexmap_rebuild те же параметры — пересборка оглавления (vault | section | slot/hub)
+sections_search   vault_slug, query, parent_disk_path?, hub?, limit?
+contents_search   vault_slug, query, parent_disk_path?, include_archive?, limit?
+
+vault_indexmap_read     vault_slug → тело {vault_slug}/INDEX.md
+vault_indexmap_rebuild  vault_slug → пересборка INDEX.md хранилища
+vaults_indexmap_read    (без vault_slug) → vaults/INDEX.md
+vaults_indexmap_rebuild (без vault_slug)
+section_indexmap_read     vault_slug, index_disk_path (…/index.md зоны hub или узла)
+section_indexmap_rebuild  те же параметры
 
 exists/read/update/delete/move/copy/rename
             vault_slug + disk_path — один каркас; kind: vault | section | content
@@ -94,7 +104,8 @@ exists/read/update/delete/move/copy/rename
   • resource_read / resource_write / resource_exists / resource_move — да для узла+файла
   • resource_create — нет: vault (новая папка vaults/), section (mkdir),
     content (файл + frontmatter | upload) — разные ветки
-  • vaults_list / vaults_indexmap_read — вне vault_slug (каталог хранилищ)</pre>
+  • vaults_list / vaults_indexmap_* — вне vault_slug (каталог хранилищ)
+  • vault_indexmap_* — только INDEX.md внутри выбранного vault_slug</pre>
             </div>
         </div>
     </div>

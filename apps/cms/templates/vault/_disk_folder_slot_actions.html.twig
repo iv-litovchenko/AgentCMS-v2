@@ -19,6 +19,10 @@
             <input type="text" name="section_description"
                    placeholder="Описание (необяз.)"
                    class="w-full rounded-md border border-zinc-200 px-2 py-1.5 text-xs text-zinc-800">
+            <input type="text" name="section_tags"
+                   placeholder="Теги (через запятую)"
+                   class="w-full rounded-md border border-zinc-200 px-2 py-1.5 text-xs text-zinc-800"
+                   autocomplete="off">
             <button type="submit"
                     class="rounded-md border border-zinc-200 bg-white px-2 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-50">
                 Создать
@@ -42,6 +46,10 @@
             <input type="text" name="record_description"
                    placeholder="Описание (необяз.)"
                    class="w-full rounded-md border border-zinc-200 px-2 py-1.5 text-xs text-zinc-800">
+            <input type="text" name="record_tags"
+                   placeholder="Теги (через запятую)"
+                   class="w-full rounded-md border border-zinc-200 px-2 py-1.5 text-xs text-zinc-800"
+                   autocomplete="off">
             {% set record_exts = disk_folder_record_extensions|default(['md']) %}
             {% set record_groups = disk_folder_record_extension_groups|default([]) %}
             {% if record_exts|length > 1 %}

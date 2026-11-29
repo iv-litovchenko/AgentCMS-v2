@@ -493,6 +493,7 @@ class VaultDiskNodeController extends AbstractController
         ): string {
             $sectionName = $request->request->getString('section_name');
             $sectionDescription = $request->request->getString('section_description');
+            $sectionTags = $request->request->getString('section_tags');
             $sectionSlug = $this->slugGenerator->resolveFromRequest(
                 $request->request->getString('section_slug'),
                 $sectionName,
@@ -503,7 +504,8 @@ class VaultDiskNodeController extends AbstractController
                 $folderDiskPath,
                 $sectionSlug,
                 $sectionName,
-                $sectionDescription
+                $sectionDescription,
+                $sectionTags
             );
 
             return $created['disk_path'];
@@ -521,6 +523,7 @@ class VaultDiskNodeController extends AbstractController
             $title = $request->request->getString('record_title');
             $recordDescription = $request->request->getString('record_description');
             $recordExtension = $request->request->getString('record_extension');
+            $recordTags = $request->request->getString('record_tags');
             $recordSlug = $this->slugGenerator->resolveFromRequest(
                 $request->request->getString('record_slug'),
                 $title,
@@ -532,7 +535,8 @@ class VaultDiskNodeController extends AbstractController
                 $title,
                 $recordSlug,
                 $recordDescription,
-                $recordExtension
+                $recordExtension,
+                $recordTags
             );
 
             return $created['disk_path'];

@@ -96,6 +96,53 @@ class AcmsManifestPropertyBridge
     }
 
     /**
+     * @return list<string>
+     */
+    public function parseTagsFromInput(string $raw): array
+    {
+        $raw = trim($raw);
+        if ($raw === '') {
+            return [];
+        }
+
+        $parts = preg_split('/[,;]+/u', $raw);
+        if ($parts === false) {
+            return [];
+        }
+
+        $seen = [];
+        $tags = [];
+        $i = 0;
+        for ($i = 0; $i < count($parts); $i = $i + 1) {
+            $tag = trim($parts[$i]);
+            if ($tag === '') {
+                continue;
+            }
+            $key = mb_strtolower($tag, 'UTF-8');
+            if (isset($seen[$key])) {
+                continue;
+            }
+            $seen[$key] = true;
+            $tags[] = $tag;
+        }
+
+        return $tags;
+    }
+
+    /**
+     * @param array<string, mixed> $properties
+     * @param list<string>         $tags
+     */
+    public function applyTagsProperty(array &$properties, array $tags): void
+    {
+        if (count($tags) === 0) {
+            return;
+        }
+
+        $properties['acms-tags'] = $tags;
+    }
+
+    /**
      * @param array<string, mixed> $properties
      *
      * @return array<string, mixed>

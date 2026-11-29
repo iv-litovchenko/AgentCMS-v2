@@ -18,13 +18,16 @@ class VaultSlotFolderWriter
 
     private SlugGenerator $slugGenerator;
 
+    private AcmsManifestPropertyBridge $acmsManifestPropertyBridge;
+
     public function __construct(
         VaultService $vaultService,
         VaultNodeScanner $vaultNodeScanner,
         TypeSchemaRegistry $typeSchemaRegistry,
         VaultManifestReader $manifestReader,
         VaultRecordCreateExtensionCatalog $recordCreateExtensionCatalog,
-        SlugGenerator $slugGenerator
+        SlugGenerator $slugGenerator,
+        AcmsManifestPropertyBridge $acmsManifestPropertyBridge
     ) {
         $this->vaultService = $vaultService;
         $this->vaultNodeScanner = $vaultNodeScanner;
@@ -32,6 +35,7 @@ class VaultSlotFolderWriter
         $this->manifestReader = $manifestReader;
         $this->recordCreateExtensionCatalog = $recordCreateExtensionCatalog;
         $this->slugGenerator = $slugGenerator;
+        $this->acmsManifestPropertyBridge = $acmsManifestPropertyBridge;
     }
 
     public function isStorageFolderDiskPath(string $folderDiskPath): bool
@@ -74,7 +78,8 @@ class VaultSlotFolderWriter
         string $folderDiskPath,
         string $slug,
         string $name,
-        string $description
+        string $description,
+        string $tagsInput = ''
     ): array {
         $this->assertStorageFolder($folderDiskPath);
         $name = trim($name);
@@ -107,6 +112,10 @@ class VaultSlotFolderWriter
         if ($description !== '') {
             $properties['acms-description'] = $description;
         }
+        $this->acmsManifestPropertyBridge->applyTagsProperty(
+            $properties,
+            $this->acmsManifestPropertyBridge->parseTagsFromInput($tagsInput)
+        );
 
         $manifestPath = $targetDir . '/manifest.md';
         $this->vaultService->writeFileAtomicPublic(
@@ -130,7 +139,8 @@ class VaultSlotFolderWriter
         string $title,
         string $slug,
         string $description,
-        string $extension
+        string $extension,
+        string $tagsInput = ''
     ): array {
         $this->assertStorageFolder($folderDiskPath);
         $title = trim($title);
@@ -171,6 +181,10 @@ class VaultSlotFolderWriter
         if ($description !== '') {
             $properties['acms-description'] = $description;
         }
+        $this->acmsManifestPropertyBridge->applyTagsProperty(
+            $properties,
+            $this->acmsManifestPropertyBridge->parseTagsFromInput($tagsInput)
+        );
 
         $body = '';
         if ($extension === 'md') {
