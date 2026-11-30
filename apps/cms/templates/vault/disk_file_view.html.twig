@@ -39,7 +39,7 @@
             </section>
 
             <section class="rounded-lg border border-zinc-200 bg-white px-4 py-3 shadow-sm">
-                {% if disk_file_edit_mode == 'text' %}
+                {% if disk_file_edit_mode == 'text' or disk_file_edit_mode == 'markdown' %}
                     <pre class="whitespace-pre-wrap text-sm leading-relaxed text-zinc-800">{{ disk_file_raw|default('') }}</pre>
                 {% elseif disk_file_body|default('')|trim != '' %}
                     <pre class="whitespace-pre-wrap text-sm leading-relaxed text-zinc-800">{{ disk_file_body|trim }}</pre>

@@ -54,7 +54,9 @@ class NodeDiskManifestRegistry
 
     public function diskPathForRelativeFile(string $relativeToVault, string $filename): string
     {
-        if ($filename === 'manifest.section.md' || strtolower($filename) === 'manifest.md') {
+        if ($filename === 'manifest.section.md'
+            || $filename === VaultService::ROOT_MANIFEST_FILENAME
+            || strtolower($filename) === 'manifest.md') {
             $dir = dirname($relativeToVault);
             if ($dir === '.' || $dir === '') {
                 return '';

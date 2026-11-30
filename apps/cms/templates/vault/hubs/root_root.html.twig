@@ -16,6 +16,6 @@
             <pre class="mt-2 max-h-64 overflow-auto rounded border border-zinc-100 bg-zinc-50 p-3 text-xs text-zinc-700 whitespace-pre-wrap">{{ hub_root_manifest.body|trim }}</pre>
         {% endif %}
     {% else %}
-        <p class="text-sm text-zinc-600">Файл <span class="font-mono">manifest.section.md</span> или <span class="font-mono">manifest.md</span> в корне не найден.</p>
+        <p class="text-sm text-zinc-600">Файл <span class="font-mono">manifest.root.md</span> в корне не найден (legacy: <span class="font-mono">manifest.section.md</span>, <span class="font-mono">manifest.md</span>).</p>
     {% endif %}
 </section>

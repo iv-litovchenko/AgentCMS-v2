@@ -834,7 +834,9 @@ class VaultNodeScanner
         $candidates = [];
 
         if ($diskPath === '') {
-            $candidates[] = $base . '/manifest.section.md';
+            foreach ($this->vaultService->rootManifestReadCandidateFilenames() as $manifestFile) {
+                $candidates[] = $base . '/' . $manifestFile;
+            }
             foreach ($this->nodeDiskManifestRegistry->fixed() as $fixed) {
                 $candidates[] = $base . '/' . $fixed;
             }
@@ -900,6 +902,12 @@ class VaultNodeScanner
             return '';
         }
 
+        if ($filename === VaultService::ROOT_MANIFEST_FILENAME
+            || strtolower($filename) === 'manifest.md'
+            || $filename === 'manifest.section.md') {
+            return 'sections/root/vault';
+        }
+
         foreach ($this->nodeDiskManifestRegistry->listRootCreatableFiles($vaultSlug) as $entry) {
             if (!isset($entry['file']) || !is_string($entry['file'])) {
                 continue;
@@ -942,7 +950,7 @@ class VaultNodeScanner
             }
         }
 
-        if ($filename === 'manifest.section.md') {
+        if ($filename === 'manifest.section.md' || $filename === VaultService::ROOT_MANIFEST_FILENAME) {
             return 'manifest';
         }
 

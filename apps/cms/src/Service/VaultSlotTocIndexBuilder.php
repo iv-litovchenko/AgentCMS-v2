@@ -76,8 +76,10 @@ class VaultSlotTocIndexBuilder
     public function buildIndexMarkdown(string $vaultSlug, string $nodeDiskPath, string $typeId): string
     {
         $rows = $this->collectRows($vaultSlug, $nodeDiskPath, $typeId);
-        $lines = [];
-        $lines[] = '# Индекс оглавлений содержимого слотов';
+        $manifestBody = $this->resolveNodeManifestBody($vaultSlug, $nodeDiskPath);
+        $briefHeading = $this->typeSchemaRegistry->resolveManifestBodyLabel($typeId, $vaultSlug);
+        $lines = VaultTocIndexPreamble::introLines($manifestBody, $briefHeading);
+        $lines[] = '## Индекс оглавлений содержимого слотов';
         $lines[] = '';
 
         $lines[] = '| Слот | Путь | Название | Описание | Размер файла | Кол-во строк |';
@@ -301,7 +303,9 @@ class VaultSlotTocIndexBuilder
                     continue;
                 }
                 $baseName = basename($fileAbsolute);
-                if ($baseName === 'manifest.section.md' || $baseName === 'manifest.md') {
+                if ($baseName === 'manifest.section.md'
+                    || $baseName === VaultService::ROOT_MANIFEST_FILENAME
+                    || $baseName === 'manifest.md') {
                     continue;
                 }
 
@@ -408,6 +412,21 @@ class VaultSlotTocIndexBuilder
         }
 
         return dirname($manifestPath) . '/' . self::INDEX_RELATIVE_PATH;
+    }
+
+    private function resolveNodeManifestBody(string $vaultSlug, string $nodeDiskPath): string
+    {
+        $diskNode = $this->vaultNodeScanner->readDiskNode($vaultSlug, $nodeDiskPath);
+        if ($diskNode === null) {
+            return '';
+        }
+
+        $body = '';
+        if (isset($diskNode['body']) && is_string($diskNode['body'])) {
+            $body = $diskNode['body'];
+        }
+
+        return trim($body);
     }
 
     private function escapeTableCell(string $value): string

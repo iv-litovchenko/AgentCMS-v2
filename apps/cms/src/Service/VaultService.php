@@ -6,6 +6,8 @@ use Symfony\Component\HttpFoundation\File\UploadedFile;
 
 class VaultService
 {
+    public const ROOT_MANIFEST_FILENAME = 'manifest.root.md';
+
     private string $vaultsDir;
 
     private VaultManifestReader $manifestReader;
@@ -197,10 +199,10 @@ class VaultService
             throw new \InvalidArgumentException('Папка «' . $newSlug . '» уже занята.');
         }
 
-        $manifestPath = $this->manifestPath($existing['slug']);
+        $manifestPath = $this->manifestPathForRead($existing['slug']);
         $parts = $this->manifestReader->parseFile($manifestPath);
         if ($parts === null) {
-            throw new \RuntimeException('manifest.md не найден или повреждён.');
+            throw new \RuntimeException(self::ROOT_MANIFEST_FILENAME . ' не найден или повреждён.');
         }
 
         $properties = $parts['properties'];
@@ -333,7 +335,7 @@ class VaultService
             return null;
         }
 
-        $manifestPath = $this->manifestPath($slug);
+        $manifestPath = $this->manifestPathForRead($slug);
         if (!is_file($manifestPath)) {
             return null;
         }
@@ -410,9 +412,50 @@ class VaultService
         return $path;
     }
 
+    /**
+     * @return list<string>
+     */
+    public function rootManifestReadCandidateFilenames(): array
+    {
+        return [
+            self::ROOT_MANIFEST_FILENAME,
+            'manifest.section.md',
+            'manifest.md',
+        ];
+    }
+
+    public function resolveRootManifestAbsolutePath(string $slug): ?string
+    {
+        $base = $this->vaultPath($slug);
+        if (!is_dir($base)) {
+            return null;
+        }
+
+        $i = 0;
+        $candidates = $this->rootManifestReadCandidateFilenames();
+        for ($i = 0; $i < count($candidates); $i = $i + 1) {
+            $path = $base . '/' . $candidates[$i];
+            if (is_file($path)) {
+                return $path;
+            }
+        }
+
+        return null;
+    }
+
     private function manifestPath(string $slug): string
     {
-        return $this->vaultPath($slug) . '/manifest.md';
+        return $this->vaultPath($slug) . '/' . self::ROOT_MANIFEST_FILENAME;
+    }
+
+    private function manifestPathForRead(string $slug): string
+    {
+        $resolved = $this->resolveRootManifestAbsolutePath($slug);
+        if ($resolved !== null) {
+            return $resolved;
+        }
+
+        return $this->manifestPath($slug);
     }
 
     /**
@@ -421,7 +464,7 @@ class VaultService
     public function readRootNodeManifest(string $slug): ?array
     {
         $base = $this->vaultPath($slug);
-        $candidates = ['manifest.section.md', 'manifest.md'];
+        $candidates = $this->rootManifestReadCandidateFilenames();
         foreach ($candidates as $file) {
             $path = $base . '/' . $file;
             $parsed = $this->manifestReader->parseFile($path);

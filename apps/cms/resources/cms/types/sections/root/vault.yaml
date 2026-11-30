@@ -3,7 +3,8 @@ status: active
 default: true
 hub: root
 extends: sections/_base
-description: 'Корневой манифест vault — manifest.section.md или manifest.md в корне хранилища'
+manifest-pattern: manifest.root.md
+description: 'Корневой манифест vault — manifest.root.md (legacy: manifest.section.md, manifest.md)'
 tree-ui:
   icon: root
   icon-class: text-zinc-600

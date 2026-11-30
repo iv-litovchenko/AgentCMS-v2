@@ -59,8 +59,11 @@ class VaultStorageTocIndexBuilder
     public function buildIndexMarkdown(string $vaultSlug): string
     {
         $rows = $this->collectRows($vaultSlug);
-        $lines = [];
-        $lines[] = '# Индекс оглавлений содержимого хранилища';
+        $manifestBody = $this->resolveVaultRootManifestBody($vaultSlug);
+        $typeId = $this->resolveVaultRootTypeId($vaultSlug);
+        $briefHeading = $this->typeSchemaRegistry->resolveManifestBodyLabel($typeId, $vaultSlug);
+        $lines = VaultTocIndexPreamble::introLines($manifestBody, $briefHeading);
+        $lines[] = '## Индекс оглавлений содержимого хранилища';
         $lines[] = '';
         $lines[] = '| Тип | Путь | Название | Описание |';
         $lines[] = '| --- | --- | --- | --- |';
@@ -332,6 +335,35 @@ class VaultStorageTocIndexBuilder
         $relative = str_replace('\\', '/', $relative);
 
         return $relative;
+    }
+
+    private function resolveVaultRootManifestBody(string $vaultSlug): string
+    {
+        $diskNode = $this->vaultNodeScanner->readDiskNode($vaultSlug, '');
+        if ($diskNode === null) {
+            return '';
+        }
+
+        $body = '';
+        if (isset($diskNode['body']) && is_string($diskNode['body'])) {
+            $body = $diskNode['body'];
+        }
+
+        return trim($body);
+    }
+
+    private function resolveVaultRootTypeId(string $vaultSlug): string
+    {
+        $diskNode = $this->vaultNodeScanner->readDiskNode($vaultSlug, '');
+        if ($diskNode === null) {
+            return '';
+        }
+
+        if (!isset($diskNode['properties']) || !is_array($diskNode['properties'])) {
+            return '';
+        }
+
+        return $this->acmsManifestPropertyBridge->stringProperty($diskNode['properties'], 'acms-type');
     }
 
     private function resolveIndexAbsolutePath(string $vaultSlug): ?string

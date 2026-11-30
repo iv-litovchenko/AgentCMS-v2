@@ -11,6 +11,7 @@
 !/vaults/avatars/
 !/vaults/avatars/.gitkeep
 !/vaults/*/manifest.md
+!/vaults/*/manifest.root.md
 /bootstrap/cache/*.php
 /bootstrap/cache/packages.php
 /bootstrap/cache/services.php

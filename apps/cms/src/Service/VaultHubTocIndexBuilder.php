@@ -71,8 +71,10 @@ class VaultHubTocIndexBuilder
         string $hubFolderDiskPath,
         bool $hubZoneFolderOnly
     ): string {
-        $lines = [];
-        $lines[] = '# Индекс оглавлений содержимого хаба';
+        $manifestBody = $this->resolveHubManifestBody($vaultSlug, $hubFolderDiskPath);
+        $briefHeading = $this->resolveHubManifestBodyLabel($vaultSlug, $hubFolderDiskPath);
+        $lines = VaultTocIndexPreamble::introLines($manifestBody, $briefHeading);
+        $lines[] = '## Индекс оглавлений содержимого хаба';
         $lines[] = '';
 
         $rows = $this->collectManifestRows($vaultSlug, $hubFolderDiskPath);
@@ -275,6 +277,42 @@ class VaultHubTocIndexBuilder
         }
 
         return '';
+    }
+
+    private function resolveHubManifestBody(string $vaultSlug, string $hubFolderDiskPath): string
+    {
+        $diskNode = $this->vaultNodeScanner->readDiskNode($vaultSlug, $hubFolderDiskPath);
+        if ($diskNode === null) {
+            return '';
+        }
+
+        $body = '';
+        if (isset($diskNode['body']) && is_string($diskNode['body'])) {
+            $body = $diskNode['body'];
+        }
+
+        return trim($body);
+    }
+
+    private function resolveHubManifestBodyLabel(string $vaultSlug, string $hubFolderDiskPath): string
+    {
+        $diskNode = $this->vaultNodeScanner->readDiskNode($vaultSlug, $hubFolderDiskPath);
+        $typeId = '';
+        if ($diskNode !== null && isset($diskNode['properties']) && is_array($diskNode['properties'])) {
+            $typeId = $this->acmsManifestPropertyBridge->stringProperty($diskNode['properties'], 'acms-type');
+        }
+
+        if ($typeId === '') {
+            $family = $this->resolveHubFamilyForFolder($vaultSlug, $hubFolderDiskPath);
+            if ($family !== '') {
+                $hubGroup = $this->typeSchemaRegistry->findHubTreeGroupByFamily($family, $vaultSlug);
+                if ($hubGroup !== null && isset($hubGroup['type_id']) && is_string($hubGroup['type_id'])) {
+                    $typeId = trim($hubGroup['type_id']);
+                }
+            }
+        }
+
+        return $this->typeSchemaRegistry->resolveManifestBodyLabel($typeId, $vaultSlug);
     }
 
     private function resolveIndexAbsolutePath(string $vaultSlug, string $hubFolderDiskPath): ?string

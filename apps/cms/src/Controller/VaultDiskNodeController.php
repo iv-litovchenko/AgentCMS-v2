@@ -119,7 +119,8 @@ class VaultDiskNodeController extends AbstractController
 
         $editMode = $this->vaultDiskNodeEditService->resolveEditMode($diskNode);
         $rawText = '';
-        if ($editMode === VaultDiskNodeEditService::MODE_TEXT) {
+        if ($editMode === VaultDiskNodeEditService::MODE_TEXT
+            || $editMode === VaultDiskNodeEditService::MODE_MARKDOWN) {
             $content = file_get_contents($absolutePath);
             if (is_string($content)) {
                 $rawText = $content;

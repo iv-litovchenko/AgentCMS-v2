@@ -25,7 +25,7 @@ class VaultFormType extends AbstractType
             ])
             ->add('slug', TextType::class, [
                 'label' => 'Ключ (папка в vaults/)',
-                'help' => 'Каталог vaults/{ключ}/ с manifest.md. URL: /{ключ}/. Заполняется из названия.',
+                'help' => 'Каталог vaults/{ключ}/ с manifest.root.md. URL: /{ключ}/. Ключ заполняется из названия.',
                 'required' => false,
                 'constraints' => [
                     new Regex([
