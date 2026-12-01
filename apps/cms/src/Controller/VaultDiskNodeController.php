@@ -627,7 +627,7 @@ class VaultDiskNodeController extends AbstractController
         $this->assertDiskPathAllowed($nodePath);
         $diskNode = $this->vaultNodeScanner->readDiskNode($vault['slug'], $nodePath);
         if ($diskNode === null) {
-            $folderListing = $this->vaultNodeScanner->readDiskDirectoryListing($vault['slug'], $nodePath);
+            $folderListing = $this->vaultNodeScanner->readDiskDirectoryListingTree($vault['slug'], $nodePath);
             if ($folderListing === null) {
                 $missingSlot = $this->vaultNodeScanner->resolveMissingStorageSlot($vault['slug'], $nodePath);
                 if ($missingSlot === null) {
@@ -672,10 +672,13 @@ class VaultDiskNodeController extends AbstractController
             $slotPartition
         );
 
+        $folderListingContext = $this->resolveCategoryFolderListingContext($vault, $nodePath);
+
         $context = array_merge(
             $this->vaultViewAssembler->buildViewContext($vault),
             $slotPartition,
             $slotIndexContext,
+            $folderListingContext,
             [
                 'disk_node' => $diskNode,
                 'disk_node_path' => $nodePath,
@@ -831,39 +834,16 @@ class VaultDiskNodeController extends AbstractController
             $folderLabel = $folderDiskPath;
         }
 
-        $entries = [];
-        if (isset($folderListing['entries']) && is_array($folderListing['entries'])) {
-            $entries = $folderListing['entries'];
-        }
-
-        $parentDiskPath = '';
-        if (isset($folderListing['parent_disk_path']) && is_string($folderListing['parent_disk_path'])) {
-            $parentDiskPath = $folderListing['parent_disk_path'];
-        }
-
-        $slotActionsEnabled = $this->vaultSlotFolderWriter->isStorageFolderDiskPath($folderDiskPath);
-        $slotFolderCsrfId = '';
-        $recordExtensions = ['md'];
-        $recordExtensionGroups = [];
-        if ($slotActionsEnabled) {
-            $slotFolderCsrfId = $this->slotFolderCsrfId($folderDiskPath);
-            $recordExtensions = $this->vaultSlotFolderWriter->listRecordCreateExtensions($vault['slug'], $folderDiskPath);
-            $recordExtensionGroups = $this->vaultSlotFolderWriter->listRecordCreateExtensionGroups($vault['slug'], $folderDiskPath);
-        }
+        $listingView = $this->buildFolderListingViewData($vault, $folderDiskPath, $folderListing);
 
         return $this->render('vault/disk_folder.html.twig', array_merge(
             $this->vaultViewAssembler->buildViewContext($vault),
             $slotPartition,
+            $listingView,
             [
-                'disk_folder_path' => $folderDiskPath,
                 'disk_folder_label' => $folderLabel,
-                'disk_folder_parent_path' => $parentDiskPath,
-                'disk_folder_entries' => $entries,
-                'disk_folder_slot_actions' => $slotActionsEnabled,
-                'disk_folder_slot_csrf_id' => $slotFolderCsrfId,
-                'disk_folder_record_extensions' => $recordExtensions,
-                'disk_folder_record_extension_groups' => $recordExtensionGroups,
                 'preview_acms_id' => $this->acmsIdIncrementService->previewNextId(),
+                'disk_folder_listing_enabled' => true,
                 'disk_node_path' => $nodeDiskPath,
                 'active_disk_node_path' => $folderDiskPath,
                 'active_hub_path' => '',
@@ -1119,6 +1099,76 @@ class VaultDiskNodeController extends AbstractController
     private function slotFolderCsrfId(string $folderDiskPath): string
     {
         return 'disk_folder_slot_' . md5($folderDiskPath);
+    }
+
+    /**
+     * @param array<string, mixed> $vault
+     *
+     * @return array<string, mixed>
+     */
+    private function resolveCategoryFolderListingContext(array $vault, string $diskPath): array
+    {
+        $split = VaultNodeStorage::splitFolderDiskPath($diskPath);
+        if ($split['folder_suffix'] === '') {
+            return [
+                'disk_folder_listing_enabled' => false,
+            ];
+        }
+
+        $listing = $this->vaultNodeScanner->readDiskDirectoryListingTree($vault['slug'], $diskPath);
+        if ($listing === null) {
+            return [
+                'disk_folder_listing_enabled' => false,
+            ];
+        }
+
+        $viewData = $this->buildFolderListingViewData($vault, $diskPath, $listing);
+        $viewData['disk_folder_listing_enabled'] = true;
+        $viewData['preview_acms_id'] = $this->acmsIdIncrementService->previewNextId();
+
+        return $viewData;
+    }
+
+    /**
+     * @param array<string, mixed> $vault
+     * @param array<string, mixed> $folderListing
+     *
+     * @return array<string, mixed>
+     */
+    private function buildFolderListingViewData(array $vault, string $folderDiskPath, array $folderListing): array
+    {
+        $entries = [];
+        if (isset($folderListing['entries']) && is_array($folderListing['entries'])) {
+            $entries = $folderListing['entries'];
+        }
+
+        $parentDiskPath = '';
+        if (isset($folderListing['parent_disk_path']) && is_string($folderListing['parent_disk_path'])) {
+            $parentDiskPath = $folderListing['parent_disk_path'];
+        }
+
+        $slotActionsEnabled = $this->vaultSlotFolderWriter->isStorageFolderDiskPath($folderDiskPath);
+        $slotFolderCsrfId = '';
+        $recordExtensions = ['md'];
+        $recordExtensionGroups = [];
+        if ($slotActionsEnabled) {
+            $slotFolderCsrfId = $this->slotFolderCsrfId($folderDiskPath);
+            $recordExtensions = $this->vaultSlotFolderWriter->listRecordCreateExtensions($vault['slug'], $folderDiskPath);
+            $recordExtensionGroups = $this->vaultSlotFolderWriter->listRecordCreateExtensionGroups(
+                $vault['slug'],
+                $folderDiskPath
+            );
+        }
+
+        return [
+            'disk_folder_path' => $folderDiskPath,
+            'disk_folder_parent_path' => $parentDiskPath,
+            'disk_folder_entries' => $entries,
+            'disk_folder_slot_actions' => $slotActionsEnabled,
+            'disk_folder_slot_csrf_id' => $slotFolderCsrfId,
+            'disk_folder_record_extensions' => $recordExtensions,
+            'disk_folder_record_extension_groups' => $recordExtensionGroups,
+        ];
     }
 
     /**

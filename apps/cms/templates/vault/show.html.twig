@@ -8,7 +8,10 @@
             <header class="rounded-lg border border-zinc-200 bg-white px-4 py-4 shadow-sm">
                 <div class="flex flex-wrap items-start justify-between gap-3">
                     <div>
-                        <h1 class="text-xl font-semibold tracking-tight text-zinc-900">{{ vault.name }}</h1>
+                        <h1 class="flex min-w-0 flex-wrap items-center gap-2 text-xl font-semibold tracking-tight text-zinc-900">
+                            {% include 'vault/_acms_id_badge.html.twig' with {acms_id: vault.acms_id|default(0), variant: 'title'} %}
+                            <span class="min-w-0 truncate">{{ vault.name }}</span>
+                        </h1>
                         {% if vault.description %}
                             <p class="mt-2 max-w-2xl text-sm text-zinc-600">{{ vault.description }}</p>
                         {% endif %}
@@ -26,11 +29,8 @@
                         <span class="rounded bg-zinc-100 px-1.5 py-0.5 font-mono text-[10px] text-zinc-600">{{ type_kind }}</span>
                     {% endif %}
                 </p>
-            </header>
-
-            {% set readme_body = vault_readme_body|default('')|trim %}
-            {% if readme_body != '' %}
-                <section class="rounded-lg border border-zinc-200 bg-white px-4 py-3 shadow-sm">
+                {% set readme_body = vault_readme_body|default('')|trim %}
+                <div class="mt-3 border-t border-zinc-100 pt-3">
                     <div class="flex flex-wrap items-center justify-between gap-2">
                         <h2 class="text-sm font-medium text-zinc-900">README.md</h2>
                         <a href="{{ path('vault_disk_node_show', {slug: vault.slug, nodePath: 'README.md'}) }}"
@@ -38,11 +38,15 @@
                             Открыть файл
                         </a>
                     </div>
-                    <div class="mt-3 rounded-md border border-zinc-100 bg-zinc-50/80 px-3 py-2.5">
-                        <pre class="whitespace-pre-wrap text-sm leading-relaxed text-zinc-800">{{ readme_body }}</pre>
-                    </div>
-                </section>
-            {% endif %}
+                    {% if readme_body != '' %}
+                        <div class="mt-2 rounded-md border border-zinc-100 bg-zinc-50/80 px-3 py-2.5">
+                            <pre class="whitespace-pre-wrap text-sm leading-relaxed text-zinc-800">{{ readme_body }}</pre>
+                        </div>
+                    {% else %}
+                        <p class="mt-2 text-sm text-zinc-500">Пока пусто.</p>
+                    {% endif %}
+                </div>
+            </header>
         {% endblock %}
     {% endembed %}
 {% endblock %}

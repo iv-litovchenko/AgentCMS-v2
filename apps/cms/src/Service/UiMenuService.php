@@ -527,7 +527,7 @@ class UiMenuService
     }
 
     /**
-     * @return list<array{label: string, id: string, initial: string, active: bool}>
+     * @return list<array{label: string, id: string, initial: string, active: bool, acms_id: int}>
      */
     public function getInstanceItems(): array
     {
@@ -573,11 +573,21 @@ class UiMenuService
                 $active = true;
             }
 
+            $acmsId = 0;
+            if (isset($rawItem['acms_id'])) {
+                if (is_int($rawItem['acms_id'])) {
+                    $acmsId = $rawItem['acms_id'];
+                } elseif (is_string($rawItem['acms_id']) && $rawItem['acms_id'] !== '') {
+                    $acmsId = (int) $rawItem['acms_id'];
+                }
+            }
+
             $items[] = [
                 'label' => $label,
                 'id' => $id,
                 'initial' => $initial,
                 'active' => $active,
+                'acms_id' => $acmsId,
             ];
         }
 

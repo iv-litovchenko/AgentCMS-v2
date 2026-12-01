@@ -49,9 +49,7 @@
                             {{ storage.path }}
                         </p>
                     </div>
-                    <span class="shrink-0 rounded-full px-2 py-0.5 text-xs font-medium {% if storage.location == 'server' %}bg-blue-50 text-blue-700{% else %}bg-emerald-50 text-emerald-700{% endif %}">
-                        {% if storage.location == 'server' %}сервер{% else %}локально{% endif %}
-                    </span>
+                    <span class="shrink-0 rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-700">локально</span>
                 </a>
                 <div class="pl-9 sm:pl-0">
                     {% include 'vault/_list_actions.html.twig' with {id: storage.id, name: storage.name} %}

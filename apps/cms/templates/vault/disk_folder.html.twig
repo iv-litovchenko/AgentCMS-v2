@@ -11,36 +11,7 @@
                 active_disk_node_path: disk_folder_path|default(''),
                 vault: vault,
             } %}
-            <section class="rounded-lg border border-zinc-200 bg-white px-4 py-3 shadow-sm">
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                    <h1 class="font-mono text-sm font-medium text-zinc-900">{{ disk_folder_path }}</h1>
-                    {% if disk_folder_parent_path|default('') != '' %}
-                        <a href="{{ path('vault_disk_node_show', {slug: vault.slug, nodePath: disk_folder_parent_path}) }}"
-                           class="text-xs font-medium text-zinc-600 hover:text-zinc-900">
-                            ↑ На уровень выше
-                        </a>
-                    {% endif %}
-                </div>
-                {% if disk_folder_slot_actions|default(false) %}
-                    {% include 'vault/_disk_folder_slot_actions.html.twig' with {
-                        preview_acms_id: preview_acms_id|default(''),
-                        vault: vault,
-                        disk_folder_path: disk_folder_path,
-                        disk_folder_slot_csrf_id: disk_folder_slot_csrf_id,
-                        disk_folder_record_extensions: disk_folder_record_extensions|default(['md']),
-                        disk_folder_record_extension_groups: disk_folder_record_extension_groups|default([]),
-                    } %}
-                {% endif %}
-                {% if disk_folder_entries|default([])|length == 0 %}
-                    <p class="mt-3 text-sm text-zinc-500">Папка пуста.</p>
-                {% else %}
-                    <ul class="mt-3 divide-y divide-zinc-100 rounded-md border border-zinc-200">
-                        {% for entry in disk_folder_entries %}
-                            {% include 'vault/_disk_folder_entry_row.html.twig' with {entry: entry, vault: vault} %}
-                        {% endfor %}
-                    </ul>
-                {% endif %}
-            </section>
+            {% include 'vault/_disk_folder_listing_section.html.twig' %}
         {% endblock %}
     {% endembed %}
 {% endblock %}

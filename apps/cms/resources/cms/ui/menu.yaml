@@ -51,22 +51,28 @@ instances:
     - label: Мой агент
       id: my-agent
       initial: М
+      acms_id: 1
     - label: МедЦентр
       id: medcenter
       initial: Ц
+      acms_id: 2
   # Примеры для UI
     - label: Папа
       id: papa
       initial: П
+      acms_id: 3
     - label: Мама
       id: mama
       initial: М
+      acms_id: 4
     - label: Дочка
       id: dochka
       initial: Д
+      acms_id: 5
     - label: Сын
       id: syn
       initial: С
+      acms_id: 6
 
 # Сервисы на поддоменах: {subdomain}.{PUBLIC_BASE_DOMAIN}
 services:

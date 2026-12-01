@@ -700,6 +700,13 @@ class VaultNodeScanner
             $childDiskPath = $diskPath === '' ? $name : $diskPath . '/' . $name;
             $childAbsolute = $absolute . '/' . $name;
             $isDir = is_dir($childAbsolute);
+            if (!$isDir) {
+                $lowerName = strtolower($name);
+                if ($lowerName === NodeDiskManifestRegistry::CATEGORY_MANIFEST
+                    || $this->nodeDiskManifestRegistry->isHubSectionManifestFilename($name)) {
+                    continue;
+                }
+            }
             $meta = $this->resolveDiskListingEntryMeta($vaultSlug, $childDiskPath, $name);
             $fileExtension = '';
             if (!$isDir) {
@@ -708,10 +715,20 @@ class VaultNodeScanner
                     $fileExtension = strtolower($ext);
                 }
             }
+            $isListingCategory = false;
+            if ($isDir) {
+                $isListingCategory = $this->isDiskListingCategoryDirectory($childAbsolute);
+            }
+            $hasManifestLabel = false;
+            if (isset($meta['has_manifest_label']) && $meta['has_manifest_label'] === true) {
+                $hasManifestLabel = true;
+            }
             $entries[] = [
                 'name' => $name,
                 'disk_path' => $childDiskPath,
                 'is_dir' => $isDir,
+                'is_listing_category' => $isListingCategory,
+                'has_manifest_label' => $hasManifestLabel,
                 'label' => $meta['label'],
                 'acms_id' => $meta['acms_id'],
                 'file_extension' => $fileExtension,
@@ -720,32 +737,7 @@ class VaultNodeScanner
         closedir($handle);
 
         usort($entries, function (array $a, array $b): int {
-            $aDir = false;
-            if (isset($a['is_dir']) && $a['is_dir'] === true) {
-                $aDir = true;
-            }
-            $bDir = false;
-            if (isset($b['is_dir']) && $b['is_dir'] === true) {
-                $bDir = true;
-            }
-            if ($aDir !== $bDir) {
-                if ($aDir) {
-                    return -1;
-                }
-
-                return 1;
-            }
-
-            $aName = '';
-            if (isset($a['name']) && is_string($a['name'])) {
-                $aName = $a['name'];
-            }
-            $bName = '';
-            if (isset($b['name']) && is_string($b['name'])) {
-                $bName = $b['name'];
-            }
-
-            return strcasecmp($aName, $bName);
+            return $this->compareDiskListingEntries($a, $b);
         });
 
         return [
@@ -754,6 +746,203 @@ class VaultNodeScanner
             'label' => $label,
             'entries' => $entries,
         ];
+    }
+
+    /**
+     * Рекурсивное дерево содержимого относительно {@see $diskPath} (только этот уровень в корне дерева).
+     *
+     * @return array{disk_path: string, parent_disk_path: string, label: string, entries: list<array<string, mixed>>}|null
+     */
+    public function readDiskDirectoryListingTree(string $vaultSlug, string $diskPath): ?array
+    {
+        $diskPath = trim(str_replace('\\', '/', $diskPath), '/');
+        $base = $this->readDiskDirectoryListing($vaultSlug, $diskPath);
+        if ($base === null) {
+            return null;
+        }
+
+        $flat = [];
+        $this->collectDiskListingEntriesRecursive($vaultSlug, $diskPath, $flat, 0, 48);
+
+        $treeEntries = $this->nestDiskListingEntries($flat, $diskPath);
+        $base['entries'] = $treeEntries;
+
+        return $base;
+    }
+
+    /**
+     * @param list<array<string, mixed>> $accumulator
+     */
+    private function collectDiskListingEntriesRecursive(
+        string $vaultSlug,
+        string $diskPath,
+        array &$accumulator,
+        int $depth,
+        int $maxDepth
+    ): void {
+        if ($depth > $maxDepth) {
+            return;
+        }
+
+        $listing = $this->readDiskDirectoryListing($vaultSlug, $diskPath);
+        if ($listing === null) {
+            return;
+        }
+
+        $entries = [];
+        if (isset($listing['entries']) && is_array($listing['entries'])) {
+            $entries = $listing['entries'];
+        }
+
+        foreach ($entries as $entry) {
+            if (!is_array($entry)) {
+                continue;
+            }
+            $accumulator[] = $entry;
+            $isDir = false;
+            if (isset($entry['is_dir']) && $entry['is_dir'] === true) {
+                $isDir = true;
+            }
+            if (!$isDir) {
+                continue;
+            }
+            $childPath = '';
+            if (isset($entry['disk_path']) && is_string($entry['disk_path'])) {
+                $childPath = trim($entry['disk_path'], '/');
+            }
+            if ($childPath === '') {
+                continue;
+            }
+            $this->collectDiskListingEntriesRecursive($vaultSlug, $childPath, $accumulator, $depth + 1, $maxDepth);
+        }
+    }
+
+    /**
+     * @param list<array<string, mixed>> $items
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function nestDiskListingEntries(array $items, string $rootDiskPath): array
+    {
+        $rootDiskPath = trim(str_replace('\\', '/', $rootDiskPath), '/');
+        if (count($items) === 0) {
+            return [];
+        }
+
+        /** @var array<string, array<string, mixed>> $nodes */
+        $nodes = [];
+        foreach ($items as $item) {
+            $path = '';
+            if (isset($item['disk_path']) && is_string($item['disk_path'])) {
+                $path = trim(str_replace('\\', '/', $item['disk_path']), '/');
+            }
+            if ($path === '') {
+                continue;
+            }
+            $nodes[$path] = $item;
+            $nodes[$path]['children'] = [];
+        }
+
+        /** @var list<string> $rootPaths */
+        $rootPaths = [];
+        foreach (array_keys($nodes) as $path) {
+            $parent = $this->parentDiskPath($path);
+            if ($parent === $rootDiskPath) {
+                $rootPaths[] = $path;
+            } elseif ($parent !== '' && isset($nodes[$parent])) {
+                $childList = $nodes[$parent]['children'];
+                if (!is_array($childList)) {
+                    $childList = [];
+                }
+                if (!in_array($path, $childList, true)) {
+                    $childList[] = $path;
+                }
+                $nodes[$parent]['children'] = $childList;
+            }
+        }
+
+        usort($rootPaths, function (string $a, string $b) use ($nodes): int {
+            if (!isset($nodes[$a]) || !isset($nodes[$b])) {
+                return 0;
+            }
+
+            return $this->compareDiskListingEntries($nodes[$a], $nodes[$b]);
+        });
+
+        $result = [];
+        foreach ($rootPaths as $path) {
+            $result[] = $this->buildNestedDiskListingNode($nodes, $path);
+        }
+
+        return $result;
+    }
+
+    /**
+     * @param array<string, array<string, mixed>> $nodes
+     *
+     * @return array<string, mixed>
+     */
+    private function buildNestedDiskListingNode(array $nodes, string $path): array
+    {
+        $node = $nodes[$path];
+        $childPaths = [];
+        if (isset($node['children']) && is_array($node['children'])) {
+            $childPaths = $node['children'];
+        }
+
+        $children = [];
+        foreach ($childPaths as $childPath) {
+            if (!is_string($childPath)) {
+                continue;
+            }
+            if (!isset($nodes[$childPath])) {
+                continue;
+            }
+            $children[] = $this->buildNestedDiskListingNode($nodes, $childPath);
+        }
+
+        usort($children, function (array $a, array $b): int {
+            return $this->compareDiskListingEntries($a, $b);
+        });
+
+        unset($node['children']);
+        $node['children'] = $children;
+
+        return $node;
+    }
+
+    /**
+     * @param array<string, mixed> $a
+     * @param array<string, mixed> $b
+     */
+    private function compareDiskListingEntries(array $a, array $b): int
+    {
+        $aDir = false;
+        if (isset($a['is_dir']) && $a['is_dir'] === true) {
+            $aDir = true;
+        }
+        $bDir = false;
+        if (isset($b['is_dir']) && $b['is_dir'] === true) {
+            $bDir = true;
+        }
+        if ($aDir !== $bDir) {
+            if ($aDir) {
+                return -1;
+            }
+
+            return 1;
+        }
+
+        $aName = '';
+        if (isset($a['name']) && is_string($a['name'])) {
+            $aName = $a['name'];
+        }
+        $bName = '';
+        if (isset($b['name']) && is_string($b['name'])) {
+            $bName = $b['name'];
+        }
+
+        return strcasecmp($aName, $bName);
     }
 
     private function mapCanonicalStoragePathToDisk(string $vaultSlug, string $diskPath): ?string
@@ -1000,13 +1189,25 @@ class VaultNodeScanner
         return substr($fileReal, strlen($baseReal));
     }
 
+    private function isDiskListingCategoryDirectory(string $absoluteDirPath): bool
+    {
+        if (!is_dir($absoluteDirPath)) {
+            return false;
+        }
+
+        $manifestPath = $absoluteDirPath . '/' . NodeDiskManifestRegistry::CATEGORY_MANIFEST;
+
+        return is_file($manifestPath);
+    }
+
     /**
-     * @return array{label: string, acms_id: int}
+     * @return array{label: string, acms_id: int, has_manifest_label: bool}
      */
     private function resolveDiskListingEntryMeta(string $vaultSlug, string $childDiskPath, string $fallbackName): array
     {
         $label = $fallbackName;
         $acmsId = 0;
+        $hasManifestLabel = false;
 
         $diskNode = $this->readDiskNode($vaultSlug, $childDiskPath);
         if ($diskNode !== null && isset($diskNode['properties']) && is_array($diskNode['properties'])) {
@@ -1014,6 +1215,7 @@ class VaultNodeScanner
             $displayName = $this->acmsManifestPropertyBridge->stringProperty($properties, 'acms-name');
             if ($displayName !== '') {
                 $label = $displayName;
+                $hasManifestLabel = true;
             }
             $acmsId = $this->acmsManifestPropertyBridge->intProperty($properties, 'acms-id');
         }
@@ -1021,6 +1223,7 @@ class VaultNodeScanner
         return [
             'label' => $label,
             'acms_id' => $acmsId,
+            'has_manifest_label' => $hasManifestLabel,
         ];
     }
 

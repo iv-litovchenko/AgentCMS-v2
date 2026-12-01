@@ -12,6 +12,8 @@ class VaultNodeStorage
 
     public const SESSIONS_DIR_NAME = '0-sessions';
 
+    public const ASSETS_DIR_NAME = '0-assets';
+
     public static function canonicalPrefix(): string
     {
         return self::DIR_NAME . '/';
@@ -52,6 +54,7 @@ class VaultNodeStorage
         return [
             self::SOURCE_DIR_NAME,
             self::SESSIONS_DIR_NAME,
+            self::ASSETS_DIR_NAME,
         ];
     }
 

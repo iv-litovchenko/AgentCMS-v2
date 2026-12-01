@@ -4,7 +4,18 @@
 {% macro render_nodes(items, vault, active_disk_node_path) %}
     {% for item in items %}
         {% set diskPath = item.disk_path|default(item.hub_path|default('')) %}
-        {% set onDiskNode = active_disk_node_path|default('') == diskPath %}
+        {% set activeNorm = active_disk_node_path|default('')|trim('/') %}
+        {% set nodeNorm = diskPath|trim('/') %}
+        {% set onDiskNode = false %}
+        {% if nodeNorm == '' %}
+            {% if activeNorm == '' %}
+                {% set onDiskNode = true %}
+            {% endif %}
+        {% elseif activeNorm == nodeNorm %}
+            {% set onDiskNode = true %}
+        {% elseif activeNorm != '' and activeNorm starts with nodeNorm ~ '/' %}
+            {% set onDiskNode = true %}
+        {% endif %}
         {% set itemFilter = (item.name ~ ' ' ~ diskPath)|lower %}
         {% set hasChildren = item.children|default([])|length > 0 or item.allows_section_children|default(false) %}
         <li role="treeitem" class="hub-tree-node" data-hub-tree-node data-filter-text="{{ itemFilter|e('html_attr') }}">
