@@ -126,8 +126,13 @@ cmd_paths() {
     echo "CLI=$(command -v agent-cms-cli-v2 2>/dev/null || echo '?')"
     echo "Public URL:"
     public_urls | sed 's/^/  /'
+    local vaults_host
+    vaults_host="$(read_env_var VAULTS_HOST_PATH ./vaults)"
+    if [ "${vaults_host#/}" = "${vaults_host}" ]; then
+        vaults_host="${AGENT_CMS_ROOT}/${vaults_host#./}"
+    fi
     echo "Bind-mount (vaults):"
-    echo "  ${AGENT_CMS_ROOT}/vaults → /var/www/vaults (cms)"
+    echo "  ${vaults_host} → /var/www/vaults (cms), VAULTS_HOST_PATH в .env"
 }
 
 cmd_status() {

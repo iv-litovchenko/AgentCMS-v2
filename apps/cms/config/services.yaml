@@ -21,8 +21,6 @@ parameters:
     app.starter_toggles_file: '%kernel.project_dir%/var/starter/toggles.yaml'
     app.starter_env_registry: '%kernel.project_dir%/resources/cms/starter/env.registry.yaml'
     app.starter_env_values_file: '%kernel.project_dir%/var/starter/env.yaml'
-    app.starter_mounts_registry: '%kernel.project_dir%/resources/cms/starter/mounts.registry.yaml'
-    app.starter_mounts_file: '%kernel.project_dir%/var/starter/mounts.yaml'
     app.connector_registry: '%kernel.project_dir%/resources/cms/connector/tokens.registry.yaml'
     app.connector_tokens_file: '%kernel.project_dir%/var/connector/tokens.yaml'
     app.project_root: '%kernel.project_dir%/../..'
@@ -131,12 +129,6 @@ services:
         arguments:
             $redirectHttpToHttps: '%app.redirect_http_to_https%'
             $publicHttpsPort: '%app.public_https_port%'
-
-    App\Service\StarterMountService:
-        arguments:
-            $registryPath: '%app.starter_mounts_registry%'
-            $mountsFilePath: '%app.starter_mounts_file%'
-            $projectRoot: '%app.project_root%'
 
     App\Service\ConnectorService:
         arguments:

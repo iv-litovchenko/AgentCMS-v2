@@ -5,7 +5,6 @@ namespace App\Controller;
 use App\Service\ProjectReadmeService;
 use App\Service\ConnectorService;
 use App\Service\StarterEnvService;
-use App\Service\StarterMountService;
 use App\Service\StarterEnvironmentService;
 use App\Service\StarterLogJournalService;
 use App\Service\StarterToggleService;
@@ -29,8 +28,6 @@ class AppController extends AbstractController
 
     private StarterEnvService $starterEnvService;
 
-    private StarterMountService $starterMountService;
-
     private ConnectorService $connectorService;
 
     public function __construct(
@@ -40,7 +37,6 @@ class AppController extends AbstractController
         StarterLogJournalService $starterLogJournalService,
         ProjectReadmeService $projectReadmeService,
         StarterEnvService $starterEnvService,
-        StarterMountService $starterMountService,
         ConnectorService $connectorService
     ) {
         $this->uiMenuService = $uiMenuService;
@@ -49,7 +45,6 @@ class AppController extends AbstractController
         $this->starterLogJournalService = $starterLogJournalService;
         $this->projectReadmeService = $projectReadmeService;
         $this->starterEnvService = $starterEnvService;
-        $this->starterMountService = $starterMountService;
         $this->connectorService = $connectorService;
     }
 
@@ -159,15 +154,6 @@ class AppController extends AbstractController
                 'environment' => $this->starterEnvironmentService->buildReport(),
                 'starter_env_groups' => $this->starterEnvService->listGroups(),
                 'starter_env_values_path' => $this->starterEnvService->getValuesFileDisplayPath(),
-                'starter_mounts' => $this->starterMountService->listMounts(),
-                'starter_mount_ids' => $this->buildStarterMountIds(),
-                'starter_mount_presets' => $this->starterMountService->listPresetsForPlatform(
-                    $this->starterMountService->resolveHostPlatform()
-                ),
-                'starter_mount_platform' => $this->starterMountService->resolveHostPlatform(),
-                'starter_mounts_config_path' => $this->starterMountService->getMountsFileDisplayPath(),
-                'starter_mounts_override_path' => $this->starterMountService->getOverrideSnippetPath(),
-                'starter_mounts_override_yaml' => $this->starterMountService->buildOverrideYaml(),
                 'starter_packages' => $this->starterToggleService->listPackages(),
                 'starter_services' => $this->starterToggleService->listServices(),
                 'starter_log_journal' => $this->starterLogJournalService->buildJournal(),
@@ -181,18 +167,5 @@ class AppController extends AbstractController
         return $this->render('app/show.html.twig', [
             'app' => $app,
         ]);
-    }
-
-    /**
-     * @return list<string>
-     */
-    private function buildStarterMountIds(): array
-    {
-        $ids = [];
-        foreach ($this->starterMountService->listMounts() as $mount) {
-            $ids[] = $mount['id'];
-        }
-
-        return $ids;
     }
 }

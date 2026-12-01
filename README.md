@@ -113,7 +113,8 @@ agent-cms-cli-v2 env set KEY=VALUE                # запись в .env (whitel
 | Symfony | `PROJECT_README_PATH` | корневой README | Документация в CMS |
 | Данные | `DATABASE_URL` | `postgresql://…@db:5432/agentcms` | PostgreSQL |
 | Данные | `REDIS_URL` | `redis://redis:6379` | Кеш |
-| Данные | `VAULTS_DIR` | `/var/www/vaults` | Volume `vaults/` |
+| Данные | `VAULTS_HOST_PATH` | `./vaults` | Путь на **хосте** к каталогу хранилищ (bind mount в compose) |
+| Данные | `VAULTS_DIR` | `/var/www/vaults` | Путь **в контейнере** cms (куда смотрит Symfony) |
 | Prod | `TLS_CERTS_DIR` | `./deploy/certs` | TLS prod-compose |
 | Служебная | `MAINTENANCE_MODE_FILE` | `var/cli/maintenance-mode` | Режим 503 |
 
