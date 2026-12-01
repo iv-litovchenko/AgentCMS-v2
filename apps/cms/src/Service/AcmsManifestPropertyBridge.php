@@ -185,4 +185,110 @@ class AcmsManifestPropertyBridge
 
         return 0;
     }
+
+    public function nowTimestamp(): int
+    {
+        return time();
+    }
+
+    /**
+     * @param array<string, mixed> $properties
+     */
+    public function timestampProperty(array $properties, string $acmsKey): int
+    {
+        $acmsKey = trim($acmsKey);
+        if ($acmsKey === '') {
+            return 0;
+        }
+
+        if (array_key_exists($acmsKey, $properties)) {
+            $parsed = $this->parseTimestampValue($properties[$acmsKey]);
+            if ($parsed > 0) {
+                return $parsed;
+            }
+        }
+
+        $legacy = $this->legacyKeyForAcms($acmsKey);
+        if ($legacy !== '' && array_key_exists($legacy, $properties)) {
+            return $this->parseTimestampValue($properties[$legacy]);
+        }
+
+        return 0;
+    }
+
+    /**
+     * @param array<string, mixed> $properties
+     */
+    public function stampNewEntity(array &$properties): void
+    {
+        $now = $this->nowTimestamp();
+        $properties['acms-create'] = $now;
+        $properties['acms-update'] = $now;
+    }
+
+    /**
+     * @param array<string, mixed> $properties
+     */
+    public function stampUpdated(array &$properties): void
+    {
+        $properties['acms-update'] = $this->nowTimestamp();
+        unset($properties['awn-update']);
+    }
+
+    /**
+     * @param array<string, mixed> $properties
+     */
+    public function preserveCreateTimestamp(array &$properties): void
+    {
+        $created = $this->timestampProperty($properties, 'acms-create');
+        if ($created > 0) {
+            $properties['acms-create'] = $created;
+        }
+        if (array_key_exists('awn-create', $properties)) {
+            unset($properties['awn-create']);
+        }
+    }
+
+    private function parseTimestampValue(mixed $value): int
+    {
+        if (is_int($value)) {
+            if ($value > 0) {
+                return $value;
+            }
+
+            return 0;
+        }
+        if (is_float($value)) {
+            $asInt = (int) $value;
+            if ($asInt > 0) {
+                return $asInt;
+            }
+
+            return 0;
+        }
+        if (!is_string($value)) {
+            return 0;
+        }
+
+        $trim = trim($value);
+        if ($trim === '') {
+            return 0;
+        }
+        if (preg_match('/^-?\d+$/', $trim) === 1) {
+            $asInt = (int) $trim;
+            if ($asInt > 0) {
+                return $asInt;
+            }
+
+            return 0;
+        }
+
+        try {
+            $dt = new \DateTimeImmutable($trim);
+
+            return $dt->getTimestamp();
+        } catch (\Exception $exception) {
+            return 0;
+        }
+    }
 }

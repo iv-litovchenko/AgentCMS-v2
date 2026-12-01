@@ -140,7 +140,6 @@ class VaultService
         }
 
         $sortOrder = $this->normalizeSortOrder($input['sort_order'] ?? 0);
-        $now = $this->nowIso();
 
         $avatar = '';
         if ($avatarFile !== null) {
@@ -157,9 +156,8 @@ class VaultService
             'acms-description' => '',
             'cms-location' => $location,
             'acms-sort' => $sortOrder,
-            'acms-create' => $now,
-            'acms-update' => $now,
         ];
+        $this->acmsManifestPropertyBridge->stampNewEntity($properties);
         $this->acmsIdIncrementService->applyNextIdToProperties($properties);
         if ($avatar !== '') {
             $properties['cms-avatar'] = $avatar;
@@ -215,7 +213,7 @@ class VaultService
         $properties['acms-name'] = $name;
         $properties['cms-location'] = $location;
         $properties['acms-sort'] = $sortOrder;
-        $properties['acms-update'] = $this->nowIso();
+        $this->acmsManifestPropertyBridge->stampUpdated($properties);
 
         $typeRaw = $this->acmsManifestPropertyBridge->stringProperty($properties, 'acms-type');
         if ($typeRaw === '') {
@@ -226,10 +224,7 @@ class VaultService
             $properties['acms-type'] = $typeRaw;
         }
 
-        $created = $this->acmsManifestPropertyBridge->stringProperty($properties, 'acms-create');
-        if ($created !== '') {
-            $properties['acms-create'] = $created;
-        }
+        $this->acmsManifestPropertyBridge->preserveCreateTimestamp($properties);
 
         $description = $this->acmsManifestPropertyBridge->stringProperty($properties, 'acms-description');
         if ($description !== '' && (!isset($properties['acms-description']) || !is_string($properties['acms-description']) || trim($properties['acms-description']) === '')) {
@@ -357,12 +352,12 @@ class VaultService
         }
 
         $createdAt = $meta['created_at'];
-        if ($createdAt === '') {
-            $createdAt = $this->nowIso();
+        if ($createdAt <= 0) {
+            $createdAt = $this->acmsManifestPropertyBridge->nowTimestamp();
         }
 
         $updatedAt = $meta['updated_at'];
-        if ($updatedAt === '') {
+        if ($updatedAt <= 0) {
             $updatedAt = $createdAt;
         }
 
@@ -427,6 +422,7 @@ class VaultService
         return [
             self::ROOT_MANIFEST_FILENAME,
             NodeDiskManifestRegistry::HUB_SECTION_MANIFEST,
+            NodeDiskManifestRegistry::LEGACY_HUB_SECTION_MANIFEST_SECT,
             NodeDiskManifestRegistry::LEGACY_HUB_SECTION_MANIFEST,
             NodeDiskManifestRegistry::CATEGORY_MANIFEST,
         ];
@@ -594,11 +590,6 @@ class VaultService
         }
 
         return 0;
-    }
-
-    private function nowIso(): string
-    {
-        return (new \DateTimeImmutable('now', new \DateTimeZone('UTC')))->format(\DateTimeInterface::ATOM);
     }
 
     public function writeFileAtomicPublic(string $path, string $content): void

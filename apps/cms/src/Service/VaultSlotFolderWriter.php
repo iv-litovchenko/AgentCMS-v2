@@ -106,16 +106,14 @@ class VaultSlotFolderWriter
             throw new \RuntimeException('Не удалось создать папку раздела.');
         }
 
-        $now = (new \DateTimeImmutable('now', new \DateTimeZone('UTC')))->format(\DateTimeInterface::ATOM);
         $properties = [
             'acms-type' => $this->typeSchemaRegistry->publicTypeId('content/category'),
             'acms-name' => $name,
-            'acms-create' => $now,
-            'acms-update' => $now,
         ];
         if ($description !== '') {
             $properties['acms-description'] = $description;
         }
+        $this->acmsManifestPropertyBridge->stampNewEntity($properties);
         $this->acmsIdIncrementService->applyNextIdToProperties($properties);
         $this->acmsManifestPropertyBridge->applyTagsProperty(
             $properties,
@@ -176,16 +174,14 @@ class VaultSlotFolderWriter
         }
 
         $contentTypeId = $this->typeSchemaRegistry->resolveRecordContentTypeIdForExtension($extension);
-        $now = (new \DateTimeImmutable('now', new \DateTimeZone('UTC')))->format(\DateTimeInterface::ATOM);
         $properties = [
             'acms-type' => $this->typeSchemaRegistry->publicTypeId($contentTypeId),
             'acms-name' => $title,
-            'acms-create' => $now,
-            'acms-update' => $now,
         ];
         if ($description !== '') {
             $properties['acms-description'] = $description;
         }
+        $this->acmsManifestPropertyBridge->stampNewEntity($properties);
         $this->acmsIdIncrementService->applyNextIdToProperties($properties);
         $this->acmsManifestPropertyBridge->applyTagsProperty(
             $properties,

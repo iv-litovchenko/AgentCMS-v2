@@ -6,9 +6,18 @@ class VaultBreadcrumbBuilder
 {
     private TypeSchemaRegistry $typeSchemaRegistry;
 
-    public function __construct(TypeSchemaRegistry $typeSchemaRegistry)
-    {
+    private VaultNodeScanner $vaultNodeScanner;
+
+    private AcmsManifestPropertyBridge $acmsManifestPropertyBridge;
+
+    public function __construct(
+        TypeSchemaRegistry $typeSchemaRegistry,
+        VaultNodeScanner $vaultNodeScanner,
+        AcmsManifestPropertyBridge $acmsManifestPropertyBridge
+    ) {
         $this->typeSchemaRegistry = $typeSchemaRegistry;
+        $this->vaultNodeScanner = $vaultNodeScanner;
+        $this->acmsManifestPropertyBridge = $acmsManifestPropertyBridge;
     }
 
     /**
@@ -126,63 +135,46 @@ class VaultBreadcrumbBuilder
         string $hubFamily,
         string $typeId = ''
     ): array {
+        $nodePath = trim(str_replace('\\', '/', $nodePath), '/');
+        $split = VaultNodeStorage::splitFolderDiskPath($nodePath);
+        $sectionPath = $split['node_disk_path'];
+        $suffix = $split['folder_suffix'];
+
+        $slug = $this->vaultSlug($vault);
+        $sectionLabel = $nodeLabel;
+        $sectionTypeId = $typeId;
+        if ($suffix !== '') {
+            $sectionLabel = $this->resolveLabelForDiskPath($slug, $sectionPath, $sectionPath);
+            $sectionTypeId = $this->resolveTypeIdForDiskPath($slug, $sectionPath, $typeId);
+        }
+
         $crumbs = $this->buildVaultRootCrumb($vault, false);
+        $crumbs = array_merge($crumbs, $this->buildHubCrumbs($vault, $hubFamily));
 
-        $slug = '';
-        if (isset($vault['slug']) && is_string($vault['slug'])) {
-            $slug = $vault['slug'];
-        }
-
-        $familyLabel = $hubFamily;
-        if ($hubFamily !== '') {
-            $group = $this->typeSchemaRegistry->findHubTreeGroupByFamily($hubFamily, $slug);
-            if ($group !== null && isset($group['label']) && is_string($group['label']) && $group['label'] !== '') {
-                $familyLabel = $group['label'];
-            }
-
-            $hubIcon = 'folder';
-            $hubIconClass = 'text-amber-500';
-            if ($group !== null) {
-                if (isset($group['tree_icon']) && is_string($group['tree_icon']) && $group['tree_icon'] !== '') {
-                    $hubIcon = $group['tree_icon'];
-                }
-                if (isset($group['tree_icon_class']) && is_string($group['tree_icon_class']) && $group['tree_icon_class'] !== '') {
-                    $hubIconClass = $group['tree_icon_class'];
-                }
-            }
-
-            $urlZone = $hubFamily;
-            if ($group !== null && isset($group['url_segment']) && is_string($group['url_segment']) && $group['url_segment'] !== '') {
-                $urlZone = $group['url_segment'];
-            }
-
-            $crumbs[] = [
-                'label' => $familyLabel,
-                'route' => 'vault_hub_family_show',
-                'route_params' => [
-                    'slug' => $slug,
-                    'zone' => $urlZone,
-                    'family' => $hubFamily,
-                ],
-                'current' => false,
-                'tree_icon' => $hubIcon,
-                'tree_icon_class' => $hubIconClass,
-            ];
-        }
-
-        $nodeUi = $this->typeSchemaRegistry->resolveTreeUiForTypeId($typeId, $slug);
-
+        $sectionUi = $this->typeSchemaRegistry->resolveTreeUiForTypeId($sectionTypeId, $slug);
         $crumbs[] = [
-            'label' => $nodeLabel,
+            'label' => $sectionLabel,
             'route' => 'vault_disk_node_show',
             'route_params' => [
                 'slug' => $slug,
-                'nodePath' => $nodePath !== '' ? $nodePath : '_',
+                'nodePath' => $sectionPath !== '' ? $sectionPath : '_',
             ],
-            'current' => true,
-            'tree_icon' => $nodeUi['icon'],
-            'tree_icon_class' => $nodeUi['icon_class'],
+            'current' => $suffix === '',
+            'tree_icon' => $sectionUi['icon'],
+            'tree_icon_class' => 'text-zinc-500',
         ];
+
+        if ($suffix !== '') {
+            $crumbs = $this->appendStorageSuffixCrumbs(
+                $vault,
+                $crumbs,
+                $sectionPath,
+                $sectionTypeId,
+                $suffix,
+                $nodePath,
+                $nodeLabel
+            );
+        }
 
         return $crumbs;
     }
@@ -199,57 +191,55 @@ class VaultBreadcrumbBuilder
         string $nodeLabel,
         string $hubFamily
     ): array {
-        $crumbs = $this->buildForDiskNode($vault, $nodeDiskPath, $nodeLabel, $hubFamily);
-        if (count($crumbs) === 0) {
-            return [];
-        }
+        $folderDiskPath = trim(str_replace('\\', '/', $folderDiskPath), '/');
+        $nodeDiskPath = trim(str_replace('\\', '/', $nodeDiskPath), '/');
+        $slug = $this->vaultSlug($vault);
+        $sectionTypeId = $this->resolveTypeIdForDiskPath($slug, $nodeDiskPath, '');
 
-        $lastIndex = count($crumbs) - 1;
-        $crumbs[$lastIndex]['current'] = false;
+        $crumbs = $this->buildVaultRootCrumb($vault, false);
+        $crumbs = array_merge($crumbs, $this->buildHubCrumbs($vault, $hubFamily));
 
-        $slug = '';
-        if (isset($vault['slug']) && is_string($vault['slug'])) {
-            $slug = $vault['slug'];
-        }
+        $sectionUi = $this->typeSchemaRegistry->resolveTreeUiForTypeId($sectionTypeId, $slug);
+        $crumbs[] = [
+            'label' => $nodeLabel,
+            'route' => 'vault_disk_node_show',
+            'route_params' => [
+                'slug' => $slug,
+                'nodePath' => $nodeDiskPath !== '' ? $nodeDiskPath : '_',
+            ],
+            'current' => false,
+            'tree_icon' => $sectionUi['icon'],
+            'tree_icon_class' => 'text-zinc-500',
+        ];
 
         $split = VaultNodeStorage::splitFolderDiskPath($folderDiskPath);
         $suffix = $split['folder_suffix'];
         if ($suffix === '') {
-            $crumbs[] = [
-                'label' => VaultNodeStorage::DIR_NAME,
-                'route' => 'vault_disk_node_show',
-                'route_params' => [
-                    'slug' => $slug,
-                    'nodePath' => $folderDiskPath,
-                ],
-                'current' => true,
-            ];
+            $lastIndex = count($crumbs) - 1;
+            $crumbs[$lastIndex]['current'] = true;
 
             return $crumbs;
         }
 
-        $parts = explode('/', $suffix);
-        $accum = $nodeDiskPath;
-        $lastPartIndex = count($parts) - 1;
-        foreach ($parts as $index => $part) {
-            if ($accum === '') {
-                $accum = $part;
-            } else {
-                $accum = $accum . '/' . $part;
-            }
-
-            $crumbs[] = [
-                'label' => $part,
-                'route' => 'vault_disk_node_show',
-                'route_params' => [
-                    'slug' => $slug,
-                    'nodePath' => $accum,
-                ],
-                'current' => $index === $lastPartIndex,
-            ];
+        $terminalLabel = $nodeLabel;
+        $folderLabel = $folderDiskPath;
+        if (str_contains($folderDiskPath, '/')) {
+            $parts = explode('/', $folderDiskPath);
+            $folderLabel = $parts[count($parts) - 1];
+        }
+        if ($folderLabel !== '') {
+            $terminalLabel = $this->resolveLabelForDiskPath($slug, $folderDiskPath, $folderLabel);
         }
 
-        return $crumbs;
+        return $this->appendStorageSuffixCrumbs(
+            $vault,
+            $crumbs,
+            $nodeDiskPath,
+            $sectionTypeId,
+            $suffix,
+            $folderDiskPath,
+            $terminalLabel
+        );
     }
 
     /**
@@ -307,6 +297,270 @@ class VaultBreadcrumbBuilder
      *
      * @return list<array{label: string, route: string, route_params: array<string, string>, current: bool}>
      */
+    /**
+     * @param array<string, mixed> $vault
+     *
+     * @return list<array{label: string, route: string, route_params: array<string, string>, current: bool, tree_icon?: string, tree_icon_class?: string}>
+     */
+    private function buildHubCrumbs(array $vault, string $hubFamily): array
+    {
+        if ($hubFamily === '') {
+            return [];
+        }
+
+        $slug = $this->vaultSlug($vault);
+        $group = $this->typeSchemaRegistry->findHubTreeGroupByFamily($hubFamily, $slug);
+
+        $familyLabel = $hubFamily;
+        if ($group !== null && isset($group['label']) && is_string($group['label']) && $group['label'] !== '') {
+            $familyLabel = $group['label'];
+        }
+
+        $hubIcon = 'folder';
+        $hubIconClass = 'text-amber-500';
+        if ($group !== null) {
+            if (isset($group['tree_icon']) && is_string($group['tree_icon']) && $group['tree_icon'] !== '') {
+                $hubIcon = $group['tree_icon'];
+            }
+            if (isset($group['tree_icon_class']) && is_string($group['tree_icon_class']) && $group['tree_icon_class'] !== '') {
+                $hubIconClass = $group['tree_icon_class'];
+            }
+        }
+
+        $urlZone = $hubFamily;
+        if ($group !== null && isset($group['url_segment']) && is_string($group['url_segment']) && $group['url_segment'] !== '') {
+            $urlZone = $group['url_segment'];
+        }
+
+        return [
+            [
+                'label' => $familyLabel,
+                'route' => 'vault_hub_family_show',
+                'route_params' => [
+                    'slug' => $slug,
+                    'zone' => $urlZone,
+                    'family' => $hubFamily,
+                ],
+                'current' => false,
+                'tree_icon' => $hubIcon,
+                'tree_icon_class' => $hubIconClass,
+            ],
+        ];
+    }
+
+    /**
+     * @param array<string, mixed> $vault
+     * @param list<array<string, mixed>> $crumbs
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function appendStorageSuffixCrumbs(
+        array $vault,
+        array $crumbs,
+        string $sectionDiskPath,
+        string $sectionTypeId,
+        string $suffix,
+        string $terminalDiskPath,
+        string $terminalLabel
+    ): array {
+        $slug = $this->vaultSlug($vault);
+        $suffix = trim(str_replace('\\', '/', $suffix), '/');
+        if ($suffix === '') {
+            return $crumbs;
+        }
+
+        $parts = explode('/', $suffix);
+        $accum = $sectionDiskPath;
+        $lastPartIndex = count($parts) - 1;
+        $lastAddedIndex = null;
+        foreach ($parts as $index => $part) {
+            if ($accum === '') {
+                $accum = $part;
+            } else {
+                $accum = $accum . '/' . $part;
+            }
+
+            $isLast = $index === $lastPartIndex;
+            $label = $this->resolveStorageSuffixBreadcrumbLabel(
+                $slug,
+                $accum,
+                $isLast,
+                $terminalLabel
+            );
+            if ($label === null) {
+                if ($isLast) {
+                    if ($lastAddedIndex !== null) {
+                        $crumbs[$lastAddedIndex]['current'] = true;
+                    } else {
+                        $lastCrumbIndex = count($crumbs) - 1;
+                        $crumbs[$lastCrumbIndex]['current'] = true;
+                    }
+                }
+
+                continue;
+            }
+
+            $isFile = str_contains($part, '.');
+            $icon = 'folder';
+            if ($isFile) {
+                $icon = 'file';
+            }
+
+            $crumbs[] = [
+                'label' => $label,
+                'route' => 'vault_disk_node_show',
+                'route_params' => [
+                    'slug' => $slug,
+                    'nodePath' => $accum,
+                ],
+                'current' => false,
+                'tree_icon' => $icon,
+                'tree_icon_class' => 'text-zinc-500',
+            ];
+            $lastAddedIndex = count($crumbs) - 1;
+            if ($isLast) {
+                $crumbs[$lastAddedIndex]['current'] = true;
+            }
+        }
+
+        return $crumbs;
+    }
+
+    private function resolveStorageSuffixBreadcrumbLabel(
+        string $vaultSlug,
+        string $diskPath,
+        bool $isLast,
+        string $terminalLabel
+    ): ?string {
+        $diskNode = $this->vaultNodeScanner->readDiskNode($vaultSlug, $diskPath);
+        if ($diskNode === null) {
+            return null;
+        }
+        if (!isset($diskNode['properties']) || !is_array($diskNode['properties'])) {
+            return null;
+        }
+
+        $acmsName = $this->acmsManifestPropertyBridge->stringProperty($diskNode['properties'], 'acms-name');
+        if ($acmsName !== '') {
+            return $acmsName;
+        }
+
+        if ($isLast && $terminalLabel !== '') {
+            return $terminalLabel;
+        }
+
+        return null;
+    }
+
+    private function resolveLabelForDiskPath(string $vaultSlug, string $diskPath, string $fallback): string
+    {
+        $diskNode = $this->vaultNodeScanner->readDiskNode($vaultSlug, $diskPath);
+        if ($diskNode !== null && isset($diskNode['properties']) && is_array($diskNode['properties'])) {
+            $acmsName = $this->acmsManifestPropertyBridge->stringProperty($diskNode['properties'], 'acms-name');
+            if ($acmsName !== '') {
+                return $acmsName;
+            }
+        }
+
+        $sectionPath = VaultNodeStorage::splitFolderDiskPath($diskPath)['node_disk_path'];
+        $sectionTypeId = $this->resolveTypeIdForDiskPath($vaultSlug, $sectionPath, '');
+        $relative = $this->relativePathFromSection($sectionPath, $diskPath);
+        if ($relative !== '' && $sectionTypeId !== '') {
+            $slotName = $this->resolveStorageSlotName($sectionTypeId, $vaultSlug, $relative);
+            if ($slotName !== '') {
+                return $slotName;
+            }
+        }
+
+        if ($fallback === VaultNodeStorage::DIR_NAME) {
+            return 'Память';
+        }
+
+        return $fallback;
+    }
+
+    private function resolveTypeIdForDiskPath(string $vaultSlug, string $diskPath, string $fallback): string
+    {
+        $diskPath = trim(str_replace('\\', '/', $diskPath), '/');
+        if ($diskPath === '') {
+            return $fallback;
+        }
+
+        $diskNode = $this->vaultNodeScanner->readDiskNode($vaultSlug, $diskPath);
+        if ($diskNode === null || !isset($diskNode['properties']) || !is_array($diskNode['properties'])) {
+            return $fallback;
+        }
+
+        $typeId = $this->acmsManifestPropertyBridge->stringProperty($diskNode['properties'], 'acms-type');
+        if ($typeId === '') {
+            return $fallback;
+        }
+
+        $canonical = $this->typeSchemaRegistry->normalizeTypeId($typeId);
+        if ($canonical !== '') {
+            return $canonical;
+        }
+
+        return $typeId;
+    }
+
+    private function resolveStorageSlotName(string $typeId, string $vaultSlug, string $relativePath): string
+    {
+        $relativePath = trim(str_replace('\\', '/', $relativePath), '/');
+        if ($relativePath === '') {
+            return '';
+        }
+
+        $slots = $this->typeSchemaRegistry->listStorageSlotsForNodeType($typeId, $vaultSlug);
+        foreach ($slots as $slot) {
+            if (isset($slot['single_file']) && $slot['single_file'] === true) {
+                continue;
+            }
+            $displayPath = '';
+            if (isset($slot['display_path']) && is_string($slot['display_path'])) {
+                $displayPath = trim($slot['display_path'], '/');
+            }
+            if ($displayPath === '') {
+                continue;
+            }
+            if ($relativePath !== $displayPath && !str_starts_with($relativePath, $displayPath . '/')) {
+                continue;
+            }
+            if (isset($slot['name']) && is_string($slot['name']) && $slot['name'] !== '') {
+                return $slot['name'];
+            }
+        }
+
+        return '';
+    }
+
+    private function relativePathFromSection(string $sectionPath, string $diskPath): string
+    {
+        $sectionPath = trim(str_replace('\\', '/', $sectionPath), '/');
+        $diskPath = trim(str_replace('\\', '/', $diskPath), '/');
+        if ($sectionPath === '') {
+            return $diskPath;
+        }
+        $prefix = $sectionPath . '/';
+        if (!str_starts_with($diskPath, $prefix)) {
+            return '';
+        }
+
+        return substr($diskPath, strlen($prefix));
+    }
+
+    /**
+     * @param array<string, mixed> $vault
+     */
+    private function vaultSlug(array $vault): string
+    {
+        if (isset($vault['slug']) && is_string($vault['slug'])) {
+            return $vault['slug'];
+        }
+
+        return '';
+    }
+
     private function buildVaultRootCrumb(array $vault, bool $current): array
     {
         $slug = '';

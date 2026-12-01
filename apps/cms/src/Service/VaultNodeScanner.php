@@ -659,7 +659,7 @@ class VaultNodeScanner
     }
 
     /**
-     * @return array{disk_path: string, parent_disk_path: string, label: string, entries: list<array{name: string, disk_path: string, is_dir: bool}>}|null
+     * @return array{disk_path: string, parent_disk_path: string, label: string, entries: list<array{name: string, disk_path: string, is_dir: bool, label: string, acms_id: int, file_extension: string}>}|null
      */
     public function readDiskDirectoryListing(string $vaultSlug, string $diskPath): ?array
     {
@@ -700,10 +700,21 @@ class VaultNodeScanner
             $childDiskPath = $diskPath === '' ? $name : $diskPath . '/' . $name;
             $childAbsolute = $absolute . '/' . $name;
             $isDir = is_dir($childAbsolute);
+            $meta = $this->resolveDiskListingEntryMeta($vaultSlug, $childDiskPath, $name);
+            $fileExtension = '';
+            if (!$isDir) {
+                $ext = pathinfo($name, PATHINFO_EXTENSION);
+                if (is_string($ext) && $ext !== '') {
+                    $fileExtension = strtolower($ext);
+                }
+            }
             $entries[] = [
                 'name' => $name,
                 'disk_path' => $childDiskPath,
                 'is_dir' => $isDir,
+                'label' => $meta['label'],
+                'acms_id' => $meta['acms_id'],
+                'file_extension' => $fileExtension,
             ];
         }
         closedir($handle);
@@ -987,6 +998,30 @@ class VaultNodeScanner
         }
 
         return substr($fileReal, strlen($baseReal));
+    }
+
+    /**
+     * @return array{label: string, acms_id: int}
+     */
+    private function resolveDiskListingEntryMeta(string $vaultSlug, string $childDiskPath, string $fallbackName): array
+    {
+        $label = $fallbackName;
+        $acmsId = 0;
+
+        $diskNode = $this->readDiskNode($vaultSlug, $childDiskPath);
+        if ($diskNode !== null && isset($diskNode['properties']) && is_array($diskNode['properties'])) {
+            $properties = $diskNode['properties'];
+            $displayName = $this->acmsManifestPropertyBridge->stringProperty($properties, 'acms-name');
+            if ($displayName !== '') {
+                $label = $displayName;
+            }
+            $acmsId = $this->acmsManifestPropertyBridge->intProperty($properties, 'acms-id');
+        }
+
+        return [
+            'label' => $label,
+            'acms_id' => $acmsId,
+        ];
     }
 
     /**

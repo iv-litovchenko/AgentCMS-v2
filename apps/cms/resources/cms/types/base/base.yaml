@@ -474,14 +474,14 @@ fields:
     group: system
     sort: 1
   awn-create:
-    type: fields/date/datetime
+    type: fields/date/timestamp
     title: '{A2!} Создан'
     locked: true
     placement: aside-body
     group: system
     sort: 2
   awn-update:
-    type: fields/date/datetime
+    type: fields/date/timestamp
     title: '{A2!} Изменён'
     locked: true
     placement: aside-body

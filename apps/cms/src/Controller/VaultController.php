@@ -878,7 +878,7 @@ class VaultController extends AbstractController
                 }
             } elseif (count($typeItems) > 0) {
                 $canCreate = true;
-                $hint = 'Секция с manifest.sect.md';
+                $hint = 'Секция с manifest.sec.md';
             }
 
             if (!$canCreate) {

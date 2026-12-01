@@ -1,0 +1,14 @@
+name: 'Unix timestamp (UTC)'
+extends: fields/number/integer
+widget: number
+storage: number
+mdbase: integer
+description: 'Момент времени в UTC — целые секунды (time()), удобно для БД и сортировки'
+settings:
+  - hint
+  - required
+  - locked
+  - default
+group: datetime
+sort: 4
+status: active

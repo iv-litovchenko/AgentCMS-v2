@@ -202,14 +202,12 @@ class VaultNodeCreator
             throw new \RuntimeException('Не удалось создать папку узла.');
         }
 
-        $now = (new \DateTimeImmutable('now', new \DateTimeZone('UTC')))->format(\DateTimeInterface::ATOM);
         $properties = [
             'acms-type' => $this->typeSchemaRegistry->publicTypeId($nodeTypeId),
             'acms-name' => $name,
             'acms-description' => $description,
-            'acms-create' => $now,
-            'acms-update' => $now,
         ];
+        $this->acmsManifestPropertyBridge->stampNewEntity($properties);
         $this->acmsIdIncrementService->applyNextIdToProperties($properties);
         $this->acmsManifestPropertyBridge->applyTagsProperty(
             $properties,

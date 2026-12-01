@@ -1,0 +1,41 @@
+{# disk_node_storage_slots, disk_node_path, vault, active_disk_node_path? #}
+{% if disk_node_storage_slots|default([])|length > 0 %}
+<section class="rounded-lg border border-zinc-200 bg-white px-4 py-3 shadow-sm">
+    <h2 class="text-xs font-medium uppercase tracking-wide text-zinc-500">Многофайловые слоты</h2>
+    {% set slots_active_path = (active_disk_node_path|default(disk_folder_path|default('')))|trim('/') %}
+    <ul class="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
+        {% for slot in disk_node_storage_slots %}
+            {% set slot_disk_path = slot.slot_disk_path|default('') %}
+            {% set slot_path_norm = slot_disk_path|trim('/') %}
+            {% set slot_active = slots_active_path != '' and (slots_active_path == slot_path_norm or (slot_path_norm != '' and slots_active_path starts with slot_path_norm ~ '/')) %}
+            <li class="flex min-w-0 flex-col gap-1.5 rounded-md border px-2.5 py-2{% if slot_active %} border-emerald-400 bg-emerald-50 ring-1 ring-emerald-200{% else %} border-zinc-200 bg-zinc-50{% endif %}" title="{% if slot.category|default('') != '' %}{{ slot.category }}{% endif %}"{% if slot_active %} aria-current="location"{% endif %}>
+                <a href="{{ path('vault_disk_node_show', {slug: vault.slug, nodePath: slot_disk_path}) }}" class="flex min-w-0 items-start gap-2 hover:opacity-90">
+                    <span class="mt-0.5 shrink-0">
+                        {% include 'vault/_hub_tree_icon.html.twig' with {
+                            icon: slot.icon|default('folder'),
+                            icon_class: 'text-zinc-500',
+                        } %}
+                    </span>
+                    <div class="min-w-0 flex-1">
+                        <h2 class="truncate text-sm font-medium text-zinc-900">{{ slot.name }}</h2>
+                        <p class="mt-0.5 truncate font-mono text-[11px] text-zinc-500">{{ slot.display_path|default(slot.folder ~ '/') }}</p>
+                    </div>
+                    <span class="shrink-0 rounded px-1.5 py-0.5 font-mono text-[10px] font-semibold leading-tight tabular-nums {% if slot_active %}bg-white text-zinc-700 ring-1 ring-emerald-200{% else %}bg-zinc-100 text-zinc-600{% endif %}"
+                          title="Файлов в папке (рекурсивно)">{{ slot.entry_count|default(0) }}</span>
+                </a>
+                {% if slot.accept_files_label|default('') != '' %}
+                    <p class="rounded border border-amber-200 bg-amber-50 px-2 py-1 text-[10px] leading-snug text-amber-900" role="alert">Допустимо: {{ slot.accept_files_label }}</p>
+                {% endif %}
+                {% if slot.exists_on_disk|default(true) == false %}
+                    <form method="post" action="{{ path('vault_disk_slot_create', {slug: vault.slug, nodePath: slot_disk_path ~ '~create-slot'}) }}">
+                        <input type="hidden" name="_token" value="{{ csrf_token(slot.create_csrf_id) }}">
+                        <button type="submit" class="w-full rounded-md border border-dashed border-zinc-300 bg-white px-2 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-50">
+                            Создать слот
+                        </button>
+                    </form>
+                {% endif %}
+            </li>
+        {% endfor %}
+    </ul>
+</section>
+{% endif %}

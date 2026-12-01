@@ -1,9 +1,9 @@
 name: 'База секции'
 status: active
-manifest-pattern: manifest.sect.md
+manifest-pattern: manifest.sec.md
 manifest-body-label: 'Бриф, контекст, инструкция и договоренности с агентом'
 extends: base/base
-description: 'Секция vault — manifest.sect.md в папке зоны hub'
+description: 'Секция vault — manifest.sec.md в папке зоны hub'
 allows-section-children: false
 storage-slots:
   - todo

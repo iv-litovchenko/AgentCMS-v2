@@ -658,9 +658,19 @@ class VaultDiskNodeController extends AbstractController
             $nodeLabel = $diskNode['manifest_file'];
         }
         $view = $this->typeViewResolver->resolveDiskNodeView($typeId, $vault['slug']);
-        $slotPartition = $this->partitionDiskNodeStorageSlots($vault['slug'], $nodePath, $typeId);
+        $slotOwner = $this->resolveStorageSlotOwner($vault['slug'], $nodePath, $typeId);
+        $slotPartition = $this->partitionDiskNodeStorageSlots(
+            $vault['slug'],
+            $slotOwner['disk_path'],
+            $slotOwner['type_id']
+        );
         $manifestBodyLabel = $this->typeSchemaRegistry->resolveManifestBodyLabel($typeId, $vault['slug']);
-        $slotIndexContext = $this->buildSlotIndexViewContext($vault['slug'], $nodePath, $typeId, $slotPartition);
+        $slotIndexContext = $this->buildSlotIndexViewContext(
+            $vault['slug'],
+            $slotOwner['disk_path'],
+            $slotOwner['type_id'],
+            $slotPartition
+        );
 
         $context = array_merge(
             $this->vaultViewAssembler->buildViewContext($vault),
@@ -674,6 +684,7 @@ class VaultDiskNodeController extends AbstractController
                 'disk_node_type_id' => $this->typeSchemaRegistry->publicTypeId($typeId),
                 'disk_node_manifest_body_label' => $manifestBodyLabel,
                 'disk_node_view_template' => $view['template'],
+                'disk_node_storage_slots_base_path' => $slotOwner['disk_path'],
                 'active_disk_node_path' => $nodePath,
                 'active_hub_path' => '',
                 'active_hub_family' => $hubFamily,
@@ -786,10 +797,30 @@ class VaultDiskNodeController extends AbstractController
         $nodeLabel = $folderDiskPath;
         $hubFamily = $this->vaultViewAssembler->resolveHubFamilyForDiskPath($nodeDiskPath, $vault['slug']);
 
+        $slotPartition = [
+            'disk_node_storage_slots' => [],
+            'disk_node_single_file_slots' => [],
+        ];
+        $ownerNode = null;
         if ($nodeDiskPath !== '') {
             $ownerNode = $this->vaultNodeScanner->readDiskNode($vault['slug'], $nodeDiskPath);
             if ($ownerNode !== null) {
                 $nodeLabel = $this->resolveNodeLabel($nodeDiskPath, $ownerNode['properties']);
+                $ownerTypeId = $this->acmsManifestPropertyBridge->stringProperty($ownerNode['properties'], 'acms-type');
+                if ($ownerTypeId !== '') {
+                    $canonicalTypeId = $this->typeSchemaRegistry->normalizeTypeId($ownerTypeId);
+                    if ($canonicalTypeId === '') {
+                        $canonicalTypeId = $ownerTypeId;
+                    }
+                    $splitFolder = VaultNodeStorage::splitFolderDiskPath($folderDiskPath);
+                    if ($splitFolder['folder_suffix'] !== '') {
+                        $slotPartition = $this->partitionDiskNodeStorageSlots(
+                            $vault['slug'],
+                            $nodeDiskPath,
+                            $canonicalTypeId
+                        );
+                    }
+                }
             }
         } elseif ($folderDiskPath === '') {
             $nodeLabel = 'Корень';
@@ -822,6 +853,7 @@ class VaultDiskNodeController extends AbstractController
 
         return $this->render('vault/disk_folder.html.twig', array_merge(
             $this->vaultViewAssembler->buildViewContext($vault),
+            $slotPartition,
             [
                 'disk_folder_path' => $folderDiskPath,
                 'disk_folder_label' => $folderLabel,
@@ -848,6 +880,47 @@ class VaultDiskNodeController extends AbstractController
                 'vault_toolbar' => $this->vaultBreadcrumbBuilder->buildToolbarForDiskNode($vault, $folderDiskPath),
             ]
         ));
+    }
+
+    /**
+     * @return array{disk_path: string, type_id: string}
+     */
+    private function resolveStorageSlotOwner(string $vaultSlug, string $diskPath, string $fallbackTypeId): array
+    {
+        $split = VaultNodeStorage::splitFolderDiskPath($diskPath);
+        if ($split['folder_suffix'] === '') {
+            return [
+                'disk_path' => $diskPath,
+                'type_id' => $fallbackTypeId,
+            ];
+        }
+
+        $ownerPath = $split['node_disk_path'];
+        if ($ownerPath === '') {
+            return [
+                'disk_path' => $diskPath,
+                'type_id' => $fallbackTypeId,
+            ];
+        }
+
+        $ownerTypeId = $fallbackTypeId;
+        $ownerNode = $this->vaultNodeScanner->readDiskNode($vaultSlug, $ownerPath);
+        if ($ownerNode !== null && isset($ownerNode['properties']) && is_array($ownerNode['properties'])) {
+            $typeId = $this->acmsManifestPropertyBridge->stringProperty($ownerNode['properties'], 'acms-type');
+            if ($typeId !== '') {
+                $canonical = $this->typeSchemaRegistry->normalizeTypeId($typeId);
+                if ($canonical !== '') {
+                    $ownerTypeId = $canonical;
+                } else {
+                    $ownerTypeId = $typeId;
+                }
+            }
+        }
+
+        return [
+            'disk_path' => $ownerPath,
+            'type_id' => $ownerTypeId,
+        ];
     }
 
     /**

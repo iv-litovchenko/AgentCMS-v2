@@ -17,12 +17,12 @@
                         {% if onDiskNode %}
                             <a href="{{ path('vault_disk_node_show', {slug: vault.slug, nodePath: diskPath != '' ? diskPath : '_'}) }}"
                                class="flex min-w-0 flex-1 items-center gap-1 rounded bg-zinc-100 px-1 py-0.5 font-medium text-zinc-900 hover:bg-zinc-100"
-                               title="{{ diskPath != '' ? diskPath ~ '/' : '' }}{{ item.manifest_file|default('manifest.sect.md') }}"
+                               title="{{ diskPath != '' ? diskPath ~ '/' : '' }}{{ item.manifest_file|default('manifest.sec.md') }}"
                                onclick="event.stopPropagation()"
                                aria-current="page">
                                 {% include 'vault/_hub_tree_icon.html.twig' with {
                                     icon: item.tree_icon|default('folder'),
-                                    icon_class: item.tree_icon_class|default('text-zinc-400'),
+                                    icon_class: 'text-zinc-500',
                                 } %}
                                 <span class="flex min-w-0 items-center gap-1">
                                     {% include 'vault/_acms_id_badge.html.twig' with {acms_id: item.acms_id|default(0), compact: true} %}
@@ -32,11 +32,11 @@
                         {% else %}
                             <a href="{{ path('vault_disk_node_show', {slug: vault.slug, nodePath: diskPath != '' ? diskPath : '_'}) }}"
                                class="flex min-w-0 flex-1 items-center gap-1 rounded px-0.5 py-0.5 text-zinc-600 hover:text-zinc-900"
-                               title="{{ diskPath != '' ? diskPath ~ '/' : '' }}{{ item.manifest_file|default('manifest.sect.md') }}"
+                               title="{{ diskPath != '' ? diskPath ~ '/' : '' }}{{ item.manifest_file|default('manifest.sec.md') }}"
                                onclick="event.stopPropagation()">
                                 {% include 'vault/_hub_tree_icon.html.twig' with {
                                     icon: item.tree_icon|default('folder'),
-                                    icon_class: item.tree_icon_class|default('text-zinc-400'),
+                                    icon_class: 'text-zinc-500',
                                 } %}
                                 <span class="flex min-w-0 items-center gap-1">
                                     {% include 'vault/_acms_id_badge.html.twig' with {acms_id: item.acms_id|default(0), compact: true} %}
@@ -53,11 +53,11 @@
                 {% if onDiskNode %}
                     <a href="{{ path('vault_disk_node_show', {slug: vault.slug, nodePath: diskPath != '' ? diskPath : '_'}) }}"
                        class="flex items-center gap-1 rounded bg-zinc-100 px-1 py-0.5 font-medium text-zinc-900 hover:bg-zinc-100"
-                       title="{{ diskPath != '' ? diskPath ~ '/' : '' }}{{ item.manifest_file|default('manifest.sect.md') }}"
+                       title="{{ diskPath != '' ? diskPath ~ '/' : '' }}{{ item.manifest_file|default('manifest.sec.md') }}"
                        aria-current="page">
                         {% include 'vault/_hub_tree_icon.html.twig' with {
                             icon: item.tree_icon|default('folder'),
-                            icon_class: item.tree_icon_class|default('text-zinc-400'),
+                            icon_class: 'text-zinc-500',
                         } %}
                         <span class="flex min-w-0 items-center gap-1">
                             {% include 'vault/_acms_id_badge.html.twig' with {acms_id: item.acms_id|default(0), compact: true} %}
@@ -67,10 +67,10 @@
                 {% else %}
                     <a href="{{ path('vault_disk_node_show', {slug: vault.slug, nodePath: diskPath != '' ? diskPath : '_'}) }}"
                        class="flex items-center gap-1 rounded px-1 py-0.5 text-zinc-600 hover:bg-zinc-50"
-                       title="{{ diskPath != '' ? diskPath ~ '/' : '' }}{{ item.manifest_file|default('manifest.sect.md') }}">
+                       title="{{ diskPath != '' ? diskPath ~ '/' : '' }}{{ item.manifest_file|default('manifest.sec.md') }}">
                         {% include 'vault/_hub_tree_icon.html.twig' with {
                             icon: item.tree_icon|default('folder'),
-                            icon_class: item.tree_icon_class|default('text-zinc-400'),
+                            icon_class: 'text-zinc-500',
                         } %}
                         <span class="flex min-w-0 items-center gap-1">
                             {% include 'vault/_acms_id_badge.html.twig' with {acms_id: item.acms_id|default(0), compact: true} %}

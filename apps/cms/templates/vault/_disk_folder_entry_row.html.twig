@@ -1,0 +1,22 @@
+{# entry: name, disk_path, is_dir, label?, acms_id? #}
+<li>
+    <a href="{{ path('vault_disk_node_show', {slug: vault.slug, nodePath: entry.disk_path}) }}"
+       class="flex items-center gap-2 px-3 py-2 text-sm hover:bg-zinc-50">
+        {% if entry.is_dir %}
+            {% include 'vault/_hub_tree_icon.html.twig' with { icon: 'folder', icon_class: 'text-zinc-500' } %}
+        {% else %}
+            {% include 'vault/_hub_tree_icon.html.twig' with { icon: 'file', icon_class: 'text-zinc-500' } %}
+        {% endif %}
+        <span class="flex min-w-0 flex-1 items-center gap-1.5">
+            {% include 'vault/_acms_id_badge.html.twig' with {acms_id: entry.acms_id|default(0), compact: true} %}
+            <span class="min-w-0 truncate text-zinc-900">{{ entry.label|default(entry.name) }}{% if entry.is_dir %}/{% endif %}</span>
+            {% if not entry.is_dir and entry.file_extension|default('') != '' %}
+                <span class="shrink-0 rounded bg-zinc-100 px-1 py-px font-mono text-[10px] font-medium leading-tight text-zinc-600">.{{ entry.file_extension }}</span>
+            {% endif %}
+        </span>
+        {% set rowLabel = entry.label|default(entry.name) %}
+        {% if rowLabel != entry.name %}
+            <span class="hidden shrink-0 truncate font-mono text-[10px] text-zinc-400 sm:inline" title="{{ entry.name }}">{{ entry.name }}{% if entry.is_dir %}/{% endif %}</span>
+        {% endif %}
+    </a>
+</li>

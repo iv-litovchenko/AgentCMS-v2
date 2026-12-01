@@ -1,5 +1,5 @@
 {# hub_group, hub_family, vault, default_node_type_id #}
-<p class="mt-1 text-xs text-zinc-500">Папка в <span class="font-mono">{{ hub_group.folder|default('.') }}</span> с <span class="font-mono">manifest.sect.md</span></p>
+<p class="mt-1 text-xs text-zinc-500">Папка в <span class="font-mono">{{ hub_group.folder|default('.') }}</span> с <span class="font-mono">manifest.sec.md</span></p>
 <form method="post" action="{{ path('vault_hub_create_node', {slug: vault.slug, zone: hub_url_zone|default(hub_family)}) }}" class="acms-slug-form mt-3 space-y-3 text-sm">
     <input type="hidden" name="_token" value="{{ csrf_token('hub_create_node_' ~ hub_family) }}">
     {% if preview_acms_id is defined %}

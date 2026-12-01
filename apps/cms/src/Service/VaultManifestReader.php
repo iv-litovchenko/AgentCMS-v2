@@ -83,9 +83,9 @@ class VaultManifestReader
 
         $sortOrder = $this->acmsManifestPropertyBridge->intProperty($properties, 'acms-sort');
 
-        $createdAt = $this->acmsManifestPropertyBridge->stringProperty($properties, 'acms-create');
-        $updatedAt = $this->acmsManifestPropertyBridge->stringProperty($properties, 'acms-update');
-        if ($updatedAt === '') {
+        $createdAt = $this->acmsManifestPropertyBridge->timestampProperty($properties, 'acms-create');
+        $updatedAt = $this->acmsManifestPropertyBridge->timestampProperty($properties, 'acms-update');
+        if ($updatedAt <= 0) {
             $updatedAt = $createdAt;
         }
 

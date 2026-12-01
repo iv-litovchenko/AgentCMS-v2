@@ -41,6 +41,7 @@ class VaultDiskNodeEditService
         }
         if ($file === NodeDiskManifestRegistry::HUB_SECTION_MANIFEST
             || $file === NodeDiskManifestRegistry::LEGACY_HUB_SECTION_MANIFEST
+            || $file === NodeDiskManifestRegistry::LEGACY_HUB_SECTION_MANIFEST_SECT
             || $file === VaultService::ROOT_MANIFEST_FILENAME) {
             return self::MODE_NODE_MANIFEST;
         }
@@ -103,7 +104,7 @@ class VaultDiskNodeEditService
 
         $properties['acms-name'] = $name;
         $properties['acms-description'] = $description;
-        $properties['acms-update'] = (new \DateTimeImmutable('now'))->format('c');
+        $this->acmsManifestPropertyBridge->stampUpdated($properties);
 
         return $this->manifestReader->buildFileContent($properties, $body);
     }
@@ -145,8 +146,7 @@ class VaultDiskNodeEditService
         }
 
         if (isset($properties['acms-update']) || isset($properties['awn-update'])) {
-            $properties['acms-update'] = (new \DateTimeImmutable('now'))->format('c');
-            unset($properties['awn-update']);
+            $this->acmsManifestPropertyBridge->stampUpdated($properties);
         }
 
         return $this->manifestReader->buildFileContent($properties, $body);

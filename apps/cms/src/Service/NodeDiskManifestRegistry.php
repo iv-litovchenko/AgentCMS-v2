@@ -6,9 +6,11 @@ use Symfony\Component\Yaml\Yaml;
 
 class NodeDiskManifestRegistry
 {
-    public const HUB_SECTION_MANIFEST = 'manifest.sect.md';
+    public const HUB_SECTION_MANIFEST = 'manifest.sec.md';
 
     public const LEGACY_HUB_SECTION_MANIFEST = 'manifest.section.md';
+
+    public const LEGACY_HUB_SECTION_MANIFEST_SECT = 'manifest.sect.md';
 
     public const CATEGORY_MANIFEST = 'manifest.md';
 
@@ -33,7 +35,8 @@ class NodeDiskManifestRegistry
         $filename = trim($filename);
 
         return $filename === self::HUB_SECTION_MANIFEST
-            || $filename === self::LEGACY_HUB_SECTION_MANIFEST;
+            || $filename === self::LEGACY_HUB_SECTION_MANIFEST
+            || $filename === self::LEGACY_HUB_SECTION_MANIFEST_SECT;
     }
 
     /**
@@ -41,7 +44,11 @@ class NodeDiskManifestRegistry
      */
     public function hubSectionManifestFilenames(): array
     {
-        return [self::HUB_SECTION_MANIFEST, self::LEGACY_HUB_SECTION_MANIFEST];
+        return [
+            self::HUB_SECTION_MANIFEST,
+            self::LEGACY_HUB_SECTION_MANIFEST_SECT,
+            self::LEGACY_HUB_SECTION_MANIFEST,
+        ];
     }
 
     public function isManifestGlobFilename(string $filename): bool

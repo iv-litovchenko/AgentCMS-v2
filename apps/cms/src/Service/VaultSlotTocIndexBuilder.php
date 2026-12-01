@@ -305,6 +305,7 @@ class VaultSlotTocIndexBuilder
                 $baseName = basename($fileAbsolute);
                 if ($baseName === NodeDiskManifestRegistry::HUB_SECTION_MANIFEST
                     || $baseName === NodeDiskManifestRegistry::LEGACY_HUB_SECTION_MANIFEST
+                    || $baseName === NodeDiskManifestRegistry::LEGACY_HUB_SECTION_MANIFEST_SECT
                     || $baseName === VaultService::ROOT_MANIFEST_FILENAME
                     || $baseName === NodeDiskManifestRegistry::CATEGORY_MANIFEST) {
                     continue;

@@ -357,6 +357,7 @@ class TypeSchemaRegistry
             if ($pattern === ''
                 || $pattern === 'manifest.section.md'
                 || $pattern === 'manifest.sect.md'
+                || $pattern === 'manifest.sec.md'
                 || str_contains($pattern, '/')) {
                 continue;
             }
