@@ -2,7 +2,7 @@ name: 'Зона database'
 status: active
 folder: acms-databases
 tree-ui:
-  label: Базы
+  label: Накопители
   sort: 30
   icon: database
   icon-class: text-emerald-600
