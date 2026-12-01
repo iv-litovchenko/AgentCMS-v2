@@ -10,7 +10,7 @@
                         class="{{ storage_header_btn }}"
                         title="Собрать INDEX каталога"
                         aria-label="Собрать INDEX каталога">
-                    {% include 'vault/_hub_tree_icon.html.twig' with { icon: 'section', icon_class: 'text-zinc-600' } %}
+                    {% include 'vault/_build_toc_index_icon.html.twig' %}
                 </button>
             </form>
             {% if vaults_catalog_index_exists|default(false) %}

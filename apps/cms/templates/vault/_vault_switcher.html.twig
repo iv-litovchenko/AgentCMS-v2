@@ -18,7 +18,6 @@
                     <span class="flex items-center gap-2">
                         {% include 'vault/_acms_id_badge.html.twig' with {acms_id: item.acms_id|default(0), compact: true} %}
                         <span class="min-w-0 flex-1 truncate">{{ item.name }}</span>
-                        <span class="shrink-0 rounded-full bg-emerald-50 px-1.5 py-px text-[10px] font-medium text-emerald-700">локально</span>
                     </span>
                     {% if item.description|default('') != '' %}
                         <span class="block truncate text-xs font-normal text-zinc-500">{{ item.description }}</span>

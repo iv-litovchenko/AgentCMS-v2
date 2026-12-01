@@ -1,0 +1,19 @@
+{# mode: rows | tiles | tiles-3 | tiles-5 #}
+{% set icon_wrap = 'inline-flex h-3.5 w-3.5 shrink-0 items-center justify-center text-zinc-500' %}
+{% if mode == 'rows' %}
+    <span class="{{ icon_wrap }}" aria-hidden="true">
+        <svg class="h-3.5 w-3.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="7" r="1.35"/><rect x="8.25" y="6.1" width="12.25" height="1.8" rx="0.9"/><circle cx="5" cy="12" r="1.35"/><rect x="8.25" y="11.1" width="12.25" height="1.8" rx="0.9"/><circle cx="5" cy="17" r="1.35"/><rect x="8.25" y="16.1" width="9.5" height="1.8" rx="0.9"/></svg>
+    </span>
+{% elseif mode == 'tiles' %}
+    <span class="{{ icon_wrap }}" aria-hidden="true">
+        <svg class="h-3.5 w-3.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><rect x="7" y="5" width="10" height="14" rx="1.25" opacity="0.35"/><rect x="7" y="5" width="10" height="14" rx="1.25" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+    </span>
+{% elseif mode == 'tiles-3' %}
+    <span class="{{ icon_wrap }}" aria-hidden="true">
+        <svg class="h-3.5 w-3.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><rect x="3.5" y="5" width="4.75" height="14" rx="1"/><rect x="9.625" y="5" width="4.75" height="14" rx="1"/><rect x="15.75" y="5" width="4.75" height="14" rx="1"/></svg>
+    </span>
+{% elseif mode == 'tiles-5' %}
+    <span class="{{ icon_wrap }}" aria-hidden="true">
+        <svg class="h-3.5 w-3.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><rect x="2.5" y="5" width="3.1" height="14" rx="0.75"/><rect x="6.725" y="5" width="3.1" height="14" rx="0.75"/><rect x="10.95" y="5" width="3.1" height="14" rx="0.75"/><rect x="15.175" y="5" width="3.1" height="14" rx="0.75"/><rect x="19.4" y="5" width="2.1" height="14" rx="0.75"/></svg>
+    </span>
+{% endif %}

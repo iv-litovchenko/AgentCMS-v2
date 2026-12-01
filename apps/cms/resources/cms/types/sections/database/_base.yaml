@@ -25,7 +25,7 @@ fields:
   awn-collection-type:
     type: fields/choice/one
     title: '{A2!} Тип коллекции'
-    description: 'md — полные md-записи; md-lite — лёгкие md-записи (списки); csv-files — отдельный .csv на запись; csv — одна таблица main.csv; files — загрузка файлов'
+    description: 'md — полные md-записи; md-lite — лёгкие md-записи (списки); csv-files — отдельный .csv на запись; csv — одна таблица main.csv; files — загрузка файлов; env — main.env KEY=value'
     placement: aside-body
     group: infoblock
     sort: 1
@@ -35,6 +35,7 @@ fields:
       - csv-files
       - csv
       - files
+      - env
     default: md
   awn-record-storage:
     type: fields/string

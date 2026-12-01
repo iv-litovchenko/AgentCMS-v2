@@ -1,0 +1,9 @@
+name: 'main.env (KEY=value)'
+status: active
+extends: slots/_base
+slot-category: single-file
+storage-driver: internal
+description: 'Однофайловый слот инфоблока — main.env, строки KEY=value'
+path: main.env
+accept-files:
+  - .env

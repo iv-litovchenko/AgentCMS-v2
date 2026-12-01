@@ -911,6 +911,7 @@ class VaultDiskNodeController extends AbstractController
         $all = $this->typeSchemaRegistry->listStorageSlotsForNodeType($typeId, $vaultSlug);
         $folderSlots = [];
         $singleFileSlots = [];
+        $folderSlotDiskPaths = [];
 
         foreach ($all as $slot) {
             $isSingle = false;
@@ -955,13 +956,31 @@ class VaultDiskNodeController extends AbstractController
                 $slot['exists_on_disk'] = $this->vaultNodeScanner->resolveAbsoluteDiskPath($vaultSlug, $slotDiskPath) !== null;
                 $slot['slot_disk_path'] = $slotDiskPath;
                 $slot['create_csrf_id'] = 'disk_slot_create_' . md5($slotDiskPath);
-                $slot['entry_count'] = $this->vaultNodeScanner->countFilesInDiskNodeSubtree(
-                    $vaultSlug,
-                    $diskPath,
-                    $relativeDir
-                );
+                $slotNorm = trim(str_replace('\\', '/', $slotDiskPath), '/');
+                $folderSlotDiskPaths[] = $slotNorm;
                 $folderSlots[] = $slot;
             }
+        }
+
+        $slotFileCounts = [];
+        if (count($folderSlotDiskPaths) > 0) {
+            $slotFileCounts = $this->vaultNodeScanner->countFilesInStorageSlotSubtreesByDiskPath(
+                $vaultSlug,
+                $diskPath,
+                $folderSlotDiskPaths
+            );
+        }
+
+        foreach ($folderSlots as $index => $slot) {
+            $slotNorm = '';
+            if (isset($slot['slot_disk_path']) && is_string($slot['slot_disk_path'])) {
+                $slotNorm = trim(str_replace('\\', '/', $slot['slot_disk_path']), '/');
+            }
+            $entryCount = 0;
+            if ($slotNorm !== '' && isset($slotFileCounts[$slotNorm])) {
+                $entryCount = $slotFileCounts[$slotNorm];
+            }
+            $folderSlots[$index]['entry_count'] = $entryCount;
         }
 
         return [

@@ -115,6 +115,7 @@ awn.hub.database.collection-csv-main: sections/database/collection-csv-main
 awn.hub.database.collection-stream: sections/database/collection-stream
 awn.hub.database.group: sections/database/group
 awn.hub.database.single: sections/database/single
+awn.hub.database.single-kv: sections/database/single-kv
 awn.hub.database.stream: sections/database/collection-stream
 awn.hub.media: sections/media/media
 awn.hub.media.group: sections/media/group
@@ -151,6 +152,7 @@ hubs/database/collection-md-lite: sections/database/collection-md-lite
 hubs/database/collection-csv-files: sections/database/collection-csv-files
 hubs/database/collection-csv-main: sections/database/collection-csv-main
 hubs/database/collection-stream: sections/database/collection-stream
+hubs/database/single-kv: sections/database/single-kv
 hubs/database/stream: sections/database/collection-stream
 acms.section.database.collection: sections/database/collection-md
 acms.section.database.collection-md: sections/database/collection-md
@@ -159,6 +161,7 @@ acms.section.database.collection-csv-files: sections/database/collection-csv-fil
 acms.section.database.collection-csv-main: sections/database/collection-csv-main
 acms.section.database.collection-stream: sections/database/collection-stream
 acms.section.database.stream: sections/database/collection-stream
+acms.section.database.single-kv: sections/database/single-kv
 hubs/media/media: sections/media/media
 hubs/repository/repository: sections/repository/repository
 hubs/command/command: sections/command/command
@@ -220,6 +223,7 @@ awn.slot.templates: slots/multi-file/templates
 awn.slot.todo: slots/single-file/todo
 awn.slot.todo-single: slots/single-file/todo
 awn.slot.state: slots/single-file/state
+awn.slot.main-env: slots/single-file/main-env
 awn.slot.archive: slots/multi-file/archive
 concept: viz/concept
 decision: viz/decision

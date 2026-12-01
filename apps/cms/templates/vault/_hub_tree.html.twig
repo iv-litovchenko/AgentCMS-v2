@@ -15,7 +15,7 @@
                 class="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-zinc-200 text-zinc-600 hover:border-zinc-300 hover:bg-zinc-50 hover:text-zinc-900"
                 title="Собрать INDEX"
                 aria-label="Собрать INDEX">
-            {% include 'vault/_hub_tree_icon.html.twig' with { icon: 'section', icon_class: 'text-zinc-600' } %}
+            {% include 'vault/_build_toc_index_icon.html.twig' %}
         </button>
     </form>
     <a href="{{ path('vault_module_show', {slug: vault.slug, module: 'create'}) }}"

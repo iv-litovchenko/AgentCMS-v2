@@ -1,7 +1,7 @@
 {# acms_id (int), compact — дерево; variant title — рядом с text-lg / text-xl #}
 {% if acms_id|default(0) > 0 %}
     {% if compact|default(false) %}
-        <span class="shrink-0 rounded bg-blue-50 px-1 py-px font-mono text-[10px] font-semibold leading-tight tabular-nums text-blue-700"
+        <span class="inline-flex h-[18px] shrink-0 items-center rounded bg-blue-50 px-1 font-mono text-[10px] font-semibold leading-none tabular-nums text-blue-700{% if align_row|default(false) %} self-center{% endif %}"
               title="acms-id">{{ acms_id }}</span>
     {% elseif variant|default('') == 'title' %}
         <span class="shrink-0 rounded bg-blue-50 px-1.5 py-0.5 font-mono text-sm font-semibold leading-none tabular-nums text-blue-700"

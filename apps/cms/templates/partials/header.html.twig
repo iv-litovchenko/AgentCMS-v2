@@ -10,24 +10,15 @@
                         <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5"/>
                     </svg>
                 </summary>
-                <div class="absolute left-0 z-50 mt-1 min-w-[12rem] rounded-lg border border-zinc-200 bg-white py-1 text-sm shadow-lg" role="menu" aria-label="Инстансы">
-                    <p class="px-3 pb-1 pt-1.5 text-[10px] font-medium uppercase tracking-wide text-zinc-400">Инстансы</p>
+                <div class="absolute left-0 z-50 mt-1 min-w-[14rem] rounded-lg border border-zinc-200 bg-white py-1 text-sm shadow-lg" role="menu" aria-label="Инстансы">
+                    <p class="px-3 pb-1 pt-1.5 text-[10px] font-medium tracking-wide text-zinc-400">Инстансы (библиотеки)</p>
                     {% for instance in ui_menu_instances %}
                         <div role="menuitem"
-                             class="flex w-full items-center gap-2 px-3 py-2 {% if instance.active %}bg-zinc-100 font-medium text-zinc-900{% else %}text-zinc-600{% endif %}"
+                             class="grid w-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-2 px-3 py-2 {% if instance.active %}bg-zinc-100 font-medium text-zinc-900{% else %}text-zinc-600{% endif %}"
                              title="Заготовка — переключение позже">
                             <span class="box-border flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-xs font-bold leading-none {% if instance.active %}bg-zinc-800 text-white{% else %}bg-zinc-200 text-zinc-800{% endif %}">{{ instance.initial }}</span>
-                            <span class="min-w-0 flex-1 truncate">{{ instance.label }}</span>
-                            <span class="flex shrink-0 items-center gap-1.5">
-                                <span class="rounded-full bg-emerald-50 px-1.5 py-px text-[10px] font-medium text-emerald-700">локально</span>
-                                {% if instance.active %}
-                                    <svg class="h-3.5 w-3.5 shrink-0 text-emerald-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 14.25 9.75 10.5"/>
-                                    </svg>
-                                {% else %}
-                                    <span class="inline-block h-3.5 w-3.5 shrink-0" aria-hidden="true"></span>
-                                {% endif %}
-                            </span>
+                            <span class="min-w-0 truncate">{{ instance.label }}</span>
+                            <span class="justify-self-end rounded-full bg-emerald-50 px-1.5 py-px text-[10px] font-medium text-emerald-700">локально</span>
                         </div>
                     {% else %}
                         <span class="block px-3 py-2 text-zinc-400">Нет инстансов</span>

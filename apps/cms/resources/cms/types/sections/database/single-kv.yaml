@@ -1,0 +1,31 @@
+name: 'Одиночка (характеристики ключ=значение)'
+status: active
+sort: 31
+hub: database
+extends: sections/database/_base
+description: 'Один файл main.env (KEY=value) в корне узла'
+storage-slots:
+  - main-env
+  - todo
+  - state
+  - sessions
+tree-ui:
+  icon: file
+  icon-class: text-cyan-700
+kind-ui:
+  for: single-kv
+  label: 'Одиночка (характеристики ключ=значение)'
+  badge:
+    background: '#ecfeff'
+    border: '#a5f3fc'
+    text: '#0e7490'
+fields:
+  awn-collection-type:
+    default: env
+    locked: true
+  awn-record-storage:
+    default: 'KEY=value, по строке'
+    locked: true
+  awn-record-file:
+    default: main.env
+    locked: true

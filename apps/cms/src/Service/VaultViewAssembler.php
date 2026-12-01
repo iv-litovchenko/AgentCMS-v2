@@ -67,10 +67,7 @@ class VaultViewAssembler
      */
     private function buildHubTreeForSidebar(string $vaultSlug): array
     {
-        $groups = $this->vaultNodeScanner->attachNestedDiskNodesToHubTree(
-            $this->typeSchemaRegistry->listHubTreeGroups($vaultSlug),
-            $vaultSlug
-        );
+        $groups = $this->typeSchemaRegistry->listHubTreeGroups($vaultSlug);
 
         foreach ($groups as $index => $group) {
             $family = '';
@@ -86,6 +83,8 @@ class VaultViewAssembler
             $groups[$index]['zone_folder_only'] = $folderOnly;
             $groups[$index]['tree_section_children'] = !$folderOnly;
         }
+
+        $groups = $this->vaultNodeScanner->attachNestedDiskNodesToHubTree($groups, $vaultSlug);
 
         $visible = [];
         foreach ($groups as $group) {
@@ -114,15 +113,7 @@ class VaultViewAssembler
                 continue;
             }
 
-            $listing = $this->vaultNodeScanner->readDiskDirectoryListing($vaultSlug, $folder);
-            if ($listing === null) {
-                continue;
-            }
-            $entries = [];
-            if (isset($listing['entries']) && is_array($listing['entries'])) {
-                $entries = $listing['entries'];
-            }
-            if (count($entries) > 0) {
+            if ($this->vaultNodeScanner->hasVisibleDiskDirectoryEntries($vaultSlug, $folder)) {
                 $visible[] = $group;
             }
         }

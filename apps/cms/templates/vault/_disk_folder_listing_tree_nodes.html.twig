@@ -7,11 +7,11 @@
     {% else %}
         {% include 'vault/_hub_tree_icon.html.twig' with { icon: 'file', icon_class: 'text-zinc-500' } %}
     {% endif %}
-    <span class="flex min-w-0 flex-1 items-center gap-1.5">
-        {% include 'vault/_acms_id_badge.html.twig' with {acms_id: entry.acms_id|default(0), compact: true} %}
-        <span class="min-w-0 truncate text-zinc-900">{{ entry.label|default(entry.name) }}{% if entry.is_dir %}/{% endif %}</span>
+    <span class="flex min-w-0 flex-1 items-center gap-1.5 text-xs leading-none text-zinc-900">
+        {% include 'vault/_acms_id_badge.html.twig' with {acms_id: entry.acms_id|default(0), compact: true, align_row: true} %}
+        <span class="min-w-0 truncate leading-[18px]">{{ entry.label|default(entry.name) }}{% if entry.is_dir %}/{% endif %}</span>
         {% if not entry.is_dir and entry.file_extension|default('') != '' %}
-            <span class="shrink-0 rounded bg-zinc-100 px-1 py-px font-mono text-[10px] font-medium leading-tight text-zinc-600">.{{ entry.file_extension }}</span>
+            <span class="inline-flex h-[18px] shrink-0 items-center rounded bg-zinc-100 px-1 font-mono text-[10px] font-medium leading-none text-zinc-600">.{{ entry.file_extension }}</span>
         {% endif %}
     </span>
     {% set rowLabel = entry.label|default(entry.name) %}
@@ -38,7 +38,13 @@
         {% set kids = entry.children|default([]) %}
         {% set hasChildren = kids|length > 0 %}
         {% set isCategory = entry.is_dir and entry.is_listing_category|default(false) %}
-        <li class="text-sm">
+        {% set filterText = (entry.label|default(entry.name) ~ ' ' ~ entry.name ~ ' ' ~ entry.disk_path|default('') ~ ' ' ~ entry.acms_id|default(0))|lower %}
+        <li class="text-sm"
+            data-disk-listing-node
+            data-filter-text="{{ filterText|e('html_attr') }}"
+            data-sort-name="{{ entry.name|lower|e('html_attr') }}"
+            data-sort-id="{{ entry.acms_id|default(0) }}"
+            data-sort-dir="{% if entry.is_dir %}1{% else %}0{% endif %}">
             {% if hasChildren and isCategory %}
                 <details class="group/node" open>
                     <summary class="flex cursor-pointer list-none items-center gap-1 rounded-md px-1 py-1 hover:bg-zinc-50 [&::-webkit-details-marker]:hidden">
@@ -49,7 +55,7 @@
                             {{ _self.render_label(entry, vault) }}
                         </a>
                     </summary>
-                    <ul class="ml-3 mt-0.5 space-y-0.5 border-l border-zinc-200 pl-2" role="group">
+                    <ul class="disk-listing-sort-group ml-3 mt-0.5 space-y-0.5 border-l border-zinc-200 pl-2" role="group">
                         {{ _self.render_nodes(kids, vault) }}
                     </ul>
                 </details>
@@ -58,7 +64,7 @@
                    class="flex w-full items-center gap-1 rounded-md px-1 py-1 hover:bg-zinc-50">
                     {{ _self.render_label(entry, vault) }}
                 </a>
-                <ul class="ml-3 mt-0.5 space-y-0.5 border-l border-zinc-200 pl-2" role="group">
+                <ul class="disk-listing-sort-group ml-3 mt-0.5 space-y-0.5 border-l border-zinc-200 pl-2" role="group">
                     {{ _self.render_nodes(kids, vault) }}
                 </ul>
             {% elseif isCategory %}
@@ -77,6 +83,25 @@
     {% endfor %}
 {% endmacro %}
 
-<ul class="mt-3 space-y-0.5 rounded-md border border-zinc-200 px-1 py-1" role="tree">
+<ul id="disk-folder-listing-tree" class="disk-listing-sort-group mt-2 space-y-0.5 rounded-md border border-zinc-200 px-1 py-1" role="tree">
+    {% if disk_folder_parent_path|default('') != '' %}
+        <li class="text-sm" data-disk-listing-up>
+            <a href="{{ path('vault_disk_node_show', {slug: vault.slug, nodePath: disk_folder_parent_path}) }}"
+               class="flex w-full items-center gap-2 rounded-md px-1 py-1 text-zinc-600 hover:bg-zinc-50 hover:text-zinc-900">
+                <span class="inline-flex h-3 w-3 shrink-0 items-center justify-center text-zinc-400" aria-hidden="true">
+                    <svg class="h-3 w-3" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M9 15 3 9m0 0 6-6M3 9h12a6 6 0 0 1 0 12h-3"/></svg>
+                </span>
+                <span class="text-xs font-medium">На уровень выше</span>
+            </a>
+        </li>
+    {% endif %}
     {{ tree.render_nodes(items, vault) }}
+    {% if items|length == 0 %}
+        <li class="text-sm" data-disk-listing-empty>
+            <span class="flex w-full items-center gap-2 rounded-md px-1 py-2 text-zinc-500">
+                {% include 'vault/_hub_tree_icon.html.twig' with { icon: 'empty', icon_class: 'text-zinc-300' } %}
+                <span class="text-xs">Папка пуста.</span>
+            </span>
+        </li>
+    {% endif %}
 </ul>

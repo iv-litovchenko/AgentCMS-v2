@@ -73,7 +73,7 @@
         <form method="post" action="{{ path('vault_disk_build_slot_index', {slug: vault.slug, nodePath: (disk_node_path != '' ? disk_node_path : '_') ~ '~build-slot-index'}) }}" class="w-full">
             <input type="hidden" name="_token" value="{{ csrf_token(disk_node_slot_index_build_csrf_id) }}">
             <button type="submit" class="inline-flex w-full items-center justify-center gap-2 rounded-md bg-zinc-900 px-2.5 py-1.5 text-xs font-medium text-white hover:bg-zinc-800">
-                {% include 'vault/_hub_tree_icon.html.twig' with { icon: 'section', icon_class: 'text-white' } %}
+                {% include 'vault/_build_toc_index_icon.html.twig' with { icon_class: 'text-white' } %}
                 Индекс оглавлений содержимого слотов
             </button>
         </form>

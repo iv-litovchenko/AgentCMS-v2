@@ -1164,7 +1164,7 @@ class TypeSchemaRegistry
             }
         }
 
-        if ($folder === 'main' || $folder === 'main-md' || $folder === 'main-single') {
+        if ($folder === 'main' || $folder === 'main-md' || $folder === 'main-single' || $folder === 'main-env') {
             $icon = 'file';
             $iconClass = 'text-emerald-600';
         } elseif ($folder === 'main-csv' || $folder === 'main-single-csv') {

@@ -3,9 +3,19 @@
 namespace App\Service;
 
 use Symfony\Component\Finder\Finder;
+use Symfony\Contracts\Service\ResetInterface;
 
-class VaultNodeScanner
+class VaultNodeScanner implements ResetInterface
 {
+    /** @var array<string, array{properties: array<string, mixed>, body: string, manifest_file: string, disk_path: string}|null> */
+    private array $diskNodeReadCache = [];
+
+    /** @var array<string, array<string, mixed>|null> */
+    private array $diskDirectoryListingCache = [];
+
+    /** @var array<string, array<string, int>> */
+    private array $storageSlotBatchCountCache = [];
+
     private VaultService $vaultService;
 
     private VaultManifestReader $manifestReader;
@@ -28,6 +38,21 @@ class VaultNodeScanner
         $this->nodeDiskManifestRegistry = $nodeDiskManifestRegistry;
         $this->typeSchemaRegistry = $typeSchemaRegistry;
         $this->acmsManifestPropertyBridge = $acmsManifestPropertyBridge;
+    }
+
+    public function reset(): void
+    {
+        $this->diskNodeReadCache = [];
+        $this->diskDirectoryListingCache = [];
+        $this->storageSlotBatchCountCache = [];
+    }
+
+    private function requestCacheKey(string $vaultSlug, string $diskPath): string
+    {
+        $vaultSlug = trim($vaultSlug);
+        $diskPath = trim(str_replace('\\', '/', $diskPath), '/');
+
+        return $vaultSlug . "\0" . $diskPath;
     }
 
     /**
@@ -516,25 +541,37 @@ class VaultNodeScanner
      */
     public function readDiskNode(string $vaultSlug, string $diskPath): ?array
     {
+        $diskPath = trim(str_replace('\\', '/', $diskPath), '/');
+        $cacheKey = $this->requestCacheKey($vaultSlug, $diskPath);
+        if (array_key_exists($cacheKey, $this->diskNodeReadCache)) {
+            return $this->diskNodeReadCache[$cacheKey];
+        }
+
         $base = $this->vaultService->getVaultDirectory($vaultSlug);
         if ($base === null) {
+            $this->diskNodeReadCache[$cacheKey] = null;
+
             return null;
         }
 
-        $diskPath = trim(str_replace('\\', '/', $diskPath), '/');
         $candidates = $this->resolveReadCandidates($base, $diskPath);
 
         foreach ($candidates as $path) {
             $parsed = $this->manifestReader->parseFile($path);
             if ($parsed !== null) {
-                return [
+                $node = [
                     'properties' => $parsed['properties'],
                     'body' => $parsed['body'],
                     'manifest_file' => basename($path),
                     'disk_path' => $diskPath,
                 ];
+                $this->diskNodeReadCache[$cacheKey] = $node;
+
+                return $node;
             }
         }
+
+        $this->diskNodeReadCache[$cacheKey] = null;
 
         return null;
     }
@@ -594,28 +631,129 @@ class VaultNodeScanner
             return 0;
         }
 
-        $manifestPath = $this->resolveDiskNodeAbsolutePath($vaultSlug, $diskPath);
+        $slotDiskPath = $relativeDir;
+        if ($diskPath !== '') {
+            $slotDiskPath = $diskPath . '/' . $relativeDir;
+        }
+        $slotDiskPath = trim(str_replace('\\', '/', $slotDiskPath), '/');
+
+        $counts = $this->countFilesInStorageSlotSubtreesByDiskPath($vaultSlug, $diskPath, [$slotDiskPath]);
+        if (isset($counts[$slotDiskPath])) {
+            return $counts[$slotDiskPath];
+        }
+
+        return 0;
+    }
+
+    /**
+     * Один обход файлов в 0-storage узла — счётчики для всех переданных слотов.
+     *
+     * @param list<string> $slotDiskPaths пути слотов от корня vault (…/0-storage/inbox и т.п.)
+     *
+     * @return array<string, int> ключ — нормализованный disk_path слота
+     */
+    public function countFilesInStorageSlotSubtreesByDiskPath(string $vaultSlug, string $nodeDiskPath, array $slotDiskPaths): array
+    {
+        $normalizedPaths = [];
+        foreach ($slotDiskPaths as $path) {
+            if (!is_string($path)) {
+                continue;
+            }
+            $norm = trim(str_replace('\\', '/', $path), '/');
+            if ($norm === '') {
+                continue;
+            }
+            $normalizedPaths[] = $norm;
+        }
+
+        $sortedForKey = $normalizedPaths;
+        sort($sortedForKey);
+        $batchKey = $this->requestCacheKey($vaultSlug, $nodeDiskPath) . "\0batch\x00" . implode("\x1e", $sortedForKey);
+        if (array_key_exists($batchKey, $this->storageSlotBatchCountCache)) {
+            return $this->storageSlotBatchCountCache[$batchKey];
+        }
+
+        $result = [];
+        foreach ($normalizedPaths as $norm) {
+            $result[$norm] = 0;
+        }
+
+        $manifestPath = $this->resolveDiskNodeAbsolutePath($vaultSlug, $nodeDiskPath);
         if ($manifestPath === null) {
-            return 0;
+            $this->storageSlotBatchCountCache[$batchKey] = $result;
+
+            return $result;
         }
 
         $nodeDir = dirname($manifestPath);
-        $dirPath = VaultNodeStorage::resolveSubtreeAbsolutePath($nodeDir, $relativeDir);
-        if ($dirPath === null || !is_dir($dirPath)) {
-            return 0;
+        $storageRoot = VaultNodeStorage::resolveStorageRootDir($nodeDir);
+        if (!is_dir($storageRoot)) {
+            $this->storageSlotBatchCountCache[$batchKey] = $result;
+
+            return $result;
+        }
+
+        /** @var array<string, string> $prefixToSlotNorm */
+        $prefixToSlot = [];
+        foreach ($normalizedPaths as $slotNorm) {
+            $absolute = $this->resolveAbsoluteDiskPath($vaultSlug, $slotNorm);
+            if ($absolute === null || !is_dir($absolute)) {
+                continue;
+            }
+            $prefix = $this->normalizeAbsolutePathForCompare($absolute);
+            if ($prefix === '') {
+                continue;
+            }
+            $prefixToSlot[$prefix] = $slotNorm;
+        }
+
+        if (count($prefixToSlot) === 0) {
+            $this->storageSlotBatchCountCache[$batchKey] = $result;
+
+            return $result;
         }
 
         $finder = new Finder();
-        $finder->files()->in($dirPath)->ignoreDotFiles(true);
+        $finder->files()->in($storageRoot)->ignoreDotFiles(true);
 
-        $count = 0;
         foreach ($finder as $file) {
-            if ($file->isFile()) {
-                $count++;
+            if (!$file->isFile()) {
+                continue;
+            }
+            $fileReal = $file->getRealPath();
+            if ($fileReal === false) {
+                continue;
+            }
+            $fileNorm = $this->normalizeAbsolutePathForCompare($fileReal);
+            if ($fileNorm === '') {
+                continue;
+            }
+            foreach ($prefixToSlot as $prefix => $slotNorm) {
+                if ($fileNorm === $prefix) {
+                    $result[$slotNorm]++;
+                    break;
+                }
+                $prefixWithSlash = $prefix . '/';
+                if (str_starts_with($fileNorm, $prefixWithSlash)) {
+                    $result[$slotNorm]++;
+                    break;
+                }
             }
         }
 
-        return $count;
+        $this->storageSlotBatchCountCache[$batchKey] = $result;
+
+        return $result;
+    }
+
+    private function normalizeAbsolutePathForCompare(string $path): string
+    {
+        $real = realpath($path);
+        if ($real === false) {
+            return '';
+        }
+
+        return str_replace('\\', '/', $real);
     }
 
     public function resolveAbsoluteDiskPath(string $vaultSlug, string $diskPath): ?string
@@ -658,14 +796,60 @@ class VaultNodeScanner
         return $real;
     }
 
+    public function hasVisibleDiskDirectoryEntries(string $vaultSlug, string $diskPath): bool
+    {
+        $diskPath = trim(str_replace('\\', '/', $diskPath), '/');
+        $absolute = $this->resolveAbsoluteDiskPath($vaultSlug, $diskPath);
+        if ($absolute === null || !is_dir($absolute)) {
+            return false;
+        }
+
+        $handle = opendir($absolute);
+        if ($handle === false) {
+            return false;
+        }
+
+        $hasVisible = false;
+        while (true) {
+            $name = readdir($handle);
+            if ($name === false) {
+                break;
+            }
+            if ($name === '.' || $name === '..') {
+                continue;
+            }
+            $childAbsolute = $absolute . '/' . $name;
+            $isDir = is_dir($childAbsolute);
+            if (!$isDir) {
+                $lowerName = strtolower($name);
+                if ($lowerName === NodeDiskManifestRegistry::CATEGORY_MANIFEST
+                    || $this->nodeDiskManifestRegistry->isHubSectionManifestFilename($name)) {
+                    continue;
+                }
+            }
+            $hasVisible = true;
+            break;
+        }
+        closedir($handle);
+
+        return $hasVisible;
+    }
+
     /**
      * @return array{disk_path: string, parent_disk_path: string, label: string, entries: list<array{name: string, disk_path: string, is_dir: bool, label: string, acms_id: int, file_extension: string}>}|null
      */
     public function readDiskDirectoryListing(string $vaultSlug, string $diskPath): ?array
     {
         $diskPath = trim(str_replace('\\', '/', $diskPath), '/');
+        $cacheKey = $this->requestCacheKey($vaultSlug, $diskPath);
+        if (array_key_exists($cacheKey, $this->diskDirectoryListingCache)) {
+            return $this->diskDirectoryListingCache[$cacheKey];
+        }
+
         $absolute = $this->resolveAbsoluteDiskPath($vaultSlug, $diskPath);
         if ($absolute === null || !is_dir($absolute)) {
+            $this->diskDirectoryListingCache[$cacheKey] = null;
+
             return null;
         }
 
@@ -685,6 +869,8 @@ class VaultNodeScanner
         $entries = [];
         $handle = opendir($absolute);
         if ($handle === false) {
+            $this->diskDirectoryListingCache[$cacheKey] = null;
+
             return null;
         }
 
@@ -740,12 +926,15 @@ class VaultNodeScanner
             return $this->compareDiskListingEntries($a, $b);
         });
 
-        return [
+        $listing = [
             'disk_path' => $diskPath,
             'parent_disk_path' => $parentDiskPath,
             'label' => $label,
             'entries' => $entries,
         ];
+        $this->diskDirectoryListingCache[$cacheKey] = $listing;
+
+        return $listing;
     }
 
     /**
@@ -762,7 +951,7 @@ class VaultNodeScanner
         }
 
         $flat = [];
-        $this->collectDiskListingEntriesRecursive($vaultSlug, $diskPath, $flat, 0, 48);
+        $this->collectDiskListingEntriesRecursive($vaultSlug, $diskPath, $flat, 0, 48, $base);
 
         $treeEntries = $this->nestDiskListingEntries($flat, $diskPath);
         $base['entries'] = $treeEntries;
@@ -778,13 +967,19 @@ class VaultNodeScanner
         string $diskPath,
         array &$accumulator,
         int $depth,
-        int $maxDepth
+        int $maxDepth,
+        ?array $prefetchedListing = null
     ): void {
         if ($depth > $maxDepth) {
             return;
         }
 
-        $listing = $this->readDiskDirectoryListing($vaultSlug, $diskPath);
+        $listing = null;
+        if ($prefetchedListing !== null) {
+            $listing = $prefetchedListing;
+        } else {
+            $listing = $this->readDiskDirectoryListing($vaultSlug, $diskPath);
+        }
         if ($listing === null) {
             return;
         }
@@ -813,7 +1008,7 @@ class VaultNodeScanner
             if ($childPath === '') {
                 continue;
             }
-            $this->collectDiskListingEntriesRecursive($vaultSlug, $childPath, $accumulator, $depth + 1, $maxDepth);
+            $this->collectDiskListingEntriesRecursive($vaultSlug, $childPath, $accumulator, $depth + 1, $maxDepth, null);
         }
     }
 

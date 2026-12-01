@@ -7,11 +7,11 @@
         {% else %}
             {% include 'vault/_hub_tree_icon.html.twig' with { icon: 'file', icon_class: 'text-zinc-500' } %}
         {% endif %}
-        <span class="flex min-w-0 flex-1 items-center gap-1.5">
-            {% include 'vault/_acms_id_badge.html.twig' with {acms_id: entry.acms_id|default(0), compact: true} %}
-            <span class="min-w-0 truncate text-zinc-900">{{ entry.label|default(entry.name) }}{% if entry.is_dir %}/{% endif %}</span>
+        <span class="flex min-w-0 flex-1 items-center gap-1.5 text-xs leading-none text-zinc-900">
+            {% include 'vault/_acms_id_badge.html.twig' with {acms_id: entry.acms_id|default(0), compact: true, align_row: true} %}
+            <span class="min-w-0 truncate leading-[18px]">{{ entry.label|default(entry.name) }}{% if entry.is_dir %}/{% endif %}</span>
             {% if not entry.is_dir and entry.file_extension|default('') != '' %}
-                <span class="shrink-0 rounded bg-zinc-100 px-1 py-px font-mono text-[10px] font-medium leading-tight text-zinc-600">.{{ entry.file_extension }}</span>
+                <span class="inline-flex h-[18px] shrink-0 items-center rounded bg-zinc-100 px-1 font-mono text-[10px] font-medium leading-none text-zinc-600">.{{ entry.file_extension }}</span>
             {% endif %}
         </span>
         {% set rowLabel = entry.label|default(entry.name) %}

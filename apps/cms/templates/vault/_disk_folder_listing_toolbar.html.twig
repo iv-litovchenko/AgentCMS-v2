@@ -1,0 +1,384 @@
+{# Панель над деревом содержимого слота #}
+<div class="mt-3 flex flex-wrap items-center gap-2">
+    <div class="min-w-0 flex-1">
+        <label class="sr-only" for="disk-folder-listing-filter">Фильтр содержимого</label>
+        {% include 'partials/_search_input_with_icon.html.twig' with {
+            input_id: 'disk-folder-listing-filter',
+            placeholder: 'Фильтр…',
+            icon_size: 'sm',
+            wrapper_class: 'h-8',
+            input_class: 'text-xs text-zinc-900 placeholder:text-zinc-400',
+        } %}
+    </div>
+    <div class="flex shrink-0 items-center gap-1" role="group" aria-label="Сортировка">
+        <button type="button"
+                class="disk-folder-listing-sort-btn inline-flex h-8 items-center justify-center rounded-md border border-zinc-300 bg-zinc-100 px-2.5 text-xs font-medium text-zinc-900 hover:bg-zinc-50"
+                data-disk-listing-sort="name-asc"
+                title="По имени А–Я">
+            А–Я
+        </button>
+        <button type="button"
+                class="disk-folder-listing-sort-btn inline-flex h-8 items-center justify-center rounded-md border border-zinc-200 px-2.5 text-xs font-medium text-zinc-600 hover:bg-zinc-50"
+                data-disk-listing-sort="name-desc"
+                title="По имени Я–А">
+            Я–А
+        </button>
+        <button type="button"
+                class="disk-folder-listing-sort-btn inline-flex h-8 items-center justify-center rounded-md border border-zinc-200 px-2.5 text-xs font-medium text-zinc-600 hover:bg-zinc-50"
+                data-disk-listing-sort="id-asc"
+                title="По acms-id по возрастанию">
+            ID ↑
+        </button>
+        <button type="button"
+                class="disk-folder-listing-sort-btn inline-flex h-8 items-center justify-center rounded-md border border-zinc-200 px-2.5 text-xs font-medium text-zinc-600 hover:bg-zinc-50"
+                data-disk-listing-sort="id-desc"
+                title="По acms-id по убыванию">
+            ID ↓
+        </button>
+    </div>
+    <details class="group/listing-view relative shrink-0" data-disk-listing-view-menu>
+        <summary class="inline-flex h-8 cursor-pointer list-none items-center gap-0.5 rounded-md border border-zinc-200 bg-white px-2 text-zinc-700 hover:bg-zinc-50 [&::-webkit-details-marker]:hidden"
+                title="Строки" data-disk-listing-view-summary>
+            <span class="sr-only" data-disk-listing-view-label>Строки</span>
+            <span class="relative inline-flex h-3.5 w-3.5 shrink-0 items-center justify-center" data-disk-listing-view-icon-wrap aria-hidden="true">
+                <span data-disk-listing-view-icon="rows">{% include 'vault/_disk_folder_listing_view_icon.html.twig' with { mode: 'rows' } %}</span>
+                <span class="hidden" data-disk-listing-view-icon="tiles">{% include 'vault/_disk_folder_listing_view_icon.html.twig' with { mode: 'tiles' } %}</span>
+                <span class="hidden" data-disk-listing-view-icon="tiles-3">{% include 'vault/_disk_folder_listing_view_icon.html.twig' with { mode: 'tiles-3' } %}</span>
+                <span class="hidden" data-disk-listing-view-icon="tiles-5">{% include 'vault/_disk_folder_listing_view_icon.html.twig' with { mode: 'tiles-5' } %}</span>
+            </span>
+            <svg class="h-3.5 w-3.5 shrink-0 text-zinc-400 transition group-open/listing-view:rotate-180" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5"/>
+            </svg>
+        </summary>
+        <div class="absolute right-0 z-50 mt-1 w-max min-w-[12rem] rounded-lg border border-zinc-200 bg-white py-1 text-sm shadow-lg" role="menu" aria-label="Вид содержимого">
+            <button type="button" role="menuitem" data-disk-listing-view="rows" data-disk-listing-view-label="Строки"
+                    class="disk-folder-listing-view-option flex w-full items-center gap-2 whitespace-nowrap px-3 py-2 text-left text-xs font-medium text-zinc-900 hover:bg-zinc-50">
+                {% include 'vault/_disk_folder_listing_view_icon.html.twig' with { mode: 'rows' } %}
+                <span class="min-w-0 shrink-0">Строки</span>
+            </button>
+            <button type="button" role="menuitem" data-disk-listing-view="tiles" data-disk-listing-view-label="Плитка (1)"
+                    class="disk-folder-listing-view-option flex w-full items-center gap-2 whitespace-nowrap px-3 py-2 text-left text-xs text-zinc-700 hover:bg-zinc-50">
+                {% include 'vault/_disk_folder_listing_view_icon.html.twig' with { mode: 'tiles' } %}
+                <span class="min-w-0 shrink-0">Плитка (1)</span>
+            </button>
+            <button type="button" role="menuitem" data-disk-listing-view="tiles-3" data-disk-listing-view-label="Плитка (3)"
+                    class="disk-folder-listing-view-option flex w-full items-center gap-2 whitespace-nowrap px-3 py-2 text-left text-xs text-zinc-700 hover:bg-zinc-50">
+                {% include 'vault/_disk_folder_listing_view_icon.html.twig' with { mode: 'tiles-3' } %}
+                <span class="min-w-0 shrink-0">Плитка (3)</span>
+            </button>
+            <button type="button" role="menuitem" data-disk-listing-view="tiles-5" data-disk-listing-view-label="Плитка (5)"
+                    class="disk-folder-listing-view-option flex w-full items-center gap-2 whitespace-nowrap px-3 py-2 text-left text-xs text-zinc-700 hover:bg-zinc-50">
+                {% include 'vault/_disk_folder_listing_view_icon.html.twig' with { mode: 'tiles-5' } %}
+                <span class="min-w-0 shrink-0">Плитка (5)</span>
+            </button>
+        </div>
+    </details>
+    {% if disk_folder_slot_actions|default(false) %}
+        <details class="group/slot-menu relative shrink-0">
+            <summary class="inline-flex h-8 cursor-pointer list-none items-center gap-1.5 rounded-md border border-zinc-200 bg-white px-2.5 text-xs font-medium text-zinc-700 hover:bg-zinc-50 [&::-webkit-details-marker]:hidden">
+                Действия со слотом
+                <svg class="h-3.5 w-3.5 shrink-0 text-zinc-400 transition group-open/slot-menu:rotate-180" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5"/>
+                </svg>
+            </summary>
+            <div class="absolute right-0 z-50 mt-1 min-w-[14rem] rounded-lg border border-zinc-200 bg-white py-1 text-sm shadow-lg" role="menu" aria-label="Действия со слотом">
+                <button type="button" role="menuitem" data-disk-slot-open="section"
+                        class="flex w-full items-center gap-2 px-3 py-2 text-left text-xs text-zinc-700 hover:bg-zinc-50">
+                    {% include 'vault/_hub_tree_icon.html.twig' with { icon: 'folder', icon_class: 'text-amber-500' } %}
+                    <span>Создать раздел</span>
+                </button>
+                <button type="button" role="menuitem" data-disk-slot-open="record"
+                        class="flex w-full items-center gap-2 px-3 py-2 text-left text-xs text-zinc-700 hover:bg-zinc-50">
+                    {% include 'vault/_hub_tree_icon.html.twig' with { icon: 'file', icon_class: 'text-zinc-500' } %}
+                    <span>Создать запись (файл)</span>
+                </button>
+                <button type="button" role="menuitem" data-disk-slot-open="upload"
+                        class="flex w-full items-center gap-2 px-3 py-2 text-left text-xs text-zinc-700 hover:bg-zinc-50">
+                    <span class="inline-flex h-3.5 w-3.5 shrink-0 items-center justify-center text-zinc-500" aria-hidden="true">
+                        <svg class="h-3.5 w-3.5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5m-13.5-9L12 3m0 0 4.5 4.5M12 3v13.5"/></svg>
+                    </span>
+                    <span>Загрузить файлы</span>
+                </button>
+            </div>
+        </details>
+    {% endif %}
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    var panels = document.querySelectorAll('[data-disk-listing-panel]');
+    var p = 0;
+    for (p = 0; p < panels.length; p = p + 1) {
+        initDiskListingPanel(panels[p]);
+    }
+});
+
+function initDiskListingPanel(panel) {
+    if (panel === null) {
+        return;
+    }
+    var input = panel.querySelector('#disk-folder-listing-filter');
+    var tree = panel.querySelector('#disk-folder-listing-tree');
+    if (input === null || tree === null) {
+        return;
+    }
+
+    var sortButtons = panel.querySelectorAll('.disk-folder-listing-sort-btn');
+    var sortMode = 'name-asc';
+
+    function normalize(value) {
+        if (typeof value !== 'string') {
+            return '';
+        }
+        return value.trim().toLowerCase();
+    }
+
+    function setActiveSortButton(mode) {
+        var i = 0;
+        for (i = 0; i < sortButtons.length; i = i + 1) {
+            var btn = sortButtons[i];
+            var active = btn.getAttribute('data-disk-listing-sort') === mode;
+            btn.classList.remove('border-zinc-300', 'bg-zinc-100', 'text-zinc-900');
+            btn.classList.remove('border-zinc-200', 'text-zinc-600');
+            if (active) {
+                btn.classList.add('border-zinc-300', 'bg-zinc-100', 'text-zinc-900');
+            } else {
+                btn.classList.add('border-zinc-200', 'text-zinc-600');
+            }
+        }
+    }
+
+    function compareListingNodes(a, b, mode) {
+        var aDir = 0;
+        var bDir = 0;
+        if (a.hasAttribute('data-sort-dir')) {
+            aDir = parseInt(a.getAttribute('data-sort-dir'), 10);
+            if (isNaN(aDir)) {
+                aDir = 0;
+            }
+        }
+        if (b.hasAttribute('data-sort-dir')) {
+            bDir = parseInt(b.getAttribute('data-sort-dir'), 10);
+            if (isNaN(bDir)) {
+                bDir = 0;
+            }
+        }
+        if (aDir !== bDir) {
+            return bDir - aDir;
+        }
+
+        if (mode === 'id-asc' || mode === 'id-desc') {
+            var aId = 0;
+            var bId = 0;
+            if (a.hasAttribute('data-sort-id')) {
+                aId = parseInt(a.getAttribute('data-sort-id'), 10);
+                if (isNaN(aId)) {
+                    aId = 0;
+                }
+            }
+            if (b.hasAttribute('data-sort-id')) {
+                bId = parseInt(b.getAttribute('data-sort-id'), 10);
+                if (isNaN(bId)) {
+                    bId = 0;
+                }
+            }
+            if (aId !== bId) {
+                if (mode === 'id-desc') {
+                    return bId - aId;
+                }
+                return aId - bId;
+            }
+            var aNameTie = a.getAttribute('data-sort-name') || '';
+            var bNameTie = b.getAttribute('data-sort-name') || '';
+            return aNameTie.localeCompare(bNameTie);
+        }
+
+        var aName = a.getAttribute('data-sort-name');
+        var bName = b.getAttribute('data-sort-name');
+        if (aName === null) {
+            aName = '';
+        }
+        if (bName === null) {
+            bName = '';
+        }
+        if (mode === 'name-desc') {
+            return bName.localeCompare(aName);
+        }
+        return aName.localeCompare(bName);
+    }
+
+    function sortListingGroup(ul, mode) {
+        var items = [];
+        var pinned = [];
+        var i = 0;
+        for (i = 0; i < ul.children.length; i = i + 1) {
+            var child = ul.children[i];
+            if (child.hasAttribute('data-disk-listing-up')) {
+                pinned.push(child);
+                continue;
+            }
+            if (child.hasAttribute('data-disk-listing-node')) {
+                items.push(child);
+            }
+        }
+        items.sort(function (a, b) {
+            return compareListingNodes(a, b, mode);
+        });
+        var j = 0;
+        for (j = 0; j < pinned.length; j = j + 1) {
+            ul.appendChild(pinned[j]);
+        }
+        for (j = 0; j < items.length; j = j + 1) {
+            ul.appendChild(items[j]);
+        }
+        for (j = 0; j < items.length; j = j + 1) {
+            var nestedLists = items[j].querySelectorAll(':scope > ul.disk-listing-sort-group, :scope > details > ul.disk-listing-sort-group');
+            var k = 0;
+            for (k = 0; k < nestedLists.length; k = k + 1) {
+                sortListingGroup(nestedLists[k], mode);
+            }
+        }
+    }
+
+    function applyListingSort(mode) {
+        sortMode = mode;
+        setActiveSortButton(mode);
+        sortListingGroup(tree, mode);
+    }
+
+    function applyListingFilter() {
+        var query = normalize(input.value);
+        var nodes = tree.querySelectorAll('[data-disk-listing-node]');
+        var upRow = tree.querySelector('[data-disk-listing-up]');
+        if (query === '') {
+            var i = 0;
+            for (i = 0; i < nodes.length; i = i + 1) {
+                nodes[i].classList.remove('hidden');
+            }
+            if (upRow !== null) {
+                upRow.classList.remove('hidden');
+            }
+            return;
+        }
+
+        var visible = new Set();
+        var j = 0;
+        for (j = 0; j < nodes.length; j = j + 1) {
+            var node = nodes[j];
+            var nodeText = normalize(node.getAttribute('data-filter-text'));
+            if (nodeText.indexOf(query) === -1) {
+                continue;
+            }
+            visible.add(node);
+            var parent = node.parentElement;
+            while (parent !== null && parent !== tree) {
+                if (parent.hasAttribute && parent.hasAttribute('data-disk-listing-node')) {
+                    visible.add(parent);
+                }
+                if (parent.tagName === 'DETAILS') {
+                    parent.open = true;
+                }
+                parent = parent.parentElement;
+            }
+        }
+
+        var k = 0;
+        for (k = 0; k < nodes.length; k = k + 1) {
+            if (visible.has(nodes[k])) {
+                nodes[k].classList.remove('hidden');
+            } else {
+                nodes[k].classList.add('hidden');
+            }
+        }
+        if (upRow !== null) {
+            upRow.classList.remove('hidden');
+        }
+    }
+
+    input.addEventListener('input', applyListingFilter);
+
+    var b = 0;
+    for (b = 0; b < sortButtons.length; b = b + 1) {
+        sortButtons[b].addEventListener('click', function () {
+            var mode = this.getAttribute('data-disk-listing-sort');
+            if (mode === null || mode === '') {
+                return;
+            }
+            applyListingSort(mode);
+        });
+    }
+
+    var viewMode = 'rows';
+    if (panel.getAttribute('data-disk-listing-view') !== null && panel.getAttribute('data-disk-listing-view') !== '') {
+        viewMode = panel.getAttribute('data-disk-listing-view');
+    }
+    var viewLabelEl = panel.querySelector('[data-disk-listing-view-label]');
+    var viewSummary = panel.querySelector('[data-disk-listing-view-summary]');
+    var viewIconNodes = panel.querySelectorAll('[data-disk-listing-view-icon]');
+    var viewOptions = panel.querySelectorAll('.disk-folder-listing-view-option');
+    var viewDetails = panel.querySelector('[data-disk-listing-view-menu]');
+
+    function setActiveViewOption(mode) {
+        var o = 0;
+        for (o = 0; o < viewOptions.length; o = o + 1) {
+            var opt = viewOptions[o];
+            var optMode = opt.getAttribute('data-disk-listing-view');
+            opt.classList.remove('font-medium', 'text-zinc-900');
+            opt.classList.add('text-zinc-700');
+            if (optMode === mode) {
+                opt.classList.add('font-medium', 'text-zinc-900');
+                opt.classList.remove('text-zinc-700');
+            }
+        }
+    }
+
+    function applyListingView(mode) {
+        viewMode = mode;
+        panel.setAttribute('data-disk-listing-view', mode);
+        if (tree !== null) {
+            tree.setAttribute('data-disk-listing-view', mode);
+        }
+        var label = mode;
+        var first = panel.querySelector('[data-disk-listing-view="' + mode + '"]');
+        if (first !== null) {
+            var customLabel = first.getAttribute('data-disk-listing-view-label');
+            if (customLabel !== null && customLabel !== '') {
+                label = customLabel;
+            }
+        }
+        if (viewLabelEl !== null) {
+            viewLabelEl.textContent = label;
+        }
+        if (viewSummary !== null) {
+            viewSummary.setAttribute('title', label);
+        }
+        var i = 0;
+        for (i = 0; i < viewIconNodes.length; i = i + 1) {
+            var iconWrap = viewIconNodes[i];
+            var iconMode = iconWrap.getAttribute('data-disk-listing-view-icon');
+            if (iconMode === mode) {
+                iconWrap.classList.remove('hidden');
+            } else {
+                iconWrap.classList.add('hidden');
+            }
+        }
+        setActiveViewOption(mode);
+    }
+
+    applyListingView(viewMode);
+
+    var v = 0;
+    for (v = 0; v < viewOptions.length; v = v + 1) {
+        viewOptions[v].addEventListener('click', function () {
+            var mode = this.getAttribute('data-disk-listing-view');
+            if (mode === null || mode === '') {
+                return;
+            }
+            applyListingView(mode);
+            if (viewDetails !== null) {
+                viewDetails.removeAttribute('open');
+            }
+        });
+    }
+}
+</script>
