@@ -17,6 +17,7 @@
                 </div>
                 {% if disk_folder_slot_actions|default(false) %}
                     {% include 'vault/_disk_folder_slot_actions.html.twig' with {
+                        preview_acms_id: preview_acms_id|default(''),
                         vault: vault,
                         disk_folder_path: disk_folder_path,
                         disk_folder_slot_csrf_id: disk_folder_slot_csrf_id,

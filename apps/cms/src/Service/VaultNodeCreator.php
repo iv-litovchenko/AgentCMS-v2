@@ -14,18 +14,22 @@ class VaultNodeCreator
 
     private AcmsManifestPropertyBridge $acmsManifestPropertyBridge;
 
+    private AcmsIdIncrementService $acmsIdIncrementService;
+
     public function __construct(
         VaultService $vaultService,
         TypeSchemaRegistry $typeSchemaRegistry,
         VaultManifestReader $manifestReader,
         VaultNodeScanner $vaultNodeScanner,
-        AcmsManifestPropertyBridge $acmsManifestPropertyBridge
+        AcmsManifestPropertyBridge $acmsManifestPropertyBridge,
+        AcmsIdIncrementService $acmsIdIncrementService
     ) {
         $this->vaultService = $vaultService;
         $this->typeSchemaRegistry = $typeSchemaRegistry;
         $this->manifestReader = $manifestReader;
         $this->vaultNodeScanner = $vaultNodeScanner;
         $this->acmsManifestPropertyBridge = $acmsManifestPropertyBridge;
+        $this->acmsIdIncrementService = $acmsIdIncrementService;
     }
 
     public function bootstrapStorageSlotDirectory(string $vaultSlug, string $nodeDiskPath, string $slotFolder, string $typeId): void
@@ -206,12 +210,13 @@ class VaultNodeCreator
             'acms-create' => $now,
             'acms-update' => $now,
         ];
+        $this->acmsIdIncrementService->applyNextIdToProperties($properties);
         $this->acmsManifestPropertyBridge->applyTagsProperty(
             $properties,
             $this->acmsManifestPropertyBridge->parseTagsFromInput($tagsInput)
         );
 
-        $manifestPath = $nodeDir . '/manifest.section.md';
+        $manifestPath = $nodeDir . '/' . NodeDiskManifestRegistry::HUB_SECTION_MANIFEST;
         $this->vaultService->writeFileAtomicPublic($manifestPath, $this->manifestReader->buildFileContent($properties, "\n"));
 
         $diskPath = $this->relativeDiskPath($base, $nodeDir);

@@ -61,6 +61,10 @@ agent-cms-cli-v2 start    # PATH дописывает install.sh в ~/.zshrc / ~
 agent-cms-cli-v2 version                          # версия CLI
 agent-cms-cli-v2 doctor                           # Docker, compose, каталог, HTTP-порт
 agent-cms-cli-v2 paths                            # пути: HOME, CLI, URL, vaults mount
+agent-cms-cli-v2 vaults path                                    # VAULTS_HOST_PATH (показать)
+agent-cms-cli-v2 vaults path set /Users/macbook/Desktop         # каталог vaults на хосте (пример)
+agent-cms-cli-v2 vaults id                                      # счётчик acms-id (файл в корне vaults)
+agent-cms-cli-v2 vaults id --next                               # выдать следующий id
 agent-cms-cli-v2 urls                             # HTTP и HTTPS ссылки из .env
 agent-cms-cli-v2 status                           # HTTP ping + docker compose ps
 

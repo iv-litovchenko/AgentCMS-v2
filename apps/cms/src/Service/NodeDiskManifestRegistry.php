@@ -6,6 +6,12 @@ use Symfony\Component\Yaml\Yaml;
 
 class NodeDiskManifestRegistry
 {
+    public const HUB_SECTION_MANIFEST = 'manifest.sect.md';
+
+    public const LEGACY_HUB_SECTION_MANIFEST = 'manifest.section.md';
+
+    public const CATEGORY_MANIFEST = 'manifest.md';
+
     private string $configPath;
 
     private TypeSchemaRegistry $typeSchemaRegistry;
@@ -20,6 +26,22 @@ class NodeDiskManifestRegistry
     {
         $this->configPath = $configPath;
         $this->typeSchemaRegistry = $typeSchemaRegistry;
+    }
+
+    public function isHubSectionManifestFilename(string $filename): bool
+    {
+        $filename = trim($filename);
+
+        return $filename === self::HUB_SECTION_MANIFEST
+            || $filename === self::LEGACY_HUB_SECTION_MANIFEST;
+    }
+
+    /**
+     * @return list<string>
+     */
+    public function hubSectionManifestFilenames(): array
+    {
+        return [self::HUB_SECTION_MANIFEST, self::LEGACY_HUB_SECTION_MANIFEST];
     }
 
     public function isManifestGlobFilename(string $filename): bool
@@ -54,9 +76,9 @@ class NodeDiskManifestRegistry
 
     public function diskPathForRelativeFile(string $relativeToVault, string $filename): string
     {
-        if ($filename === 'manifest.section.md'
+        if ($this->isHubSectionManifestFilename($filename)
             || $filename === VaultService::ROOT_MANIFEST_FILENAME
-            || strtolower($filename) === 'manifest.md') {
+            || strtolower($filename) === self::CATEGORY_MANIFEST) {
             $dir = dirname($relativeToVault);
             if ($dir === '.' || $dir === '') {
                 return '';

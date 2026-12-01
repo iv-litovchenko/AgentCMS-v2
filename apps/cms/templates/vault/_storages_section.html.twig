@@ -36,7 +36,10 @@
                         size: is_compact ? 'h-7 w-7' : 'h-9 w-9'
                     } %}
                     <div class="min-w-0 flex-1">
-                        <p class="truncate font-medium text-zinc-900 hover:text-blue-600 hover:underline">{{ storage.name }}</p>
+                        <p class="flex min-w-0 items-baseline gap-2 font-medium text-zinc-900">
+                            {% include 'vault/_acms_id_badge.html.twig' with {acms_id: storage.acms_id|default(0)} %}
+                            <span class="min-w-0 truncate hover:text-blue-600 hover:underline">{{ storage.name }}</span>
+                        </p>
                         {% if storage.description|default('') != '' %}
                             <p class="truncate text-xs text-zinc-600">{{ storage.description }}</p>
                         {% endif %}

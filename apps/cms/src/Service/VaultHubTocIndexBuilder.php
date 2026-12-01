@@ -136,7 +136,7 @@ class VaultHubTocIndexBuilder
             }
 
             if ($displayPath === '' && $nodeDiskPath !== '') {
-                $manifestFile = 'manifest.section.md';
+                $manifestFile = NodeDiskManifestRegistry::HUB_SECTION_MANIFEST;
                 if (isset($item['manifest_file']) && is_string($item['manifest_file']) && $item['manifest_file'] !== '') {
                     $manifestFile = $item['manifest_file'];
                 }

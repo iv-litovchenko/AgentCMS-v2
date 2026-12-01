@@ -20,6 +20,8 @@ class VaultSlotFolderWriter
 
     private AcmsManifestPropertyBridge $acmsManifestPropertyBridge;
 
+    private AcmsIdIncrementService $acmsIdIncrementService;
+
     public function __construct(
         VaultService $vaultService,
         VaultNodeScanner $vaultNodeScanner,
@@ -27,7 +29,8 @@ class VaultSlotFolderWriter
         VaultManifestReader $manifestReader,
         VaultRecordCreateExtensionCatalog $recordCreateExtensionCatalog,
         SlugGenerator $slugGenerator,
-        AcmsManifestPropertyBridge $acmsManifestPropertyBridge
+        AcmsManifestPropertyBridge $acmsManifestPropertyBridge,
+        AcmsIdIncrementService $acmsIdIncrementService
     ) {
         $this->vaultService = $vaultService;
         $this->vaultNodeScanner = $vaultNodeScanner;
@@ -36,6 +39,7 @@ class VaultSlotFolderWriter
         $this->recordCreateExtensionCatalog = $recordCreateExtensionCatalog;
         $this->slugGenerator = $slugGenerator;
         $this->acmsManifestPropertyBridge = $acmsManifestPropertyBridge;
+        $this->acmsIdIncrementService = $acmsIdIncrementService;
     }
 
     public function isStorageFolderDiskPath(string $folderDiskPath): bool
@@ -112,6 +116,7 @@ class VaultSlotFolderWriter
         if ($description !== '') {
             $properties['acms-description'] = $description;
         }
+        $this->acmsIdIncrementService->applyNextIdToProperties($properties);
         $this->acmsManifestPropertyBridge->applyTagsProperty(
             $properties,
             $this->acmsManifestPropertyBridge->parseTagsFromInput($tagsInput)
@@ -181,6 +186,7 @@ class VaultSlotFolderWriter
         if ($description !== '') {
             $properties['acms-description'] = $description;
         }
+        $this->acmsIdIncrementService->applyNextIdToProperties($properties);
         $this->acmsManifestPropertyBridge->applyTagsProperty(
             $properties,
             $this->acmsManifestPropertyBridge->parseTagsFromInput($tagsInput)

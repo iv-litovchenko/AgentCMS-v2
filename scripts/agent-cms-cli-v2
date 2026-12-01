@@ -424,15 +424,9 @@ cmd_env_show() {
     done <"${example}"
 }
 
-cmd_env_set() {
-    load_config
-    local pair="${1:-}"
-    if [ -z "${pair}" ] || ! echo "${pair}" | grep -q '='; then
-        echo "usage: env set KEY=VALUE" >&2
-        exit 1
-    fi
-    local key="${pair%%=*}"
-    local value="${pair#*=}"
+write_env_key() {
+    local key="$1"
+    local value="$2"
     local example="${AGENT_CMS_ROOT}/.env.example"
     if ! grep -qE "^${key}=" "${example}" 2>/dev/null; then
         echo "Ключ не в whitelist (.env.example): ${key}" >&2
@@ -451,6 +445,71 @@ cmd_env_set() {
     else
         echo "${key}=${value}" >>"${envfile}"
     fi
+}
+
+resolve_vaults_host_display() {
+    local vaults_host
+    vaults_host="$(read_env_var VAULTS_HOST_PATH ./vaults)"
+    if [ "${vaults_host#/}" = "${vaults_host}" ]; then
+        vaults_host="${AGENT_CMS_ROOT}/${vaults_host#./}"
+    fi
+    echo "${vaults_host}"
+}
+
+cmd_vaults_path() {
+    load_config
+    if [ $# -eq 0 ]; then
+        local host
+        host="$(resolve_vaults_host_display)"
+        echo "VAULTS_HOST_PATH=$(read_env_var VAULTS_HOST_PATH ./vaults)"
+        echo "host: ${host}"
+        echo "container: /var/www/vaults (VAULTS_DIR)"
+        echo "после смены: agent-cms-cli-v2 restart"
+        return 0
+    fi
+    local sub="$1"
+    if [ "${sub}" = "set" ]; then
+        shift
+    fi
+    if [ $# -eq 0 ]; then
+        echo "usage: vaults path [set] PATH" >&2
+        exit 1
+    fi
+    local new_path="$1"
+    write_env_key VAULTS_HOST_PATH "${new_path}"
+    echo "OK: VAULTS_HOST_PATH=${new_path}"
+    echo "host: $(resolve_vaults_host_display)"
+    echo "перезапустите стек: agent-cms-cli-v2 restart"
+}
+
+cmd_vaults_id() {
+    load_config
+    compose_exec exec -T cms php bin/console app:acms-id "$@"
+}
+
+cmd_vaults() {
+    local sub="${1:-path}"
+    shift || true
+    if [ "${sub}" = "path" ]; then
+        cmd_vaults_path "$@"
+    elif [ "${sub}" = "id" ]; then
+        cmd_vaults_id "$@"
+    else
+        echo "usage: vaults path [set] PATH | vaults id [--next] [--json]" >&2
+        exit 1
+    fi
+}
+
+cmd_env_set() {
+    load_config
+    local pair="${1:-}"
+    if [ -z "${pair}" ] || ! echo "${pair}" | grep -q '='; then
+        echo "usage: env set KEY=VALUE" >&2
+        exit 1
+    fi
+    local key="${pair%%=*}"
+    local value="${pair#*=}"
+    write_env_key "${key}" "${value}"
     echo "OK: ${key}"
 }
 
@@ -466,6 +525,8 @@ agent-cms-cli-v2 — Agent CMS
   version
   doctor                 Docker, compose, каталог, HTTP-порт
   paths                  HOME, CLI, URL, vaults mount
+  vaults path [set] PATH       каталог vaults на хосте (VAULTS_HOST_PATH)
+  vaults id [--next] [--json]  acms-id.increment.json в корне vaults
   urls                   HTTP и HTTPS ссылки из .env
   status                 HTTP ping + compose ps
 
@@ -504,6 +565,8 @@ main() {
         cmd_doctor
     elif [ "${cmd}" = "paths" ]; then
         cmd_paths
+    elif [ "${cmd}" = "vaults" ]; then
+        cmd_vaults "$@"
     elif [ "${cmd}" = "urls" ]; then
         cmd_urls
     elif [ "${cmd}" = "status" ]; then

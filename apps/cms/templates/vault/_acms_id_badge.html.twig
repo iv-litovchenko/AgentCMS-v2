@@ -1,0 +1,10 @@
+{# acms_id (int), optional compact for sidebar tree #}
+{% if acms_id|default(0) > 0 %}
+    {% if compact|default(false) %}
+        <span class="shrink-0 rounded bg-blue-50 px-1 py-px font-mono text-[10px] font-semibold leading-tight tabular-nums text-blue-700"
+              title="acms-id">{{ acms_id }}</span>
+    {% else %}
+        <span class="shrink-0 rounded bg-blue-50 px-1.5 py-0.5 font-mono text-xs font-semibold tabular-nums text-blue-700"
+              title="acms-id">{{ acms_id }}</span>
+    {% endif %}
+{% endif %}

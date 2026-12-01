@@ -2,6 +2,7 @@
 
 namespace App\Controller;
 
+use App\Service\AcmsIdIncrementService;
 use App\Service\AcmsManifestPropertyBridge;
 use App\Service\TypeSchemaRegistry;
 use App\Service\TypeViewResolver;
@@ -47,6 +48,8 @@ class VaultDiskNodeController extends AbstractController
 
     private SlugGenerator $slugGenerator;
 
+    private AcmsIdIncrementService $acmsIdIncrementService;
+
     public function __construct(
         VaultService $vaultService,
         VaultNodeScanner $vaultNodeScanner,
@@ -59,7 +62,8 @@ class VaultDiskNodeController extends AbstractController
         VaultNodeCreator $vaultNodeCreator,
         VaultSlotFolderWriter $vaultSlotFolderWriter,
         VaultSlotTocIndexBuilder $vaultSlotTocIndexBuilder,
-        SlugGenerator $slugGenerator
+        SlugGenerator $slugGenerator,
+        AcmsIdIncrementService $acmsIdIncrementService
     ) {
         $this->vaultService = $vaultService;
         $this->vaultNodeScanner = $vaultNodeScanner;
@@ -73,6 +77,7 @@ class VaultDiskNodeController extends AbstractController
         $this->vaultSlotFolderWriter = $vaultSlotFolderWriter;
         $this->vaultSlotTocIndexBuilder = $vaultSlotTocIndexBuilder;
         $this->slugGenerator = $slugGenerator;
+        $this->acmsIdIncrementService = $acmsIdIncrementService;
     }
 
     /** @var list<string> */
@@ -665,6 +670,7 @@ class VaultDiskNodeController extends AbstractController
                 'disk_node' => $diskNode,
                 'disk_node_path' => $nodePath,
                 'disk_node_label' => $nodeLabel,
+                'disk_node_acms_id' => $this->acmsManifestPropertyBridge->intProperty($properties, 'acms-id'),
                 'disk_node_type_id' => $this->typeSchemaRegistry->publicTypeId($typeId),
                 'disk_node_manifest_body_label' => $manifestBodyLabel,
                 'disk_node_view_template' => $view['template'],
@@ -825,6 +831,7 @@ class VaultDiskNodeController extends AbstractController
                 'disk_folder_slot_csrf_id' => $slotFolderCsrfId,
                 'disk_folder_record_extensions' => $recordExtensions,
                 'disk_folder_record_extension_groups' => $recordExtensionGroups,
+                'preview_acms_id' => $this->acmsIdIncrementService->previewNextId(),
                 'disk_node_path' => $nodeDiskPath,
                 'active_disk_node_path' => $folderDiskPath,
                 'active_hub_path' => '',

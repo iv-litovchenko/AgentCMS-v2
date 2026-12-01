@@ -225,7 +225,7 @@ class VaultStorageTocIndexBuilder
         }
 
         $description = '';
-        if ($diskPath !== '' && $filename === 'manifest.section.md') {
+        if ($diskPath !== '' && $this->nodeDiskManifestRegistry->isHubSectionManifestFilename($filename)) {
             $diskNode = $this->vaultNodeScanner->readDiskNode($vaultSlug, $diskPath);
             if ($diskNode !== null) {
                 if (isset($diskNode['properties']) && is_array($diskNode['properties'])) {
@@ -245,7 +245,7 @@ class VaultStorageTocIndexBuilder
         }
 
         $displayPath = $relativeToVault;
-        if ($filename === 'manifest.section.md' && $diskPath !== '') {
+        if ($this->nodeDiskManifestRegistry->isHubSectionManifestFilename($filename) && $diskPath !== '') {
             $displayPath = $diskPath . '/' . $filename;
         }
 

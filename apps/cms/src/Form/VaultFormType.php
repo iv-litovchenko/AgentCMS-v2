@@ -27,6 +27,7 @@ class VaultFormType extends AbstractType
                 'label' => 'Ключ (папка в vaults/)',
                 'help' => 'Каталог vaults/{ключ}/ с manifest.root.md. URL: /{ключ}/. Ключ заполняется из названия.',
                 'required' => false,
+                'empty_data' => '',
                 'constraints' => [
                     new Regex([
                         'pattern' => '/^[a-z0-9]+(?:-[a-z0-9]+)*$/',

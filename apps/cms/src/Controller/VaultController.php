@@ -4,6 +4,7 @@ namespace App\Controller;
 
 use App\Form\VaultData;
 use App\Form\VaultFormType;
+use App\Service\AcmsIdIncrementService;
 use App\Service\SlugGenerator;
 use App\Service\TypeSchemaRegistry;
 use App\Service\TypeViewResolver;
@@ -54,6 +55,8 @@ class VaultController extends AbstractController
 
     private SlugGenerator $slugGenerator;
 
+    private AcmsIdIncrementService $acmsIdIncrementService;
+
     public function __construct(
         VaultService $vaultService,
         TypeSchemaRegistry $typeSchemaRegistry,
@@ -68,7 +71,8 @@ class VaultController extends AbstractController
         VaultHubTocIndexBuilder $vaultHubTocIndexBuilder,
         VaultStorageTocIndexBuilder $vaultStorageTocIndexBuilder,
         VaultsCatalogTocIndexBuilder $vaultsCatalogTocIndexBuilder,
-        SlugGenerator $slugGenerator
+        SlugGenerator $slugGenerator,
+        AcmsIdIncrementService $acmsIdIncrementService
     ) {
         $this->vaultService = $vaultService;
         $this->typeSchemaRegistry = $typeSchemaRegistry;
@@ -84,6 +88,7 @@ class VaultController extends AbstractController
         $this->vaultStorageTocIndexBuilder = $vaultStorageTocIndexBuilder;
         $this->vaultsCatalogTocIndexBuilder = $vaultsCatalogTocIndexBuilder;
         $this->slugGenerator = $slugGenerator;
+        $this->acmsIdIncrementService = $acmsIdIncrementService;
     }
 
     #[Route('/storages/build-vaults-toc-index', name: 'vault_build_vaults_toc_index', methods: ['POST'], priority: 14)]
@@ -204,6 +209,7 @@ class VaultController extends AbstractController
                     'form' => $form->createView(),
                     'page_title' => 'Новое хранилище',
                     'vault_slug_locked' => false,
+                    'preview_acms_id' => $this->acmsIdIncrementService->previewNextId(),
                 ]);
             }
 
@@ -216,6 +222,7 @@ class VaultController extends AbstractController
             'form' => $form->createView(),
             'page_title' => 'Новое хранилище',
             'vault_slug_locked' => false,
+            'preview_acms_id' => $this->acmsIdIncrementService->previewNextId(),
         ]);
     }
 
@@ -871,7 +878,7 @@ class VaultController extends AbstractController
                 }
             } elseif (count($typeItems) > 0) {
                 $canCreate = true;
-                $hint = 'Секция с manifest.section.md';
+                $hint = 'Секция с manifest.sect.md';
             }
 
             if (!$canCreate) {
@@ -962,6 +969,7 @@ class VaultController extends AbstractController
             'default_node_type_id' => $defaultNodeTypeId,
             'root_creatable_files' => $rootCreatableFiles,
             'existing_root_files' => $existingRootFiles,
+            'preview_acms_id' => $this->acmsIdIncrementService->previewNextId(),
         ];
     }
 

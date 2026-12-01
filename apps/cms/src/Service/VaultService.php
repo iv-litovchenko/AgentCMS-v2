@@ -16,20 +16,24 @@ class VaultService
 
     private AcmsManifestPropertyBridge $acmsManifestPropertyBridge;
 
+    private AcmsIdIncrementService $acmsIdIncrementService;
+
     public function __construct(
         string $vaultsDir,
         VaultManifestReader $manifestReader,
         TypeSchemaRegistry $typeSchemaRegistry,
-        AcmsManifestPropertyBridge $acmsManifestPropertyBridge
+        AcmsManifestPropertyBridge $acmsManifestPropertyBridge,
+        AcmsIdIncrementService $acmsIdIncrementService
     ) {
         $this->vaultsDir = rtrim($vaultsDir, '/');
         $this->manifestReader = $manifestReader;
         $this->typeSchemaRegistry = $typeSchemaRegistry;
         $this->acmsManifestPropertyBridge = $acmsManifestPropertyBridge;
+        $this->acmsIdIncrementService = $acmsIdIncrementService;
     }
 
     /**
-     * @return list<array{id: string, slug: string, name: string, folder: string, location: string, description: string, avatar: string, sort_order: int, created_at: string, updated_at: string}>
+     * @return list<array{id: string, slug: string, name: string, folder: string, location: string, description: string, avatar: string, sort_order: int, acms_id: int, created_at: string, updated_at: string}>
      */
     public function list(): array
     {
@@ -68,7 +72,7 @@ class VaultService
     }
 
     /**
-     * @return list<array{id: string, slug: string, name: string, description: string, path: string, initials: string, location: string, avatar: string}>
+     * @return list<array{id: string, slug: string, name: string, description: string, path: string, initials: string, location: string, avatar: string, acms_id: int}>
      */
     public function listForDisplay(): array
     {
@@ -83,6 +87,7 @@ class VaultService
                 'initials' => $this->initialsFromName($vault['name']),
                 'location' => $vault['location'],
                 'avatar' => $vault['avatar'],
+                'acms_id' => $vault['acms_id'],
             ];
         }
 
@@ -155,6 +160,7 @@ class VaultService
             'acms-create' => $now,
             'acms-update' => $now,
         ];
+        $this->acmsIdIncrementService->applyNextIdToProperties($properties);
         if ($avatar !== '') {
             $properties['cms-avatar'] = $avatar;
         }
@@ -327,7 +333,7 @@ class VaultService
     }
 
     /**
-     * @return array{id: string, slug: string, name: string, folder: string, location: string, description: string, avatar: string, sort_order: int, created_at: string, updated_at: string}|null
+     * @return array{id: string, slug: string, name: string, folder: string, location: string, description: string, avatar: string, sort_order: int, acms_id: int, created_at: string, updated_at: string}|null
      */
     private function readVaultDir(string $slug): ?array
     {
@@ -375,6 +381,7 @@ class VaultService
             'avatar' => $meta['avatar'],
             'type_id' => $typeId,
             'sort_order' => $meta['sort_order'],
+            'acms_id' => $meta['acms_id'],
             'created_at' => $createdAt,
             'updated_at' => $updatedAt,
         ];
@@ -419,8 +426,9 @@ class VaultService
     {
         return [
             self::ROOT_MANIFEST_FILENAME,
-            'manifest.section.md',
-            'manifest.md',
+            NodeDiskManifestRegistry::HUB_SECTION_MANIFEST,
+            NodeDiskManifestRegistry::LEGACY_HUB_SECTION_MANIFEST,
+            NodeDiskManifestRegistry::CATEGORY_MANIFEST,
         ];
     }
 

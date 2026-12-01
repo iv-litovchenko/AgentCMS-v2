@@ -354,7 +354,10 @@ class TypeSchemaRegistry
             if (isset($def['manifest-pattern']) && is_string($def['manifest-pattern'])) {
                 $pattern = trim($def['manifest-pattern']);
             }
-            if ($pattern === '' || $pattern === 'manifest.section.md' || str_contains($pattern, '/')) {
+            if ($pattern === ''
+                || $pattern === 'manifest.section.md'
+                || $pattern === 'manifest.sect.md'
+                || str_contains($pattern, '/')) {
                 continue;
             }
 

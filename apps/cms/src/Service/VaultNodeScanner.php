@@ -209,8 +209,14 @@ class VaultNodeScanner
         $items = [];
         foreach ($finder as $file) {
             $filename = $file->getFilename();
-            if (!$this->nodeDiskManifestRegistry->isNodeManifestFilename($filename)) {
-                continue;
+            if ($isVaultRoot) {
+                if (!$this->nodeDiskManifestRegistry->isNodeManifestFilename($filename)) {
+                    continue;
+                }
+            } else {
+                if (!$this->nodeDiskManifestRegistry->isHubSectionManifestFilename($filename)) {
+                    continue;
+                }
             }
 
             $fullPath = $file->getRealPath();
@@ -263,6 +269,7 @@ class VaultNodeScanner
                 'name' => $name,
                 'manifest_file' => $filename,
                 'type_id' => $typeId,
+                'acms_id' => $this->resolveAcmsIdFromParsed($parsed),
                 'tree_icon' => $treeUi['icon'],
                 'tree_icon_class' => $treeUi['icon_class'],
                 'allows_section_children' => $allowsChildren,
@@ -305,7 +312,7 @@ class VaultNodeScanner
         $items = [];
         foreach ($finder as $file) {
             $filename = $file->getFilename();
-            if (!$this->nodeDiskManifestRegistry->isManifestGlobFilename($filename)) {
+            if (!$this->nodeDiskManifestRegistry->isHubSectionManifestFilename($filename)) {
                 continue;
             }
             if (strtolower($filename) === 'index.md') {
@@ -353,6 +360,7 @@ class VaultNodeScanner
                 'name' => $name,
                 'manifest_file' => $filename,
                 'type_id' => $typeId,
+                'acms_id' => $this->resolveAcmsIdFromParsed($parsed),
                 'tree_icon' => $treeUi['icon'],
                 'tree_icon_class' => $treeUi['icon_class'],
                 'allows_section_children' => $allowsChildren,
@@ -849,7 +857,10 @@ class VaultNodeScanner
             $candidates[] = $directFile;
         }
 
-        $candidates[] = $base . '/' . $diskPath . '/manifest.section.md';
+        foreach ($this->nodeDiskManifestRegistry->hubSectionManifestFilenames() as $hubManifest) {
+            $candidates[] = $base . '/' . $diskPath . '/' . $hubManifest;
+        }
+        $candidates[] = $base . '/' . $diskPath . '/' . NodeDiskManifestRegistry::CATEGORY_MANIFEST;
         $candidates[] = $base . '/' . $diskPath . '.section.md';
 
         $basename = basename($diskPath);
@@ -903,8 +914,8 @@ class VaultNodeScanner
         }
 
         if ($filename === VaultService::ROOT_MANIFEST_FILENAME
-            || strtolower($filename) === 'manifest.md'
-            || $filename === 'manifest.section.md') {
+            || strtolower($filename) === NodeDiskManifestRegistry::CATEGORY_MANIFEST
+            || $this->nodeDiskManifestRegistry->isHubSectionManifestFilename($filename)) {
             return 'sections/root/vault';
         }
 
@@ -950,7 +961,8 @@ class VaultNodeScanner
             }
         }
 
-        if ($filename === 'manifest.section.md' || $filename === VaultService::ROOT_MANIFEST_FILENAME) {
+        if ($this->nodeDiskManifestRegistry->isHubSectionManifestFilename($filename)
+            || $filename === VaultService::ROOT_MANIFEST_FILENAME) {
             return 'manifest';
         }
 
@@ -975,5 +987,17 @@ class VaultNodeScanner
         }
 
         return substr($fileReal, strlen($baseReal));
+    }
+
+    /**
+     * @param array{properties?: array<string, mixed>, body?: string}|null $parsed
+     */
+    private function resolveAcmsIdFromParsed(?array $parsed): int
+    {
+        if ($parsed === null || !isset($parsed['properties']) || !is_array($parsed['properties'])) {
+            return 0;
+        }
+
+        return $this->acmsManifestPropertyBridge->intProperty($parsed['properties'], 'acms-id');
     }
 }

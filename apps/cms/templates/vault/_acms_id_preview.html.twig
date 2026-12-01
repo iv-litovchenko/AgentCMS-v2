@@ -1,0 +1,11 @@
+{# preview_acms_id, optional compact (bool) #}
+{% set compact = compact|default(false) %}
+<div>
+    <label class="{% if compact %}block text-xs font-medium text-zinc-700{% else %}mb-1 block text-sm font-medium text-zinc-700{% endif %}" for="{{ field_id|default('acms-id-preview') }}">ID</label>
+    <input type="text" id="{{ field_id|default('acms-id-preview') }}" disabled
+           value="{{ preview_acms_id|default('') }}"
+           class="{% if compact %}w-full cursor-not-allowed rounded-md border border-zinc-200 bg-zinc-100 px-2 py-1.5 font-mono text-xs text-zinc-600{% else %}block w-full cursor-not-allowed rounded-lg border border-zinc-300 bg-zinc-100 px-3 py-2 font-mono text-sm text-zinc-600{% endif %}"
+           tabindex="-1"
+           aria-label="acms-id">
+    <p class="{% if compact %}mt-0.5 text-[11px] text-zinc-500{% else %}mt-1 text-xs text-zinc-500{% endif %}">Присваивается при сохранении (<span class="font-mono">acms-id</span>)</p>
+</div>

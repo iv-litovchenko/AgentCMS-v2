@@ -1,7 +1,10 @@
 {# hub_group, hub_family, vault, default_node_type_id #}
-<p class="mt-1 text-xs text-zinc-500">Папка в <span class="font-mono">{{ hub_group.folder|default('.') }}</span> с <span class="font-mono">manifest.section.md</span></p>
+<p class="mt-1 text-xs text-zinc-500">Папка в <span class="font-mono">{{ hub_group.folder|default('.') }}</span> с <span class="font-mono">manifest.sect.md</span></p>
 <form method="post" action="{{ path('vault_hub_create_node', {slug: vault.slug, zone: hub_url_zone|default(hub_family)}) }}" class="acms-slug-form mt-3 space-y-3 text-sm">
     <input type="hidden" name="_token" value="{{ csrf_token('hub_create_node_' ~ hub_family) }}">
+    {% if preview_acms_id is defined %}
+        {% include 'vault/_acms_id_preview.html.twig' with {compact: true, field_id: 'wizard-node-acms-id'} %}
+    {% endif %}
     <div>
         <label class="block text-xs font-medium text-zinc-700" for="wizard-node-type">Тип node</label>
         <select id="wizard-node-type" name="node_type" required class="mt-1 w-full max-w-md rounded-md border border-zinc-200 px-2 py-1.5 text-sm">

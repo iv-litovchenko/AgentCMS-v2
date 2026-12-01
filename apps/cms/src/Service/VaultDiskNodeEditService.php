@@ -39,7 +39,9 @@ class VaultDiskNodeEditService
         if (isset($diskNode['manifest_file']) && is_string($diskNode['manifest_file'])) {
             $file = $diskNode['manifest_file'];
         }
-        if ($file === 'manifest.section.md' || $file === VaultService::ROOT_MANIFEST_FILENAME) {
+        if ($file === NodeDiskManifestRegistry::HUB_SECTION_MANIFEST
+            || $file === NodeDiskManifestRegistry::LEGACY_HUB_SECTION_MANIFEST
+            || $file === VaultService::ROOT_MANIFEST_FILENAME) {
             return self::MODE_NODE_MANIFEST;
         }
         if (str_ends_with($file, '.section.md')) {

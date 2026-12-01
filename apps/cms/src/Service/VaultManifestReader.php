@@ -94,6 +94,8 @@ class VaultManifestReader
             $typeId = 'acms.root.vault';
         }
 
+        $acmsId = $this->acmsManifestPropertyBridge->intProperty($properties, 'acms-id');
+
         return [
             'name' => $name,
             'description' => $description,
@@ -101,6 +103,7 @@ class VaultManifestReader
             'sort_order' => $sortOrder,
             'avatar' => $avatar,
             'type_id' => $typeId,
+            'acms_id' => $acmsId,
             'created_at' => $createdAt,
             'updated_at' => $updatedAt,
         ];
