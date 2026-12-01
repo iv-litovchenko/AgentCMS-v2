@@ -758,11 +758,14 @@ class VaultController extends AbstractController
 
         $vault['initials'] = $this->vaultService->initialsFromName($vault['name']);
 
+        $vaultRootManifest = $this->vaultService->readRootNodeManifest($vault['slug']);
+
         return $this->render('vault/show.html.twig', array_merge(
             $this->vaultViewAssembler->buildViewContext($vault),
             [
                 'active_module_slug' => '',
                 'active_hub_path' => '',
+                'vault_root_manifest' => $vaultRootManifest,
                 'vault_readme_body' => $this->vaultService->readRootMarkdownBody($vault['slug'], 'README.md'),
                 'vault_breadcrumbs' => $this->vaultBreadcrumbBuilder->buildForVaultOverview($vault),
                 'vault_toolbar' => ['reveal_enabled' => false, 'reveal_relative_path' => ''],

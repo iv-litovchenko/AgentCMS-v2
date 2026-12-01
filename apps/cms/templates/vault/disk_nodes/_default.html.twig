@@ -80,6 +80,16 @@
     </section>
     {% endif %}
 
+    {% include 'vault/_disk_node_outside_slots_check.html.twig' with {
+        disk_node_slot_check_enabled: disk_node_slot_check_enabled|default(false),
+        disk_node_outside_slot_entries: disk_node_outside_slot_entries|default([]),
+        disk_node_outside_slot_dirs: disk_node_outside_slot_dirs|default([]),
+        disk_node_outside_slot_files: disk_node_outside_slot_files|default([]),
+        disk_node_outside_slots_title: disk_node_outside_slots_title|default(''),
+        disk_node_storage_slots: disk_node_storage_slots|default([]),
+        disk_node_single_file_slots: disk_node_single_file_slots|default([]),
+    } %}
+
     {% include 'vault/_disk_node_storage_slots.html.twig' with {
         disk_node_storage_slots: disk_node_storage_slots,
         disk_node_path: disk_node_storage_slots_base_path|default(disk_node_path),

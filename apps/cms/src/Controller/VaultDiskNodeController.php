@@ -674,10 +674,18 @@ class VaultDiskNodeController extends AbstractController
 
         $folderListingContext = $this->resolveCategoryFolderListingContext($vault, $nodePath);
 
+        $outsideSlotsContext = $this->buildDiskNodeOutsideSlotsContext(
+            $vault['slug'],
+            $slotOwner['disk_path'],
+            $slotOwner['type_id'],
+            $slotPartition
+        );
+
         $context = array_merge(
             $this->vaultViewAssembler->buildViewContext($vault),
             $slotPartition,
             $slotIndexContext,
+            $outsideSlotsContext,
             $folderListingContext,
             [
                 'disk_node' => $diskNode,
@@ -1069,6 +1077,93 @@ class VaultDiskNodeController extends AbstractController
      *
      * @return array{disk_node_slot_index_enabled: bool, disk_node_slot_index_exists: bool, disk_node_slot_index_path: string, disk_node_slot_index_view_path: string, disk_node_slot_index_build_csrf_id: string}
      */
+    /**
+     * @param array{disk_node_storage_slots: list<array<string, mixed>>, disk_node_single_file_slots: list<array<string, mixed>>} $slotPartition
+     *
+     * @return array{disk_node_outside_slot_entries: list<array{relative_path: string, name: string, is_dir: bool}>, disk_node_slot_check_enabled: bool}
+     */
+    private function buildDiskNodeOutsideSlotsContext(
+        string $vaultSlug,
+        string $nodeDiskPath,
+        string $ownerTypeId,
+        array $slotPartition
+    ): array {
+        $folderSlots = $slotPartition['disk_node_storage_slots'];
+        $singleSlots = $slotPartition['disk_node_single_file_slots'];
+        $hasSlots = false;
+        if (count($folderSlots) > 0 || count($singleSlots) > 0) {
+            $hasSlots = true;
+        }
+
+        $ownerCanonical = $this->typeSchemaRegistry->normalizeTypeId($ownerTypeId);
+        if ($ownerCanonical === '') {
+            $ownerCanonical = trim($ownerTypeId);
+        }
+        $isVaultRootOwner = $ownerCanonical === 'sections/root/vault';
+
+        $outsideTitle = 'Файлы вне мест хранения (слотов)';
+        if ($isVaultRootOwner) {
+            $outsideTitle = 'Файлы вне мест хабов';
+        }
+
+        $entries = [];
+        if ($hasSlots) {
+            if ($isVaultRootOwner) {
+                $hubFolders = [];
+                foreach ($this->typeSchemaRegistry->listHubTreeGroups($vaultSlug) as $group) {
+                    if (!is_array($group)) {
+                        continue;
+                    }
+                    $folder = '';
+                    if (isset($group['folder']) && is_string($group['folder'])) {
+                        $folder = trim($group['folder'], '/');
+                    }
+                    if ($folder !== '') {
+                        $hubFolders[] = $folder;
+                    }
+                }
+                $entries = $this->vaultNodeScanner->findEntriesOutsideHubsAtVaultRoot(
+                    $vaultSlug,
+                    $hubFolders,
+                    $folderSlots,
+                    $singleSlots
+                );
+            } elseif ($nodeDiskPath !== '') {
+                $entries = $this->vaultNodeScanner->findEntriesOutsideStorageSlots(
+                    $vaultSlug,
+                    $nodeDiskPath,
+                    $folderSlots,
+                    $singleSlots
+                );
+            }
+        }
+
+        $dirs = [];
+        $files = [];
+        foreach ($entries as $entry) {
+            if (!is_array($entry)) {
+                continue;
+            }
+            $isDir = false;
+            if (isset($entry['is_dir']) && $entry['is_dir'] === true) {
+                $isDir = true;
+            }
+            if ($isDir) {
+                $dirs[] = $entry;
+            } else {
+                $files[] = $entry;
+            }
+        }
+
+        return [
+            'disk_node_outside_slot_entries' => $entries,
+            'disk_node_outside_slot_dirs' => $dirs,
+            'disk_node_outside_slot_files' => $files,
+            'disk_node_slot_check_enabled' => $hasSlots,
+            'disk_node_outside_slots_title' => $outsideTitle,
+        ];
+    }
+
     private function buildSlotIndexViewContext(
         string $vaultSlug,
         string $nodeDiskPath,

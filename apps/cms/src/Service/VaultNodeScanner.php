@@ -1433,4 +1433,244 @@ class VaultNodeScanner implements ResetInterface
 
         return $this->acmsManifestPropertyBridge->intProperty($parsed['properties'], 'acms-id');
     }
+
+    /**
+     * Файлы и каталоги узла вне зарегистрированных слотов (относительно каталога узла).
+     *
+     * @param list<array<string, mixed>> $folderSlots
+     * @param list<array<string, mixed>> $singleFileSlots
+     *
+     * @return list<array{relative_path: string, name: string, is_dir: bool}>
+     */
+    public function findEntriesOutsideStorageSlots(
+        string $vaultSlug,
+        string $nodeDiskPath,
+        array $folderSlots,
+        array $singleFileSlots
+    ): array {
+        $manifestPath = $this->resolveDiskNodeAbsolutePath($vaultSlug, $nodeDiskPath);
+        if ($manifestPath === null) {
+            return [];
+        }
+
+        $nodeDir = dirname($manifestPath);
+        if (!is_dir($nodeDir)) {
+            return [];
+        }
+
+        $folderPrefixes = $this->collectFolderSlotPrefixesRelativeToNode($folderSlots);
+        $singleFilePaths = $this->collectSingleFileSlotPathsRelativeToNode($singleFileSlots);
+
+        if (count($folderPrefixes) === 0 && count($singleFilePaths) === 0) {
+            return [];
+        }
+
+        $finder = new Finder();
+        $finder->in($nodeDir)->ignoreDotFiles(true);
+
+        $outside = [];
+        foreach ($finder as $item) {
+            $rel = str_replace('\\', '/', $item->getRelativePathname());
+            $rel = trim($rel, '/');
+            if ($rel === '') {
+                continue;
+            }
+
+            $basename = $item->getFilename();
+            $isDir = $item->isDir();
+            if ($this->isNodeDiskPathAllowedBySlots($rel, $isDir, $basename, $folderPrefixes, $singleFilePaths)) {
+                continue;
+            }
+
+            $outside[] = [
+                'relative_path' => $rel,
+                'name' => $basename,
+                'is_dir' => $isDir,
+            ];
+        }
+
+        usort($outside, function (array $a, array $b): int {
+            $pathA = '';
+            $pathB = '';
+            if (isset($a['relative_path']) && is_string($a['relative_path'])) {
+                $pathA = $a['relative_path'];
+            }
+            if (isset($b['relative_path']) && is_string($b['relative_path'])) {
+                $pathB = $b['relative_path'];
+            }
+
+            return strcmp($pathA, $pathB);
+        });
+
+        return $outside;
+    }
+
+    /**
+     * Только непосредственные дочерние элементы корня vault: хабы (каталоги зон) и корневые слоты.
+     *
+     * @param list<string>               $hubFolders
+     * @param list<array<string, mixed>> $folderSlots
+     * @param list<array<string, mixed>> $singleFileSlots
+     *
+     * @return list<array{relative_path: string, name: string, is_dir: bool}>
+     */
+    public function findEntriesOutsideHubsAtVaultRoot(
+        string $vaultSlug,
+        array $hubFolders,
+        array $folderSlots,
+        array $singleFileSlots
+    ): array {
+        $nodeDir = $this->vaultService->getVaultDirectory($vaultSlug);
+        if ($nodeDir === null) {
+            return [];
+        }
+
+        $folderPrefixes = $this->collectFolderSlotPrefixesRelativeToNode($folderSlots);
+        foreach ($hubFolders as $hubFolder) {
+            if (!is_string($hubFolder)) {
+                continue;
+            }
+            $hubFolder = trim(str_replace('\\', '/', $hubFolder), '/');
+            if ($hubFolder === '') {
+                continue;
+            }
+            $folderPrefixes[] = $hubFolder;
+        }
+        $singleFilePaths = $this->collectSingleFileSlotPathsRelativeToNode($singleFileSlots);
+
+        $finder = new Finder();
+        $finder->in($nodeDir)->depth('== 0')->ignoreDotFiles(true);
+
+        $outside = [];
+        foreach ($finder as $item) {
+            $basename = $item->getFilename();
+            $rel = $basename;
+            $isDir = $item->isDir();
+            if ($this->isNodeDiskPathAllowedBySlots($rel, $isDir, $basename, $folderPrefixes, $singleFilePaths)) {
+                continue;
+            }
+
+            $outside[] = [
+                'relative_path' => $rel,
+                'name' => $basename,
+                'is_dir' => $isDir,
+            ];
+        }
+
+        usort($outside, function (array $a, array $b): int {
+            $pathA = '';
+            $pathB = '';
+            if (isset($a['relative_path']) && is_string($a['relative_path'])) {
+                $pathA = $a['relative_path'];
+            }
+            if (isset($b['relative_path']) && is_string($b['relative_path'])) {
+                $pathB = $b['relative_path'];
+            }
+
+            return strcmp($pathA, $pathB);
+        });
+
+        return $outside;
+    }
+
+    /**
+     * @param list<array<string, mixed>> $folderSlots
+     *
+     * @return list<string>
+     */
+    private function collectFolderSlotPrefixesRelativeToNode(array $folderSlots): array
+    {
+        $prefixes = [];
+        foreach ($folderSlots as $slot) {
+            $display = '';
+            if (isset($slot['display_path']) && is_string($slot['display_path'])) {
+                $display = rtrim(trim(str_replace('\\', '/', $slot['display_path'])), '/');
+            }
+            if ($display === '' && isset($slot['relative_path']) && is_string($slot['relative_path'])) {
+                $display = trim(str_replace('\\', '/', $slot['relative_path']), '/');
+            }
+            if ($display === '') {
+                continue;
+            }
+            $prefixes[] = $display;
+        }
+
+        return $prefixes;
+    }
+
+    /**
+     * @param list<array<string, mixed>> $singleFileSlots
+     *
+     * @return list<string>
+     */
+    private function collectSingleFileSlotPathsRelativeToNode(array $singleFileSlots): array
+    {
+        $paths = [];
+        foreach ($singleFileSlots as $slot) {
+            $relative = '';
+            if (isset($slot['relative_path']) && is_string($slot['relative_path'])) {
+                $relative = trim(str_replace('\\', '/', $slot['relative_path']), '/');
+            }
+            if ($relative === '') {
+                continue;
+            }
+            $paths[] = $relative;
+        }
+
+        return $paths;
+    }
+
+    /**
+     * @param list<string> $folderPrefixes
+     * @param list<string> $singleFilePaths
+     */
+    private function isNodeDiskPathAllowedBySlots(
+        string $relativePath,
+        bool $isDir,
+        string $basename,
+        array $folderPrefixes,
+        array $singleFilePaths
+    ): bool {
+        $relativePath = trim(str_replace('\\', '/', $relativePath), '/');
+        if ($relativePath === '') {
+            return true;
+        }
+
+        if ($this->nodeDiskManifestRegistry->isManifestGlobFilename($basename)) {
+            return true;
+        }
+
+        $lowerBase = strtolower($basename);
+        if ($lowerBase === 'index.md' || $basename === 'INDEX.md') {
+            return true;
+        }
+
+        foreach ($singleFilePaths as $singlePath) {
+            $singlePath = trim(str_replace('\\', '/', $singlePath), '/');
+            if ($singlePath === '') {
+                continue;
+            }
+            if (!$isDir && $relativePath === $singlePath) {
+                return true;
+            }
+        }
+
+        foreach ($folderPrefixes as $prefix) {
+            $prefix = trim(str_replace('\\', '/', $prefix), '/');
+            if ($prefix === '') {
+                continue;
+            }
+            if ($relativePath === $prefix) {
+                return true;
+            }
+            if (str_starts_with($relativePath, $prefix . '/')) {
+                return true;
+            }
+            if ($isDir && str_starts_with($prefix, $relativePath . '/')) {
+                return true;
+            }
+        }
+
+        return false;
+    }
 }
