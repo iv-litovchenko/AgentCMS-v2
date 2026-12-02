@@ -2,7 +2,7 @@ name: 'База контента'
 status: active
 extends: base/base
 description: |
-  Запись, категория, discussion. Nav контента — awn-focus и awn-main (awn-slots-flexible только у manifest темы, не у content). Runtime — через mixin.
+  Запись и категория. Nav контента — awn-focus и awn-main (awn-slots-flexible только у manifest темы, не у content). Runtime — через mixin.
 kind-ui:
   for: type
   label: Тип

@@ -44,8 +44,6 @@ awn.block.tasks: md-blocks/tasks
 awn.block.ul: md-blocks/ul
 awn.content.base: content/_base
 awn.content.category: content/category
-awn.content.discussion: content/discussion
-awn.content.fact: content/fact
 awn.content.record: content/record
 awn.content.record-csv: content/record-csv
 awn.content.record-lite: content/record-lite
