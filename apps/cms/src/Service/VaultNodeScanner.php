@@ -1599,6 +1599,14 @@ class VaultNodeScanner implements ResetInterface
             return true;
         }
 
+        $envelopeStorageDir = VaultNodeStorage::DIR_NAME;
+        if ($relativePath === $envelopeStorageDir) {
+            return true;
+        }
+        if (str_starts_with($relativePath, $envelopeStorageDir . '/')) {
+            return true;
+        }
+
         foreach ($singleFilePaths as $singlePath) {
             $singlePath = trim(str_replace('\\', '/', $singlePath), '/');
             if ($singlePath === '') {

@@ -73,6 +73,11 @@
                 <li><span style="color:rgba(255,255,255,0.75);">[ ]</span> content_upload</li>
                 <li><span style="color:rgba(255,255,255,0.75);">[ ]</span> content_download</li>
                 <li><span style="color:rgba(255,255,255,0.75);">[ ]</span> content_exists</li>
+                <li class="mt-1.5 pt-1.5" style="border-top:1px solid rgba(255,255,255,0.2);"><span style="color:rgba(255,255,255,0.75);">[ ]</span> comments_list</li>
+                <li><span style="color:rgba(255,255,255,0.75);">[ ]</span> comment_create</li>
+                <li><span style="color:rgba(255,255,255,0.75);">[ ]</span> comment_read</li>
+                <li><span style="color:rgba(255,255,255,0.75);">[ ]</span> comment_update</li>
+                <li><span style="color:rgba(255,255,255,0.75);">[ ]</span> comment_delete</li>
             </ul>
             <div class="mt-2 border-t pt-2" style="border-color:rgba(255,255,255,0.25);">
                 <p class="text-[10px] font-medium uppercase tracking-wide" style="color:rgba(255,255,255,0.85);">Набор параметров (черновик)</p>
@@ -84,6 +89,10 @@ vault_*     vault_slug
 section_*   vault_slug, disk_path (узел: папка + manifest.*)
 content_*   vault_slug, disk_path (файл в vault)
             + body | properties на write; upload/download — bytes, без YAML
+
+comment_*   vault_slug, target_disk_path (manifest узла или файл записи)
+            + body на create/update; comment_id (имя файла) на read/update/delete
+            comments_list → target_disk_path
 
 list        vault_slug, parent_disk_path ('' = корень vault)
 sections_search   vault_slug, query, parent_disk_path?, hub?, limit?
