@@ -367,6 +367,65 @@ function initDiskListingPanel(panel) {
 
     applyListingView(viewMode);
 
+  var selectAllInput = panel.querySelector('[data-disk-listing-select-all]');
+
+  function listingRootSelectInputs() {
+    return tree.querySelectorAll('[data-disk-listing-select-root]');
+  }
+
+  function syncListingSelectAll() {
+    if (selectAllInput === null) {
+      return;
+    }
+    var boxes = listingRootSelectInputs();
+    var total = boxes.length;
+    var checked = 0;
+    var i = 0;
+    for (i = 0; i < boxes.length; i = i + 1) {
+      if (boxes[i].checked) {
+        checked = checked + 1;
+      }
+    }
+    if (total === 0) {
+      selectAllInput.checked = false;
+      selectAllInput.indeterminate = false;
+      return;
+    }
+    if (checked === 0) {
+      selectAllInput.checked = false;
+      selectAllInput.indeterminate = false;
+    } else if (checked === total) {
+      selectAllInput.checked = true;
+      selectAllInput.indeterminate = false;
+    } else {
+      selectAllInput.checked = false;
+      selectAllInput.indeterminate = true;
+    }
+  }
+
+  if (selectAllInput !== null) {
+    selectAllInput.addEventListener('change', function () {
+      var boxes = listingRootSelectInputs();
+      var checked = selectAllInput.checked;
+      var i = 0;
+      for (i = 0; i < boxes.length; i = i + 1) {
+        boxes[i].checked = checked;
+      }
+      selectAllInput.indeterminate = false;
+    });
+    tree.addEventListener('change', function (event) {
+      var target = event.target;
+      if (target === null || typeof target.getAttribute !== 'function') {
+        return;
+      }
+      if (!target.hasAttribute('data-disk-listing-select-root')) {
+        return;
+      }
+      syncListingSelectAll();
+    });
+    syncListingSelectAll();
+  }
+
     var v = 0;
     for (v = 0; v < viewOptions.length; v = v + 1) {
         viewOptions[v].addEventListener('click', function () {
