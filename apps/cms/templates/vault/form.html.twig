@@ -25,19 +25,9 @@
                 {{ form_errors(form.name) }}
             </div>
 
-            <div>
-                {{ form_label(form.slug, null, {label_attr: {class: 'mb-1 block text-sm font-medium text-zinc-700'}}) }}
-                <input type="hidden" name="{{ form.slug.vars.full_name }}" class="acms-slug-value" value="{{ form.slug.vars.value }}">
-                <input type="text" disabled
-                       class="acms-slug-preview block w-full cursor-not-allowed rounded-lg border border-zinc-300 bg-zinc-100 px-3 py-2 font-mono text-sm text-zinc-600"
-                       value="{{ form.slug.vars.value }}"
-                       tabindex="-1"
-                       aria-label="Ключ папки">
-                {% if form.slug.vars.help is not empty %}
-                    <p class="mt-1 text-xs text-zinc-500">{{ form.slug.vars.help }}</p>
-                {% endif %}
-                {{ form_errors(form.slug) }}
-            </div>
+            <input type="hidden" name="{{ form.slug.vars.full_name }}" class="acms-slug-value" value="{{ form.slug.vars.value }}">
+            {% do form.slug.setRendered %}
+            {{ form_errors(form.slug) }}
 
             <div>
                 {{ form_label(form.location, null, {label_attr: {class: 'mb-1 block text-sm font-medium text-zinc-700'}}) }}

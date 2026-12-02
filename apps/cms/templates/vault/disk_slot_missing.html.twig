@@ -17,7 +17,7 @@
                     {% endif %}
                     <div class="min-w-0 flex-1">
                         <h1 class="text-sm font-medium text-zinc-900">{{ disk_slot_name }}</h1>
-                        <p class="mt-1 font-mono text-[11px] text-zinc-500">{{ disk_slot_path }}</p>
+                        <p class="mt-1 font-mono text-[11px] text-zinc-500">{{ disk_slot_path|vault_disk_path(vault.slug) }}</p>
                         <p class="mt-2 text-sm text-zinc-600">Папка слота на диске ещё не создана.</p>
                     </div>
                 </div>

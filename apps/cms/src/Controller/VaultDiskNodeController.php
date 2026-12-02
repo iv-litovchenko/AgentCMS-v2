@@ -13,6 +13,7 @@ use App\Service\VaultNodeScanner;
 use App\Service\VaultNodeStorage;
 use App\Service\VaultService;
 use App\Service\SlugGenerator;
+use App\Service\VaultRecordEnvelopeCommentService;
 use App\Service\VaultSlotFolderWriter;
 use App\Service\VaultSlotTocIndexBuilder;
 use App\Service\VaultViewAssembler;
@@ -50,6 +51,8 @@ class VaultDiskNodeController extends AbstractController
 
     private AcmsIdIncrementService $acmsIdIncrementService;
 
+    private VaultRecordEnvelopeCommentService $vaultRecordEnvelopeCommentService;
+
     public function __construct(
         VaultService $vaultService,
         VaultNodeScanner $vaultNodeScanner,
@@ -63,7 +66,8 @@ class VaultDiskNodeController extends AbstractController
         VaultSlotFolderWriter $vaultSlotFolderWriter,
         VaultSlotTocIndexBuilder $vaultSlotTocIndexBuilder,
         SlugGenerator $slugGenerator,
-        AcmsIdIncrementService $acmsIdIncrementService
+        AcmsIdIncrementService $acmsIdIncrementService,
+        VaultRecordEnvelopeCommentService $vaultRecordEnvelopeCommentService
     ) {
         $this->vaultService = $vaultService;
         $this->vaultNodeScanner = $vaultNodeScanner;
@@ -78,6 +82,7 @@ class VaultDiskNodeController extends AbstractController
         $this->vaultSlotTocIndexBuilder = $vaultSlotTocIndexBuilder;
         $this->slugGenerator = $slugGenerator;
         $this->acmsIdIncrementService = $acmsIdIncrementService;
+        $this->vaultRecordEnvelopeCommentService = $vaultRecordEnvelopeCommentService;
     }
 
     /** @var list<string> */
@@ -602,6 +607,113 @@ class VaultDiskNodeController extends AbstractController
         ]);
     }
 
+    #[Route('/{slug}/{nodePath}', name: 'vault_disk_node_add_comment', requirements: ['slug' => '[a-z0-9]+(?:-[a-z0-9]+)*', 'nodePath' => '.+~add-comment'], methods: ['POST'], priority: 4)]
+    public function addRecordEnvelopeComment(string $slug, string $nodePath, Request $request): Response
+    {
+        $vault = $this->vaultService->findBySlug($slug);
+        if ($vault === null) {
+            throw $this->createNotFoundException('Хранилище не найдено.');
+        }
+
+        $diskPath = $this->stripActionSuffix($nodePath, '~add-comment');
+        if ($diskPath === '_') {
+            $diskPath = '';
+        }
+        $this->assertDiskPathAllowed($diskPath);
+
+        $csrfId = $this->recordEnvelopeCommentCsrfId($diskPath);
+        $token = $request->request->getString('_token');
+        if (!$this->isCsrfTokenValid($csrfId, $token)) {
+            throw $this->createAccessDeniedException('Неверный CSRF-токен.');
+        }
+
+        $diskNode = $this->vaultNodeScanner->readDiskNode($vault['slug'], $diskPath);
+        if ($diskNode === null) {
+            throw $this->createNotFoundException('Узел не найден.');
+        }
+
+        try {
+            $this->vaultRecordEnvelopeCommentService->addComment(
+                $vault['slug'],
+                $diskPath,
+                $diskNode,
+                $request->request->getString('comment_body')
+            );
+        } catch (\InvalidArgumentException $exception) {
+            $this->addFlash('error', $exception->getMessage());
+
+            return $this->redirectToRoute('vault_disk_node_show', [
+                'slug' => $slug,
+                'nodePath' => $diskPath,
+            ]);
+        } catch (\RuntimeException $exception) {
+            $this->addFlash('error', $exception->getMessage());
+
+            return $this->redirectToRoute('vault_disk_node_show', [
+                'slug' => $slug,
+                'nodePath' => $diskPath,
+            ]);
+        }
+
+        $this->addFlash('success', 'Комментарий сохранён.');
+        $this->vaultNodeScanner->reset();
+
+        return $this->redirectToRoute('vault_disk_node_show', [
+            'slug' => $slug,
+            'nodePath' => $diskPath,
+        ]);
+    }
+
+    #[Route('/{slug}/{nodePath}', name: 'vault_disk_node_delete_comment', requirements: ['slug' => '[a-z0-9]+(?:-[a-z0-9]+)*', 'nodePath' => '.+~delete-comment'], methods: ['POST'], priority: 4)]
+    public function deleteRecordEnvelopeComment(string $slug, string $nodePath, Request $request): Response
+    {
+        $vault = $this->vaultService->findBySlug($slug);
+        if ($vault === null) {
+            throw $this->createNotFoundException('Хранилище не найдено.');
+        }
+
+        $commentDiskPath = $this->stripActionSuffix($nodePath, '~delete-comment');
+        $this->assertDiskPathAllowed($commentDiskPath);
+
+        $csrfId = $this->vaultRecordEnvelopeCommentService->deleteCommentCsrfId($commentDiskPath);
+        $token = $request->request->getString('_token');
+        if (!$this->isCsrfTokenValid($csrfId, $token)) {
+            throw $this->createAccessDeniedException('Неверный CSRF-токен.');
+        }
+
+        $redirectPath = trim(str_replace('\\', '/', $request->request->getString('redirect_node_path')), '/');
+        if ($redirectPath === '_') {
+            $redirectPath = '';
+        }
+        $this->assertDiskPathAllowed($redirectPath);
+
+        try {
+            $this->vaultRecordEnvelopeCommentService->deleteComment($vault['slug'], $commentDiskPath);
+        } catch (\InvalidArgumentException $exception) {
+            $this->addFlash('error', $exception->getMessage());
+
+            return $this->redirectToRoute('vault_disk_node_show', [
+                'slug' => $slug,
+                'nodePath' => $redirectPath !== '' ? $redirectPath : '_',
+            ]);
+        } catch (\RuntimeException $exception) {
+            $this->addFlash('error', $exception->getMessage());
+
+            return $this->redirectToRoute('vault_disk_node_show', [
+                'slug' => $slug,
+                'nodePath' => $redirectPath !== '' ? $redirectPath : '_',
+            ]);
+        }
+
+        $this->addFlash('success', 'Комментарий удалён.');
+        $this->vaultNodeScanner->reset();
+
+        return $this->redirectToRoute('vault_disk_node_show', [
+            'slug' => $slug,
+            'nodePath' => $redirectPath !== '' ? $redirectPath : '_',
+        ]);
+    }
+
     #[Route('/{slug}/{nodePath}', name: 'vault_disk_node_show', requirements: ['slug' => '[a-z0-9]+(?:-[a-z0-9]+)*', 'nodePath' => '.*'], methods: ['GET'], priority: 3)]
     public function show(string $slug, string $nodePath): Response
     {
@@ -681,12 +793,23 @@ class VaultDiskNodeController extends AbstractController
             $slotPartition
         );
 
+        $recordEnvelopeCommentsContext = $this->vaultRecordEnvelopeCommentService->buildViewContext(
+            $vault['slug'],
+            $nodePath,
+            $diskNode
+        );
+        if (isset($recordEnvelopeCommentsContext['record_envelope_comments_enabled'])
+            && $recordEnvelopeCommentsContext['record_envelope_comments_enabled'] === true) {
+            $recordEnvelopeCommentsContext['record_envelope_comments_csrf_id'] = $this->recordEnvelopeCommentCsrfId($nodePath);
+        }
+
         $context = array_merge(
             $this->vaultViewAssembler->buildViewContext($vault),
             $slotPartition,
             $slotIndexContext,
             $outsideSlotsContext,
             $folderListingContext,
+            $recordEnvelopeCommentsContext,
             [
                 'disk_node' => $diskNode,
                 'disk_node_path' => $nodePath,
@@ -1213,6 +1336,11 @@ class VaultDiskNodeController extends AbstractController
     private function slotFolderCsrfId(string $folderDiskPath): string
     {
         return 'disk_folder_slot_' . md5($folderDiskPath);
+    }
+
+    private function recordEnvelopeCommentCsrfId(string $diskNodePath): string
+    {
+        return 'record_envelope_comment_' . md5($diskNodePath);
     }
 
     /**

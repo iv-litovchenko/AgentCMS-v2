@@ -1,10 +1,11 @@
 name: Комментарий
 status: active
 extends: content/_base
-description: 'Комментарий к manifest, записи или файлу — co-located или flex/'
+description: 'Комментарий к manifest/записи — 0-storage/{manifest-or-file}/comments/{Y-m-d_H-i-s}.md (UTC)'
 mixins:
   - mixins/runtime
   - mixins/indexing-record
+  - mixins/record-envelope
 fields:
   awn-target:
     type: fields/relation/one

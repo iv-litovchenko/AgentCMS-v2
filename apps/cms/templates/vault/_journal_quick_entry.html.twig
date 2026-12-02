@@ -37,7 +37,8 @@
             <input type="hidden" name="journal_context_path" value="{{ journal_disk_path }}">
             <input type="hidden" name="journal_context_url" value="{{ journal_page_url }}">
             {% if journal_disk_path != '' %}
-                <p class="mt-0.5 truncate font-mono text-[10px] text-zinc-400" title="{{ journal_disk_path }}">{{ journal_disk_path }}</p>
+                {% set _journal_path = journal_disk_path|vault_disk_path(vault.slug) %}
+                <p class="mt-0.5 truncate font-mono text-[10px] text-zinc-400" title="{{ _journal_path }}">{{ _journal_path }}</p>
             {% endif %}
         </div>
 

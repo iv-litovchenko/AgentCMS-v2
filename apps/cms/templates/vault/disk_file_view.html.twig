@@ -9,7 +9,8 @@
                 <div class="flex flex-wrap items-start justify-between gap-3">
                     <div class="min-w-0 flex-1">
                         <h1 class="text-lg font-semibold tracking-tight text-zinc-900">{{ disk_file_label }}</h1>
-                        <p class="mt-1 font-mono text-[11px] text-zinc-500" title="{{ disk_file_path }}">{{ disk_file_path }}</p>
+                        {% set _file_path_display = disk_file_path|vault_disk_path(vault.slug) %}
+                        <p class="mt-1 font-mono text-[11px] text-zinc-500" title="{{ _file_path_display }}">{{ _file_path_display }}</p>
                         <p class="mt-1 text-xs text-zinc-600">
                             Узел:
                             <a href="{{ path('vault_disk_node_show', {slug: vault.slug, nodePath: disk_node_parent_path != '' ? disk_node_parent_path : '_'}) }}"

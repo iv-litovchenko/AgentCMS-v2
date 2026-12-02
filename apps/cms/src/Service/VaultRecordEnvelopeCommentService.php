@@ -1,0 +1,401 @@
+<?php
+
+namespace App\Service;
+
+class VaultRecordEnvelopeCommentService
+{
+    private const BODY_MAX_LENGTH = 12000;
+
+    private VaultService $vaultService;
+
+    private VaultManifestReader $manifestReader;
+
+    private TypeSchemaRegistry $typeSchemaRegistry;
+
+    private AcmsManifestPropertyBridge $acmsManifestPropertyBridge;
+
+    private AcmsIdIncrementService $acmsIdIncrementService;
+
+    public function __construct(
+        VaultService $vaultService,
+        VaultManifestReader $manifestReader,
+        TypeSchemaRegistry $typeSchemaRegistry,
+        AcmsManifestPropertyBridge $acmsManifestPropertyBridge,
+        AcmsIdIncrementService $acmsIdIncrementService
+    ) {
+        $this->vaultService = $vaultService;
+        $this->manifestReader = $manifestReader;
+        $this->typeSchemaRegistry = $typeSchemaRegistry;
+        $this->acmsManifestPropertyBridge = $acmsManifestPropertyBridge;
+        $this->acmsIdIncrementService = $acmsIdIncrementService;
+    }
+
+    /**
+     * @param array<string, mixed> $diskNode
+     *
+     * @return array<string, mixed>
+     */
+    public function buildViewContext(string $vaultSlug, string $nodeDiskPath, array $diskNode): array
+    {
+        $envelopeContext = $this->resolveEnvelopeContext($vaultSlug, $nodeDiskPath, $diskNode);
+        if ($envelopeContext === null) {
+            return [
+                'record_envelope_comments_enabled' => false,
+            ];
+        }
+
+        $ownerNodeDiskPath = $envelopeContext['owner_node_disk_path'];
+        $nodeDirAbsolute = $envelopeContext['node_dir_absolute'];
+        $manifestFile = $envelopeContext['manifest_file'];
+        $vaultDir = $envelopeContext['vault_dir'];
+
+        $commentsRelative = VaultRecordEnvelope::resolveEnvelopeSubdirDiskRelative(
+            $ownerNodeDiskPath,
+            $nodeDirAbsolute,
+            $manifestFile,
+            VaultRecordEnvelope::SUBDIR_COMMENTS
+        );
+        if ($commentsRelative === '') {
+            return [
+                'record_envelope_comments_enabled' => false,
+            ];
+        }
+
+        $envelopeBaseRelative = VaultRecordEnvelope::resolveEnvelopeBaseDiskRelative(
+            $ownerNodeDiskPath,
+            $nodeDirAbsolute,
+            $manifestFile
+        );
+
+        return [
+            'record_envelope_comments_enabled' => true,
+            'record_envelope_comments' => $this->listComments($vaultDir, $commentsRelative),
+            'record_envelope_comments_storage_path' => $commentsRelative,
+            'record_envelope_base_storage_path' => $envelopeBaseRelative,
+            'record_envelope_comments_action_suffix' => '~add-comment',
+        ];
+    }
+
+    /**
+     * @param array<string, mixed> $diskNode
+     */
+    public function addComment(string $vaultSlug, string $nodeDiskPath, array $diskNode, string $body): string
+    {
+        $body = trim($body);
+        if ($body === '') {
+            throw new \InvalidArgumentException('Введите текст комментария.');
+        }
+        if (mb_strlen($body) > self::BODY_MAX_LENGTH) {
+            throw new \InvalidArgumentException('Слишком длинный комментарий.');
+        }
+
+        $envelopeContext = $this->resolveEnvelopeContext($vaultSlug, $nodeDiskPath, $diskNode);
+        if ($envelopeContext === null) {
+            throw new \RuntimeException('Не удалось определить конверт записи.');
+        }
+
+        $ownerNodeDiskPath = $envelopeContext['owner_node_disk_path'];
+        $nodeDirAbsolute = $envelopeContext['node_dir_absolute'];
+        $manifestFile = $envelopeContext['manifest_file'];
+        $vaultDir = $envelopeContext['vault_dir'];
+        $recordDiskPath = '';
+        if (isset($envelopeContext['record_disk_path']) && is_string($envelopeContext['record_disk_path'])) {
+            $recordDiskPath = trim($envelopeContext['record_disk_path']);
+        }
+
+        $commentsRelative = VaultRecordEnvelope::resolveEnvelopeSubdirDiskRelative(
+            $ownerNodeDiskPath,
+            $nodeDirAbsolute,
+            $manifestFile,
+            VaultRecordEnvelope::SUBDIR_COMMENTS
+        );
+        if ($commentsRelative === '') {
+            throw new \RuntimeException('Не удалось определить папку комментариев.');
+        }
+
+        $targetDiskPath = $recordDiskPath;
+        if ($targetDiskPath === '' || !$this->isContentFileDiskPath($targetDiskPath)) {
+            $targetDiskPath = $ownerNodeDiskPath;
+            if ($manifestFile !== '') {
+                if ($targetDiskPath !== '') {
+                    $targetDiskPath = $targetDiskPath . '/' . $manifestFile;
+                } else {
+                    $targetDiskPath = $manifestFile;
+                }
+            }
+        }
+
+        $title = $this->commentTitleFromBody($body);
+        $filename = gmdate('Y-m-d_H-i-s') . '.md';
+        $filePath = $vaultDir . '/' . $commentsRelative . '/' . $filename;
+
+        $commentProperties = [
+            'acms-type' => $this->typeSchemaRegistry->publicTypeId('content/comment'),
+            'acms-name' => $title,
+            'awn-target' => $targetDiskPath,
+        ];
+        $this->acmsManifestPropertyBridge->stampNewEntity($commentProperties);
+        $this->acmsIdIncrementService->applyNextIdToProperties($commentProperties);
+
+        $markdownBody = "\n" . $body . "\n";
+        $this->vaultService->writeFileAtomicPublic(
+            $filePath,
+            $this->manifestReader->buildFileContent($commentProperties, $markdownBody)
+        );
+
+        return $commentsRelative . '/' . $filename;
+    }
+
+    public function deleteComment(string $vaultSlug, string $commentDiskPath): void
+    {
+        $commentDiskPath = trim(str_replace('\\', '/', $commentDiskPath), '/');
+        if ($commentDiskPath === '' || str_contains($commentDiskPath, '..')) {
+            throw new \InvalidArgumentException('Некорректный путь.');
+        }
+        if (!str_ends_with($commentDiskPath, '.md')) {
+            throw new \InvalidArgumentException('Можно удалять только файлы комментариев (.md).');
+        }
+        if (!preg_match('#/comments/[^/]+\.md$#', $commentDiskPath)) {
+            throw new \InvalidArgumentException('Файл не является комментарием в конверте записи.');
+        }
+
+        $vaultDir = $this->vaultService->getVaultDirectory($vaultSlug);
+        if ($vaultDir === null) {
+            throw new \RuntimeException('Хранилище не найдено.');
+        }
+
+        $absolute = $vaultDir . '/' . $commentDiskPath;
+        $realVault = realpath($vaultDir);
+        $realFile = realpath($absolute);
+        if ($realVault === false || $realFile === false || !is_file($realFile)) {
+            throw new \InvalidArgumentException('Комментарий не найден.');
+        }
+        if (!str_starts_with($realFile, $realVault . DIRECTORY_SEPARATOR)) {
+            throw new \InvalidArgumentException('Некорректный путь.');
+        }
+
+        $parsed = $this->manifestReader->parseFile($realFile);
+        if ($parsed !== null) {
+            $props = $parsed['properties'];
+            if (is_array($props)) {
+                $typeId = $this->acmsManifestPropertyBridge->stringProperty($props, 'acms-type');
+                $expected = $this->typeSchemaRegistry->publicTypeId('content/comment');
+                if ($typeId !== '' && $typeId !== $expected && $typeId !== 'awn.content.comment') {
+                    throw new \InvalidArgumentException('Тип файла не является комментарием.');
+                }
+            }
+        }
+
+        if (!unlink($realFile)) {
+            throw new \RuntimeException('Не удалось удалить комментарий.');
+        }
+    }
+
+    public function deleteCommentCsrfId(string $commentDiskPath): string
+    {
+        return 'record_envelope_comment_delete_' . md5($commentDiskPath);
+    }
+
+    /**
+     * @return list<array<string, mixed>>
+     */
+    private function listComments(string $vaultDir, string $commentsRelative): array
+    {
+        $dir = $vaultDir . '/' . $commentsRelative;
+        if (!is_dir($dir)) {
+            return [];
+        }
+
+        $entries = scandir($dir);
+        if ($entries === false) {
+            return [];
+        }
+
+        $items = [];
+        foreach ($entries as $entry) {
+            if ($entry === '.' || $entry === '..') {
+                continue;
+            }
+            if (!str_ends_with($entry, '.md')) {
+                continue;
+            }
+            $absolute = $dir . '/' . $entry;
+            if (!is_file($absolute)) {
+                continue;
+            }
+
+            $parsed = $this->manifestReader->parseFile($absolute);
+            $body = '';
+            $created = 0;
+            $acmsId = 0;
+            if ($parsed !== null) {
+                $body = trim($parsed['body']);
+                $props = $parsed['properties'];
+                if (is_array($props)) {
+                    $created = $this->acmsManifestPropertyBridge->timestampProperty($props, 'acms-create');
+                    $acmsId = $this->acmsManifestPropertyBridge->intProperty($props, 'acms-id');
+                }
+            }
+            if ($created <= 0) {
+                $fromName = $this->parseTimestampFromCommentFilename($entry);
+                if ($fromName > 0) {
+                    $created = $fromName;
+                }
+            }
+
+            $diskPath = $commentsRelative . '/' . $entry;
+            $items[] = [
+                'filename' => $entry,
+                'disk_path' => $diskPath,
+                'body' => $body,
+                'created_at' => $created,
+                'acms_id' => $acmsId,
+                'delete_csrf_id' => $this->deleteCommentCsrfId($diskPath),
+            ];
+        }
+
+        usort($items, function (array $a, array $b): int {
+            $fa = '';
+            $fb = '';
+            if (isset($a['filename']) && is_string($a['filename'])) {
+                $fa = $a['filename'];
+            }
+            if (isset($b['filename']) && is_string($b['filename'])) {
+                $fb = $b['filename'];
+            }
+            if ($fa === $fb) {
+                return 0;
+            }
+            if ($fa < $fb) {
+                return -1;
+            }
+
+            return 1;
+        });
+
+        return $items;
+    }
+
+    private function commentTitleFromBody(string $body): string
+    {
+        $line = trim($body);
+        $line = preg_replace('/\s+/u', ' ', $line);
+        if (!is_string($line)) {
+            $line = '';
+        }
+        if ($line === '') {
+            return 'Комментарий';
+        }
+        if (mb_strlen($line) > 80) {
+            return mb_substr($line, 0, 77) . '...';
+        }
+
+        return $line;
+    }
+
+    /**
+     * @param array<string, mixed> $diskNode
+     *
+     * @return array{
+     *     vault_dir: string,
+     *     owner_node_disk_path: string,
+     *     node_dir_absolute: string,
+     *     manifest_file: string,
+     *     record_disk_path: string
+     * }|null
+     */
+    private function resolveEnvelopeContext(string $vaultSlug, string $nodeDiskPath, array $diskNode): ?array
+    {
+        $nodeDiskPath = trim(str_replace('\\', '/', $nodeDiskPath), '/');
+        $vaultDir = $this->vaultService->getVaultDirectory($vaultSlug);
+        if ($vaultDir === null) {
+            return null;
+        }
+
+        $anchorDiskPath = $nodeDiskPath;
+        if (isset($diskNode['disk_path']) && is_string($diskNode['disk_path'])) {
+            $fromNode = trim(str_replace('\\', '/', $diskNode['disk_path']), '/');
+            if ($fromNode !== '') {
+                $anchorDiskPath = $fromNode;
+            }
+        }
+
+        $manifestFile = '';
+        if (isset($diskNode['manifest_file']) && is_string($diskNode['manifest_file'])) {
+            $manifestFile = trim($diskNode['manifest_file']);
+        }
+
+        $ownerNodeDiskPath = $anchorDiskPath;
+        if ($this->isContentFileDiskPath($anchorDiskPath)) {
+            $manifestFile = basename($anchorDiskPath);
+            $parent = $this->parentDiskPath($anchorDiskPath);
+            if ($parent !== '') {
+                $ownerNodeDiskPath = $parent;
+            }
+        } elseif ($manifestFile === '' && $this->isContentFileDiskPath($nodeDiskPath)) {
+            $manifestFile = basename($nodeDiskPath);
+            $parent = $this->parentDiskPath($nodeDiskPath);
+            if ($parent !== '') {
+                $ownerNodeDiskPath = $parent;
+            }
+        }
+
+        $nodeDirAbsolute = $vaultDir;
+        if ($ownerNodeDiskPath !== '') {
+            $nodeDirAbsolute = $vaultDir . '/' . $ownerNodeDiskPath;
+        }
+
+        return [
+            'vault_dir' => $vaultDir,
+            'owner_node_disk_path' => $ownerNodeDiskPath,
+            'node_dir_absolute' => $nodeDirAbsolute,
+            'manifest_file' => $manifestFile,
+            'record_disk_path' => $anchorDiskPath,
+        ];
+    }
+
+    private function isContentFileDiskPath(string $diskPath): bool
+    {
+        $diskPath = trim(str_replace('\\', '/', $diskPath), '/');
+        if ($diskPath === '' || str_contains($diskPath, '..')) {
+            return false;
+        }
+
+        return preg_match('/\.[^\/]+$/', $diskPath) === 1;
+    }
+
+    private function parentDiskPath(string $diskPath): string
+    {
+        $diskPath = trim(str_replace('\\', '/', $diskPath), '/');
+        if ($diskPath === '') {
+            return '';
+        }
+
+        $pos = strrpos($diskPath, '/');
+        if ($pos === false) {
+            return '';
+        }
+
+        return substr($diskPath, 0, $pos);
+    }
+
+    private function parseTimestampFromCommentFilename(string $filename): int
+    {
+        $filename = trim($filename);
+        if (!str_ends_with($filename, '.md')) {
+            return 0;
+        }
+        $stem = substr($filename, 0, -3);
+        $parsed = false;
+        if (preg_match('/^\d{4}-\d{2}-\d{2}_\d{2}-\d{2}-\d{2}$/', $stem) === 1) {
+            $parsed = \DateTimeImmutable::createFromFormat('Y-m-d_H-i-s', $stem, new \DateTimeZone('UTC'));
+        } elseif (preg_match('/^\d{8}T\d{6}Z$/', $stem) === 1) {
+            $parsed = \DateTimeImmutable::createFromFormat('Ymd\THis\Z', $stem, new \DateTimeZone('UTC'));
+        }
+        if ($parsed === false) {
+            return 0;
+        }
+
+        return $parsed->getTimestamp();
+    }
+}

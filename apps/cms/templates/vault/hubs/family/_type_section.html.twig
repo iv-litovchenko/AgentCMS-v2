@@ -25,9 +25,10 @@
         <ul class="grid gap-1.5 sm:grid-cols-2 lg:grid-cols-3">
             {% for item in typed_items %}
                 <li>
+                    {% set _item_path = item.disk_path != '' ? item.disk_path ~ '/' ~ item.manifest_file|default('manifest.sec.md') : item.manifest_file|default('manifest.sec.md') %}
                     <a href="{{ path('vault_disk_node_show', {slug: vault.slug, nodePath: item.disk_path != '' ? item.disk_path : '_'}) }}"
                        class="flex items-center gap-2 rounded-md border border-zinc-200 bg-zinc-50/50 px-2.5 py-2 text-sm hover:border-zinc-300 hover:bg-white"
-                       title="{{ item.disk_path != '' ? item.disk_path ~ '/' : '' }}{{ item.manifest_file|default('manifest.sec.md') }}">
+                       title="{{ _item_path|vault_disk_path(vault.slug) }}">
                         {% include 'vault/_hub_tree_icon.html.twig' with {
                             icon: item.tree_icon|default('folder'),
                             icon_class: item.tree_icon_class|default('text-zinc-400'),

@@ -1,0 +1,11 @@
+name: 'Конверт записи'
+status: active
+description: |
+  Подпапки у manifest/файла записи узла (не слот vault): 0-storage/{manifest-or-file}/comments, preview, attachments, files.
+  Папки создаются при первой записи. Комментарии — content/comment; preview — производные; attachments и files — материалы.
+kind-ui:
+  label: Миксин
+  badge:
+    background: '#faf5ff'
+    border: '#d8b4fe'
+    text: '#6b21a8'

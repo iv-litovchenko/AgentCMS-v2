@@ -646,9 +646,9 @@ class VaultNodeScanner implements ResetInterface
     }
 
     /**
-     * Один обход файлов в 0-storage узла — счётчики для всех переданных слотов.
+     * Счётчики файлов в каждом слоте (рекурсивно в каталоге слота на диске).
      *
-     * @param list<string> $slotDiskPaths пути слотов от корня vault (…/0-storage/inbox и т.п.)
+     * @param list<string> $slotDiskPaths пути слотов от корня vault (inbox/, 0-storage/inbox/, …)
      *
      * @return array<string, int> ключ — нормализованный disk_path слота
      */
@@ -678,67 +678,21 @@ class VaultNodeScanner implements ResetInterface
             $result[$norm] = 0;
         }
 
-        $manifestPath = $this->resolveDiskNodeAbsolutePath($vaultSlug, $nodeDiskPath);
-        if ($manifestPath === null) {
-            $this->storageSlotBatchCountCache[$batchKey] = $result;
-
-            return $result;
-        }
-
-        $nodeDir = dirname($manifestPath);
-        $storageRoot = VaultNodeStorage::resolveSlotFileScanRootDir($nodeDir);
-        if (!is_dir($storageRoot)) {
-            $this->storageSlotBatchCountCache[$batchKey] = $result;
-
-            return $result;
-        }
-
-        /** @var array<string, string> $prefixToSlotNorm */
-        $prefixToSlot = [];
         foreach ($normalizedPaths as $slotNorm) {
             $absolute = $this->resolveAbsoluteDiskPath($vaultSlug, $slotNorm);
             if ($absolute === null || !is_dir($absolute)) {
                 continue;
             }
-            $prefix = $this->normalizeAbsolutePathForCompare($absolute);
-            if ($prefix === '') {
-                continue;
-            }
-            $prefixToSlot[$prefix] = $slotNorm;
-        }
 
-        if (count($prefixToSlot) === 0) {
-            $this->storageSlotBatchCountCache[$batchKey] = $result;
-
-            return $result;
-        }
-
-        $finder = new Finder();
-        $finder->files()->in($storageRoot)->ignoreDotFiles(true);
-
-        foreach ($finder as $file) {
-            if (!$file->isFile()) {
-                continue;
-            }
-            $fileReal = $file->getRealPath();
-            if ($fileReal === false) {
-                continue;
-            }
-            $fileNorm = $this->normalizeAbsolutePathForCompare($fileReal);
-            if ($fileNorm === '') {
-                continue;
-            }
-            foreach ($prefixToSlot as $prefix => $slotNorm) {
-                if ($fileNorm === $prefix) {
-                    $result[$slotNorm]++;
-                    break;
-                }
-                $prefixWithSlash = $prefix . '/';
-                if (str_starts_with($fileNorm, $prefixWithSlash)) {
-                    $result[$slotNorm]++;
-                    break;
+            $finder = new Finder();
+            $finder->files()->in($absolute)->ignoreDotFiles(true);
+            $count = 0;
+            foreach ($finder as $file) {
+                if ($file->isFile()) {
+                    $count++;
                 }
             }
+            $result[$slotNorm] = $count;
         }
 
         $this->storageSlotBatchCountCache[$batchKey] = $result;

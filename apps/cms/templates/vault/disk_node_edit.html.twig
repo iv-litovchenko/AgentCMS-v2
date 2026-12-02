@@ -21,7 +21,7 @@
                                 {% set _loc = _mf %}
                             {% endif %}
                         {% endif %}
-                        <p class="mt-2 font-mono text-xs text-zinc-500">{{ _loc }}</p>
+                        <p class="mt-2 font-mono text-xs text-zinc-500">{{ _loc|vault_disk_path(vault.slug) }}</p>
                     </div>
                     <a href="{{ path('vault_disk_node_show', {slug: vault.slug, nodePath: disk_node_path != '' ? disk_node_path : '_'}) }}"
                        class="rounded-md border border-zinc-200 px-2.5 py-1.5 text-xs text-zinc-600 hover:bg-zinc-50">

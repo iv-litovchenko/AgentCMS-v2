@@ -38,7 +38,7 @@
                             Открыть файл
                         </a>
                     </div>
-                    <p class="mt-1 font-mono text-[11px] text-zinc-500">{{ vault_manifest_file }}</p>
+                    <p class="mt-1 font-mono text-[11px] text-zinc-500">{{ vault_manifest_file|vault_disk_path(vault.slug) }}</p>
                     {% if vault_manifest_body != '' %}
                         <div class="mt-2 rounded-md border border-zinc-100 bg-zinc-50/80 px-3 py-2.5">
                             <pre class="whitespace-pre-wrap text-sm leading-relaxed text-zinc-800">{{ vault_manifest_body }}</pre>

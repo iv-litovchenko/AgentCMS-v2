@@ -33,7 +33,8 @@
                     {% set _loc = _mf %}
                 {% endif %}
             {% endif %}
-            <p class="mt-1.5 truncate font-mono text-[11px] text-zinc-500" title="{{ _loc }}">{{ _loc }}</p>
+            {% set _loc_display = _loc|vault_disk_path(vault.slug) %}
+            <p class="mt-1.5 truncate font-mono text-[11px] text-zinc-500" title="{{ _loc_display }}">{{ _loc_display }}</p>
         </div>
         <a href="{{ path('vault_disk_node_edit', {slug: vault.slug, nodePath: disk_node_edit_path}) }}"
            class="shrink-0 rounded-md border border-zinc-200 px-2.5 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-50">
@@ -109,7 +110,7 @@
                 </span>
                 <div class="min-w-0 flex-1">
                     <h2 class="text-sm font-medium text-zinc-900">{{ slot.name }}</h2>
-                    <p class="mt-0.5 font-mono text-[11px] text-zinc-500">{{ slot.display_path|default(slot.relative_path) }}</p>
+                    <p class="mt-0.5 font-mono text-[11px] text-zinc-500">{{ slot.file_disk_path|default('')|vault_disk_path(vault.slug) }}</p>
                 </div>
             </div>
             <div class="flex shrink-0 items-center gap-2">
@@ -150,3 +151,5 @@
     </section>
     {% endfor %}
 {% endif %}
+
+{% include 'vault/_record_envelope_comments.html.twig' %}
