@@ -1,6 +1,6 @@
 name: 'Зона topic'
 status: active
-folder: acms-topics
+folder: topics
 tree-ui:
   label: Темы
   sort: 20

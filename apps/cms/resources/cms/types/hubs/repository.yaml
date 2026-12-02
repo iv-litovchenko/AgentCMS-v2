@@ -1,10 +1,10 @@
 name: 'Зона repository'
 status: active
-folder: acms-repositories
+folder: repositories
 tree-ui:
   label: Репозитории
   sort: 50
   icon: code
   icon-class: text-emerald-600
 extends: hubs/_base
-description: 'Репозитории в acms-repositories/'
+description: 'Репозитории в repositories/'

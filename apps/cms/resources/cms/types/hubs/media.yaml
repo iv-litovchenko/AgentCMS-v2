@@ -1,10 +1,10 @@
 name: 'Зона медиатеки'
 status: active
-folder: acms-media
+folder: media
 tree-ui:
   label: Медиатеки
   sort: 40
   icon: image
   icon-class: text-emerald-600
 extends: hubs/_base
-description: 'Медиатеки в acms-media/'
+description: 'Медиатеки в media/'

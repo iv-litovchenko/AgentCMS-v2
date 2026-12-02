@@ -5,7 +5,7 @@ extends: sections/_base
 tree-ui:
   icon: database
   icon-class: text-violet-500
-description: 'Инфоблок в acms-databases/'
+description: 'Инфоблок в databases/'
 storage-slots:
   - data
   - todo

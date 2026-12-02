@@ -18,4 +18,4 @@ form:
     title: 'Новая свалка'
     edit-title: 'Входящая свалка'
     hint: |
-      Папка acms-inbox/{slug}/ с manifest.sec.md; материалы — 0-storage/ (гибкий слот, todo, state).
+      Папка inbox/{slug}/ с manifest.sec.md; материалы — 0-storage/ (гибкий слот, todo, state).

@@ -1,11 +1,11 @@
 # Хаб временно выключен (дерево vault / hub-tree).
 name: 'Зона таксономий'
 status: draft
-folder: acms-taxonomies
+folder: taxonomies
 tree-ui:
   label: Таксономии
   sort: 9
   icon: table
   icon-class: text-emerald-600
 extends: hubs/_base
-description: 'CSV-справочники в acms-taxonomies/ (отдельно от баз и инфоблоков)'
+description: 'CSV-справочники в taxonomies/ (отдельно от баз и инфоблоков)'

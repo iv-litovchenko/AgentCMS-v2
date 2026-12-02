@@ -1,10 +1,10 @@
 name: 'Зона channel'
 status: active
-folder: acms-channels
+folder: channels
 tree-ui:
   label: Каналы
   sort: 10
   icon: channel
   icon-class: text-emerald-600
 extends: hubs/_base
-description: 'Ingress-каналы в acms-channels/'
+description: 'Ingress-каналы в channels/'

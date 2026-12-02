@@ -1,6 +1,6 @@
 name: 'Зона inbox'
 status: active
-folder: acms-inbox
+folder: inbox
 tree-ui:
   label: 'Входящяя свалка'
   sort: 8
