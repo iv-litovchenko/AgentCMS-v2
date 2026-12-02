@@ -1,8 +1,7 @@
 name: 'Сообщение дискуссии'
 status: active
 extends: content/_base
-description: 'Одно сообщение в слоте discussion/ — дискуссия по теме (люди и агент)'
-slot: discussion
+description: 'Одно сообщение дискуссии по теме (люди и агент) — flex/ или категория записи'
 fields:
   awn-role:
     type: fields/choice/one

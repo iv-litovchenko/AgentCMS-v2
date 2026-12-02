@@ -4,8 +4,8 @@ extends: slots/_base
 slot-category: memory
 storage-driver: external
 description: |
-  Режим темы (awn-slots-flexible): произвольная структура файлов и папок в корне 0-storage/ без типовых слотов main, inbox, media…
-path: 0-storage/
+  Режим темы (awn-slots-flexible): произвольная структура в flex/ без типовых слотов main, inbox, media…
+path: flex/
 allowed-content:
   - content/record
   - content/category

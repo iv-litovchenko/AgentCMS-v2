@@ -4,19 +4,57 @@ namespace App\Service;
 
 class VaultNodeStorage
 {
+    /** @deprecated legacy container; new content uses flat slot dirs under the node */
     public const DIR_NAME = '0-storage';
 
     public const LEGACY_DIR_NAME = 'awn-storage';
 
-    public const SOURCE_DIR_NAME = '0-source';
+    public const FLEX_DIR_NAME = 'flex';
+
+    public const CODE_DIR_NAME = 'code';
+
+    /** @deprecated renamed to code/ */
+    public const LEGACY_SOURCE_DIR_NAME = '0-source';
 
     public const SESSIONS_DIR_NAME = '0-sessions';
 
-    public const ASSETS_DIR_NAME = '0-assets';
-
     public static function canonicalPrefix(): string
     {
-        return self::DIR_NAME . '/';
+        return self::FLEX_DIR_NAME . '/';
+    }
+
+    /**
+     * @return list<string>
+     */
+    public static function flatSlotStorageDirNames(): array
+    {
+        return [
+            self::FLEX_DIR_NAME,
+            'main',
+            'inbox',
+            'outbox',
+            'notes',
+            'references',
+            'task-queue',
+            'media',
+            'files',
+            'base',
+            'artefacts',
+            'templates',
+            'notebooklm',
+            'archive',
+            'data',
+        ];
+    }
+
+    public static function isFlatSlotStorageDirName(string $dirName): bool
+    {
+        $dirName = trim($dirName);
+        if ($dirName === '') {
+            return false;
+        }
+
+        return in_array($dirName, self::flatSlotStorageDirNames(), true);
     }
 
     public static function resolveStorageRootDir(string $nodeDir): string
@@ -31,7 +69,25 @@ class VaultNodeStorage
             return $legacy;
         }
 
-        return $canonical;
+        return $nodeDir;
+    }
+
+    /**
+     * Каталог для обхода файлов слотов (legacy — только 0-storage; иначе корень узла).
+     */
+    public static function resolveSlotFileScanRootDir(string $nodeDir): string
+    {
+        $canonical = $nodeDir . '/' . self::DIR_NAME;
+        if (is_dir($canonical)) {
+            return $canonical;
+        }
+
+        $legacy = $nodeDir . '/' . self::LEGACY_DIR_NAME;
+        if (is_dir($legacy)) {
+            return $legacy;
+        }
+
+        return $nodeDir;
     }
 
     public static function activeStorageDirName(string $nodeDir): string
@@ -43,7 +99,7 @@ class VaultNodeStorage
             return self::LEGACY_DIR_NAME;
         }
 
-        return self::DIR_NAME;
+        return self::FLEX_DIR_NAME;
     }
 
     /**
@@ -52,9 +108,8 @@ class VaultNodeStorage
     public static function nodeMountDirNames(): array
     {
         return [
-            self::SOURCE_DIR_NAME,
+            self::CODE_DIR_NAME,
             self::SESSIONS_DIR_NAME,
-            self::ASSETS_DIR_NAME,
         ];
     }
 
@@ -65,7 +120,42 @@ class VaultNodeStorage
             return false;
         }
 
+        if ($dirName === self::LEGACY_SOURCE_DIR_NAME) {
+            return true;
+        }
+
         return in_array($dirName, self::nodeMountDirNames(), true);
+    }
+
+    public static function canonicalMountDiskRelativePath(string $displayRelativeDir): string
+    {
+        $displayRelativeDir = trim(str_replace('\\', '/', $displayRelativeDir), '/');
+        if ($displayRelativeDir === self::LEGACY_SOURCE_DIR_NAME) {
+            return self::CODE_DIR_NAME;
+        }
+        if (str_starts_with($displayRelativeDir, self::LEGACY_SOURCE_DIR_NAME . '/')) {
+            $rest = substr($displayRelativeDir, strlen(self::LEGACY_SOURCE_DIR_NAME) + 1);
+
+            return self::CODE_DIR_NAME . '/' . $rest;
+        }
+
+        return $displayRelativeDir;
+    }
+
+    public static function resolveMountSubtreeAbsolutePath(string $nodeDir, string $displayRelativeDir): string
+    {
+        $canonical = self::canonicalMountDiskRelativePath($displayRelativeDir);
+        $absolute = $nodeDir . '/' . $canonical;
+        if (file_exists($absolute)) {
+            return $absolute;
+        }
+
+        $legacyPath = $nodeDir . '/' . $displayRelativeDir;
+        if (file_exists($legacyPath)) {
+            return $legacyPath;
+        }
+
+        return $absolute;
     }
 
     public static function resolveSubtreeAbsolutePath(string $nodeDir, string $displayRelativeDir): ?string
@@ -82,22 +172,28 @@ class VaultNodeStorage
         }
 
         if (self::isNodeMountDirName($firstSegment)) {
-            return $nodeDir . '/' . $displayRelativeDir;
+            return self::resolveMountSubtreeAbsolutePath($nodeDir, $displayRelativeDir);
         }
 
-        $suffix = $displayRelativeDir;
-        if (str_starts_with($suffix, self::DIR_NAME . '/')) {
-            $suffix = substr($suffix, strlen(self::DIR_NAME) + 1);
-        } elseif (str_starts_with($suffix, self::LEGACY_DIR_NAME . '/')) {
-            $suffix = substr($suffix, strlen(self::LEGACY_DIR_NAME) + 1);
+        if ($firstSegment === self::DIR_NAME || $firstSegment === self::LEGACY_DIR_NAME) {
+            $suffix = $displayRelativeDir;
+            if (str_starts_with($suffix, self::DIR_NAME . '/')) {
+                $suffix = substr($suffix, strlen(self::DIR_NAME) + 1);
+            } elseif (str_starts_with($suffix, self::LEGACY_DIR_NAME . '/')) {
+                $suffix = substr($suffix, strlen(self::LEGACY_DIR_NAME) + 1);
+            } elseif ($suffix === self::DIR_NAME || $suffix === self::LEGACY_DIR_NAME) {
+                $suffix = '';
+            }
+
+            $suffix = trim($suffix, '/');
+            if ($suffix === '') {
+                return self::resolveStorageRootDir($nodeDir);
+            }
+
+            return self::resolveStorageRootDir($nodeDir) . '/' . $suffix;
         }
 
-        $suffix = trim($suffix, '/');
-        if ($suffix === '') {
-            return VaultNodeStorage::resolveStorageRootDir($nodeDir);
-        }
-
-        return VaultNodeStorage::resolveStorageRootDir($nodeDir) . '/' . $suffix;
+        return $nodeDir . '/' . $displayRelativeDir;
     }
 
     /**
@@ -121,7 +217,7 @@ class VaultNodeStorage
             if ($part === '') {
                 continue;
             }
-            if (!$inStorage && ($part === self::DIR_NAME || $part === self::LEGACY_DIR_NAME || self::isNodeMountDirName($part))) {
+            if (!$inStorage && ($part === self::DIR_NAME || $part === self::LEGACY_DIR_NAME || self::isNodeMountDirName($part) || self::isFlatSlotStorageDirName($part))) {
                 $inStorage = true;
                 if ($part === self::LEGACY_DIR_NAME) {
                     $tailParts[] = self::DIR_NAME;

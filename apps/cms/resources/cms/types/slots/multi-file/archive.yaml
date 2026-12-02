@@ -4,7 +4,7 @@ extends: slots/_base
 slot-category: files
 storage-driver: external
 description: 'Архив секции — папка archive/'
-path: 0-storage/archive/
+path: archive/
 allowed-content:
   - content/record
   - content/category

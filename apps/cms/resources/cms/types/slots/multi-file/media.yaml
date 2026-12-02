@@ -4,7 +4,7 @@ extends: slots/_base
 slot-category: files
 storage-driver: external
 description: 'Медиа-файлы и sidecar'
-path: 0-storage/media/
+path: media/
 allowed-content:
   - content/record
   - content/category

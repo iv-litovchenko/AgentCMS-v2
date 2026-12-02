@@ -38,7 +38,7 @@ fields:
     type: fields/choice/one
     title: '{A2!} Шаблон слотов'
     description: |
-      standard — типовые слоты 0-storage; flexible — весь 0-storage/ (кроме assets/, history/, comments/); minimal — однофайловые слоты (main.md, todo, таблица…); none — только инструкция и todo
+      standard — типовые слоты (main/, inbox/…); flexible — flex/; minimal — однофайловые слоты (main.md, todo, таблица…); none — только инструкция и todo
     default: standard
     placement: aside-body
     group: nav

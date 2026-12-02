@@ -12,7 +12,6 @@ storage-slots:
   - notes
   - references
   - artefacts
-  - assets
   - media
   - templates
   - notebooklm

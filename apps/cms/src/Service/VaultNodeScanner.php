@@ -686,7 +686,7 @@ class VaultNodeScanner implements ResetInterface
         }
 
         $nodeDir = dirname($manifestPath);
-        $storageRoot = VaultNodeStorage::resolveStorageRootDir($nodeDir);
+        $storageRoot = VaultNodeStorage::resolveSlotFileScanRootDir($nodeDir);
         if (!is_dir($storageRoot)) {
             $this->storageSlotBatchCountCache[$batchKey] = $result;
 

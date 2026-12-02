@@ -1,8 +1,7 @@
 name: Комментарий
 status: active
 extends: annotations/_base
-description: 'Комментарий к manifest, записи или файлу — слот comments/'
-slot: comments
+description: 'Комментарий к manifest, записи или файлу — co-located или flex/'
 fields:
   awn-target:
     type: fields/relation/one

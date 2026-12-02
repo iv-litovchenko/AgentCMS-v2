@@ -1047,12 +1047,12 @@ class TypeSchemaRegistry
         }
 
         if ($path === '.' || $path === './') {
-            return VaultNodeStorage::DIR_NAME;
+            return VaultNodeStorage::FLEX_DIR_NAME;
         }
 
         $path = trim($path, '/');
         if ($path === '') {
-            return VaultNodeStorage::DIR_NAME;
+            return VaultNodeStorage::FLEX_DIR_NAME;
         }
 
         $first = $path;
@@ -1063,11 +1063,12 @@ class TypeSchemaRegistry
 
         if ($first === VaultNodeStorage::DIR_NAME
             || $first === VaultNodeStorage::LEGACY_DIR_NAME
-            || VaultNodeStorage::isNodeMountDirName($first)) {
+            || VaultNodeStorage::isNodeMountDirName($first)
+            || VaultNodeStorage::isFlatSlotStorageDirName($first)) {
             return $path;
         }
 
-        return VaultNodeStorage::DIR_NAME . '/' . $path;
+        return $path;
     }
 
     /**
@@ -1118,7 +1119,10 @@ class TypeSchemaRegistry
 
         if (!$singleFile) {
             if ($displayPath === '') {
-                $relativePath = VaultNodeStorage::DIR_NAME . '/' . $folder;
+                $relativePath = $folder;
+                if ($folder === 'flexible') {
+                    $relativePath = VaultNodeStorage::FLEX_DIR_NAME;
+                }
                 $displayPath = $relativePath . '/';
             }
             if ($relativePath === '') {
@@ -1188,7 +1192,7 @@ class TypeSchemaRegistry
         } elseif ($folder === 'artefacts') {
             $icon = 'archive';
             $iconClass = 'text-orange-600';
-        } elseif ($folder === 'assets' || $folder === 'media') {
+        } elseif ($folder === 'media') {
             $icon = 'image';
             $iconClass = 'text-sky-500';
         } elseif ($folder === 'repository') {
@@ -1220,15 +1224,6 @@ class TypeSchemaRegistry
             $iconClass = 'text-amber-500';
         } elseif ($folder === 'flexible') {
             $icon = 'section';
-            $iconClass = 'text-zinc-400';
-        } elseif ($folder === 'comments') {
-            $icon = 'channel';
-            $iconClass = 'text-zinc-500';
-        } elseif ($folder === 'discussion') {
-            $icon = 'channel';
-            $iconClass = 'text-zinc-500';
-        } elseif ($folder === 'history') {
-            $icon = 'queue';
             $iconClass = 'text-zinc-400';
         }
 

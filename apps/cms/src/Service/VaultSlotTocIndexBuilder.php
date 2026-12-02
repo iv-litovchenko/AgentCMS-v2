@@ -276,7 +276,12 @@ class VaultSlotTocIndexBuilder
                 $displayPath = rtrim($slot['display_path'], '/');
             }
             if ($displayPath === '' && isset($slot['folder']) && is_string($slot['folder'])) {
-                $displayPath = VaultNodeStorage::DIR_NAME . '/' . $slot['folder'];
+                $slotFolder = $slot['folder'];
+                if ($slotFolder === 'flexible') {
+                    $displayPath = VaultNodeStorage::FLEX_DIR_NAME;
+                } else {
+                    $displayPath = $slotFolder;
+                }
             }
 
             $absoluteDir = $this->vaultNodeScanner->resolveAbsoluteDiskPath(

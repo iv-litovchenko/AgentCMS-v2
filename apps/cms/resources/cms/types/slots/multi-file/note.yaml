@@ -4,7 +4,7 @@ extends: slots/_base
 slot-category: memory
 storage-driver: external
 description: 'Заметки топика'
-path: 0-storage/notes/
+path: notes/
 allowed-content:
   - content/record
   - content/category

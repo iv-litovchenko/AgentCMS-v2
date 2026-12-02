@@ -4,7 +4,7 @@ extends: slots/_base
 slot-category: files
 storage-driver: external
 description: 'Шаблоны записей и manifest'
-path: 0-storage/templates/
+path: templates/
 allowed-content:
   - content/record
   - content/category

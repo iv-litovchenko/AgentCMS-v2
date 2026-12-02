@@ -62,14 +62,14 @@ fields:
         name: 'Рядом с файлом (sidecar)'
       -
         key: storage-folder
-        name: 'Папка в 0-storage (comments/…)'
+        name: 'Папка в flex/ (…)'
   awn-annotation-storage-folder:
     type: fields/string
     title: '{A2!} [Идея] Папка под 0-storage'
     description: |
-      Имя слоя при storage-folder, напр. comments. Пусто при co-located. Для comment сейчас фактически всегда comments/ (слот awn.slot.comments).
+      Имя слоя при storage-folder, напр. flex/. Пусто при co-located.
     placement: aside-body
     group: attachment
     sort: 3
     locked: true
-    placeholder: comments
+    placeholder: flex

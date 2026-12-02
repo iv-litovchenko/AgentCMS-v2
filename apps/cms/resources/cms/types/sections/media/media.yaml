@@ -6,9 +6,8 @@ tree-ui:
   icon: image
   icon-class: text-sky-500
 description: |
-  Карточка медиатеки vault в awn-media/{slug}/ — manifest.md и 0-storage/ (files/, assets/). Зависимые и независимые файлы: байты здесь, ссылки из тем — по path. Внутри слотов — awn.content.record, awn.content.category, awn.annotation.sidecar (как media/assets у темы). Разделы — один уровень под files/ или assets/, без вложенных категорий.
+  Карточка медиатеки vault в media/{slug}/ — manifest.md и слоты files/, media/. Зависимые и независимые файлы: байты здесь, ссылки из тем — по path. Внутри слотов — awn.content.record, awn.content.category, awn.annotation.sidecar. Разделы — один уровень под files/ или media/, без вложенных категорий.
 storage-slots:
-  - assets
   - files
   - todo
   - state
@@ -75,4 +74,4 @@ fields:
     default: true
     title: 'Не индексировать файлы внутри'
     description: |
-      Не индексировать байты и sidecar в 0-storage/files/ и assets/. manifest.md и manifest разделов (category) остаются в индексе.
+      Не индексировать байты и sidecar в files/ и media/. manifest.md и manifest разделов (category) остаются в индексе.
