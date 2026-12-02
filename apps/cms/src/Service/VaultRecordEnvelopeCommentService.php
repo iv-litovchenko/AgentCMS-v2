@@ -114,7 +114,7 @@ class VaultRecordEnvelopeCommentService
         }
 
         $targetDiskPath = $recordDiskPath;
-        if ($targetDiskPath === '' || !$this->isContentFileDiskPath($targetDiskPath)) {
+        if ($targetDiskPath === '' || !$this->isRecordFileOnDisk($vaultDir, $targetDiskPath)) {
             $targetDiskPath = $ownerNodeDiskPath;
             if ($manifestFile !== '') {
                 if ($targetDiskPath !== '') {
@@ -326,18 +326,15 @@ class VaultRecordEnvelopeCommentService
         }
 
         $ownerNodeDiskPath = $anchorDiskPath;
-        if ($this->isContentFileDiskPath($anchorDiskPath)) {
+        $recordFileDiskPath = '';
+        if ($this->isRecordFileOnDisk($vaultDir, $anchorDiskPath)) {
+            $recordFileDiskPath = $anchorDiskPath;
             $manifestFile = basename($anchorDiskPath);
-            $parent = $this->parentDiskPath($anchorDiskPath);
-            if ($parent !== '') {
-                $ownerNodeDiskPath = $parent;
-            }
-        } elseif ($manifestFile === '' && $this->isContentFileDiskPath($nodeDiskPath)) {
-            $manifestFile = basename($nodeDiskPath);
-            $parent = $this->parentDiskPath($nodeDiskPath);
-            if ($parent !== '') {
-                $ownerNodeDiskPath = $parent;
-            }
+            $ownerNodeDiskPath = $this->parentDiskPath($anchorDiskPath);
+        } elseif ($this->isRecordFileOnDisk($vaultDir, $nodeDiskPath)) {
+            $recordFileDiskPath = trim(str_replace('\\', '/', $nodeDiskPath), '/');
+            $manifestFile = basename($recordFileDiskPath);
+            $ownerNodeDiskPath = $this->parentDiskPath($recordFileDiskPath);
         }
 
         $nodeDirAbsolute = $vaultDir;
@@ -350,18 +347,18 @@ class VaultRecordEnvelopeCommentService
             'owner_node_disk_path' => $ownerNodeDiskPath,
             'node_dir_absolute' => $nodeDirAbsolute,
             'manifest_file' => $manifestFile,
-            'record_disk_path' => $anchorDiskPath,
+            'record_disk_path' => $recordFileDiskPath !== '' ? $recordFileDiskPath : $anchorDiskPath,
         ];
     }
 
-    private function isContentFileDiskPath(string $diskPath): bool
+    private function isRecordFileOnDisk(string $vaultDir, string $diskPath): bool
     {
         $diskPath = trim(str_replace('\\', '/', $diskPath), '/');
         if ($diskPath === '' || str_contains($diskPath, '..')) {
             return false;
         }
 
-        return preg_match('/\.[^\/]+$/', $diskPath) === 1;
+        return is_file($vaultDir . '/' . $diskPath);
     }
 
     private function parentDiskPath(string $diskPath): string

@@ -57,14 +57,6 @@ class VaultService
         }
 
         usort($items, function (array $a, array $b): int {
-            if ($a['sort_order'] !== $b['sort_order']) {
-                if ($a['sort_order'] < $b['sort_order']) {
-                    return -1;
-                }
-
-                return 1;
-            }
-
             return strcmp($a['name'], $b['name']);
         });
 

@@ -36,13 +36,6 @@
             </div>
 
             <div>
-                {{ form_label(form.sortOrder, null, {label_attr: {class: 'mb-1 block text-sm font-medium text-zinc-700'}}) }}
-                {{ form_widget(form.sortOrder, {attr: {class: 'block w-full max-w-[8rem] rounded-lg border border-zinc-300 bg-zinc-50 px-3 py-2 text-sm text-zinc-900 focus:border-blue-500 focus:ring-blue-500'}}) }}
-                <p class="mt-1 text-xs text-zinc-500">Меньшее число — выше в списке.</p>
-                {{ form_errors(form.sortOrder) }}
-            </div>
-
-            <div>
                 {{ form_label(form.avatarUpload, null, {label_attr: {class: 'mb-1 block text-sm font-medium text-zinc-700'}}) }}
                 {% if current_avatar is defined and current_avatar %}
                     <div class="mb-2 flex items-center gap-3">

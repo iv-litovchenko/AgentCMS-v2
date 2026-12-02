@@ -5,7 +5,6 @@ namespace App\Form;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\FileType;
-use Symfony\Component\Form\Extension\Core\Type\IntegerType;
 use Symfony\Component\Form\Extension\Core\Type\SubmitType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
@@ -40,12 +39,6 @@ class VaultFormType extends AbstractType
                     'Локально' => 'local',
                     'Сервер' => 'server',
                 ],
-            ])
-            ->add('sortOrder', IntegerType::class, [
-                'label' => 'Порядок сортировки',
-                'required' => false,
-                'empty_data' => '0',
-                'attr' => ['min' => 0, 'step' => 1],
             ])
             ->add('avatarUpload', FileType::class, [
                 'label' => 'Аватар',

@@ -200,7 +200,6 @@ class VaultController extends AbstractController
                     'name' => $data->name,
                     'slug' => $data->slug,
                     'location' => $data->location,
-                    'sort_order' => $data->sortOrder,
                 ], $data->avatarUpload);
             } catch (\InvalidArgumentException $exception) {
                 $this->addFlash('error', $exception->getMessage());
@@ -238,7 +237,6 @@ class VaultController extends AbstractController
         $data->name = $vault['name'];
         $data->slug = $vault['slug'];
         $data->location = $vault['location'];
-        $data->sortOrder = $vault['sort_order'];
 
         $form = $this->createForm(VaultFormType::class, $data, [
             'submit_label' => 'Сохранить',
@@ -251,7 +249,6 @@ class VaultController extends AbstractController
                     'name' => $data->name,
                     'slug' => $data->slug,
                     'location' => $data->location,
-                    'sort_order' => $data->sortOrder,
                 ], $data->avatarUpload);
             } catch (\InvalidArgumentException $exception) {
                 $this->addFlash('error', $exception->getMessage());
