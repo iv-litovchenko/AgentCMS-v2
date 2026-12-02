@@ -204,12 +204,11 @@ class VaultController extends AbstractController
             } catch (\InvalidArgumentException $exception) {
                 $this->addFlash('error', $exception->getMessage());
 
-                return $this->render('vault/form.html.twig', [
+                return $this->render('vault/form.html.twig', array_merge([
                     'form' => $form->createView(),
                     'page_title' => 'Новое хранилище',
                     'vault_slug_locked' => false,
-                    'preview_acms_id' => $this->acmsIdIncrementService->previewNextId(),
-                ]);
+                ], $this->acmsIdIncrementService->formAcmsIdContext(0)));
             }
 
             $this->addFlash('success', 'Хранилище создано.');
@@ -217,12 +216,11 @@ class VaultController extends AbstractController
             return $this->redirectToRoute('vault_index');
         }
 
-        return $this->render('vault/form.html.twig', [
+        return $this->render('vault/form.html.twig', array_merge([
             'form' => $form->createView(),
             'page_title' => 'Новое хранилище',
             'vault_slug_locked' => false,
-            'preview_acms_id' => $this->acmsIdIncrementService->previewNextId(),
-        ]);
+        ], $this->acmsIdIncrementService->formAcmsIdContext(0)));
     }
 
     #[Route('/storages/{id}/edit', name: 'vault_edit', requirements: ['id' => '[a-z0-9]+(?:-[a-z0-9]+)*'], methods: ['GET', 'POST'], priority: 15)]
@@ -253,12 +251,12 @@ class VaultController extends AbstractController
             } catch (\InvalidArgumentException $exception) {
                 $this->addFlash('error', $exception->getMessage());
 
-                return $this->render('vault/form.html.twig', [
+                return $this->render('vault/form.html.twig', array_merge([
                     'form' => $form->createView(),
                     'page_title' => 'Редактирование: ' . $vault['name'],
                     'current_avatar' => $vault['avatar'],
                     'vault_slug_locked' => true,
-                ]);
+                ], $this->acmsIdIncrementService->formAcmsIdContext($vault['acms_id'])));
             }
 
             if ($updated === null) {
@@ -270,12 +268,12 @@ class VaultController extends AbstractController
             return $this->redirectToRoute('vault_show', ['slug' => $updated['slug']]);
         }
 
-        return $this->render('vault/form.html.twig', [
+        return $this->render('vault/form.html.twig', array_merge([
             'form' => $form->createView(),
             'page_title' => 'Редактирование: ' . $vault['name'],
             'current_avatar' => $vault['avatar'],
             'vault_slug_locked' => true,
-        ]);
+        ], $this->acmsIdIncrementService->formAcmsIdContext($vault['acms_id'])));
     }
 
     #[Route('/storages/{id}/delete', name: 'vault_delete', requirements: ['id' => '[a-z0-9]+(?:-[a-z0-9]+)*'], methods: ['POST'], priority: 15)]
@@ -969,8 +967,7 @@ class VaultController extends AbstractController
             'default_node_type_id' => $defaultNodeTypeId,
             'root_creatable_files' => $rootCreatableFiles,
             'existing_root_files' => $existingRootFiles,
-            'preview_acms_id' => $this->acmsIdIncrementService->previewNextId(),
-        ];
+        ] + $this->acmsIdIncrementService->formAcmsIdContext(0);
     }
 
 }

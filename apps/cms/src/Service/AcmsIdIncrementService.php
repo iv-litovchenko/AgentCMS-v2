@@ -65,6 +65,37 @@ class AcmsIdIncrementService
     }
 
     /**
+     * @return array{preview_acms_id: int, preview_acms_id_pending: bool}
+     */
+    public function formAcmsIdContext(int $existingAcmsId): array
+    {
+        if ($existingAcmsId > 0) {
+            return [
+                'preview_acms_id' => $existingAcmsId,
+                'preview_acms_id_pending' => false,
+            ];
+        }
+
+        return [
+            'preview_acms_id' => $this->previewNextId(),
+            'preview_acms_id_pending' => true,
+        ];
+    }
+
+    /**
+     * @param array<string, mixed> $properties
+     */
+    public function ensureAssignedToProperties(array &$properties, AcmsManifestPropertyBridge $bridge): int
+    {
+        $existing = $bridge->intProperty($properties, 'acms-id');
+        if ($existing > 0) {
+            return $existing;
+        }
+
+        return $this->applyNextIdToProperties($properties);
+    }
+
+    /**
      * @param array<string, mixed> $properties
      */
     public function applyNextIdToProperties(array &$properties): int

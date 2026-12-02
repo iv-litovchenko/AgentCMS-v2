@@ -4,6 +4,14 @@
     <form method="post" action="{{ app.request.requestUri }}" class="mt-4 space-y-3 text-sm">
         <input type="hidden" name="_token" value="{{ csrf_token(disk_node_edit_csrf_id) }}">
         {% if hasFm %}
+            {% include 'vault/_acms_id_preview.html.twig' with {
+                compact: true,
+                field_id: 'disk-node-edit-md-acms-id',
+                preview_acms_id: preview_acms_id|default(''),
+                preview_acms_id_pending: preview_acms_id_pending|default(true),
+            } %}
+        {% endif %}
+        {% if hasFm %}
             <div>
                 <label class="block text-xs font-medium text-zinc-700" for="disk-node-name-md">Имя (frontmatter)</label>
                 <input id="disk-node-name-md" name="disk_node_name" type="text" value="{{ disk_node_form_name|e('html_attr') }}"

@@ -205,6 +205,7 @@ class VaultService
         $properties['acms-name'] = $name;
         $properties['cms-location'] = $location;
         $properties['acms-sort'] = $sortOrder;
+        $this->acmsIdIncrementService->ensureAssignedToProperties($properties, $this->acmsManifestPropertyBridge);
         $this->acmsManifestPropertyBridge->stampUpdated($properties);
 
         $typeRaw = $this->acmsManifestPropertyBridge->stringProperty($properties, 'acms-type');

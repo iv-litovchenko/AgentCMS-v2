@@ -301,6 +301,8 @@ class VaultDiskNodeController extends AbstractController
 
         $manifestBodyLabel = $this->typeSchemaRegistry->resolveManifestBodyLabel($typeId, $vault['slug']);
 
+        $formAcmsId = $this->acmsManifestPropertyBridge->intProperty($properties, 'acms-id');
+
         return $this->render('vault/disk_node_edit.html.twig', array_merge(
             $this->vaultViewAssembler->buildViewContext($vault),
             [
@@ -322,7 +324,8 @@ class VaultDiskNodeController extends AbstractController
                 'active_module_slug' => '',
                 'vault_breadcrumbs' => $crumbs,
                 'vault_toolbar' => $this->vaultBreadcrumbBuilder->buildToolbarForDiskNode($vault, $diskPath),
-            ]
+            ],
+            $this->acmsIdIncrementService->formAcmsIdContext($formAcmsId)
         ));
     }
 
@@ -973,7 +976,6 @@ class VaultDiskNodeController extends AbstractController
             $listingView,
             [
                 'disk_folder_label' => $folderLabel,
-                'preview_acms_id' => $this->acmsIdIncrementService->previewNextId(),
                 'disk_folder_listing_enabled' => true,
                 'disk_node_path' => $nodeDiskPath,
                 'active_disk_node_path' => $folderDiskPath,
@@ -989,7 +991,8 @@ class VaultDiskNodeController extends AbstractController
                     $hubFamily
                 ),
                 'vault_toolbar' => $this->vaultBreadcrumbBuilder->buildToolbarForDiskNode($vault, $folderDiskPath),
-            ]
+            ],
+            $this->acmsIdIncrementService->formAcmsIdContext(0)
         ));
     }
 
@@ -1366,9 +1369,8 @@ class VaultDiskNodeController extends AbstractController
 
         $viewData = $this->buildFolderListingViewData($vault, $diskPath, $listing);
         $viewData['disk_folder_listing_enabled'] = true;
-        $viewData['preview_acms_id'] = $this->acmsIdIncrementService->previewNextId();
 
-        return $viewData;
+        return array_merge($viewData, $this->acmsIdIncrementService->formAcmsIdContext(0));
     }
 
     /**

@@ -15,9 +15,11 @@
                 'data-acms-slug-locked': slug_locked ? '1' : '0',
             }}) }}
 
-            {% if preview_acms_id is defined %}
-                {% include 'vault/_acms_id_preview.html.twig' with {field_id: 'vault-acms-id-preview'} %}
-            {% endif %}
+            {% include 'vault/_acms_id_preview.html.twig' with {
+                field_id: 'vault-acms-id-preview',
+                preview_acms_id: preview_acms_id|default(''),
+                preview_acms_id_pending: preview_acms_id_pending|default(true),
+            } %}
 
             <div>
                 {{ form_label(form.name, null, {label_attr: {class: 'mb-1 block text-sm font-medium text-zinc-700'}}) }}

@@ -18,16 +18,20 @@ class VaultDiskNodeEditService
 
     private AcmsManifestPropertyBridge $acmsManifestPropertyBridge;
 
+    private AcmsIdIncrementService $acmsIdIncrementService;
+
     public function __construct(
         VaultNodeScanner $vaultNodeScanner,
         VaultManifestReader $manifestReader,
         VaultService $vaultService,
-        AcmsManifestPropertyBridge $acmsManifestPropertyBridge
+        AcmsManifestPropertyBridge $acmsManifestPropertyBridge,
+        AcmsIdIncrementService $acmsIdIncrementService
     ) {
         $this->vaultNodeScanner = $vaultNodeScanner;
         $this->manifestReader = $manifestReader;
         $this->vaultService = $vaultService;
         $this->acmsManifestPropertyBridge = $acmsManifestPropertyBridge;
+        $this->acmsIdIncrementService = $acmsIdIncrementService;
     }
 
     /**
@@ -104,6 +108,7 @@ class VaultDiskNodeEditService
 
         $properties['acms-name'] = $name;
         $properties['acms-description'] = $description;
+        $this->acmsIdIncrementService->ensureAssignedToProperties($properties, $this->acmsManifestPropertyBridge);
         $this->acmsManifestPropertyBridge->stampUpdated($properties);
 
         return $this->manifestReader->buildFileContent($properties, $body);
@@ -144,6 +149,8 @@ class VaultDiskNodeEditService
         } else {
             $properties['acms-description'] = $description;
         }
+
+        $this->acmsIdIncrementService->ensureAssignedToProperties($properties, $this->acmsManifestPropertyBridge);
 
         if (isset($properties['acms-update']) || isset($properties['awn-update'])) {
             $this->acmsManifestPropertyBridge->stampUpdated($properties);
