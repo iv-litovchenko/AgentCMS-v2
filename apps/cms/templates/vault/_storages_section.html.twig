@@ -32,6 +32,7 @@
                    class="flex min-w-0 flex-1 items-center gap-2 {{ is_compact ? 'text-xs' : 'gap-3 text-sm' }} text-inherit">
                     {% include 'vault/_avatar.html.twig' with {
                         avatar: storage.avatar,
+                        vault_slug: storage.slug,
                         initials: storage.initials,
                         size: is_compact ? 'h-7 w-7' : 'h-9 w-9'
                     } %}

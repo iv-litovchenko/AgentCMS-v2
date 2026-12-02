@@ -38,16 +38,23 @@
             </div>
 
             <div>
-                {{ form_label(form.avatarUpload, null, {label_attr: {class: 'mb-1 block text-sm font-medium text-zinc-700'}}) }}
-                {% if current_avatar is defined and current_avatar %}
+                {{ form_label(form.previewUpload, 'Превью', {label_attr: {class: 'mb-1 block text-sm font-medium text-zinc-700'}}) }}
+                {% if current_preview|default('') != '' and preview_vault_slug|default('') != '' %}
                     <div class="mb-2 flex items-center gap-3">
-                        {% include 'vault/_avatar.html.twig' with {avatar: current_avatar, initials: '?', size: 'h-12 w-12'} %}
-                        <span class="text-xs text-zinc-500">Текущий аватар · {{ current_avatar }}</span>
+                        {% include 'vault/_avatar.html.twig' with {
+                            avatar: current_preview,
+                            vault_slug: preview_vault_slug,
+                            initials: '?',
+                            size: 'h-12 w-12',
+                        } %}
+                        <span class="text-xs text-zinc-500">
+                            <span class="font-mono">acms-preview</span> · {{ current_preview }}
+                        </span>
                     </div>
                 {% endif %}
-                {{ form_widget(form.avatarUpload, {attr: {class: 'block w-full cursor-pointer rounded-lg border border-zinc-300 bg-zinc-50 text-sm text-zinc-700 file:mr-4 file:rounded-md file:border-0 file:bg-zinc-200 file:px-3 file:py-2 file:text-sm file:font-medium file:text-zinc-800 hover:file:bg-zinc-300 focus:border-blue-500 focus:ring-blue-500'}}) }}
-                <p class="mt-1 text-xs text-zinc-500">JPEG, PNG, GIF или WebP, до 2 МБ.</p>
-                {{ form_errors(form.avatarUpload) }}
+                {{ form_widget(form.previewUpload, {attr: {class: 'block w-full cursor-pointer rounded-lg border border-zinc-300 bg-zinc-50 text-sm text-zinc-700 file:mr-4 file:rounded-md file:border-0 file:bg-zinc-200 file:px-3 file:py-2 file:text-sm file:font-medium file:text-zinc-800 hover:file:bg-zinc-300 focus:border-blue-500 focus:ring-blue-500'}}) }}
+                <p class="mt-1 text-xs text-zinc-500">JPEG, PNG, GIF или WebP, до 5 МБ. Файл — в <span class="font-mono">0-storage/manifest.root.md/preview/</span>.</p>
+                {{ form_errors(form.previewUpload) }}
             </div>
 
             <div class="flex flex-wrap items-center gap-2 pt-2">

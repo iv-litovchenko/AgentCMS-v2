@@ -18,18 +18,22 @@ class VaultService
 
     private AcmsIdIncrementService $acmsIdIncrementService;
 
+    private VaultVaultRootPreviewStorage $vaultRootPreviewStorage;
+
     public function __construct(
         string $vaultsDir,
         VaultManifestReader $manifestReader,
         TypeSchemaRegistry $typeSchemaRegistry,
         AcmsManifestPropertyBridge $acmsManifestPropertyBridge,
-        AcmsIdIncrementService $acmsIdIncrementService
+        AcmsIdIncrementService $acmsIdIncrementService,
+        VaultVaultRootPreviewStorage $vaultRootPreviewStorage
     ) {
         $this->vaultsDir = rtrim($vaultsDir, '/');
         $this->manifestReader = $manifestReader;
         $this->typeSchemaRegistry = $typeSchemaRegistry;
         $this->acmsManifestPropertyBridge = $acmsManifestPropertyBridge;
         $this->acmsIdIncrementService = $acmsIdIncrementService;
+        $this->vaultRootPreviewStorage = $vaultRootPreviewStorage;
     }
 
     /**
@@ -113,7 +117,7 @@ class VaultService
     /**
      * @param array{name: string, slug: string, location: string, sort_order?: int} $input
      */
-    public function create(array $input, ?UploadedFile $avatarFile = null): array
+    public function create(array $input, ?UploadedFile $previewFile = null): array
     {
         $this->ensureDirectory();
 
@@ -133,11 +137,6 @@ class VaultService
 
         $sortOrder = $this->normalizeSortOrder($input['sort_order'] ?? 0);
 
-        $avatar = '';
-        if ($avatarFile !== null) {
-            $avatar = $this->storeUploadedAvatar($slug, $avatarFile);
-        }
-
         if (!mkdir($this->vaultPath($slug), 0775, true) && !is_dir($this->vaultPath($slug))) {
             throw new \RuntimeException('Не удалось создать каталог хранилища.');
         }
@@ -151,8 +150,10 @@ class VaultService
         ];
         $this->acmsManifestPropertyBridge->stampNewEntity($properties);
         $this->acmsIdIncrementService->applyNextIdToProperties($properties);
-        if ($avatar !== '') {
-            $properties['cms-avatar'] = $avatar;
+
+        if ($previewFile !== null) {
+            $basename = $this->vaultRootPreviewStorage->storeUploaded($slug, $previewFile);
+            $properties['acms-preview'] = $basename;
         }
 
         $manifestPath = $this->manifestPath($slug);
@@ -171,7 +172,7 @@ class VaultService
      *
      * @return array{id: string, slug: string, name: string, folder: string, location: string, description: string, avatar: string, sort_order: int, created_at: string, updated_at: string}|null
      */
-    public function update(string $id, array $input, ?UploadedFile $avatarFile = null): ?array
+    public function update(string $id, array $input, ?UploadedFile $previewFile = null): ?array
     {
         $existing = $this->findBySlug($id);
         if ($existing === null) {
@@ -230,12 +231,17 @@ class VaultService
             }
         }
 
-        if ($avatarFile !== null) {
-            $previousAvatar = $existing['avatar'];
-            $newAvatar = $this->storeUploadedAvatar($newSlug, $avatarFile);
-            $properties['cms-avatar'] = $newAvatar;
-            if ($previousAvatar !== '' && $previousAvatar !== $newAvatar) {
-                $this->removeAvatarFile($previousAvatar);
+        if ($previewFile !== null) {
+            $previousPreview = $this->acmsManifestPropertyBridge->stringProperty($properties, 'acms-preview');
+            if ($previousPreview === '') {
+                $previousPreview = $existing['avatar'];
+            }
+            $newPreview = $this->vaultRootPreviewStorage->storeUploaded($newSlug, $previewFile);
+            $properties['acms-preview'] = $newPreview;
+            unset($properties['cms-avatar']);
+            unset($properties['awn-preview']);
+            if ($previousPreview !== '' && $previousPreview !== $newPreview) {
+                $this->removeVaultPreviewAsset($existing['slug'], $previousPreview);
             }
         }
 
@@ -265,7 +271,7 @@ class VaultService
 
         $vault = $this->readVaultDir($id);
         if ($vault !== null && $vault['avatar'] !== '') {
-            $this->removeAvatarFile($vault['avatar']);
+            $this->removeVaultPreviewAsset($id, $vault['avatar']);
         }
 
         return $this->removeDirectory($dir);
@@ -283,6 +289,31 @@ class VaultService
         }
 
         return $path;
+    }
+
+    public function resolveVaultPreviewPath(string $vaultSlug, string $basename): ?string
+    {
+        $path = $this->vaultRootPreviewStorage->resolveAbsolutePath($vaultSlug, $basename);
+        if ($path !== null) {
+            return $path;
+        }
+
+        return $this->resolveAvatarPath($basename);
+    }
+
+    private function removeVaultPreviewAsset(string $vaultSlug, string $basename): void
+    {
+        if ($basename === '') {
+            return;
+        }
+
+        if ($this->vaultRootPreviewStorage->resolveAbsolutePath($vaultSlug, $basename) !== null) {
+            $this->vaultRootPreviewStorage->remove($vaultSlug, $basename);
+
+            return;
+        }
+
+        $this->removeAvatarFile($basename);
     }
 
     public function isValidAvatarFilename(string $filename): bool
@@ -491,35 +522,6 @@ class VaultService
         }
 
         return trim($parsed['body']);
-    }
-
-    private function storeUploadedAvatar(string $slug, UploadedFile $file): string
-    {
-        $this->ensureAvatarsDirectory();
-
-        $extension = $file->guessExtension();
-        if ($extension === null || $extension === '') {
-            $extension = $file->getClientOriginalExtension();
-        }
-        if ($extension === null || $extension === '') {
-            $extension = 'jpg';
-        }
-
-        $extension = strtolower($extension);
-        $extension = preg_replace('/[^a-z0-9]/', '', $extension);
-        if ($extension === null || $extension === '') {
-            $extension = 'jpg';
-        }
-
-        $filename = $slug . '-' . bin2hex(random_bytes(6)) . '.' . $extension;
-        $targetPath = $this->avatarsDir() . '/' . $filename;
-        if (is_file($targetPath)) {
-            throw new \RuntimeException('Конфликт имени аватара.');
-        }
-
-        $file->move($this->avatarsDir(), $filename);
-
-        return $filename;
     }
 
     private function removeAvatarFile(string $filename): void

@@ -62,6 +62,10 @@ services:
         arguments:
             $vaultsDir: '%app.vaults_dir%'
 
+    App\Service\VaultVaultRootPreviewStorage:
+        arguments:
+            $vaultsDir: '%app.vaults_dir%'
+
     App\Service\VaultsCatalogTocIndexBuilder:
         arguments:
             $vaultsDir: '%app.vaults_dir%'

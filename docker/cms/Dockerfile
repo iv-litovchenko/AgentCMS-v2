@@ -27,7 +27,8 @@ COPY apps/cms/ .
 COPY --from=assets /work/apps/cms/public/build ./public/build
 COPY shared/php /var/www/shared/php
 RUN mkdir -p var/cache var/log var/starter var/connector var/ui && chown -R www-data:www-data var \
-    && echo "error_log=/var/www/cms/var/log/php.log" > /usr/local/etc/php/conf.d/cms-error-log.ini
+    && echo "error_log=/var/www/cms/var/log/php.log" > /usr/local/etc/php/conf.d/cms-error-log.ini \
+    && printf '%s\n' 'upload_max_filesize=5M' 'post_max_size=5M' > /usr/local/etc/php/conf.d/cms-uploads.ini
 
 COPY docker/cms/docker-entrypoint.sh /usr/local/bin/cms-entrypoint.sh
 RUN chmod +x /usr/local/bin/cms-entrypoint.sh

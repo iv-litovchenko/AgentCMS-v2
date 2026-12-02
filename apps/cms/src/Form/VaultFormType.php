@@ -40,13 +40,13 @@ class VaultFormType extends AbstractType
                     'Сервер' => 'server',
                 ],
             ])
-            ->add('avatarUpload', FileType::class, [
-                'label' => 'Аватар',
+            ->add('previewUpload', FileType::class, [
+                'label' => 'Превью',
                 'required' => false,
                 'mapped' => true,
                 'constraints' => [
                     new File([
-                        'maxSize' => '2M',
+                        'maxSize' => '5M',
                         'mimeTypes' => [
                             'image/jpeg',
                             'image/png',

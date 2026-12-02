@@ -171,7 +171,22 @@ class VaultController extends AbstractController
     {
         $path = $this->vaultService->resolveAvatarPath($filename);
         if ($path === null) {
-            throw $this->createNotFoundException('Аватар не найден.');
+            throw $this->createNotFoundException('Изображение не найдено.');
+        }
+
+        $response = new BinaryFileResponse($path);
+        $response->setPublic();
+        $response->setMaxAge(3600);
+
+        return $response;
+    }
+
+    #[Route('/{slug}/preview/{filename}', name: 'vault_storage_preview', requirements: ['slug' => '[a-z0-9]+(?:-[a-z0-9]+)*', 'filename' => '[a-zA-Z0-9._-]+'], methods: ['GET'], priority: 12)]
+    public function storagePreview(string $slug, string $filename): Response
+    {
+        $path = $this->vaultService->resolveVaultPreviewPath($slug, $filename);
+        if ($path === null) {
+            throw $this->createNotFoundException('Превью не найдено.');
         }
 
         $response = new BinaryFileResponse($path);
@@ -200,7 +215,7 @@ class VaultController extends AbstractController
                     'name' => $data->name,
                     'slug' => $data->slug,
                     'location' => $data->location,
-                ], $data->avatarUpload);
+                ], $data->previewUpload);
             } catch (\InvalidArgumentException $exception) {
                 $this->addFlash('error', $exception->getMessage());
 
@@ -247,14 +262,15 @@ class VaultController extends AbstractController
                     'name' => $data->name,
                     'slug' => $data->slug,
                     'location' => $data->location,
-                ], $data->avatarUpload);
+                ], $data->previewUpload);
             } catch (\InvalidArgumentException $exception) {
                 $this->addFlash('error', $exception->getMessage());
 
                 return $this->render('vault/form.html.twig', array_merge([
                     'form' => $form->createView(),
                     'page_title' => 'Редактирование: ' . $vault['name'],
-                    'current_avatar' => $vault['avatar'],
+                    'current_preview' => $vault['avatar'],
+                    'preview_vault_slug' => $vault['slug'],
                     'vault_slug_locked' => true,
                 ], $this->acmsIdIncrementService->formAcmsIdContext($vault['acms_id'])));
             }
@@ -271,7 +287,8 @@ class VaultController extends AbstractController
         return $this->render('vault/form.html.twig', array_merge([
             'form' => $form->createView(),
             'page_title' => 'Редактирование: ' . $vault['name'],
-            'current_avatar' => $vault['avatar'],
+            'current_preview' => $vault['avatar'],
+            'preview_vault_slug' => $vault['slug'],
             'vault_slug_locked' => true,
         ], $this->acmsIdIncrementService->formAcmsIdContext($vault['acms_id'])));
     }

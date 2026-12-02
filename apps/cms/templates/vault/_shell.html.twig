@@ -78,6 +78,13 @@
                 <li><span style="color:rgba(255,255,255,0.75);">[ ]</span> comment_read</li>
                 <li><span style="color:rgba(255,255,255,0.75);">[ ]</span> comment_update</li>
                 <li><span style="color:rgba(255,255,255,0.75);">[ ]</span> comment_delete</li>
+                <li class="mt-1.5 pt-1.5" style="border-top:1px solid rgba(255,255,255,0.2);"><span style="color:rgba(255,255,255,0.75);">[ ]</span> incidents_list</li>
+                <li><span style="color:rgba(255,255,255,0.75);">[ ]</span> incident_create</li>
+                <li><span style="color:rgba(255,255,255,0.75);">[ ]</span> incident_read</li>
+                <li><span style="color:rgba(255,255,255,0.75);">[ ]</span> incident_update</li>
+                <li><span style="color:rgba(255,255,255,0.75);">[ ]</span> incident_delete</li>
+                <li><span style="color:rgba(255,255,255,0.75);">[ ]</span> session_last_error_get</li>
+                <li><span style="color:rgba(255,255,255,0.75);">[ ]</span> session_last_error_clear</li>
             </ul>
             <div class="mt-2 border-t pt-2" style="border-color:rgba(255,255,255,0.25);">
                 <p class="text-[10px] font-medium uppercase tracking-wide" style="color:rgba(255,255,255,0.85);">Набор параметров (черновик)</p>
@@ -114,7 +121,17 @@ exists/read/update/delete/move/copy/rename
   • resource_create — нет: vault (новая папка vaults/), section (mkdir),
     content (файл + frontmatter | upload) — разные ветки
   • vaults_list / vaults_indexmap_* — вне vault_slug (каталог хранилищ)
-  • vault_indexmap_* — только INDEX.md внутри выбранного vault_slug</pre>
+  • vault_indexmap_* — только INDEX.md внутри выбранного vault_slug
+
+incident_*  сумка багов (после comment_* в списке tools)
+            incidents_list     vault_slug?, session_id?, status?, limit?
+            incident_create    summary, detail?, tool?, vault_slug?, disk_path?, severity?
+            incident_read      vault_slug, incident_id (файл / id)
+            incident_update    status, detail?, severity?
+            incident_delete
+            диск: BUFFER.md, 0-sessions/{id}/, inbox — тип content/incident (позже)
+session_last_error_get    без параметров — последняя ошибка MCP/агента в сессии
+session_last_error_clear  сброс буфера после разбора</pre>
             </div>
         </div>
     </div>

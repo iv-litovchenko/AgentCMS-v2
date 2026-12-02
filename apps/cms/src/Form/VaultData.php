@@ -12,5 +12,5 @@ class VaultData
 
     public string $location = 'local';
 
-    public ?UploadedFile $avatarUpload = null;
+    public ?UploadedFile $previewUpload = null;
 }

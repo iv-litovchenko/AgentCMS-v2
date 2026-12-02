@@ -79,7 +79,10 @@ class VaultManifestReader
             $location = 'local';
         }
 
-        $avatar = $this->stringProperty($properties, 'cms-avatar');
+        $avatar = $this->acmsManifestPropertyBridge->stringProperty($properties, 'acms-preview');
+        if ($avatar === '') {
+            $avatar = $this->stringProperty($properties, 'cms-avatar');
+        }
 
         $sortOrder = $this->acmsManifestPropertyBridge->intProperty($properties, 'acms-sort');
 

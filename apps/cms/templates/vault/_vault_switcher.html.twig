@@ -45,6 +45,7 @@
        title="Обзор">
         {% include 'vault/_avatar.html.twig' with {
             avatar: vault.avatar,
+            vault_slug: vault.slug,
             initials: vault.initials,
             full_width: true,
         } %}
