@@ -1,10 +1,10 @@
-name: 'Запись CSV'
+name: 'Документ CSV'
 status: active
 extends: base/_base
 description: |
   Базовые колонки строки CSV (main.csv, csv-накопитель). Системные awn-*; пользовательские поля в schema.yml — без префикса awn-.
 kind-ui:
-  label: 'Запись CSV'
+  label: 'Документ CSV'
   badge:
     background: '#f0f9ff'
     border: '#bae6fd'
@@ -24,7 +24,7 @@ fields:
     type: fields/string
     title: Тип
     description: |
-      Тип узла в иерархии (например awn.content.record-csv, awn.content.category). Для агента и контекста CSV.
+      Тип узла в иерархии (например awn.content.document-csv, awn.content.category). Для агента и контекста CSV.
     sort: 2
   awn-name:
     type: fields/string

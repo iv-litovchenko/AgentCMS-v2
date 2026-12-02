@@ -6,9 +6,9 @@ storage-driver: tabular
 description: 'Табличная память топика — main.csv'
 path: main.csv
 allowed-content:
-  - content/record-csv
-  - content/record
+  - content/document-csv
+  - content/document
   - content/category
-  - annotations/sidecar
+  - content/sidecar
 accept-files:
   - .csv

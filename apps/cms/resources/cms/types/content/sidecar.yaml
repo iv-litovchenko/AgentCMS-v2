@@ -1,6 +1,6 @@
 name: Sidecar
 status: active
-extends: annotations/_base
+extends: content/_base
 description: 'Метаданные файла (*.sidecar.md рядом с исходником)'
 mixins:
   - mixins/runtime

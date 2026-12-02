@@ -6,8 +6,8 @@ storage-driver: external
 description: 'Артефакты и экспорты'
 path: artefacts/
 allowed-content:
-  - content/record
+  - content/document
   - content/category
-  - annotations/sidecar
+  - content/sidecar
 accept-files:
   - '*'

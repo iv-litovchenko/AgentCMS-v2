@@ -7,8 +7,8 @@ description: |
   Рабочая копия репозитория — code/ рядом с manifest (git clone). Subtree по умолчанию не в поиске; manifest и readme — в индексе.
 path: code/
 allowed-content:
-  - content/record
+  - content/document
   - content/category
-  - annotations/sidecar
+  - content/sidecar
 accept-files:
   - '*'

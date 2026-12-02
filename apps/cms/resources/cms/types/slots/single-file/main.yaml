@@ -6,8 +6,8 @@ storage-driver: internal
 description: 'Однофайловая память топика — main.md рядом с manifest'
 path: main.md
 allowed-content:
-  - content/record
+  - content/document
   - content/category
-  - annotations/sidecar
+  - content/sidecar
 accept-files:
   - .md

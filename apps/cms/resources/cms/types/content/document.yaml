@@ -1,7 +1,7 @@
-name: Запись
+name: Документ
 status: active
 extends: content/_base
-description: 'Запись в слоте памяти (main, inbox, references, artefacts…)'
+description: 'Документ в слоте памяти (main, inbox, references, artefacts…)'
 mixins:
   - mixins/runtime
   - mixins/indexing-record

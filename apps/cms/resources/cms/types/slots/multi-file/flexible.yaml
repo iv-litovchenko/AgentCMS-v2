@@ -7,8 +7,8 @@ description: |
   Режим темы (awn-slots-flexible): произвольная структура в flex/ без типовых слотов main, inbox, media…
 path: flex/
 allowed-content:
-  - content/record
+  - content/document
   - content/category
-  - annotations/sidecar
+  - content/sidecar
 accept-files:
   - '*'

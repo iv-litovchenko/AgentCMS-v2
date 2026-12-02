@@ -1033,10 +1033,10 @@ class TypeSchemaRegistry
     {
         $extension = strtolower(trim($extension));
         if ($extension === 'csv') {
-            return 'content/record-csv';
+            return 'content/document-csv';
         }
 
-        return 'content/record';
+        return 'content/document';
     }
 
     private function normalizeMultiFileSlotRelativePath(string $path): string
@@ -1750,9 +1750,6 @@ class TypeSchemaRegistry
         }
         if ($root === 'modules') {
             return 'module';
-        }
-        if ($root === 'annotations') {
-            return 'annotation';
         }
         if ($root === 'viz') {
             return 'viz';

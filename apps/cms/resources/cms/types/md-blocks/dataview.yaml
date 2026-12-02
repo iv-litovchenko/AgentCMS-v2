@@ -9,7 +9,7 @@ renderer: awn-system/renderers/dql-table.js
 template: |
   ```dataview
   FROM awn-container/finansy
-  WHERE awn-type = "awn.content.record"
+  WHERE awn-type = "awn.content.document"
   LIMIT 30
   ```
 status: active

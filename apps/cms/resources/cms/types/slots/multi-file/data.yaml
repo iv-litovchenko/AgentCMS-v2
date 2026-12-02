@@ -7,8 +7,8 @@ description: |
   Записи инфоблока database — 0-storage/data/ (md, csv, файлы по awn-collection-type).
 path: data/
 allowed-content:
-  - content/record
+  - content/document
   - content/category
-  - annotations/sidecar
+  - content/sidecar
 accept-files:
   - '*'

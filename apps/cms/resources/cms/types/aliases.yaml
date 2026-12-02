@@ -1,9 +1,9 @@
 # Автогенерация migrate-types-from-notes.php — dot-id → путь
 architecture: viz/architecture
-awn.annotation.base: annotations/_base
-awn.annotation.comment: annotations/comment
-awn.annotation.short-link: annotations/short-link
-awn.annotation.sidecar: annotations/sidecar
+awn.content.comment: content/comment
+awn.content.sidecar: content/sidecar
+awn.annotation.comment: content/comment
+awn.annotation.sidecar: content/sidecar
 awn.base: base/base
 awn.base.lite: base/base-lite
 awn.base.lite.row.sketch: base/base-lite.row.sketch
@@ -44,9 +44,12 @@ awn.block.tasks: md-blocks/tasks
 awn.block.ul: md-blocks/ul
 awn.content.base: content/_base
 awn.content.category: content/category
-awn.content.record: content/record
-awn.content.record-csv: content/record-csv
-awn.content.record-lite: content/record-lite
+awn.content.document: content/document
+awn.content.document-csv: content/document-csv
+awn.content.document-lite: content/document-lite
+awn.content.record: content/document
+awn.content.record-csv: content/document-csv
+awn.content.record-lite: content/document-lite
 awn.entity: base/_base
 awn.field.array: fields/array
 awn.field.base: fields/_base

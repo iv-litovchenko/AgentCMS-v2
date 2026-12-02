@@ -51,7 +51,7 @@ properties:
   allowed-content:
     title: 'Разрешённый контент'
     type: list
-    description: 'Какие content-типы можно класть в слот (awn.content.record…)'
+    description: 'Какие content-типы можно класть в слот (awn.content.document…)'
   accept-files:
     title: 'Принимаемые файлы'
     type: list

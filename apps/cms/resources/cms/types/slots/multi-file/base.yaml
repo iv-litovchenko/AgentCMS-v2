@@ -6,8 +6,8 @@ storage-driver: external
 description: 'Структурированные данные — строки и категории'
 path: base/
 allowed-content:
-  - content/record
+  - content/document
   - content/category
-  - annotations/sidecar
+  - content/sidecar
 accept-files:
   - '*'

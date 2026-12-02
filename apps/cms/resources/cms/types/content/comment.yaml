@@ -1,12 +1,15 @@
 name: Комментарий
 status: active
-extends: annotations/_base
+extends: content/_base
 description: 'Комментарий к manifest, записи или файлу — co-located или flex/'
+mixins:
+  - mixins/runtime
+  - mixins/indexing-record
 fields:
   awn-target:
     type: fields/relation/one
     title: '{A2!} К чему привязан'
-    description: 'manifest.md или запись в 0-storage'
+    description: 'manifest или запись в слоте'
     placement: aside-body
     group: content
     sort: 10

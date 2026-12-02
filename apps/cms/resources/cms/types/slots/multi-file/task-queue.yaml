@@ -6,8 +6,8 @@ storage-driver: external
 description: 'Чекпоинты и очередь задач — многофайловая папка с записями и разделами'
 path: task-queue/
 allowed-content:
-  - content/record
+  - content/document
   - content/category
-  - annotations/sidecar
+  - content/sidecar
 accept-files:
   - '*'

@@ -6,8 +6,8 @@ storage-driver: external
 description: 'Медиа-файлы и sidecar'
 path: media/
 allowed-content:
-  - content/record
+  - content/document
   - content/category
-  - annotations/sidecar
+  - content/sidecar
 accept-files:
   - '*'

@@ -1,18 +1,18 @@
-name: 'Запись (lite)'
+name: 'Документ (lite)'
 status: active
 extends: base/_base
 description: |
-  Минимальная запись для простых списков (md-lite в инфоблоках, тексты, слоганы). Без runtime/nav/taxonomy — базовые метаданные и поля schema store.
+  Минимальный документ для простых списков (md-lite в инфоблоках, тексты, слоганы). Без runtime/nav/taxonomy — базовые метаданные и поля schema store.
 mixins:
   - mixins/indexing-record
 kind-ui:
-  label: 'Запись (lite)'
+  label: 'Документ (lite)'
   badge:
     background: '#faf5ff'
     border: '#e9d5ff'
     text: '#7e22ce'
 form:
-  panel-title: '{A2!} Свойства записи'
+  panel-title: '{A2!} Свойства документа'
 field-groups:
   -
     id: content
