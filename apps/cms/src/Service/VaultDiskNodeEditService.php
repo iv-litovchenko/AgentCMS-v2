@@ -2,6 +2,8 @@
 
 namespace App\Service;
 
+use Symfony\Component\HttpFoundation\File\UploadedFile;
+
 class VaultDiskNodeEditService
 {
     public const MODE_NODE_MANIFEST = 'node_manifest';
@@ -20,18 +22,22 @@ class VaultDiskNodeEditService
 
     private AcmsIdIncrementService $acmsIdIncrementService;
 
+    private VaultRecordPreviewStorage $vaultRecordPreviewStorage;
+
     public function __construct(
         VaultNodeScanner $vaultNodeScanner,
         VaultManifestReader $manifestReader,
         VaultService $vaultService,
         AcmsManifestPropertyBridge $acmsManifestPropertyBridge,
-        AcmsIdIncrementService $acmsIdIncrementService
+        AcmsIdIncrementService $acmsIdIncrementService,
+        VaultRecordPreviewStorage $vaultRecordPreviewStorage
     ) {
         $this->vaultNodeScanner = $vaultNodeScanner;
         $this->manifestReader = $manifestReader;
         $this->vaultService = $vaultService;
         $this->acmsManifestPropertyBridge = $acmsManifestPropertyBridge;
         $this->acmsIdIncrementService = $acmsIdIncrementService;
+        $this->vaultRecordPreviewStorage = $vaultRecordPreviewStorage;
     }
 
     /**
@@ -77,11 +83,24 @@ class VaultDiskNodeEditService
         string $name,
         string $description,
         string $body,
-        string $rawText
+        string $rawText,
+        ?UploadedFile $previewFile = null,
+        bool $removePreview = false
     ): void {
         $absolutePath = $this->vaultNodeScanner->resolveDiskNodeAbsolutePath($vaultSlug, $diskPath);
         if ($absolutePath === null) {
             throw new \InvalidArgumentException('Файл узла не найден.');
+        }
+
+        if ($previewFile !== null) {
+            $previewBasename = $this->applyPreviewUpload($vaultSlug, $diskPath, $diskNode, $previewFile);
+            if (!isset($diskNode['properties']) || !is_array($diskNode['properties'])) {
+                $diskNode['properties'] = [];
+            }
+            $diskNode['properties']['acms-preview'] = $previewBasename;
+            unset($diskNode['properties']['awn-preview']);
+        } elseif ($removePreview) {
+            $diskNode = $this->clearPreviewOnDiskNode($vaultSlug, $diskPath, $diskNode);
         }
 
         $content = '';
@@ -94,6 +113,180 @@ class VaultDiskNodeEditService
         }
 
         $this->vaultService->writeFileAtomicPublic($absolutePath, $content);
+
+        $this->vaultNodeScanner->forgetDiskNodeRead($vaultSlug, $diskPath);
+        $this->vaultNodeScanner->forgetDiskDirectoryListing($vaultSlug, $diskPath);
+    }
+
+    public function validatePreviewUpload(?UploadedFile $file): ?string
+    {
+        if ($file === null) {
+            return null;
+        }
+        if (!$file->isValid()) {
+            return 'Не удалось загрузить файл превью.';
+        }
+
+        $maxBytes = 5 * 1024 * 1024;
+        if ($file->getSize() > $maxBytes) {
+            return 'Превью: не больше 5 МБ.';
+        }
+
+        $mime = $file->getMimeType();
+        if ($mime === null) {
+            return 'Не удалось определить тип файла.';
+        }
+
+        $allowed = [
+            'image/jpeg',
+            'image/png',
+            'image/gif',
+            'image/webp',
+        ];
+        if (!in_array($mime, $allowed, true)) {
+            return 'Загрузите изображение JPEG, PNG, GIF или WebP.';
+        }
+
+        return null;
+    }
+
+    /**
+     * @param array<string, mixed> $diskNode
+     */
+    private function applyPreviewUpload(
+        string $vaultSlug,
+        string $diskPath,
+        array $diskNode,
+        UploadedFile $previewFile
+    ): string {
+        $manifestFile = '';
+        if (isset($diskNode['manifest_file']) && is_string($diskNode['manifest_file'])) {
+            $manifestFile = $diskNode['manifest_file'];
+        }
+        if ($manifestFile === '') {
+            throw new \InvalidArgumentException('Не удалось определить manifest узла для превью.');
+        }
+
+        $properties = [];
+        if (isset($diskNode['properties']) && is_array($diskNode['properties'])) {
+            $properties = $diskNode['properties'];
+        }
+
+        $previousPreview = $this->acmsManifestPropertyBridge->stringProperty($properties, 'acms-preview');
+        if ($previousPreview !== '') {
+            $this->vaultRecordPreviewStorage->remove($vaultSlug, $diskPath, $manifestFile, $previousPreview);
+        }
+
+        $basename = $this->vaultRecordPreviewStorage->storeUploaded(
+            $vaultSlug,
+            $diskPath,
+            $manifestFile,
+            $previewFile
+        );
+
+        return $basename;
+    }
+
+    /**
+     * @param array<string, mixed> $diskNode
+     *
+     * @return array<string, mixed>
+     */
+    public function clearPreviewOnDiskNode(string $vaultSlug, string $diskPath, array $diskNode): array
+    {
+        $manifestFile = '';
+        if (isset($diskNode['manifest_file']) && is_string($diskNode['manifest_file'])) {
+            $manifestFile = $diskNode['manifest_file'];
+        }
+        if ($manifestFile === '') {
+            return $diskNode;
+        }
+
+        $properties = [];
+        if (isset($diskNode['properties']) && is_array($diskNode['properties'])) {
+            $properties = $diskNode['properties'];
+        }
+
+        $basename = $this->acmsManifestPropertyBridge->stringProperty($properties, 'acms-preview');
+        if ($basename === '') {
+            $basename = $this->vaultRecordPreviewStorage->findLatestPreviewBasename(
+                $vaultSlug,
+                $diskPath,
+                $manifestFile
+            );
+        }
+
+        if ($basename !== '') {
+            $this->vaultRecordPreviewStorage->remove($vaultSlug, $diskPath, $manifestFile, $basename);
+        }
+
+        unset($properties['acms-preview']);
+        unset($properties['awn-preview']);
+        $diskNode['properties'] = $properties;
+
+        return $diskNode;
+    }
+
+    /**
+     * Если файл превью на диске есть, а acms-preview в manifest потерян — дописывает свойство.
+     *
+     * @param array<string, mixed> $diskNode
+     *
+     * @return array<string, mixed>
+     */
+    public function repairPreviewInManifestIfFileOnDisk(string $vaultSlug, string $diskPath, array $diskNode): array
+    {
+        $manifestFile = '';
+        if (isset($diskNode['manifest_file']) && is_string($diskNode['manifest_file'])) {
+            $manifestFile = $diskNode['manifest_file'];
+        }
+        if ($manifestFile === '') {
+            return $diskNode;
+        }
+
+        $properties = [];
+        if (isset($diskNode['properties']) && is_array($diskNode['properties'])) {
+            $properties = $diskNode['properties'];
+        }
+
+        $fromManifest = $this->acmsManifestPropertyBridge->stringProperty($properties, 'acms-preview');
+        $display = $this->vaultRecordPreviewStorage->resolveDisplayBasename(
+            $vaultSlug,
+            $diskPath,
+            $manifestFile,
+            $fromManifest
+        );
+        if ($display === '') {
+            return $diskNode;
+        }
+
+        if ($fromManifest === $display) {
+            return $diskNode;
+        }
+
+        $properties['acms-preview'] = $display;
+        unset($properties['awn-preview']);
+        $this->acmsManifestPropertyBridge->stampUpdated($properties);
+
+        $body = '';
+        if (isset($diskNode['body']) && is_string($diskNode['body'])) {
+            $body = $diskNode['body'];
+        }
+
+        $absolutePath = $this->vaultNodeScanner->resolveDiskNodeAbsolutePath($vaultSlug, $diskPath);
+        if ($absolutePath === null) {
+            return $diskNode;
+        }
+
+        $content = $this->manifestReader->buildFileContent($properties, $body);
+        $this->vaultService->writeFileAtomicPublic($absolutePath, $content);
+
+        $this->vaultNodeScanner->forgetDiskNodeRead($vaultSlug, $diskPath);
+        $this->vaultNodeScanner->forgetDiskDirectoryListing($vaultSlug, $diskPath);
+
+        $diskNode['properties'] = $properties;
+
+        return $diskNode;
     }
 
     /**

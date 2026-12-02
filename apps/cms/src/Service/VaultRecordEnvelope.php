@@ -76,6 +76,59 @@ class VaultRecordEnvelope
     }
 
     /**
+     * Папка-владелец конверта: для записи foo.md — родительский каталог, не путь к файлу.
+     */
+    public static function resolveOwnerNodeDiskPath(string $nodeDiskPath, string $manifestFile): string
+    {
+        $nodeDiskPath = trim(str_replace('\\', '/', $nodeDiskPath), '/');
+        $manifestFile = trim(str_replace('\\', '/', $manifestFile));
+        if ($manifestFile !== '' && !str_contains($manifestFile, '..')) {
+            $manifestFile = basename($manifestFile);
+        } else {
+            $manifestFile = '';
+        }
+
+        if ($nodeDiskPath === '') {
+            return '';
+        }
+        if ($manifestFile === '') {
+            return $nodeDiskPath;
+        }
+
+        $envelopeSuffix = '/' . VaultNodeStorage::DIR_NAME . '/' . $manifestFile;
+        if ($nodeDiskPath === VaultNodeStorage::DIR_NAME . '/' . $manifestFile) {
+            $nodeDiskPath = '';
+        } elseif (str_ends_with($nodeDiskPath, $envelopeSuffix)) {
+            $nodeDiskPath = substr($nodeDiskPath, 0, -strlen($envelopeSuffix));
+            $nodeDiskPath = trim($nodeDiskPath, '/');
+        } else {
+            $legacySuffix = '/' . VaultNodeStorage::LEGACY_DIR_NAME . '/' . $manifestFile;
+            if ($nodeDiskPath === VaultNodeStorage::LEGACY_DIR_NAME . '/' . $manifestFile) {
+                $nodeDiskPath = '';
+            } elseif (str_ends_with($nodeDiskPath, $legacySuffix)) {
+                $nodeDiskPath = substr($nodeDiskPath, 0, -strlen($legacySuffix));
+                $nodeDiskPath = trim($nodeDiskPath, '/');
+            }
+        }
+
+        if ($nodeDiskPath === '') {
+            return '';
+        }
+
+        $pathBase = basename($nodeDiskPath);
+        if ($pathBase === $manifestFile) {
+            $parent = dirname($nodeDiskPath);
+            if ($parent === '.' || $parent === '') {
+                return '';
+            }
+
+            return trim(str_replace('\\', '/', $parent), '/');
+        }
+
+        return $nodeDiskPath;
+    }
+
+    /**
      * @param array<string, mixed> $properties
      */
     public static function resolveEnvelopeBaseDiskRelative(
@@ -84,20 +137,21 @@ class VaultRecordEnvelope
         string $manifestFile
     ): string {
         $nodeDiskPath = trim(str_replace('\\', '/', $nodeDiskPath), '/');
+        $ownerDiskPath = self::resolveOwnerNodeDiskPath($nodeDiskPath, $manifestFile);
         $slug = self::resolveEnvelopeKey($nodeDiskPath, $manifestFile);
         $segment = self::storageSegmentAfterNodeDir($nodeDirAbsolute);
         if ($segment !== '') {
-            if ($nodeDiskPath === '') {
+            if ($ownerDiskPath === '') {
                 return $segment . '/' . $slug;
             }
 
-            return $nodeDiskPath . '/' . $segment . '/' . $slug;
+            return $ownerDiskPath . '/' . $segment . '/' . $slug;
         }
-        if ($nodeDiskPath === '') {
+        if ($ownerDiskPath === '') {
             return $slug;
         }
 
-        return $nodeDiskPath . '/' . $slug;
+        return $ownerDiskPath . '/' . $slug;
     }
 
     /**

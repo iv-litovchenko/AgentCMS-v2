@@ -2,7 +2,16 @@
 {% import _self as tree %}
 
 {% macro render_label(entry, vault) %}
-    {% if entry.is_dir %}
+    {% if entry.preview|default('') != '' or entry.has_manifest_label|default(false) %}
+        {% include 'vault/_avatar.html.twig' with {
+            avatar: entry.preview|default(''),
+            vault_slug: vault.slug,
+            disk_node_path: entry.disk_path,
+            use_node_preview: true,
+            initials: entry.initials|default('?'),
+            size: 'h-7 w-7',
+        } only %}
+    {% elseif entry.is_dir %}
         {% include 'vault/_hub_tree_icon.html.twig' with { icon: 'folder', icon_class: 'text-amber-500' } %}
     {% else %}
         {% include 'vault/_hub_tree_icon.html.twig' with { icon: 'file', icon_class: 'text-zinc-500' } %}

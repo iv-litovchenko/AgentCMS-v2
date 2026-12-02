@@ -14,10 +14,12 @@ use App\Service\VaultNodeStorage;
 use App\Service\VaultService;
 use App\Service\SlugGenerator;
 use App\Service\VaultRecordEnvelopeCommentService;
+use App\Service\VaultRecordPreviewStorage;
 use App\Service\VaultSlotFolderWriter;
 use App\Service\VaultSlotTocIndexBuilder;
 use App\Service\VaultViewAssembler;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -53,6 +55,8 @@ class VaultDiskNodeController extends AbstractController
 
     private VaultRecordEnvelopeCommentService $vaultRecordEnvelopeCommentService;
 
+    private VaultRecordPreviewStorage $vaultRecordPreviewStorage;
+
     public function __construct(
         VaultService $vaultService,
         VaultNodeScanner $vaultNodeScanner,
@@ -67,7 +71,8 @@ class VaultDiskNodeController extends AbstractController
         VaultSlotTocIndexBuilder $vaultSlotTocIndexBuilder,
         SlugGenerator $slugGenerator,
         AcmsIdIncrementService $acmsIdIncrementService,
-        VaultRecordEnvelopeCommentService $vaultRecordEnvelopeCommentService
+        VaultRecordEnvelopeCommentService $vaultRecordEnvelopeCommentService,
+        VaultRecordPreviewStorage $vaultRecordPreviewStorage
     ) {
         $this->vaultService = $vaultService;
         $this->vaultNodeScanner = $vaultNodeScanner;
@@ -83,6 +88,7 @@ class VaultDiskNodeController extends AbstractController
         $this->slugGenerator = $slugGenerator;
         $this->acmsIdIncrementService = $acmsIdIncrementService;
         $this->vaultRecordEnvelopeCommentService = $vaultRecordEnvelopeCommentService;
+        $this->vaultRecordPreviewStorage = $vaultRecordPreviewStorage;
     }
 
     /** @var list<string> */
@@ -213,6 +219,12 @@ class VaultDiskNodeController extends AbstractController
             throw $this->createNotFoundException('Узел не найден.');
         }
 
+        $diskNode = $this->vaultDiskNodeEditService->repairPreviewInManifestIfFileOnDisk(
+            $vault['slug'],
+            $diskPath,
+            $diskNode
+        );
+
         $vault['initials'] = $this->vaultService->initialsFromName($vault['name']);
 
         $editMode = $this->vaultDiskNodeEditService->resolveEditMode($diskNode);
@@ -256,6 +268,29 @@ class VaultDiskNodeController extends AbstractController
             $postBody = $request->request->getString('disk_node_body');
             $postRaw = $request->request->getString('disk_node_raw');
 
+            $previewFile = null;
+            if ($editMode === VaultDiskNodeEditService::MODE_NODE_MANIFEST
+                || $editMode === VaultDiskNodeEditService::MODE_MARKDOWN) {
+                $uploaded = $request->files->get('disk_node_preview_upload');
+                if ($uploaded instanceof UploadedFile) {
+                    if ($uploaded->getError() !== UPLOAD_ERR_NO_FILE) {
+                        $previewFile = $uploaded;
+                    }
+                }
+            }
+
+            $previewError = $this->vaultDiskNodeEditService->validatePreviewUpload($previewFile);
+            if ($previewError !== null) {
+                $this->addFlash('error', $previewError);
+
+                return $this->redirect($request->getRequestUri());
+            }
+
+            $removePreview = false;
+            if ($previewFile === null && $request->request->getString('disk_node_preview_remove') === '1') {
+                $removePreview = true;
+            }
+
             try {
                 $this->vaultDiskNodeEditService->save(
                     $vault['slug'],
@@ -265,7 +300,9 @@ class VaultDiskNodeController extends AbstractController
                     $postName,
                     $postDescription,
                     $postBody,
-                    $postRaw
+                    $postRaw,
+                    $previewFile,
+                    $removePreview
                 );
             } catch (\InvalidArgumentException $exception) {
                 $this->addFlash('error', $exception->getMessage());
@@ -305,6 +342,7 @@ class VaultDiskNodeController extends AbstractController
 
         return $this->render('vault/disk_node_edit.html.twig', array_merge(
             $this->vaultViewAssembler->buildViewContext($vault),
+            $this->diskNodePreviewViewFields($vault['slug'], $diskPath, $diskNode, $nodeLabel),
             [
                 'disk_node' => $diskNode,
                 'disk_node_path' => $diskPath,
@@ -717,6 +755,47 @@ class VaultDiskNodeController extends AbstractController
         ]);
     }
 
+    #[Route('/{slug}/{nodePath}/preview/{filename}', name: 'vault_disk_node_preview', requirements: ['slug' => '[a-z0-9]+(?:-[a-z0-9]+)*', 'nodePath' => '.+', 'filename' => '[a-zA-Z0-9._-]+'], methods: ['GET'], priority: 11)]
+    public function diskNodePreview(string $slug, string $nodePath, string $filename): Response
+    {
+        $vault = $this->vaultService->findBySlug($slug);
+        if ($vault === null) {
+            throw $this->createNotFoundException('Хранилище не найдено.');
+        }
+
+        $nodePath = trim(str_replace('\\', '/', $nodePath), '/');
+        $this->assertDiskPathAllowed($nodePath);
+
+        $diskNode = $this->vaultNodeScanner->readDiskNode($vault['slug'], $nodePath);
+        if ($diskNode === null) {
+            throw $this->createNotFoundException('Превью: узел не найден.');
+        }
+
+        $manifestFile = '';
+        if (isset($diskNode['manifest_file']) && is_string($diskNode['manifest_file'])) {
+            $manifestFile = $diskNode['manifest_file'];
+        }
+        if ($manifestFile === '') {
+            throw $this->createNotFoundException('Превью не найдено.');
+        }
+
+        $path = $this->vaultRecordPreviewStorage->resolveAbsolutePath(
+            $vault['slug'],
+            $nodePath,
+            $manifestFile,
+            $filename
+        );
+        if ($path === null) {
+            throw $this->createNotFoundException('Превью не найдено.');
+        }
+
+        $response = new BinaryFileResponse($path);
+        $response->setPublic();
+        $response->setMaxAge(3600);
+
+        return $response;
+    }
+
     #[Route('/{slug}/{nodePath}', name: 'vault_disk_node_show', requirements: ['slug' => '[a-z0-9]+(?:-[a-z0-9]+)*', 'nodePath' => '.*'], methods: ['GET'], priority: 3)]
     public function show(string $slug, string $nodePath): Response
     {
@@ -754,6 +833,12 @@ class VaultDiskNodeController extends AbstractController
 
             return $this->renderDiskFolder($vault, $nodePath, $folderListing);
         }
+
+        $diskNode = $this->vaultDiskNodeEditService->repairPreviewInManifestIfFileOnDisk(
+            $vault['slug'],
+            $nodePath,
+            $diskNode
+        );
 
         $vault['initials'] = $this->vaultService->initialsFromName($vault['name']);
 
@@ -813,6 +898,7 @@ class VaultDiskNodeController extends AbstractController
             $outsideSlotsContext,
             $folderListingContext,
             $recordEnvelopeCommentsContext,
+            $this->diskNodePreviewViewFields($vault['slug'], $nodePath, $diskNode, $nodeLabel),
             [
                 'disk_node' => $diskNode,
                 'disk_node_path' => $nodePath,
@@ -1464,6 +1550,44 @@ class VaultDiskNodeController extends AbstractController
             'slug' => $slug,
             'nodePath' => $redirectPath,
         ]);
+    }
+
+    /**
+     * @param array<string, mixed> $diskNode
+     *
+     * @return array{disk_node_preview: string, disk_node_initials: string}
+     */
+    private function diskNodePreviewViewFields(
+        string $vaultSlug,
+        string $diskPath,
+        array $diskNode,
+        string $nodeLabel
+    ): array {
+        $properties = [];
+        if (isset($diskNode['properties']) && is_array($diskNode['properties'])) {
+            $properties = $diskNode['properties'];
+        }
+
+        $manifestFile = '';
+        if (isset($diskNode['manifest_file']) && is_string($diskNode['manifest_file'])) {
+            $manifestFile = $diskNode['manifest_file'];
+        }
+
+        $fromManifest = $this->acmsManifestPropertyBridge->stringProperty($properties, 'acms-preview');
+        $preview = $fromManifest;
+        if ($manifestFile !== '') {
+            $preview = $this->vaultRecordPreviewStorage->resolveDisplayBasename(
+                $vaultSlug,
+                $diskPath,
+                $manifestFile,
+                $fromManifest
+            );
+        }
+
+        return [
+            'disk_node_preview' => $preview,
+            'disk_node_initials' => $this->vaultService->initialsFromName($nodeLabel),
+        ];
     }
 
     /**

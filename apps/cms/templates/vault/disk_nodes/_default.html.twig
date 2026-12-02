@@ -15,6 +15,14 @@
         <div class="min-w-0 flex-1">
             <div class="flex flex-wrap items-center gap-2">
                 <h1 class="flex min-w-0 items-center gap-2 text-lg font-semibold tracking-tight text-zinc-900">
+                    {% include 'vault/_avatar.html.twig' with {
+                        avatar: disk_node_preview|default(''),
+                        vault_slug: vault.slug,
+                        disk_node_path: disk_node_path,
+                        use_node_preview: true,
+                        initials: disk_node_initials|default('?'),
+                        size: 'h-9 w-9',
+                    } only %}
                     {% include 'vault/_acms_id_badge.html.twig' with {acms_id: disk_node_acms_id|default(0), variant: 'title'} %}
                     <span class="min-w-0 truncate">{{ disk_node_label }}</span>
                 </h1>

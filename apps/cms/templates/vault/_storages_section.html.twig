@@ -34,8 +34,8 @@
                         avatar: storage.avatar,
                         vault_slug: storage.slug,
                         initials: storage.initials,
-                        size: is_compact ? 'h-7 w-7' : 'h-9 w-9'
-                    } %}
+                        size: is_compact ? 'h-7 w-7' : 'h-9 w-9',
+                    } only %}
                     <div class="min-w-0 flex-1">
                         <p class="flex min-w-0 items-baseline gap-2 font-medium text-zinc-900">
                             {% include 'vault/_acms_id_badge.html.twig' with {acms_id: storage.acms_id|default(0)} %}

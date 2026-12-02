@@ -2,11 +2,14 @@
 <li>
     <a href="{{ path('vault_disk_node_show', {slug: vault.slug, nodePath: entry.disk_path}) }}"
        class="flex w-full items-center gap-2 px-3 py-2 text-sm hover:bg-zinc-50">
-        {% if entry.is_dir %}
-            {% include 'vault/_hub_tree_icon.html.twig' with { icon: 'folder', icon_class: 'text-amber-500' } %}
-        {% else %}
-            {% include 'vault/_hub_tree_icon.html.twig' with { icon: 'file', icon_class: 'text-zinc-500' } %}
-        {% endif %}
+        {% include 'vault/_avatar.html.twig' with {
+            avatar: entry.preview|default(''),
+            vault_slug: vault.slug,
+            disk_node_path: entry.disk_path,
+            use_node_preview: true,
+            initials: entry.initials|default('?'),
+            size: 'h-9 w-9',
+        } only %}
         <span class="flex min-w-0 flex-1 items-center gap-1.5 text-xs leading-none text-zinc-900">
             {% include 'vault/_acms_id_badge.html.twig' with {acms_id: entry.acms_id|default(0), compact: true, align_row: true} %}
             <span class="min-w-0 truncate leading-[18px]">{{ entry.label|default(entry.name) }}{% if entry.is_dir %}/{% endif %}</span>

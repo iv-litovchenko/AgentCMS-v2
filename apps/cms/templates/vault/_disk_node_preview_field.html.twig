@@ -1,0 +1,30 @@
+{# vault, disk_node_path, current_preview?, disk_node_initials? #}
+<div>
+    <label class="mb-1 block text-xs font-medium text-zinc-700" for="disk-node-preview-upload">Превью</label>
+    {% if disk_node_path|default('') != '' %}
+        <div class="mb-2 flex items-center gap-2">
+            {% include 'vault/_avatar.html.twig' with {
+                avatar: current_preview|default(''),
+                vault_slug: vault.slug,
+                disk_node_path: disk_node_path,
+                use_node_preview: true,
+                initials: disk_node_initials|default('?'),
+                size: 'h-10 w-10',
+            } only %}
+            {% if current_preview|default('') != '' %}
+                <span class="truncate font-mono text-[10px] text-zinc-500">acms-preview · {{ current_preview }}</span>
+            {% else %}
+                <span class="text-xs text-zinc-500">Нет файла — загрузите ниже</span>
+            {% endif %}
+        </div>
+    {% endif %}
+    <input id="disk-node-preview-upload" name="disk_node_preview_upload" type="file" accept="image/jpeg,image/png,image/gif,image/webp"
+           class="block w-full cursor-pointer rounded-lg border border-zinc-300 bg-zinc-50 text-sm text-zinc-700 file:mr-4 file:rounded-md file:border-0 file:bg-zinc-200 file:px-3 file:py-2 file:text-sm file:font-medium file:text-zinc-800 hover:file:bg-zinc-300">
+    {% if current_preview|default('') != '' %}
+        <label class="mt-2 flex cursor-pointer items-center gap-2 text-xs text-zinc-700">
+            <input type="checkbox" name="disk_node_preview_remove" value="1" class="h-3.5 w-3.5 rounded border-zinc-300 text-zinc-900">
+            Удалить текущее превью
+        </label>
+    {% endif %}
+    <p class="mt-1 text-xs text-zinc-500">JPEG, PNG, GIF или WebP, до 5 МБ. Файл — в конверте узла, каталог <span class="font-mono">preview/</span>.</p>
+</div>

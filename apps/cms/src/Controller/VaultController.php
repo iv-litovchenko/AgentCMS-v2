@@ -258,11 +258,12 @@ class VaultController extends AbstractController
 
         if ($form->isSubmitted() && $form->isValid()) {
             try {
+                $removePreview = $request->request->getString('preview_remove') === '1';
                 $updated = $this->vaultService->update($id, [
                     'name' => $data->name,
                     'slug' => $data->slug,
                     'location' => $data->location,
-                ], $data->previewUpload);
+                ], $data->previewUpload, $removePreview);
             } catch (\InvalidArgumentException $exception) {
                 $this->addFlash('error', $exception->getMessage());
 

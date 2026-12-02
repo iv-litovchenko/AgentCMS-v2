@@ -46,13 +46,19 @@
                             vault_slug: preview_vault_slug,
                             initials: '?',
                             size: 'h-12 w-12',
-                        } %}
+                        } only %}
                         <span class="text-xs text-zinc-500">
                             <span class="font-mono">acms-preview</span> · {{ current_preview }}
                         </span>
                     </div>
                 {% endif %}
                 {{ form_widget(form.previewUpload, {attr: {class: 'block w-full cursor-pointer rounded-lg border border-zinc-300 bg-zinc-50 text-sm text-zinc-700 file:mr-4 file:rounded-md file:border-0 file:bg-zinc-200 file:px-3 file:py-2 file:text-sm file:font-medium file:text-zinc-800 hover:file:bg-zinc-300 focus:border-blue-500 focus:ring-blue-500'}}) }}
+                {% if current_preview|default('') != '' %}
+                    <label class="mt-2 flex cursor-pointer items-center gap-2 text-xs text-zinc-700">
+                        <input type="checkbox" name="preview_remove" value="1" class="h-3.5 w-3.5 rounded border-zinc-300 text-zinc-900">
+                        Удалить текущее превью
+                    </label>
+                {% endif %}
                 <p class="mt-1 text-xs text-zinc-500">JPEG, PNG, GIF или WebP, до 5 МБ. Файл — в <span class="font-mono">0-storage/manifest.root.md/preview/</span>.</p>
                 {{ form_errors(form.previewUpload) }}
             </div>

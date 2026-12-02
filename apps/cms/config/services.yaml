@@ -62,7 +62,7 @@ services:
         arguments:
             $vaultsDir: '%app.vaults_dir%'
 
-    App\Service\VaultVaultRootPreviewStorage:
+    App\Service\VaultRecordPreviewStorage:
         arguments:
             $vaultsDir: '%app.vaults_dir%'
 

@@ -172,7 +172,7 @@ class VaultService
      *
      * @return array{id: string, slug: string, name: string, folder: string, location: string, description: string, avatar: string, sort_order: int, created_at: string, updated_at: string}|null
      */
-    public function update(string $id, array $input, ?UploadedFile $previewFile = null): ?array
+    public function update(string $id, array $input, ?UploadedFile $previewFile = null, bool $removePreview = false): ?array
     {
         $existing = $this->findBySlug($id);
         if ($existing === null) {
@@ -243,6 +243,17 @@ class VaultService
             if ($previousPreview !== '' && $previousPreview !== $newPreview) {
                 $this->removeVaultPreviewAsset($existing['slug'], $previousPreview);
             }
+        } elseif ($removePreview) {
+            $previousPreview = $this->acmsManifestPropertyBridge->stringProperty($properties, 'acms-preview');
+            if ($previousPreview === '') {
+                $previousPreview = $existing['avatar'];
+            }
+            if ($previousPreview !== '') {
+                $this->removeVaultPreviewAsset($existing['slug'], $previousPreview);
+            }
+            unset($properties['acms-preview']);
+            unset($properties['cms-avatar']);
+            unset($properties['awn-preview']);
         }
 
         $this->writeFileAtomic($manifestPath, $this->manifestReader->buildFileContent($properties, $parts['body']));

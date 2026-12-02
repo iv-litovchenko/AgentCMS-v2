@@ -26,18 +26,22 @@ class VaultNodeScanner implements ResetInterface
 
     private AcmsManifestPropertyBridge $acmsManifestPropertyBridge;
 
+    private VaultRecordPreviewStorage $vaultRecordPreviewStorage;
+
     public function __construct(
         VaultService $vaultService,
         VaultManifestReader $manifestReader,
         NodeDiskManifestRegistry $nodeDiskManifestRegistry,
         TypeSchemaRegistry $typeSchemaRegistry,
-        AcmsManifestPropertyBridge $acmsManifestPropertyBridge
+        AcmsManifestPropertyBridge $acmsManifestPropertyBridge,
+        VaultRecordPreviewStorage $vaultRecordPreviewStorage
     ) {
         $this->vaultService = $vaultService;
         $this->manifestReader = $manifestReader;
         $this->nodeDiskManifestRegistry = $nodeDiskManifestRegistry;
         $this->typeSchemaRegistry = $typeSchemaRegistry;
         $this->acmsManifestPropertyBridge = $acmsManifestPropertyBridge;
+        $this->vaultRecordPreviewStorage = $vaultRecordPreviewStorage;
     }
 
     public function reset(): void
@@ -53,6 +57,26 @@ class VaultNodeScanner implements ResetInterface
         $diskPath = trim(str_replace('\\', '/', $diskPath), '/');
 
         return $vaultSlug . "\0" . $diskPath;
+    }
+
+    public function forgetDiskNodeRead(string $vaultSlug, string $diskPath): void
+    {
+        $diskPath = trim(str_replace('\\', '/', $diskPath), '/');
+        unset($this->diskNodeReadCache[$this->requestCacheKey($vaultSlug, $diskPath)]);
+    }
+
+    public function forgetDiskDirectoryListing(string $vaultSlug, string $diskPath): void
+    {
+        $diskPath = trim(str_replace('\\', '/', $diskPath), '/');
+        unset($this->diskDirectoryListingCache[$this->requestCacheKey($vaultSlug, $diskPath)]);
+
+        $parent = dirname($diskPath);
+        if ($parent === '.' || $parent === '') {
+            $parent = '';
+        } else {
+            $parent = trim(str_replace('\\', '/', $parent), '/');
+        }
+        unset($this->diskDirectoryListingCache[$this->requestCacheKey($vaultSlug, $parent)]);
     }
 
     /**
@@ -288,7 +312,9 @@ class VaultNodeScanner implements ResetInterface
             $treeUi = $this->typeSchemaRegistry->resolveTreeUiForTypeId($typeId, $vaultSlug);
             $allowsChildren = $this->typeSchemaRegistry->sectionAllowsSectionChildren($typeId, $vaultSlug);
 
-            $items[] = [
+            $previewFields = $this->resolveHubItemPreviewFields($vaultSlug, $diskPath, $filename, $parsed, $name);
+
+            $items[] = array_merge([
                 'disk_path' => $diskPath,
                 'hub_path' => $diskPath,
                 'name' => $name,
@@ -299,7 +325,7 @@ class VaultNodeScanner implements ResetInterface
                 'tree_icon_class' => $treeUi['icon_class'],
                 'allows_section_children' => $allowsChildren,
                 'hub_display_rank' => $this->typeSchemaRegistry->hubDiskItemDisplayRank($typeId, $vaultSlug),
-            ];
+            ], $previewFields);
         }
 
         usort($items, function (array $a, array $b): int {
@@ -378,7 +404,9 @@ class VaultNodeScanner implements ResetInterface
             $treeUi = $this->typeSchemaRegistry->resolveTreeUiForTypeId($typeId, $vaultSlug);
             $allowsChildren = $this->typeSchemaRegistry->sectionAllowsSectionChildren($typeId, $vaultSlug);
 
-            $items[] = [
+            $previewFields = $this->resolveHubItemPreviewFields($vaultSlug, $diskPath, $filename, $parsed, $name);
+
+            $items[] = array_merge([
                 'disk_path' => $diskPath,
                 'hub_path' => $diskPath,
                 'manifest_vault_path' => $relativeToVault,
@@ -390,7 +418,7 @@ class VaultNodeScanner implements ResetInterface
                 'tree_icon_class' => $treeUi['icon_class'],
                 'allows_section_children' => $allowsChildren,
                 'hub_display_rank' => $this->typeSchemaRegistry->hubDiskItemDisplayRank($typeId, $vaultSlug),
-            ];
+            ], $previewFields);
         }
 
         $groups = $this->typeSchemaRegistry->listHubTreeGroups($vaultSlug);
@@ -871,6 +899,8 @@ class VaultNodeScanner implements ResetInterface
                 'has_manifest_label' => $hasManifestLabel,
                 'label' => $meta['label'],
                 'acms_id' => $meta['acms_id'],
+                'preview' => $meta['preview'],
+                'initials' => $meta['initials'],
                 'file_extension' => $fileExtension,
             ];
         }
@@ -1350,13 +1380,14 @@ class VaultNodeScanner implements ResetInterface
     }
 
     /**
-     * @return array{label: string, acms_id: int, has_manifest_label: bool}
+     * @return array{label: string, acms_id: int, has_manifest_label: bool, preview: string, initials: string}
      */
     private function resolveDiskListingEntryMeta(string $vaultSlug, string $childDiskPath, string $fallbackName): array
     {
         $label = $fallbackName;
         $acmsId = 0;
         $hasManifestLabel = false;
+        $preview = '';
 
         $diskNode = $this->readDiskNode($vaultSlug, $childDiskPath);
         if ($diskNode !== null && isset($diskNode['properties']) && is_array($diskNode['properties'])) {
@@ -1367,12 +1398,58 @@ class VaultNodeScanner implements ResetInterface
                 $hasManifestLabel = true;
             }
             $acmsId = $this->acmsManifestPropertyBridge->intProperty($properties, 'acms-id');
+            $fromManifest = $this->acmsManifestPropertyBridge->stringProperty($properties, 'acms-preview');
+            $manifestFile = '';
+            if (isset($diskNode['manifest_file']) && is_string($diskNode['manifest_file'])) {
+                $manifestFile = $diskNode['manifest_file'];
+            }
+            if ($manifestFile !== '') {
+                $preview = $this->vaultRecordPreviewStorage->resolveDisplayBasename(
+                    $vaultSlug,
+                    $childDiskPath,
+                    $manifestFile,
+                    $fromManifest
+                );
+            } else {
+                $preview = $fromManifest;
+            }
         }
 
         return [
             'label' => $label,
             'acms_id' => $acmsId,
             'has_manifest_label' => $hasManifestLabel,
+            'preview' => $preview,
+            'initials' => $this->vaultService->initialsFromName($label),
+        ];
+    }
+
+    /**
+     * @param array{properties?: array<string, mixed>, body?: string}|null $parsed
+     *
+     * @return array{preview: string, initials: string}
+     */
+    private function resolveHubItemPreviewFields(
+        string $vaultSlug,
+        string $diskPath,
+        string $manifestFile,
+        ?array $parsed,
+        string $displayName
+    ): array {
+        $preview = '';
+        if (is_array($parsed) && isset($parsed['properties']) && is_array($parsed['properties'])) {
+            $fromManifest = $this->acmsManifestPropertyBridge->stringProperty($parsed['properties'], 'acms-preview');
+            $preview = $this->vaultRecordPreviewStorage->resolveDisplayBasename(
+                $vaultSlug,
+                $diskPath,
+                $manifestFile,
+                $fromManifest
+            );
+        }
+
+        return [
+            'preview' => $preview,
+            'initials' => $this->vaultService->initialsFromName($displayName),
         ];
     }
 
