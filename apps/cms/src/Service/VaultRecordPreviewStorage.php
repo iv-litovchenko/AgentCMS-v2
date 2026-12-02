@@ -5,7 +5,8 @@ namespace App\Service;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 
 /**
- * Превью узла vault: {disk_path}/0-storage/{manifest-or-record}/preview/
+ * Превью узла vault: {host-dir}/0-storage/{manifest-or-record}/preview/
+ * host-dir — каталог, в котором лежит manifest/файл записи (не путь к файлу).
  */
 class VaultRecordPreviewStorage
 {
@@ -35,10 +36,11 @@ class VaultRecordPreviewStorage
             throw new \InvalidArgumentException('Некорректный manifest узла.');
         }
 
-        $previewDir = $this->resolvePreviewDirAbsolute($vaultSlug, $nodeDiskPath, $manifestFile);
+        $previewDir = $this->resolvePreviewDirAbsolutePath($vaultSlug, $nodeDiskPath, $manifestFile);
         if ($previewDir === null) {
             throw new \RuntimeException('Каталог превью узла не найден.');
         }
+        $this->ensurePreviewDirExists($previewDir);
 
         $extension = $file->getClientOriginalExtension();
         if ($extension === null || $extension === '') {
@@ -72,8 +74,8 @@ class VaultRecordPreviewStorage
             return null;
         }
 
-        $previewDir = $this->resolvePreviewDirAbsolute($vaultSlug, $nodeDiskPath, $manifestFile);
-        if ($previewDir === null) {
+        $previewDir = $this->resolvePreviewDirAbsolutePath($vaultSlug, $nodeDiskPath, $manifestFile);
+        if ($previewDir === null || !is_dir($previewDir)) {
             return null;
         }
 
@@ -130,7 +132,7 @@ class VaultRecordPreviewStorage
 
     public function findLatestPreviewBasename(string $vaultSlug, string $nodeDiskPath, string $manifestFile): string
     {
-        $previewDir = $this->resolvePreviewDirAbsolute($vaultSlug, $nodeDiskPath, $manifestFile);
+        $previewDir = $this->resolvePreviewDirAbsolutePath($vaultSlug, $nodeDiskPath, $manifestFile);
         if ($previewDir === null || !is_dir($previewDir)) {
             return '';
         }
@@ -177,7 +179,7 @@ class VaultRecordPreviewStorage
         return $bestName;
     }
 
-    private function resolvePreviewDirAbsolute(string $vaultSlug, string $nodeDiskPath, string $manifestFile): ?string
+    private function resolvePreviewDirAbsolutePath(string $vaultSlug, string $nodeDiskPath, string $manifestFile): ?string
     {
         $vaultDir = $this->vaultDir($vaultSlug);
         if ($vaultDir === null) {
@@ -203,14 +205,17 @@ class VaultRecordPreviewStorage
             return null;
         }
 
-        $absolute = $vaultDir . '/' . $relative;
-        if (!is_dir($absolute)) {
-            if (!@mkdir($absolute, 0775, true) && !is_dir($absolute)) {
-                throw new \RuntimeException('Не удалось создать каталог превью: ' . $relative);
-            }
-        }
+        return $vaultDir . '/' . $relative;
+    }
 
-        return $absolute;
+    private function ensurePreviewDirExists(string $absolute): void
+    {
+        if (is_dir($absolute)) {
+            return;
+        }
+        if (!@mkdir($absolute, 0775, true) && !is_dir($absolute)) {
+            throw new \RuntimeException('Не удалось создать каталог превью: ' . $absolute);
+        }
     }
 
     private function resolveDiskNodeManifestAbsolutePath(string $vaultDir, string $diskPath): ?string

@@ -44,13 +44,13 @@ class VaultRecordEnvelopeCommentService
             ];
         }
 
-        $ownerNodeDiskPath = $envelopeContext['owner_node_disk_path'];
+        $envelopeNodeDiskPath = $envelopeContext['envelope_node_disk_path'];
         $nodeDirAbsolute = $envelopeContext['node_dir_absolute'];
         $manifestFile = $envelopeContext['manifest_file'];
         $vaultDir = $envelopeContext['vault_dir'];
 
         $commentsRelative = VaultRecordEnvelope::resolveEnvelopeSubdirDiskRelative(
-            $ownerNodeDiskPath,
+            $envelopeNodeDiskPath,
             $nodeDirAbsolute,
             $manifestFile,
             VaultRecordEnvelope::SUBDIR_COMMENTS
@@ -62,7 +62,7 @@ class VaultRecordEnvelopeCommentService
         }
 
         $envelopeBaseRelative = VaultRecordEnvelope::resolveEnvelopeBaseDiskRelative(
-            $ownerNodeDiskPath,
+            $envelopeNodeDiskPath,
             $nodeDirAbsolute,
             $manifestFile
         );
@@ -95,6 +95,7 @@ class VaultRecordEnvelopeCommentService
         }
 
         $ownerNodeDiskPath = $envelopeContext['owner_node_disk_path'];
+        $envelopeNodeDiskPath = $envelopeContext['envelope_node_disk_path'];
         $nodeDirAbsolute = $envelopeContext['node_dir_absolute'];
         $manifestFile = $envelopeContext['manifest_file'];
         $vaultDir = $envelopeContext['vault_dir'];
@@ -104,7 +105,7 @@ class VaultRecordEnvelopeCommentService
         }
 
         $commentsRelative = VaultRecordEnvelope::resolveEnvelopeSubdirDiskRelative(
-            $ownerNodeDiskPath,
+            $envelopeNodeDiskPath,
             $nodeDirAbsolute,
             $manifestFile,
             VaultRecordEnvelope::SUBDIR_COMMENTS
@@ -299,6 +300,7 @@ class VaultRecordEnvelopeCommentService
      * @return array{
      *     vault_dir: string,
      *     owner_node_disk_path: string,
+     *     envelope_node_disk_path: string,
      *     node_dir_absolute: string,
      *     manifest_file: string,
      *     record_disk_path: string
@@ -325,17 +327,19 @@ class VaultRecordEnvelopeCommentService
             $manifestFile = trim($diskNode['manifest_file']);
         }
 
-        $ownerNodeDiskPath = $anchorDiskPath;
+        $envelopeNodeDiskPath = $anchorDiskPath;
         $recordFileDiskPath = '';
         if ($this->isRecordFileOnDisk($vaultDir, $anchorDiskPath)) {
             $recordFileDiskPath = $anchorDiskPath;
             $manifestFile = basename($anchorDiskPath);
-            $ownerNodeDiskPath = $this->parentDiskPath($anchorDiskPath);
+            $envelopeNodeDiskPath = $recordFileDiskPath;
         } elseif ($this->isRecordFileOnDisk($vaultDir, $nodeDiskPath)) {
             $recordFileDiskPath = trim(str_replace('\\', '/', $nodeDiskPath), '/');
             $manifestFile = basename($recordFileDiskPath);
-            $ownerNodeDiskPath = $this->parentDiskPath($recordFileDiskPath);
+            $envelopeNodeDiskPath = $recordFileDiskPath;
         }
+
+        $ownerNodeDiskPath = VaultRecordEnvelope::resolveOwnerNodeDiskPath($envelopeNodeDiskPath, $manifestFile);
 
         $nodeDirAbsolute = $vaultDir;
         if ($ownerNodeDiskPath !== '') {
@@ -345,6 +349,7 @@ class VaultRecordEnvelopeCommentService
         return [
             'vault_dir' => $vaultDir,
             'owner_node_disk_path' => $ownerNodeDiskPath,
+            'envelope_node_disk_path' => $envelopeNodeDiskPath,
             'node_dir_absolute' => $nodeDirAbsolute,
             'manifest_file' => $manifestFile,
             'record_disk_path' => $recordFileDiskPath !== '' ? $recordFileDiskPath : $anchorDiskPath,
@@ -359,21 +364,6 @@ class VaultRecordEnvelopeCommentService
         }
 
         return is_file($vaultDir . '/' . $diskPath);
-    }
-
-    private function parentDiskPath(string $diskPath): string
-    {
-        $diskPath = trim(str_replace('\\', '/', $diskPath), '/');
-        if ($diskPath === '') {
-            return '';
-        }
-
-        $pos = strrpos($diskPath, '/');
-        if ($pos === false) {
-            return '';
-        }
-
-        return substr($diskPath, 0, $pos);
     }
 
     private function parseTimestampFromCommentFilename(string $filename): int

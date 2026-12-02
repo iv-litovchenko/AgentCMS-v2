@@ -3,7 +3,8 @@
 namespace App\Service;
 
 /**
- * Конверт у файла записи / manifest узла: 0-storage/{manifest-or-record}/comments|preview|attachments|files.
+ * Конверт у файла записи / manifest узла: {host}/0-storage/{manifest-or-record}/comments|preview|…
+ * host — каталог, в котором лежит manifest или md-запись (не имя файла как «папка»).
  */
 class VaultRecordEnvelope
 {
