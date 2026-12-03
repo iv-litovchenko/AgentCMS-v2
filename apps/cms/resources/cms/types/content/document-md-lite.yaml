@@ -8,6 +8,7 @@ file-view:
   template: vault/disk_files/_markdown.html.twig
   show-frontmatter: true
   show-body: true
+record-history: true
 mixins:
   - mixins/indexing-record
   - mixins/record-envelope

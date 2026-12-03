@@ -3,6 +3,7 @@ status: active
 description: |
   Подпапки у manifest/файла записи узла (не слот vault): 0-storage/{manifest-or-file}/comments, preview, attachments, files.
   Папки создаются при первой записи. Комментарии — content/comment; preview — производные; attachments и files — материалы.
+  Каталог history/ (файлы {Y-m-d-H-i-s}.vhist по порядку) — не этот миксин: только record-history: true на типе content (VaultRecordHistoryService).
 envelope-subdirs:
   comments:
     accept-files:

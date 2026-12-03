@@ -1032,6 +1032,25 @@ class TypeSchemaRegistry
      *
      * @return array{accept_files: list<string>, allowed_content: list<string>, accept_rules_label: string}
      */
+    public function typeSupportsRecordHistory(string $typeId, string $vaultSlug = ''): bool
+    {
+        $typeId = trim($typeId);
+        if ($typeId === '') {
+            return false;
+        }
+
+        $def = $this->resolveType($typeId, $vaultSlug);
+        if (!is_array($def)) {
+            return false;
+        }
+
+        if (isset($def['record-history']) && $def['record-history'] === true) {
+            return true;
+        }
+
+        return false;
+    }
+
     public function typeHasMixin(string $typeId, string $mixinId, string $vaultSlug = ''): bool
     {
         $typeId = trim($typeId);

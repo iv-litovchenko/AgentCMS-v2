@@ -24,13 +24,16 @@ class VaultDiskNodeEditService
 
     private VaultRecordPreviewStorage $vaultRecordPreviewStorage;
 
+    private VaultRecordHistoryService $vaultRecordHistoryService;
+
     public function __construct(
         VaultNodeScanner $vaultNodeScanner,
         VaultManifestReader $manifestReader,
         VaultService $vaultService,
         AcmsManifestPropertyBridge $acmsManifestPropertyBridge,
         AcmsIdIncrementService $acmsIdIncrementService,
-        VaultRecordPreviewStorage $vaultRecordPreviewStorage
+        VaultRecordPreviewStorage $vaultRecordPreviewStorage,
+        VaultRecordHistoryService $vaultRecordHistoryService
     ) {
         $this->vaultNodeScanner = $vaultNodeScanner;
         $this->manifestReader = $manifestReader;
@@ -38,6 +41,7 @@ class VaultDiskNodeEditService
         $this->acmsManifestPropertyBridge = $acmsManifestPropertyBridge;
         $this->acmsIdIncrementService = $acmsIdIncrementService;
         $this->vaultRecordPreviewStorage = $vaultRecordPreviewStorage;
+        $this->vaultRecordHistoryService = $vaultRecordHistoryService;
     }
 
     /**
@@ -103,6 +107,11 @@ class VaultDiskNodeEditService
             $diskNode = $this->clearPreviewOnDiskNode($vaultSlug, $diskPath, $diskNode);
         }
 
+        $previousFileContent = file_get_contents($absolutePath);
+        if ($previousFileContent === false) {
+            $previousFileContent = '';
+        }
+
         $content = '';
         if ($mode === self::MODE_NODE_MANIFEST) {
             $content = $this->buildNodeManifestContent($diskNode, $name, $description, $body);
@@ -110,6 +119,27 @@ class VaultDiskNodeEditService
             $content = $this->buildMarkdownContent($diskNode, $name, $description, $body);
         } else {
             $content = $rawText;
+        }
+
+        $nextVersion = $this->vaultRecordHistoryService->archiveBeforeWriteIfNeeded(
+            $vaultSlug,
+            $diskPath,
+            $diskNode,
+            $absolutePath,
+            $previousFileContent,
+            $content
+        );
+        if ($nextVersion > 0) {
+            if (!isset($diskNode['properties']) || !is_array($diskNode['properties'])) {
+                $diskNode['properties'] = [];
+            }
+            $diskNode['properties']['acms-version'] = $nextVersion;
+            unset($diskNode['properties']['awn-version']);
+            if ($mode === self::MODE_NODE_MANIFEST) {
+                $content = $this->buildNodeManifestContent($diskNode, $name, $description, $body);
+            } elseif ($mode === self::MODE_MARKDOWN) {
+                $content = $this->buildMarkdownContent($diskNode, $name, $description, $body);
+            }
         }
 
         $this->vaultService->writeFileAtomicPublic($absolutePath, $content);

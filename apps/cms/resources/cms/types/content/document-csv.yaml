@@ -13,6 +13,7 @@ file-view:
   mime-prefixes:
     - text/csv
     - application/csv
+record-history: true
 mixins:
   - mixins/indexing-record
   - mixins/record-envelope

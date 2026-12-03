@@ -10,6 +10,8 @@ class VaultRecordEnvelope
 {
     public const SUBDIR_COMMENTS = 'comments';
 
+    public const SUBDIR_HISTORY = 'history';
+
     public const SUBDIR_PREVIEW = 'preview';
 
     public const SUBDIR_ATTACHMENTS = 'attachments';
@@ -23,6 +25,7 @@ class VaultRecordEnvelope
     {
         return [
             self::SUBDIR_COMMENTS,
+            self::SUBDIR_HISTORY,
             self::SUBDIR_PREVIEW,
             self::SUBDIR_ATTACHMENTS,
             self::SUBDIR_FILES,

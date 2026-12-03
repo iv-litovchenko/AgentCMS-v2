@@ -2,6 +2,7 @@ name: Комментарий
 status: active
 extends: content/_base
 description: 'Комментарий к manifest/записи — 0-storage/{manifest-or-file}/comments/{Y-m-d_H-i-s}.md (UTC)'
+record-history: true
 mixins:
   - mixins/runtime
   - mixins/indexing-record

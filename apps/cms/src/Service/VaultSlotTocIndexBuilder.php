@@ -66,7 +66,7 @@ class VaultSlotTocIndexBuilder
     }
 
     /**
-     * @return list<array{slot: string, path: string, name: string, description: string, size: string, lines: string}>
+     * @return list<array{slot: string, path: string, name: string, description: string, name_check: string, description_check: string, size: string, lines: string, comments: string, content_type_id: string}>
      */
     public function collectRowsForNode(string $vaultSlug, string $nodeDiskPath, string $typeId): array
     {
@@ -82,8 +82,8 @@ class VaultSlotTocIndexBuilder
         $lines[] = '## Индекс оглавлений содержимого слотов';
         $lines[] = '';
 
-        $lines[] = '| Слот | Путь | Название | Описание | Размер файла | Кол-во строк |';
-        $lines[] = '| --- | --- | --- | --- | --- | --- |';
+        $lines[] = '| Слот | Путь | Название | Проверка названия | Описание | Проверка описания | Размер файла | Кол-во строк | Кол-во комментариев |';
+        $lines[] = '| --- | --- | --- | --- | --- | --- | --- | --- | --- |';
 
         $i = 0;
         for ($i = 0; $i < count($rows); $i = $i + 1) {
@@ -92,18 +92,21 @@ class VaultSlotTocIndexBuilder
                 . $this->escapeTableCell($row['slot']) . ' | '
                 . $this->escapeTableCell($row['path']) . ' | '
                 . $this->escapeTableCell($row['name']) . ' | '
+                . $this->escapeTableCell($row['name_check']) . ' | '
                 . $this->escapeTableCell($row['description']) . ' | '
+                . $this->escapeTableCell($row['description_check']) . ' | '
                 . $this->escapeTableCell($row['size']) . ' | '
-                . $this->escapeTableCell($row['lines']) . ' |';
+                . $this->escapeTableCell($row['lines']) . ' | '
+                . $this->escapeTableCell($row['comments']) . ' |';
         }
 
         if (count($rows) === 0) {
-            $lines[] = '| — | — | — | Нет файлов в слотах | — | — |';
+            $lines[] = '| — | — | — | — | Нет файлов в слотах | — | — | — | — |';
         }
 
         $lines[] = '';
 
-        foreach ($this->buildContentTypesCatalogLines($vaultSlug, $typeId) as $catalogLine) {
+        foreach ($this->buildContentTypesCatalogLines($vaultSlug, $typeId, $rows) as $catalogLine) {
             $lines[] = $catalogLine;
         }
         foreach ($this->buildSlotsCatalogLines($vaultSlug, $typeId) as $catalogLine) {
@@ -178,33 +181,33 @@ class VaultSlotTocIndexBuilder
     /**
      * @return list<string>
      */
-    private function buildContentTypesCatalogLines(string $vaultSlug, string $typeId): array
+    /**
+     * @param list<array{content_type_id?: string}> $rows
+     *
+     * @return list<string>
+     */
+    private function buildContentTypesCatalogLines(string $vaultSlug, string $typeId, array $rows): array
     {
         $lines = [];
         $lines[] = '## Список типов контента';
         $lines[] = '';
 
-        $types = $this->typeSchemaRegistry->listAllowedContentTypesForNodeType($typeId, $vaultSlug);
-        if (count($types) === 0) {
-            $lines[] = '_Типы allowed-content не заданы в слотах._';
+        $catalog = $this->mergeContentTypesCatalog($vaultSlug, $typeId, $rows);
+        if (count($catalog) === 0) {
+            $lines[] = '_Типы allowed-content не заданы в слотах и в файлах acms-type не найден._';
             $lines[] = '';
 
             return $lines;
         }
 
-        $lines[] = '| Тип | Название |';
-        $lines[] = '| --- | --- |';
+        $lines[] = '| Тип | Название | Описание | В схеме | В allowed-content |';
+        $lines[] = '| --- | --- | --- | --- | --- |';
 
         $i = 0;
-        for ($i = 0; $i < count($types); $i = $i + 1) {
-            $item = $types[$i];
+        for ($i = 0; $i < count($catalog); $i = $i + 1) {
+            $item = $catalog[$i];
             if (!is_array($item)) {
                 continue;
-            }
-
-            $name = '';
-            if (isset($item['name']) && is_string($item['name'])) {
-                $name = trim($item['name']);
             }
 
             $typeIdLabel = '';
@@ -212,9 +215,32 @@ class VaultSlotTocIndexBuilder
                 $typeIdLabel = trim($item['type_id']);
             }
 
+            $name = '';
+            if (isset($item['name']) && is_string($item['name'])) {
+                $name = trim($item['name']);
+            }
+
+            $description = '';
+            if (isset($item['description']) && is_string($item['description'])) {
+                $description = trim($item['description']);
+            }
+
+            $inSchema = 'нет';
+            if (isset($item['in_schema']) && $item['in_schema'] === true) {
+                $inSchema = 'да';
+            }
+
+            $inAllowed = 'нет';
+            if (isset($item['in_allowed']) && $item['in_allowed'] === true) {
+                $inAllowed = 'да';
+            }
+
             $lines[] = '| '
                 . $this->escapeTableCell($typeIdLabel) . ' | '
-                . $this->escapeTableCell($name) . ' |';
+                . $this->escapeTableCell($name) . ' | '
+                . $this->escapeTableCell($description) . ' | '
+                . $this->escapeTableCell($inSchema) . ' | '
+                . $this->escapeTableCell($inAllowed) . ' |';
         }
 
         $lines[] = '';
@@ -223,7 +249,127 @@ class VaultSlotTocIndexBuilder
     }
 
     /**
-     * @return list<array{slot: string, path: string, name: string, description: string, size: string, lines: string}>
+     * @param list<array{content_type_id?: string}> $rows
+     *
+     * @return list<array{type_id: string, name: string, description: string, in_schema: bool, in_allowed: bool}>
+     */
+    private function mergeContentTypesCatalog(string $vaultSlug, string $nodeTypeId, array $rows): array
+    {
+        /** @var array<string, array{type_id: string, name: string, description: string, in_schema: bool, in_allowed: bool}> $byKey */
+        $byKey = [];
+
+        $allowed = $this->typeSchemaRegistry->listAllowedContentTypesForNodeType($nodeTypeId, $vaultSlug);
+        $i = 0;
+        for ($i = 0; $i < count($allowed); $i = $i + 1) {
+            $item = $allowed[$i];
+            if (!is_array($item)) {
+                continue;
+            }
+            $entry = $this->buildContentTypeCatalogEntry($vaultSlug, $item, true);
+            if ($entry === null) {
+                continue;
+            }
+            $byKey[$entry['type_id']] = $entry;
+        }
+
+        $r = 0;
+        for ($r = 0; $r < count($rows); $r = $r + 1) {
+            $row = $rows[$r];
+            if (!is_array($row)) {
+                continue;
+            }
+            $publicId = '';
+            if (isset($row['content_type_id']) && is_string($row['content_type_id'])) {
+                $publicId = trim($row['content_type_id']);
+            }
+            if ($publicId === '') {
+                continue;
+            }
+            if (isset($byKey[$publicId])) {
+                continue;
+            }
+            $entry = $this->buildContentTypeCatalogEntry($vaultSlug, ['type_id' => $publicId, 'name' => ''], false);
+            if ($entry === null) {
+                $byKey[$publicId] = [
+                    'type_id' => $publicId,
+                    'name' => $publicId,
+                    'description' => '',
+                    'in_schema' => false,
+                    'in_allowed' => false,
+                ];
+            } else {
+                $byKey[$publicId] = $entry;
+            }
+        }
+
+        $out = array_values($byKey);
+        usort($out, function (array $a, array $b): int {
+            return strcmp($a['type_id'], $b['type_id']);
+        });
+
+        return $out;
+    }
+
+    /**
+     * @param array<string, mixed> $item
+     *
+     * @return array{type_id: string, name: string, description: string, in_schema: bool, in_allowed: bool}|null
+     */
+    private function buildContentTypeCatalogEntry(string $vaultSlug, array $item, bool $inAllowed): ?array
+    {
+        $publicId = '';
+        if (isset($item['type_id']) && is_string($item['type_id'])) {
+            $publicId = trim($item['type_id']);
+        }
+        if ($publicId === '') {
+            return null;
+        }
+
+        $canonical = $this->typeSchemaRegistry->normalizeTypeId($publicId);
+        if ($canonical === '') {
+            $canonical = $this->typeSchemaRegistry->normalizeTypeId($this->typeSchemaRegistry->publicTypeId($publicId));
+        }
+
+        $def = null;
+        if ($canonical !== '') {
+            $def = $this->typeSchemaRegistry->resolveType($canonical, $vaultSlug);
+        }
+
+        $name = $publicId;
+        if (isset($item['name']) && is_string($item['name'])) {
+            $trimmed = trim($item['name']);
+            if ($trimmed !== '') {
+                $name = $trimmed;
+            }
+        }
+        if (is_array($def) && isset($def['name']) && is_string($def['name'])) {
+            $defName = trim($def['name']);
+            if ($defName !== '') {
+                $name = $defName;
+            }
+        }
+
+        $description = '';
+        if (is_array($def) && isset($def['description']) && is_string($def['description'])) {
+            $description = trim($def['description']);
+        }
+
+        $inSchema = false;
+        if (is_array($def)) {
+            $inSchema = true;
+        }
+
+        return [
+            'type_id' => $publicId,
+            'name' => $name,
+            'description' => $description,
+            'in_schema' => $inSchema,
+            'in_allowed' => $inAllowed,
+        ];
+    }
+
+    /**
+     * @return list<array{slot: string, path: string, name: string, description: string, name_check: string, description_check: string, size: string, lines: string, comments: string, content_type_id: string}>
      */
     private function collectRows(string $vaultSlug, string $nodeDiskPath, string $typeId): array
     {
@@ -267,7 +413,7 @@ class VaultSlotTocIndexBuilder
                     continue;
                 }
                 $meta = $this->resolveFileMeta($absolute);
-                $rows[] = $this->buildRow($vaultSlug, $slotName, $relativePath, $absolute, $meta);
+                $rows[] = $this->buildRow($vaultSlug, $nodeDiskPath, $slotName, $relativePath, $absolute, $meta);
                 continue;
             }
 
@@ -323,6 +469,9 @@ class VaultSlotTocIndexBuilder
                 if ($relToNode === self::INDEX_RELATIVE_PATH) {
                     continue;
                 }
+                if ($this->shouldSkipSlotIndexPath($relToNode)) {
+                    continue;
+                }
                 $baseName = basename($fileAbsolute);
                 if ($baseName === NodeDiskManifestRegistry::HUB_SECTION_MANIFEST
                     || $baseName === NodeDiskManifestRegistry::LEGACY_HUB_SECTION_MANIFEST
@@ -333,7 +482,7 @@ class VaultSlotTocIndexBuilder
                 }
 
                 $meta = $this->resolveFileMeta($fileAbsolute);
-                $rows[] = $this->buildRow($vaultSlug, $slotName, $relToNode, $fileAbsolute, $meta);
+                $rows[] = $this->buildRow($vaultSlug, $nodeDiskPath, $slotName, $relToNode, $fileAbsolute, $meta);
             }
         }
 
@@ -345,12 +494,18 @@ class VaultSlotTocIndexBuilder
     }
 
     /**
-     * @param array{name: string, description: string} $meta
+     * @param array{name: string, description: string, acms_name_set: bool, acms_description_set: bool, description_from_body: bool, content_type_id: string} $meta
      *
-     * @return array{slot: string, path: string, name: string, description: string, size: string, lines: string}
+     * @return array{slot: string, path: string, name: string, description: string, name_check: string, description_check: string, size: string, lines: string, comments: string, content_type_id: string}
      */
-    private function buildRow(string $vaultSlug, string $slotName, string $path, string $absoluteFile, array $meta): array
-    {
+    private function buildRow(
+        string $vaultSlug,
+        string $nodeDiskPath,
+        string $slotName,
+        string $path,
+        string $absoluteFile,
+        array $meta
+    ): array {
         $sizeBytes = filesize($absoluteFile);
         $sizeLabel = '—';
         if ($sizeBytes !== false) {
@@ -363,23 +518,33 @@ class VaultSlotTocIndexBuilder
             $lineCount = $this->countLines($content);
         }
 
+        $commentCount = $this->countRecordComments($vaultSlug, $nodeDiskPath, $path, $absoluteFile);
+
         return [
             'slot' => $slotName,
             'path' => VaultTocIndexDisplayPath::withVaultPrefix($vaultSlug, $path),
             'name' => $meta['name'],
             'description' => $meta['description'],
+            'name_check' => $this->formatNameCheck($meta),
+            'description_check' => $this->formatDescriptionCheck($meta),
             'size' => $sizeLabel,
             'lines' => (string) $lineCount,
+            'comments' => (string) $commentCount,
+            'content_type_id' => $meta['content_type_id'],
         ];
     }
 
     /**
-     * @return array{name: string, description: string}
+     * @return array{name: string, description: string, acms_name_set: bool, acms_description_set: bool, description_from_body: bool, content_type_id: string}
      */
     private function resolveFileMeta(string $absoluteFile): array
     {
         $name = basename($absoluteFile);
         $description = '';
+        $acmsNameSet = false;
+        $acmsDescriptionSet = false;
+        $descriptionFromBody = false;
+        $contentTypeId = '';
 
         $parsed = $this->manifestReader->parseFile($absoluteFile);
         if ($parsed !== null) {
@@ -388,19 +553,155 @@ class VaultSlotTocIndexBuilder
             $acmsName = $this->acmsManifestPropertyBridge->stringProperty($properties, 'acms-name');
             if ($acmsName !== '') {
                 $name = $acmsName;
+                $acmsNameSet = true;
             }
             $acmsDescription = $this->acmsManifestPropertyBridge->stringProperty($properties, 'acms-description');
             if ($acmsDescription !== '') {
                 $description = $acmsDescription;
-            } elseif ($body !== '') {
+                $acmsDescriptionSet = true;
+            } elseif (is_string($body) && $body !== '') {
                 $description = $this->firstLine($body);
+                $descriptionFromBody = true;
+            }
+            $rawType = $this->acmsManifestPropertyBridge->stringProperty($properties, 'acms-type');
+            if ($rawType !== '') {
+                $canonical = $this->typeSchemaRegistry->normalizeTypeId($rawType);
+                if ($canonical === '') {
+                    $canonical = $this->typeSchemaRegistry->normalizeTypeId(
+                        $this->typeSchemaRegistry->publicTypeId($rawType)
+                    );
+                }
+                $contentTypeId = $this->typeSchemaRegistry->publicTypeId($canonical !== '' ? $canonical : $rawType);
             }
         }
 
         return [
             'name' => $name,
             'description' => $description,
+            'acms_name_set' => $acmsNameSet,
+            'acms_description_set' => $acmsDescriptionSet,
+            'description_from_body' => $descriptionFromBody,
+            'content_type_id' => $contentTypeId,
         ];
+    }
+
+    private function shouldSkipSlotIndexPath(string $relToNode): bool
+    {
+        $relToNode = trim(str_replace('\\', '/', $relToNode), '/');
+        if ($relToNode === '') {
+            return true;
+        }
+        if (preg_match('#/(comments|history|preview|attachments|files)/[^/]+$#', $relToNode) === 1) {
+            return true;
+        }
+        $base = basename($relToNode);
+        if (str_ends_with($base, '.vhist')) {
+            return true;
+        }
+
+        return false;
+    }
+
+  /**
+   * @param array{acms_name_set?: bool} $meta
+   */
+    private function formatNameCheck(array $meta): string
+    {
+        if (isset($meta['acms_name_set']) && $meta['acms_name_set'] === true) {
+            return 'да';
+        }
+
+        return 'нет';
+    }
+
+    /**
+     * @param array{acms_description_set?: bool, description_from_body?: bool, description?: string} $meta
+     */
+    private function formatDescriptionCheck(array $meta): string
+    {
+        if (isset($meta['acms_description_set']) && $meta['acms_description_set'] === true) {
+            return 'да';
+        }
+        if (isset($meta['description_from_body']) && $meta['description_from_body'] === true) {
+            return 'из тела';
+        }
+        if (isset($meta['description']) && is_string($meta['description']) && trim($meta['description']) !== '') {
+            return 'из тела';
+        }
+
+        return 'нет';
+    }
+
+    private function countRecordComments(
+        string $vaultSlug,
+        string $nodeDiskPath,
+        string $relToNode,
+        string $absoluteFile
+    ): int {
+        if (!is_file($absoluteFile)) {
+            return 0;
+        }
+
+        $vaultDir = $this->vaultService->getVaultDirectory($vaultSlug);
+        if ($vaultDir === null) {
+            return 0;
+        }
+
+        $relToNode = trim(str_replace('\\', '/', $relToNode), '/');
+        if ($relToNode === '') {
+            return 0;
+        }
+
+        $manifestFile = basename($relToNode);
+        $envelopeNodeDiskPath = $nodeDiskPath;
+        if ($envelopeNodeDiskPath !== '') {
+            $envelopeNodeDiskPath = $envelopeNodeDiskPath . '/' . $relToNode;
+        } else {
+            $envelopeNodeDiskPath = $relToNode;
+        }
+
+        $ownerNodeDiskPath = VaultRecordEnvelope::resolveOwnerNodeDiskPath($envelopeNodeDiskPath, $manifestFile);
+        $nodeDirAbsolute = $vaultDir;
+        if ($ownerNodeDiskPath !== '') {
+            $nodeDirAbsolute = $vaultDir . '/' . $ownerNodeDiskPath;
+        }
+
+        $commentsRelative = VaultRecordEnvelope::resolveEnvelopeSubdirDiskRelative(
+            $envelopeNodeDiskPath,
+            $nodeDirAbsolute,
+            $manifestFile,
+            VaultRecordEnvelope::SUBDIR_COMMENTS
+        );
+        if ($commentsRelative === '') {
+            return 0;
+        }
+
+        $dir = $vaultDir . '/' . $commentsRelative;
+        if (!is_dir($dir)) {
+            return 0;
+        }
+
+        $entries = scandir($dir);
+        if ($entries === false) {
+            return 0;
+        }
+
+        $count = 0;
+        foreach ($entries as $entry) {
+            if ($entry === '.' || $entry === '..') {
+                continue;
+            }
+            if (!str_ends_with($entry, '.md')) {
+                continue;
+            }
+            $absolute = $dir . '/' . $entry;
+            if (!is_file($absolute)) {
+                continue;
+            }
+            $count = $count + 1;
+        }
+
+        return $count;
     }
 
     private function relativePathFromNode(string $vaultSlug, string $nodeDiskPath, string $fileAbsolute): string

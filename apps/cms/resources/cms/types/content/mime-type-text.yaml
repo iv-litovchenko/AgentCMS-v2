@@ -3,6 +3,7 @@ status: active
 extends: content/_base
 description: |
   text/* без acms-type. Запись с типом → document-md / document-md-lite; text/csv → document-csv (длиннее префикс).
+record-history: true
 file-view:
   mode: markdown_plain
   template: vault/disk_files/_markdown.html.twig
