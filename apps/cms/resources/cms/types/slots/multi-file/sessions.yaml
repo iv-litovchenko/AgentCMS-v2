@@ -1,4 +1,4 @@
-name: Сессии
+name: Сессии (процесс занятия) - дата начала и окончания - аналог трекера
 status: active
 extends: slots/_base
 slot-category: memory

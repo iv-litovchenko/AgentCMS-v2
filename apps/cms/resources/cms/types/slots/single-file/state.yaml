@@ -1,4 +1,4 @@
-name: Состояние
+name: Состояние (итог занятия)
 status: active
 extends: slots/_base
 slot-category: single-file
