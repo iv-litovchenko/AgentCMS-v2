@@ -3,6 +3,21 @@ status: active
 description: |
   Подпапки у manifest/файла записи узла (не слот vault): 0-storage/{manifest-or-file}/comments, preview, attachments, files.
   Папки создаются при первой записи. Комментарии — content/comment; preview — производные; attachments и files — материалы.
+envelope-subdirs:
+  comments:
+    accept-files:
+      - .md
+    allowed-content:
+      - content/comment
+  preview:
+    accept-files:
+      - '*'
+  attachments:
+    accept-files:
+      - '*'
+  files:
+    accept-files:
+      - '*'
 kind-ui:
   label: Миксин
   badge:

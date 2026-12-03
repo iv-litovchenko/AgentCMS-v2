@@ -13,6 +13,9 @@ file-view:
   mime-prefixes:
     - text/csv
     - application/csv
+mixins:
+  - mixins/indexing-record
+  - mixins/record-envelope
 kind-ui:
   label: 'Документ CSV'
   badge:

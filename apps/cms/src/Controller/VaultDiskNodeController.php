@@ -183,8 +183,35 @@ class VaultDiskNodeController extends AbstractController
             $body = '';
         }
 
+        $ownerTypeId = $parentTypeId;
+        if ($ownerTypeId !== '') {
+            $canonicalOwner = $this->typeSchemaRegistry->normalizeTypeId($ownerTypeId);
+            if ($canonicalOwner !== '') {
+                $ownerTypeId = $canonicalOwner;
+            }
+        }
+
+        $slotOwner = $this->resolveStorageSlotOwner($vault['slug'], $fileDiskPath, $ownerTypeId);
+        $slotPartition = $this->partitionDiskNodeStorageSlots(
+            $vault['slug'],
+            $slotOwner['disk_path'],
+            $slotOwner['type_id']
+        );
+
+        $recordEnvelopeCommentsContext = $this->vaultRecordEnvelopeCommentService->buildViewContext(
+            $vault['slug'],
+            $fileDiskPath,
+            $diskNode
+        );
+        if (isset($recordEnvelopeCommentsContext['record_envelope_comments_enabled'])
+            && $recordEnvelopeCommentsContext['record_envelope_comments_enabled'] === true) {
+            $recordEnvelopeCommentsContext['record_envelope_comments_csrf_id'] = $this->recordEnvelopeCommentCsrfId($fileDiskPath);
+        }
+
         return $this->render('vault/disk_file_view.html.twig', array_merge(
             $this->vaultViewAssembler->buildViewContext($vault),
+            $slotPartition,
+            $recordEnvelopeCommentsContext,
             [
                 'disk_file' => $diskNode,
                 'disk_file_path' => $fileDiskPath,
@@ -197,9 +224,11 @@ class VaultDiskNodeController extends AbstractController
                 'disk_file_mime' => $fileView['mime'],
                 'disk_file_content_type_id' => $fileView['content_type_id'],
                 'disk_file_show_frontmatter' => $fileView['show_frontmatter'],
+                'disk_node_path' => $fileDiskPath,
                 'disk_node_parent_path' => $parentDiskPath,
                 'disk_node_parent_label' => $parentLabel,
-                'active_disk_node_path' => $parentDiskPath,
+                'disk_node_storage_slots_base_path' => $slotOwner['disk_path'],
+                'active_disk_node_path' => $fileDiskPath,
                 'active_hub_path' => '',
                 'active_hub_family' => $hubFamily,
                 'active_hub_family_page' => false,

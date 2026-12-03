@@ -1,0 +1,4 @@
+{# accept_rules_label — расширения и/или content-типы #}
+{% if accept_rules_label|default('') != '' %}
+    <p class="rounded border border-amber-200 bg-amber-50 px-2 py-1 text-[10px] leading-snug text-amber-900" role="alert">Допустимо: {{ accept_rules_label }}</p>
+{% endif %}

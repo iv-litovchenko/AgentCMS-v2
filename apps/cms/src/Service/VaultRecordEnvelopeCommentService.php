@@ -61,6 +61,12 @@ class VaultRecordEnvelopeCommentService
             ];
         }
 
+        if (!$this->commentsAllowedForDiskNode($vaultSlug, $diskNode, $nodeDiskPath, $manifestFile)) {
+            return [
+                'record_envelope_comments_enabled' => false,
+            ];
+        }
+
         $envelopeBaseRelative = VaultRecordEnvelope::resolveEnvelopeBaseDiskRelative(
             $envelopeNodeDiskPath,
             $nodeDirAbsolute,
@@ -292,6 +298,57 @@ class VaultRecordEnvelopeCommentService
         }
 
         return $line;
+    }
+
+    /**
+     * @param array<string, mixed> $diskNode
+     *
+     * @return array{
+     *     vault_dir: string,
+     *     owner_node_disk_path: string,
+     *     envelope_node_disk_path: string,
+     *     node_dir_absolute: string,
+     *     manifest_file: string,
+     *     record_disk_path: string
+     * }|null
+     */
+    /**
+     * @param array<string, mixed> $diskNode
+     */
+    private function commentsAllowedForDiskNode(
+        string $vaultSlug,
+        array $diskNode,
+        string $nodeDiskPath,
+        string $manifestFile
+    ): bool {
+        $path = trim(str_replace('\\', '/', $nodeDiskPath), '/');
+        if ($path === '') {
+            return false;
+        }
+
+        if (!preg_match('/\.[^\/]+$/', $path)) {
+            return $manifestFile !== '';
+        }
+
+        $properties = [];
+        if (isset($diskNode['properties']) && is_array($diskNode['properties'])) {
+            $properties = $diskNode['properties'];
+        }
+
+        $acmsType = $this->acmsManifestPropertyBridge->stringProperty($properties, 'acms-type');
+        if ($acmsType !== '') {
+            $canonical = $this->typeSchemaRegistry->normalizeTypeId($acmsType);
+            if ($canonical === '') {
+                $canonical = $this->typeSchemaRegistry->normalizeTypeId(
+                    $this->typeSchemaRegistry->publicTypeId($acmsType)
+                );
+            }
+            if ($canonical === 'content/comment' || $canonical === 'content/sidecar') {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     /**

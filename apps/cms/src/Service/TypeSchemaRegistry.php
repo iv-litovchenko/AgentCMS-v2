@@ -802,6 +802,8 @@ class TypeSchemaRegistry
             $treeUi = $this->resolveStorageSlotTreeUi($folder, $slotDef);
             $diskPath = $this->resolveStorageSlotDiskPath($folder, $slotDef);
             $acceptFiles = $this->resolveSlotAcceptFiles($slotDef);
+            $allowedContent = $this->resolveSlotAllowedContent($slotDef);
+            $acceptRulesLabel = $this->formatStorageAcceptRulesLabel($acceptFiles, $allowedContent, $vaultSlug);
 
             $items[] = [
                 'folder' => $folder,
@@ -814,6 +816,9 @@ class TypeSchemaRegistry
                 'display_path' => $diskPath['display_path'],
                 'accept_files' => $acceptFiles,
                 'accept_files_label' => $this->formatSlotAcceptFilesLabel($acceptFiles),
+                'allowed_content' => $allowedContent,
+                'allowed_content_label' => $this->formatAllowedContentLabel($allowedContent, $vaultSlug),
+                'accept_rules_label' => $acceptRulesLabel,
             ];
         }
 
@@ -932,6 +937,200 @@ class TypeSchemaRegistry
         }
 
         return implode(', ', $acceptFiles);
+    }
+
+    /**
+     * @param array<string, mixed>|null $slotDef
+     *
+     * @return list<string>
+     */
+    private function resolveSlotAllowedContent(?array $slotDef): array
+    {
+        if ($slotDef === null) {
+            return [];
+        }
+
+        $raw = $slotDef['allowed-content'] ?? null;
+        if (!is_array($raw)) {
+            return [];
+        }
+
+        $allowed = [];
+        foreach ($raw as $item) {
+            if (is_string($item) && trim($item) !== '') {
+                $allowed[] = trim($item);
+            }
+        }
+
+        return $allowed;
+    }
+
+    /**
+     * @param list<string> $contentTypeIds
+     */
+    public function formatAllowedContentLabel(array $contentTypeIds, string $vaultSlug = ''): string
+    {
+        if (count($contentTypeIds) === 0) {
+            return '';
+        }
+
+        $names = [];
+        foreach ($contentTypeIds as $contentTypeId) {
+            if (!is_string($contentTypeId)) {
+                continue;
+            }
+            $contentTypeId = trim($contentTypeId);
+            if ($contentTypeId === '') {
+                continue;
+            }
+
+            $label = $contentTypeId;
+            $def = $this->resolveType($contentTypeId, $vaultSlug);
+            if (is_array($def) && isset($def['name']) && is_string($def['name'])) {
+                $trimmed = trim($def['name']);
+                if ($trimmed !== '') {
+                    $label = $trimmed;
+                }
+            }
+            $names[] = $label;
+        }
+
+        if (count($names) === 0) {
+            return '';
+        }
+
+        return implode(', ', $names);
+    }
+
+    /**
+     * @param list<string> $acceptFiles
+     * @param list<string> $contentTypeIds
+     */
+    public function formatStorageAcceptRulesLabel(array $acceptFiles, array $contentTypeIds, string $vaultSlug = ''): string
+    {
+        $parts = [];
+
+        $filesLabel = $this->formatSlotAcceptFilesLabel($acceptFiles);
+        if ($filesLabel !== '') {
+            $parts[] = $filesLabel;
+        }
+
+        $typesLabel = $this->formatAllowedContentLabel($contentTypeIds, $vaultSlug);
+        if ($typesLabel !== '') {
+            $parts[] = 'типы: ' . $typesLabel;
+        }
+
+        if (count($parts) === 0) {
+            return '';
+        }
+
+        return implode('; ', $parts);
+    }
+
+    /**
+     * Правила для подпапки конверта записи (comments, preview, …) из mixins/record-envelope.
+     *
+     * @return array{accept_files: list<string>, allowed_content: list<string>, accept_rules_label: string}
+     */
+    public function typeHasMixin(string $typeId, string $mixinId, string $vaultSlug = ''): bool
+    {
+        $typeId = trim($typeId);
+        $mixinId = trim($mixinId);
+        if ($typeId === '' || $mixinId === '') {
+            return false;
+        }
+
+        $canonicalType = $this->normalizeTypeId($typeId);
+        if ($canonicalType === '') {
+            $canonicalType = $this->normalizeTypeId($this->publicTypeId($typeId));
+        }
+        if ($canonicalType === '') {
+            return false;
+        }
+
+        $canonicalMixin = $this->normalizeTypeId($mixinId);
+        if ($canonicalMixin === '') {
+            return false;
+        }
+
+        $def = $this->resolveType($canonicalType, $vaultSlug);
+        if (!is_array($def)) {
+            return false;
+        }
+
+        $mixins = $def['mixins'] ?? null;
+        if (!is_array($mixins)) {
+            return false;
+        }
+
+        foreach ($mixins as $item) {
+            if (!is_string($item)) {
+                continue;
+            }
+            $item = trim($item);
+            if ($item === '') {
+                continue;
+            }
+            $itemCanonical = $this->normalizeTypeId($item);
+            if ($itemCanonical === $canonicalMixin) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    public function resolveRecordEnvelopeSubdirRules(string $subdirKey, string $vaultSlug = ''): array
+    {
+        $subdirKey = trim($subdirKey);
+        if ($subdirKey === '') {
+            return [
+                'accept_files' => [],
+                'allowed_content' => [],
+                'accept_files_label' => '',
+                'accept_rules_label' => '',
+            ];
+        }
+
+        $def = $this->resolveType('mixins/record-envelope', $vaultSlug);
+        if (!is_array($def)) {
+            return [
+                'accept_files' => [],
+                'allowed_content' => [],
+                'accept_files_label' => '',
+                'accept_rules_label' => '',
+            ];
+        }
+
+        $subdirs = $def['envelope-subdirs'] ?? null;
+        if (!is_array($subdirs)) {
+            return [
+                'accept_files' => [],
+                'allowed_content' => [],
+                'accept_files_label' => '',
+                'accept_rules_label' => '',
+            ];
+        }
+
+        $subdirDef = $subdirs[$subdirKey] ?? null;
+        if (!is_array($subdirDef)) {
+            return [
+                'accept_files' => [],
+                'allowed_content' => [],
+                'accept_files_label' => '',
+                'accept_rules_label' => '',
+            ];
+        }
+
+        $acceptFiles = $this->resolveSlotAcceptFiles($subdirDef);
+        $allowedContent = $this->resolveSlotAllowedContent($subdirDef);
+
+        return [
+            'accept_files' => $acceptFiles,
+            'allowed_content' => $allowedContent,
+            'accept_files_label' => $this->formatSlotAcceptFilesLabel($acceptFiles),
+            'accept_rules_label' => $this->formatStorageAcceptRulesLabel($acceptFiles, $allowedContent, $vaultSlug),
+        ];
     }
 
     /**

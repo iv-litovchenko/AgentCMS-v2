@@ -10,6 +10,7 @@ file-view:
   show-body: true
 mixins:
   - mixins/indexing-record
+  - mixins/record-envelope
 kind-ui:
   label: 'Документ md (lite)'
   badge:

@@ -6,3 +6,4 @@ allow-children: true
 mixins:
   - mixins/runtime
   - mixins/indexing-record
+  - mixins/record-envelope

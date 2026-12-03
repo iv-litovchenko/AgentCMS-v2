@@ -5,7 +5,6 @@ description: 'Комментарий к manifest/записи — 0-storage/{man
 mixins:
   - mixins/runtime
   - mixins/indexing-record
-  - mixins/record-envelope
 fields:
   awn-target:
     type: fields/relation/one
