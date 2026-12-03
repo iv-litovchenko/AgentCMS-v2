@@ -24,6 +24,8 @@ class VaultDiskNodeEditService
 
     private VaultRecordPreviewStorage $vaultRecordPreviewStorage;
 
+    private VaultRecordAttachmentStorage $vaultRecordAttachmentStorage;
+
     private VaultRecordHistoryService $vaultRecordHistoryService;
 
     public function __construct(
@@ -33,6 +35,7 @@ class VaultDiskNodeEditService
         AcmsManifestPropertyBridge $acmsManifestPropertyBridge,
         AcmsIdIncrementService $acmsIdIncrementService,
         VaultRecordPreviewStorage $vaultRecordPreviewStorage,
+        VaultRecordAttachmentStorage $vaultRecordAttachmentStorage,
         VaultRecordHistoryService $vaultRecordHistoryService
     ) {
         $this->vaultNodeScanner = $vaultNodeScanner;
@@ -41,6 +44,7 @@ class VaultDiskNodeEditService
         $this->acmsManifestPropertyBridge = $acmsManifestPropertyBridge;
         $this->acmsIdIncrementService = $acmsIdIncrementService;
         $this->vaultRecordPreviewStorage = $vaultRecordPreviewStorage;
+        $this->vaultRecordAttachmentStorage = $vaultRecordAttachmentStorage;
         $this->vaultRecordHistoryService = $vaultRecordHistoryService;
     }
 
@@ -89,7 +93,9 @@ class VaultDiskNodeEditService
         string $body,
         string $rawText,
         ?UploadedFile $previewFile = null,
-        bool $removePreview = false
+        bool $removePreview = false,
+        array $attachmentFiles = [],
+        array $removeAttachmentBasenames = []
     ): void {
         $absolutePath = $this->vaultNodeScanner->resolveDiskNodeAbsolutePath($vaultSlug, $diskPath);
         if ($absolutePath === null) {
@@ -106,6 +112,8 @@ class VaultDiskNodeEditService
         } elseif ($removePreview) {
             $diskNode = $this->clearPreviewOnDiskNode($vaultSlug, $diskPath, $diskNode);
         }
+
+        $this->applyAttachmentChanges($vaultSlug, $diskPath, $diskNode, $attachmentFiles, $removeAttachmentBasenames);
 
         $previousFileContent = file_get_contents($absolutePath);
         if ($previousFileContent === false) {
@@ -178,6 +186,76 @@ class VaultDiskNodeEditService
         }
 
         return null;
+    }
+
+    /**
+     * @param list<UploadedFile> $files
+     */
+    public function validateAttachmentUploads(array $files): ?string
+    {
+        if (count($files) === 0) {
+            return null;
+        }
+
+        $maxBytes = 25 * 1024 * 1024;
+        $i = 0;
+        for ($i = 0; $i < count($files); $i = $i + 1) {
+            $file = $files[$i];
+            if (!$file instanceof UploadedFile) {
+                continue;
+            }
+            if (!$file->isValid()) {
+                return 'Не удалось загрузить одно из вложений.';
+            }
+            if ($file->getSize() > $maxBytes) {
+                return 'Вложение: не больше 25 МБ на файл.';
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * @param list<UploadedFile> $attachmentFiles
+     * @param list<string> $removeAttachmentBasenames
+     * @param array<string, mixed> $diskNode
+     */
+    private function applyAttachmentChanges(
+        string $vaultSlug,
+        string $diskPath,
+        array $diskNode,
+        array $attachmentFiles,
+        array $removeAttachmentBasenames
+    ): void {
+        $manifestFile = '';
+        if (isset($diskNode['manifest_file']) && is_string($diskNode['manifest_file'])) {
+            $manifestFile = $diskNode['manifest_file'];
+        }
+        if ($manifestFile === '') {
+            return;
+        }
+
+        $r = 0;
+        for ($r = 0; $r < count($removeAttachmentBasenames); $r = $r + 1) {
+            $basename = $removeAttachmentBasenames[$r];
+            if (!is_string($basename)) {
+                continue;
+            }
+            $basename = trim($basename);
+            if ($basename === '') {
+                continue;
+            }
+            $this->vaultRecordAttachmentStorage->remove($vaultSlug, $diskPath, $manifestFile, $basename);
+        }
+
+        $f = 0;
+        for ($f = 0; $f < count($attachmentFiles); $f = $f + 1) {
+            $file = $attachmentFiles[$f];
+            if (!$file instanceof UploadedFile) {
+                continue;
+            }
+            $this->vaultRecordAttachmentStorage->storeUploaded($vaultSlug, $diskPath, $manifestFile, $file);
+        }
     }
 
     /**

@@ -22,6 +22,11 @@
             current_preview: disk_node_preview|default(''),
             disk_node_initials: disk_node_initials|default('?'),
         } %}
+        {% include 'vault/_disk_node_attachments_field.html.twig' with {
+            vault: vault,
+            disk_node_path: disk_node_path,
+            record_envelope_attachments: record_envelope_attachments|default([]),
+        } %}
         <div>
             <label class="block text-xs font-medium text-zinc-700" for="disk-node-description">acms-description</label>
             <textarea id="disk-node-description" name="disk_node_description" rows="2"

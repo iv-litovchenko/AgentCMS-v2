@@ -1,0 +1,25 @@
+{# disk_node_body?, disk_node_body_label?, inner_template?, empty_text?, use_section_wrapper? (default true) #}
+{% set _body = disk_node_body|default('')|trim %}
+{% set _label = disk_node_body_label|default('')|trim %}
+{% set _has_inner = inner_template|default('') != '' %}
+{% set _wrap = use_section_wrapper|default(true) %}
+{% if _label != '' or _body != '' or _has_inner %}
+    {% if _wrap %}
+    <section class="rounded-lg border border-zinc-200 bg-white px-4 py-3 shadow-sm">
+    {% endif %}
+        {% if _label != '' %}
+            <h2 class="mb-2 text-sm font-medium leading-snug text-zinc-800">{{ _label }}</h2>
+        {% elseif _has_inner and _wrap %}
+            <h2 class="mb-2 text-sm font-medium leading-snug text-zinc-800">Содержимое</h2>
+        {% endif %}
+        {% if _has_inner %}
+            {% include inner_template %}
+        {% elseif _body != '' %}
+            <pre class="whitespace-pre-wrap text-sm leading-relaxed text-zinc-800">{{ _body }}</pre>
+        {% else %}
+            <p class="text-sm text-zinc-500">{{ empty_text|default('Пока пусто.') }}</p>
+        {% endif %}
+    {% if _wrap %}
+    </section>
+    {% endif %}
+{% endif %}

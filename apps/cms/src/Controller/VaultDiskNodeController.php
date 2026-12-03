@@ -16,6 +16,7 @@ use App\Service\VaultNodeStorage;
 use App\Service\VaultService;
 use App\Service\SlugGenerator;
 use App\Service\VaultRecordEnvelopeCommentService;
+use App\Service\VaultRecordAttachmentStorage;
 use App\Service\VaultRecordPreviewStorage;
 use App\Service\VaultSlotFolderWriter;
 use App\Service\VaultSlotTocIndexBuilder;
@@ -59,6 +60,8 @@ class VaultDiskNodeController extends AbstractController
 
     private VaultRecordPreviewStorage $vaultRecordPreviewStorage;
 
+    private VaultRecordAttachmentStorage $vaultRecordAttachmentStorage;
+
     private ContentFileViewResolver $contentFileViewResolver;
 
     private VaultDiskNeighborNavService $vaultDiskNeighborNavService;
@@ -79,6 +82,7 @@ class VaultDiskNodeController extends AbstractController
         AcmsIdIncrementService $acmsIdIncrementService,
         VaultRecordEnvelopeCommentService $vaultRecordEnvelopeCommentService,
         VaultRecordPreviewStorage $vaultRecordPreviewStorage,
+        VaultRecordAttachmentStorage $vaultRecordAttachmentStorage,
         ContentFileViewResolver $contentFileViewResolver,
         VaultDiskNeighborNavService $vaultDiskNeighborNavService
     ) {
@@ -97,6 +101,7 @@ class VaultDiskNodeController extends AbstractController
         $this->acmsIdIncrementService = $acmsIdIncrementService;
         $this->vaultRecordEnvelopeCommentService = $vaultRecordEnvelopeCommentService;
         $this->vaultRecordPreviewStorage = $vaultRecordPreviewStorage;
+        $this->vaultRecordAttachmentStorage = $vaultRecordAttachmentStorage;
         $this->contentFileViewResolver = $contentFileViewResolver;
         $this->vaultDiskNeighborNavService = $vaultDiskNeighborNavService;
     }
@@ -335,6 +340,20 @@ class VaultDiskNodeController extends AbstractController
                 $removePreview = true;
             }
 
+            $attachmentFiles = [];
+            $removeAttachmentBasenames = [];
+            if ($editMode === VaultDiskNodeEditService::MODE_NODE_MANIFEST
+                || $editMode === VaultDiskNodeEditService::MODE_MARKDOWN) {
+                $attachmentFiles = $this->collectAttachmentUploads($request);
+                $attachmentError = $this->vaultDiskNodeEditService->validateAttachmentUploads($attachmentFiles);
+                if ($attachmentError !== null) {
+                    $this->addFlash('error', $attachmentError);
+
+                    return $this->redirect($request->getRequestUri());
+                }
+                $removeAttachmentBasenames = $this->collectAttachmentRemoveBasenames($request);
+            }
+
             try {
                 $this->vaultDiskNodeEditService->save(
                     $vault['slug'],
@@ -346,7 +365,9 @@ class VaultDiskNodeController extends AbstractController
                     $postBody,
                     $postRaw,
                     $previewFile,
-                    $removePreview
+                    $removePreview,
+                    $attachmentFiles,
+                    $removeAttachmentBasenames
                 );
             } catch (\InvalidArgumentException $exception) {
                 $this->addFlash('error', $exception->getMessage());
@@ -386,7 +407,7 @@ class VaultDiskNodeController extends AbstractController
 
         return $this->render('vault/disk_node_edit.html.twig', array_merge(
             $this->vaultViewAssembler->buildViewContext($vault),
-            $this->diskNodePreviewViewFields($vault['slug'], $diskPath, $diskNode, $nodeLabel),
+            $this->diskNodeEnvelopeViewFields($vault['slug'], $diskPath, $diskNode, $nodeLabel),
             [
                 'disk_node' => $diskNode,
                 'disk_node_path' => $diskPath,
@@ -920,6 +941,47 @@ class VaultDiskNodeController extends AbstractController
         return $response;
     }
 
+    #[Route('/{slug}/{nodePath}/attachment/{filename}', name: 'vault_disk_node_attachment', requirements: ['slug' => '[a-z0-9]+(?:-[a-z0-9]+)*', 'nodePath' => '.+', 'filename' => '[a-zA-Z0-9._-]+'], methods: ['GET'], priority: 11)]
+    public function diskNodeAttachment(string $slug, string $nodePath, string $filename): Response
+    {
+        $vault = $this->vaultService->findBySlug($slug);
+        if ($vault === null) {
+            throw $this->createNotFoundException('Хранилище не найдено.');
+        }
+
+        $nodePath = trim(str_replace('\\', '/', $nodePath), '/');
+        $this->assertDiskPathAllowed($nodePath);
+
+        $diskNode = $this->vaultNodeScanner->readDiskNode($vault['slug'], $nodePath);
+        if ($diskNode === null) {
+            throw $this->createNotFoundException('Вложение: узел не найден.');
+        }
+
+        $manifestFile = '';
+        if (isset($diskNode['manifest_file']) && is_string($diskNode['manifest_file'])) {
+            $manifestFile = $diskNode['manifest_file'];
+        }
+        if ($manifestFile === '') {
+            throw $this->createNotFoundException('Вложение не найдено.');
+        }
+
+        $path = $this->vaultRecordAttachmentStorage->resolveAbsolutePath(
+            $vault['slug'],
+            $nodePath,
+            $manifestFile,
+            $filename
+        );
+        if ($path === null) {
+            throw $this->createNotFoundException('Вложение не найдено.');
+        }
+
+        $response = new BinaryFileResponse($path);
+        $response->setPublic();
+        $response->setMaxAge(3600);
+
+        return $response;
+    }
+
     #[Route('/{slug}/{nodePath}', name: 'vault_disk_node_show', requirements: ['slug' => '[a-z0-9]+(?:-[a-z0-9]+)*', 'nodePath' => '.*'], methods: ['GET'], priority: 3)]
     public function show(string $slug, string $nodePath): Response
     {
@@ -1028,7 +1090,7 @@ class VaultDiskNodeController extends AbstractController
             $outsideSlotsContext,
             $folderListingContext,
             $recordEnvelopeCommentsContext,
-            $this->diskNodePreviewViewFields($vault['slug'], $nodePath, $diskNode, $nodeLabel),
+            $this->diskNodeEnvelopeViewFields($vault['slug'], $nodePath, $diskNode, $nodeLabel),
             [
                 'disk_node' => $diskNode,
                 'disk_node_path' => $nodePath,
@@ -1743,6 +1805,23 @@ class VaultDiskNodeController extends AbstractController
     /**
      * @param array<string, mixed> $diskNode
      *
+     * @return array{disk_node_preview: string, disk_node_initials: string, record_envelope_attachments: list<array{basename: string, size: int, size_label: string}>}
+     */
+    private function diskNodeEnvelopeViewFields(
+        string $vaultSlug,
+        string $diskPath,
+        array $diskNode,
+        string $nodeLabel
+    ): array {
+        $fields = $this->diskNodePreviewViewFields($vaultSlug, $diskPath, $diskNode, $nodeLabel);
+        $fields['record_envelope_attachments'] = $this->listRecordEnvelopeAttachments($vaultSlug, $diskPath, $diskNode);
+
+        return $fields;
+    }
+
+    /**
+     * @param array<string, mixed> $diskNode
+     *
      * @return array{disk_node_preview: string, disk_node_initials: string}
      */
     private function diskNodePreviewViewFields(
@@ -1776,6 +1855,74 @@ class VaultDiskNodeController extends AbstractController
             'disk_node_preview' => $preview,
             'disk_node_initials' => $this->vaultService->initialsFromName($nodeLabel),
         ];
+    }
+
+    /**
+     * @param array<string, mixed> $diskNode
+     *
+     * @return list<array{basename: string, size: int, size_label: string}>
+     */
+    private function listRecordEnvelopeAttachments(string $vaultSlug, string $diskPath, array $diskNode): array
+    {
+        $manifestFile = '';
+        if (isset($diskNode['manifest_file']) && is_string($diskNode['manifest_file'])) {
+            $manifestFile = $diskNode['manifest_file'];
+        }
+        if ($manifestFile === '') {
+            return [];
+        }
+
+        return $this->vaultRecordAttachmentStorage->listItems($vaultSlug, $diskPath, $manifestFile);
+    }
+
+    /**
+     * @return list<UploadedFile>
+     */
+    private function collectAttachmentUploads(Request $request): array
+    {
+        $raw = $request->files->get('disk_node_attachment_upload');
+        $files = [];
+        if ($raw instanceof UploadedFile) {
+            if ($raw->getError() !== UPLOAD_ERR_NO_FILE) {
+                $files[] = $raw;
+            }
+        } elseif (is_array($raw)) {
+            foreach ($raw as $item) {
+                if ($item instanceof UploadedFile && $item->getError() !== UPLOAD_ERR_NO_FILE) {
+                    $files[] = $item;
+                }
+            }
+        }
+
+        return $files;
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function collectAttachmentRemoveBasenames(Request $request): array
+    {
+        $raw = $request->request->all('disk_node_attachment_remove');
+        if (!is_array($raw)) {
+            return [];
+        }
+
+        $basenames = [];
+        foreach ($raw as $value) {
+            if (!is_string($value)) {
+                continue;
+            }
+            $value = trim($value);
+            if ($value === '') {
+                continue;
+            }
+            if (!$this->vaultRecordAttachmentStorage->isValidBasename($value)) {
+                continue;
+            }
+            $basenames[] = $value;
+        }
+
+        return $basenames;
     }
 
     /**

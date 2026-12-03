@@ -66,6 +66,10 @@ services:
         arguments:
             $vaultsDir: '%app.vaults_dir%'
 
+    App\Service\VaultRecordAttachmentStorage:
+        arguments:
+            $vaultsDir: '%app.vaults_dir%'
+
     App\Service\VaultsCatalogTocIndexBuilder:
         arguments:
             $vaultsDir: '%app.vaults_dir%'

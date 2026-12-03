@@ -1,0 +1,64 @@
+{# vault, disk_node_path, record_envelope_attachments? #}
+{% set _items = record_envelope_attachments|default([]) %}
+{% if _items|length > 0 %}
+    <section class="rounded-lg border border-zinc-200 bg-white px-4 py-3 shadow-sm">
+        <div class="mb-2 flex flex-wrap items-baseline justify-between gap-2">
+            <h2 class="text-sm font-medium leading-snug text-zinc-800">Вложения</h2>
+            <span class="rounded-md border border-zinc-200 bg-zinc-50 px-1.5 py-0.5 font-mono text-[10px] tabular-nums text-zinc-600">{{ _items|length }}</span>
+        </div>
+        <div class="overflow-x-auto rounded-md border border-zinc-200">
+            <table class="w-full min-w-[20rem] border-collapse text-sm">
+                <thead>
+                    <tr class="border-b border-zinc-200 bg-zinc-50/80 text-left text-[10px] font-medium uppercase tracking-wide text-zinc-500">
+                        <th scope="col" class="w-12 px-2 py-1.5"></th>
+                        <th scope="col" class="px-2 py-1.5">Файл</th>
+                        <th scope="col" class="w-24 shrink-0 px-2 py-1.5 text-right">Размер</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-zinc-100 bg-white">
+                    {% for item in _items %}
+                        {% set _base = item.basename %}
+                        {% set _ext = '' %}
+                        {% if '.' in _base %}
+                            {% set _ext = _base|split('.')|last|lower %}
+                        {% endif %}
+                        {% set _is_image = _ext in ['jpg', 'jpeg', 'png', 'gif', 'webp', 'svg', 'avif'] %}
+                        {% set _icon = 'file' %}
+                        {% if _is_image %}
+                            {% set _icon = 'image' %}
+                        {% elseif _ext in ['zip', 'tar', 'gz', '7z', 'rar'] %}
+                            {% set _icon = 'archive' %}
+                        {% elseif _ext in ['pdf'] %}
+                            {% set _icon = 'book' %}
+                        {% endif %}
+                        {% set _href = path('vault_disk_node_attachment', {slug: vault.slug, nodePath: disk_node_path, filename: item.basename}) %}
+                        <tr class="align-middle hover:bg-zinc-50/80">
+                            <td class="px-2 py-2">
+                                {% if _is_image %}
+                                    <a href="{{ _href }}" class="block h-10 w-10 shrink-0 overflow-hidden rounded-md ring-1 ring-zinc-200" title="{{ item.basename }}">
+                                        <img src="{{ _href }}" alt="" class="h-full w-full object-cover" loading="lazy" decoding="async">
+                                    </a>
+                                {% else %}
+                                    <span class="flex h-10 w-10 items-center justify-center rounded-md bg-zinc-50 ring-1 ring-zinc-200">
+                                        {% include 'vault/_hub_tree_icon.html.twig' with { icon: _icon, icon_class: 'text-zinc-500' } %}
+                                    </span>
+                                {% endif %}
+                            </td>
+                            <td class="min-w-0 px-2 py-2">
+                                <a href="{{ _href }}" download
+                                   class="block min-w-0 font-medium text-zinc-900 hover:underline"
+                                   title="Скачать {{ item.basename }}">
+                                    <span class="block truncate text-sm leading-snug">{{ item.basename }}</span>
+                                    {% if _ext != '' %}
+                                        <span class="mt-0.5 inline-block rounded border border-zinc-200 bg-zinc-50 px-1 py-px font-mono text-[9px] uppercase text-zinc-500">{{ _ext }}</span>
+                                    {% endif %}
+                                </a>
+                            </td>
+                            <td class="px-2 py-2 text-right font-mono text-[11px] tabular-nums text-zinc-600">{{ item.size_label }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+{% endif %}

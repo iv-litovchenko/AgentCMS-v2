@@ -1,0 +1,22 @@
+{# vault, disk_node_path, record_envelope_attachments? #}
+<div>
+    <label class="mb-1 block text-xs font-medium text-zinc-700" for="disk-node-attachment-upload">Вложения</label>
+    {% if record_envelope_attachments|default([])|length > 0 %}
+        <ul class="mb-2 space-y-1 rounded-md border border-zinc-200 bg-zinc-50/80 px-2.5 py-2">
+            {% for item in record_envelope_attachments %}
+                <li class="flex flex-wrap items-center gap-2 text-xs text-zinc-700">
+                    <label class="flex min-w-0 flex-1 cursor-pointer items-center gap-2">
+                        <input type="checkbox" name="disk_node_attachment_remove[]" value="{{ item.basename|e('html_attr') }}"
+                               class="h-3.5 w-3.5 shrink-0 rounded border-zinc-300 text-zinc-900">
+                        <span class="truncate font-mono text-[11px]">{{ item.basename }}</span>
+                        <span class="shrink-0 text-zinc-500">{{ item.size_label }}</span>
+                    </label>
+                </li>
+            {% endfor %}
+        </ul>
+        <p class="mb-2 text-[11px] text-zinc-500">Отметьте файлы, которые нужно удалить при сохранении.</p>
+    {% endif %}
+    <input id="disk-node-attachment-upload" name="disk_node_attachment_upload[]" type="file" multiple
+           class="block w-full cursor-pointer rounded-lg border border-zinc-300 bg-zinc-50 text-sm text-zinc-700 file:mr-4 file:rounded-md file:border-0 file:bg-zinc-200 file:px-3 file:py-2 file:text-sm file:font-medium file:text-zinc-800 hover:file:bg-zinc-300">
+    <p class="mt-1 text-xs text-zinc-500">Любые файлы, до 25 МБ каждый, можно выбрать несколько. Каталог конверта: <span class="font-mono">attachments/</span>.</p>
+</div>

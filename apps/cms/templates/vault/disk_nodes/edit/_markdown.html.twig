@@ -18,6 +18,11 @@
                 current_preview: disk_node_preview|default(''),
                 disk_node_initials: disk_node_initials|default('?'),
             } %}
+            {% include 'vault/_disk_node_attachments_field.html.twig' with {
+                vault: vault,
+                disk_node_path: disk_node_path,
+                record_envelope_attachments: record_envelope_attachments|default([]),
+            } %}
             <div>
                 <label class="block text-xs font-medium text-zinc-700" for="disk-node-name-md">Имя (frontmatter)</label>
                 <input id="disk-node-name-md" name="disk_node_name" type="text" value="{{ disk_node_form_name|e('html_attr') }}"

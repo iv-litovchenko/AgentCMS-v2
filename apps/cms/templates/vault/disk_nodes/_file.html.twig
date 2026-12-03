@@ -53,8 +53,16 @@
     {% endif %}
 </section>
 
-<section class="rounded-lg border border-zinc-200 bg-white px-4 py-3 shadow-sm">
-    {% include disk_file_view_template|default('vault/disk_files/_binary.html.twig') %}
-</section>
+{% include 'vault/_record_envelope_attachments.html.twig' with {
+    vault: vault,
+    disk_node_path: disk_node_path,
+    record_envelope_attachments: record_envelope_attachments|default([]),
+} %}
+
+{% include 'vault/_disk_node_body_section.html.twig' with {
+    disk_node_body: disk_file_body|default(disk_node.body|default('')),
+    disk_node_body_label: disk_node_manifest_body_label|default(''),
+    inner_template: disk_file_view_template|default('vault/disk_files/_binary.html.twig'),
+} %}
 
 {% include 'vault/_record_envelope_comments.html.twig' %}
