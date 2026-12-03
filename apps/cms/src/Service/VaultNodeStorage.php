@@ -63,6 +63,104 @@ class VaultNodeStorage
         return in_array($dirName, self::flatSlotStorageDirNames(), true);
     }
 
+    public static function isLegacyStorageContainerDirName(string $dirName): bool
+    {
+        $dirName = trim($dirName);
+        if ($dirName === '') {
+            return false;
+        }
+        if ($dirName === self::DIR_NAME) {
+            return true;
+        }
+        if ($dirName === self::LEGACY_DIR_NAME) {
+            return true;
+        }
+
+        return false;
+    }
+
+    public static function diskPathInsideLegacyStorageContainer(string $diskPath): bool
+    {
+        $diskPath = trim(str_replace('\\', '/', $diskPath), '/');
+        if ($diskPath === '') {
+            return false;
+        }
+        $parts = explode('/', $diskPath);
+        foreach ($parts as $part) {
+            if ($part === self::DIR_NAME) {
+                return true;
+            }
+            if ($part === self::LEGACY_DIR_NAME) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Скрыть в листинге каталог 0-storage/awn-storage на уровне узла; внутри контейнера — показывать содержимое слотов.
+     */
+    public static function omitLegacyStorageContainerFromDiskListing(string $dirName, string $parentDiskPath): bool
+    {
+        $scanRootInsideLegacy = self::diskPathInsideLegacyStorageContainer($parentDiskPath);
+
+        return self::shouldOmitLegacyStorageContainerDirInSubtreeScan($dirName, $parentDiskPath, $scanRootInsideLegacy);
+    }
+
+    public static function shouldOmitLegacyStorageContainerDirInSubtreeScan(
+        string $dirName,
+        string $parentRelativePath,
+        bool $scanRootInsideLegacyContainer
+    ): bool {
+        if (!self::isLegacyStorageContainerDirName($dirName)) {
+            return false;
+        }
+        if ($scanRootInsideLegacyContainer) {
+            return false;
+        }
+        if (self::diskPathInsideLegacyStorageContainer($parentRelativePath)) {
+            return false;
+        }
+
+        return true;
+    }
+
+    public static function relativePathCrossesOmittedLegacyStorageContainer(
+        string $relativePathFromScanRoot,
+        bool $scanRootInsideLegacyContainer
+    ): bool {
+        $relativePathFromScanRoot = trim(str_replace('\\', '/', $relativePathFromScanRoot), '/');
+        if ($relativePathFromScanRoot === '') {
+            return false;
+        }
+
+        $parts = explode('/', $relativePathFromScanRoot);
+        if (count($parts) === 0) {
+            return false;
+        }
+
+        $parentPath = '';
+        $i = 0;
+        for ($i = 0; $i < count($parts); $i = $i + 1) {
+            $segment = $parts[$i];
+            if (self::shouldOmitLegacyStorageContainerDirInSubtreeScan(
+                $segment,
+                $parentPath,
+                $scanRootInsideLegacyContainer
+            )) {
+                return true;
+            }
+            if ($parentPath === '') {
+                $parentPath = $segment;
+            } else {
+                $parentPath = $parentPath . '/' . $segment;
+            }
+        }
+
+        return false;
+    }
+
     public static function resolveStorageRootDir(string $nodeDir): string
     {
         $canonical = $nodeDir . '/' . self::DIR_NAME;

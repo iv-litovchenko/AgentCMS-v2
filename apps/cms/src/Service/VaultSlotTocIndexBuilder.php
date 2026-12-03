@@ -292,10 +292,26 @@ class VaultSlotTocIndexBuilder
                 continue;
             }
 
+            $slotDiskPath = $nodeDiskPath;
+            if ($displayPath !== '') {
+                if ($slotDiskPath !== '') {
+                    $slotDiskPath = $slotDiskPath . '/' . $displayPath;
+                } else {
+                    $slotDiskPath = $displayPath;
+                }
+            }
+            $slotDiskPath = trim(str_replace('\\', '/', $slotDiskPath), '/');
+            $scanInsideLegacy = VaultNodeStorage::diskPathInsideLegacyStorageContainer($slotDiskPath);
+
             $finder = new Finder();
             $finder->files()->in($absoluteDir)->ignoreDotFiles(true)->sortByName();
 
             foreach ($finder as $file) {
+                $relInSlot = $file->getRelativePathname();
+                if (VaultNodeStorage::relativePathCrossesOmittedLegacyStorageContainer($relInSlot, $scanInsideLegacy)) {
+                    continue;
+                }
+
                 $fileAbsolute = $file->getRealPath();
                 if ($fileAbsolute === false) {
                     continue;

@@ -712,20 +712,77 @@ class VaultNodeScanner implements ResetInterface
                 continue;
             }
 
-            $finder = new Finder();
-            $finder->files()->in($absolute)->ignoreDotFiles(true);
-            $count = 0;
-            foreach ($finder as $file) {
-                if ($file->isFile()) {
-                    $count++;
-                }
-            }
-            $result[$slotNorm] = $count;
+            $scanInsideLegacy = VaultNodeStorage::diskPathInsideLegacyStorageContainer($slotNorm);
+            $result[$slotNorm] = $this->countVisibleFilesInStorageSlotDirectory($absolute, $scanInsideLegacy);
         }
 
         $this->storageSlotBatchCountCache[$batchKey] = $result;
 
         return $result;
+    }
+
+    private function countVisibleFilesInStorageSlotDirectory(string $absoluteSlotDir, bool $scanRootInsideLegacyContainer): int
+    {
+        $resolved = realpath($absoluteSlotDir);
+        if ($resolved === false || !is_dir($resolved)) {
+            return 0;
+        }
+
+        return $this->countVisibleFilesInStorageSlotDirectoryRecursive($resolved, '', $scanRootInsideLegacyContainer);
+    }
+
+    private function countVisibleFilesInStorageSlotDirectoryRecursive(
+        string $absoluteDir,
+        string $relativePath,
+        bool $scanRootInsideLegacyContainer
+    ): int {
+        $handle = opendir($absoluteDir);
+        if ($handle === false) {
+            return 0;
+        }
+
+        $count = 0;
+        while (true) {
+            $name = readdir($handle);
+            if ($name === false) {
+                break;
+            }
+            if ($name === '.' || $name === '..') {
+                continue;
+            }
+            if (str_starts_with($name, '.')) {
+                continue;
+            }
+
+            $childAbsolute = $absoluteDir . '/' . $name;
+            $childRelative = $name;
+            if ($relativePath !== '') {
+                $childRelative = $relativePath . '/' . $name;
+            }
+
+            if (is_dir($childAbsolute)) {
+                if (VaultNodeStorage::shouldOmitLegacyStorageContainerDirInSubtreeScan(
+                    $name,
+                    $relativePath,
+                    $scanRootInsideLegacyContainer
+                )) {
+                    continue;
+                }
+                $count += $this->countVisibleFilesInStorageSlotDirectoryRecursive(
+                    $childAbsolute,
+                    $childRelative,
+                    $scanRootInsideLegacyContainer
+                );
+                continue;
+            }
+
+            if (is_file($childAbsolute)) {
+                $count++;
+            }
+        }
+        closedir($handle);
+
+        return $count;
     }
 
     private function normalizeAbsolutePathForCompare(string $path): string
@@ -802,6 +859,9 @@ class VaultNodeScanner implements ResetInterface
             }
             $childAbsolute = $absolute . '/' . $name;
             $isDir = is_dir($childAbsolute);
+            if ($isDir && VaultNodeStorage::omitLegacyStorageContainerFromDiskListing($name, $diskPath)) {
+                continue;
+            }
             if (!$isDir) {
                 $lowerName = strtolower($name);
                 if ($lowerName === NodeDiskManifestRegistry::CATEGORY_MANIFEST
@@ -868,6 +928,9 @@ class VaultNodeScanner implements ResetInterface
             $childDiskPath = $diskPath === '' ? $name : $diskPath . '/' . $name;
             $childAbsolute = $absolute . '/' . $name;
             $isDir = is_dir($childAbsolute);
+            if ($isDir && VaultNodeStorage::omitLegacyStorageContainerFromDiskListing($name, $diskPath)) {
+                continue;
+            }
             if (!$isDir) {
                 $lowerName = strtolower($name);
                 if ($lowerName === NodeDiskManifestRegistry::CATEGORY_MANIFEST

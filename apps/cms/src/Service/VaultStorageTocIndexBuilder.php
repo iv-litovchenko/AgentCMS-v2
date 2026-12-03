@@ -125,6 +125,9 @@ class VaultStorageTocIndexBuilder
             if ($relativeToVault === null) {
                 continue;
             }
+            if (VaultNodeStorage::relativePathCrossesOmittedLegacyStorageContainer($relativeToVault, false)) {
+                continue;
+            }
 
             $row = $this->buildRowForManifestFile($vaultSlug, $relativeToVault, $filename, $fullPath);
             if ($row === null) {
@@ -153,6 +156,9 @@ class VaultStorageTocIndexBuilder
 
             $relativeToVault = $this->relativePath($base, $fullPath);
             if ($relativeToVault === null) {
+                continue;
+            }
+            if (VaultNodeStorage::relativePathCrossesOmittedLegacyStorageContainer($relativeToVault, false)) {
                 continue;
             }
 
