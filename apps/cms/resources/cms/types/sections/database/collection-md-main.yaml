@@ -1,0 +1,48 @@
+name: 'Коллекция (записи на базе 1 MD-файла main.md)'
+status: active
+sort: 22
+hub: database
+extends: sections/database/_base
+description: 'Одна запись main.md (слот main-md), без каталога data-md/'
+storage-slots:
+  - main-md
+  - task-queue
+  - todo
+  - state
+  - sessions
+  - archive
+tree-ui:
+  icon: file
+  icon-class: text-violet-700
+kind-ui:
+  for: collection-md-main
+  label: 'Коллекция (записи на базе 1 MD-файла main.md)'
+  badge:
+    background: '#f5f3ff'
+    border: '#c4b5fd'
+    text: '#6d28d9'
+fields:
+  awn-collection-type:
+    default: md
+    locked: true
+  awn-record-file:
+    default: main.md
+    locked: true
+  awn-record-hierarchy:
+    type: fields/boolean
+    title: '{A2!} Поддержка разделов'
+    description: 'Для md, csv-files и files; не для единой md main.md'
+    placement: aside-body
+    group: infoblock
+    sort: 4
+    default: false
+    locked: true
+  awn-record-file-types:
+    type: fields/string
+    title: '{A2!} Типы файлов'
+    description: 'Только для files: image/*,.pdf,.md'
+    placement: aside-body
+    group: infoblock
+    sort: 5
+    default: .md
+    locked: true
