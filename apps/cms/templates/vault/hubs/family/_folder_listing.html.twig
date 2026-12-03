@@ -1,6 +1,6 @@
 <section class="rounded-lg border border-zinc-200 bg-white px-3 py-3 shadow-sm">
     {% if hub_folder_entries|default([])|length == 0 %}
-        <p class="text-sm text-zinc-500">Папка пуста.</p>
+        <p class="text-sm text-zinc-500">Данных нет.</p>
     {% else %}
         <ul class="divide-y divide-zinc-100 rounded-md border border-zinc-200">
             {% for entry in hub_folder_entries %}

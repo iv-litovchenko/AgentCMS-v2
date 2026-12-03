@@ -5,6 +5,7 @@
 {% block main %}
     {% embed 'vault/_shell.html.twig' %}
         {% block vault_main %}
+            {% include 'vault/_disk_neighbor_nav.html.twig' %}
             {% set _slot_base = disk_node_storage_slots_base_path|default(disk_file_path)|trim('/') %}
             {% set _node = disk_file_path|trim('/') %}
             {% set disk_node_is_storage_section_owner = _slot_base == _node %}

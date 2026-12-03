@@ -8,6 +8,7 @@ use App\Service\ContentFileViewResolver;
 use App\Service\TypeSchemaRegistry;
 use App\Service\TypeViewResolver;
 use App\Service\VaultBreadcrumbBuilder;
+use App\Service\VaultDiskNeighborNavService;
 use App\Service\VaultDiskNodeEditService;
 use App\Service\VaultNodeCreator;
 use App\Service\VaultNodeScanner;
@@ -60,6 +61,8 @@ class VaultDiskNodeController extends AbstractController
 
     private ContentFileViewResolver $contentFileViewResolver;
 
+    private VaultDiskNeighborNavService $vaultDiskNeighborNavService;
+
     public function __construct(
         VaultService $vaultService,
         VaultNodeScanner $vaultNodeScanner,
@@ -76,7 +79,8 @@ class VaultDiskNodeController extends AbstractController
         AcmsIdIncrementService $acmsIdIncrementService,
         VaultRecordEnvelopeCommentService $vaultRecordEnvelopeCommentService,
         VaultRecordPreviewStorage $vaultRecordPreviewStorage,
-        ContentFileViewResolver $contentFileViewResolver
+        ContentFileViewResolver $contentFileViewResolver,
+        VaultDiskNeighborNavService $vaultDiskNeighborNavService
     ) {
         $this->vaultService = $vaultService;
         $this->vaultNodeScanner = $vaultNodeScanner;
@@ -94,6 +98,7 @@ class VaultDiskNodeController extends AbstractController
         $this->vaultRecordEnvelopeCommentService = $vaultRecordEnvelopeCommentService;
         $this->vaultRecordPreviewStorage = $vaultRecordPreviewStorage;
         $this->contentFileViewResolver = $contentFileViewResolver;
+        $this->vaultDiskNeighborNavService = $vaultDiskNeighborNavService;
     }
 
     /** @var list<string> */
@@ -208,10 +213,13 @@ class VaultDiskNodeController extends AbstractController
             $recordEnvelopeCommentsContext['record_envelope_comments_csrf_id'] = $this->recordEnvelopeCommentCsrfId($fileDiskPath);
         }
 
+        $neighborNavContext = $this->vaultDiskNeighborNavService->buildViewContext($vault['slug'], $fileDiskPath);
+
         return $this->render('vault/disk_file_view.html.twig', array_merge(
             $this->vaultViewAssembler->buildViewContext($vault),
             $slotPartition,
             $recordEnvelopeCommentsContext,
+            $neighborNavContext,
             [
                 'disk_file' => $diskNode,
                 'disk_file_path' => $fileDiskPath,
@@ -950,8 +958,11 @@ class VaultDiskNodeController extends AbstractController
             $recordEnvelopeCommentsContext['record_envelope_comments_csrf_id'] = $this->recordEnvelopeCommentCsrfId($nodePath);
         }
 
+        $neighborNavContext = $this->vaultDiskNeighborNavService->buildViewContext($vault['slug'], $nodePath);
+
         $context = array_merge(
             $this->vaultViewAssembler->buildViewContext($vault),
+            $neighborNavContext,
             $slotPartition,
             $slotIndexContext,
             $outsideSlotsContext,
