@@ -1,0 +1,16 @@
+name: 'Поток JSONL'
+status: active
+extends: slots/_base
+slot-category: records
+storage-driver: external
+description: 'Поток jsonl-записей — data-jsonl/, только .jsonl'
+path: data-jsonl/
+allowed-content:
+  - content/document
+  - content/category
+  - content/sidecar
+accept-files:
+  - .jsonl
+tree-ui:
+  icon: queue
+  icon-class: text-cyan-600

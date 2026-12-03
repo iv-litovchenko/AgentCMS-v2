@@ -3,12 +3,14 @@ status: active
 sort: 20
 hub: database
 extends: sections/database/_base
-description: 'Записи в 0-storage/data/ — полные md-файлы с frontmatter'
+description: 'Записи в data-md/ — полные md-файлы с frontmatter'
 storage-slots:
-  - data
+  - data-md
+  - task-queue
   - todo
   - state
   - sessions
+  - archive
 tree-ui:
   icon: database
   icon-class: text-violet-600

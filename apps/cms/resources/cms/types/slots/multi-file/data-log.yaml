@@ -1,0 +1,16 @@
+name: 'Поток LOG'
+status: active
+extends: slots/_base
+slot-category: records
+storage-driver: external
+description: 'Текстовый лог — data-log/, только .log'
+path: data-log/
+allowed-content:
+  - content/document
+  - content/category
+  - content/sidecar
+accept-files:
+  - .log
+tree-ui:
+  icon: queue
+  icon-class: text-zinc-600

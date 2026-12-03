@@ -1,0 +1,30 @@
+name: 'Коллекция потоковых однотипных данных (JSONL)'
+status: active
+sort: 26
+hub: database
+extends: sections/database/_base
+description: 'Поток однотипных записей .jsonl в data-jsonl/'
+storage-slots:
+  - data-jsonl
+  - task-queue
+  - todo
+  - state
+  - sessions
+  - archive
+tree-ui:
+  icon: queue
+  icon-class: text-cyan-600
+kind-ui:
+  for: collection-stream-jsonl
+  label: 'Коллекция потоковых однотипных данных (JSONL)'
+  badge:
+    background: '#ecfeff'
+    border: '#a5f3fc'
+    text: '#0e7490'
+fields:
+  awn-collection-type:
+    default: jsonl
+    locked: true
+  awn-record-file-types:
+    default: .jsonl
+    locked: true

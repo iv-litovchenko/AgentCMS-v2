@@ -1,0 +1,30 @@
+name: 'Коллекция потоковых однотипных данных (JSON)'
+status: active
+sort: 25
+hub: database
+extends: sections/database/_base
+description: 'Поток однотипных записей .json в data-json/'
+storage-slots:
+  - data-json
+  - task-queue
+  - todo
+  - state
+  - sessions
+  - archive
+tree-ui:
+  icon: queue
+  icon-class: text-sky-600
+kind-ui:
+  for: collection-stream-json
+  label: 'Коллекция потоковых однотипных данных (JSON)'
+  badge:
+    background: '#f0f9ff'
+    border: '#7dd3fc'
+    text: '#0369a1'
+fields:
+  awn-collection-type:
+    default: json
+    locked: true
+  awn-record-file-types:
+    default: .json
+    locked: true

@@ -3,12 +3,14 @@ status: active
 sort: 21
 hub: database
 extends: sections/database/_base
-description: 'Записи в 0-storage/data/ — упрощённые md (списки, лёгкий frontmatter)'
+description: 'Записи в data-md/ — упрощённые md (списки, лёгкий frontmatter)'
 storage-slots:
-  - data
+  - data-md
+  - task-queue
   - todo
   - state
   - sessions
+  - archive
 tree-ui:
   icon: database
   icon-class: text-violet-600

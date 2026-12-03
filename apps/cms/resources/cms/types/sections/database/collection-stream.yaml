@@ -1,5 +1,5 @@
 name: 'Коллекция потоковых данных (любые однотипные данные XML, JSON и другие)'
-status: active
+status: draft
 sort: 24
 hub: database
 extends: sections/database/_base
@@ -10,6 +10,7 @@ storage-slots:
   - todo
   - state
   - sessions
+  - archive
 tree-ui:
   icon: queue
   icon-class: text-sky-600

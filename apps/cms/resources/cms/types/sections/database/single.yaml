@@ -9,9 +9,11 @@ tree-ui:
   icon-class: text-cyan-700
 storage-slots:
   - main-md
+  - task-queue
   - todo
   - state
   - sessions
+  - archive
 kind-ui:
   for: single
   label: Одиночка

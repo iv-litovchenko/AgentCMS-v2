@@ -1,0 +1,16 @@
+name: 'Поток JSON'
+status: active
+extends: slots/_base
+slot-category: records
+storage-driver: external
+description: 'Поток json-записей — data-json/, только .json'
+path: data-json/
+allowed-content:
+  - content/document
+  - content/category
+  - content/sidecar
+accept-files:
+  - .json
+tree-ui:
+  icon: queue
+  icon-class: text-sky-600

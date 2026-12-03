@@ -1,0 +1,17 @@
+name: 'Записи MD'
+status: active
+extends: slots/_base
+slot-category: records
+storage-driver: external
+description: 'Коллекция md-записей — data-md/, только .md'
+path: data-md/
+allowed-content:
+  - content/document
+  - content/document-lite
+  - content/category
+  - content/sidecar
+accept-files:
+  - .md
+tree-ui:
+  icon: database
+  icon-class: text-violet-600

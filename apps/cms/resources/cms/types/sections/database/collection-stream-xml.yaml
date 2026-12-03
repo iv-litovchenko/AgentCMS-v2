@@ -1,0 +1,30 @@
+name: 'Коллекция потоковых однотипных данных (XML)'
+status: active
+sort: 27
+hub: database
+extends: sections/database/_base
+description: 'Поток однотипных записей .xml в data-xml/'
+storage-slots:
+  - data-xml
+  - task-queue
+  - todo
+  - state
+  - sessions
+  - archive
+tree-ui:
+  icon: queue
+  icon-class: text-orange-600
+kind-ui:
+  for: collection-stream-xml
+  label: 'Коллекция потоковых однотипных данных (XML)'
+  badge:
+    background: '#fff7ed'
+    border: '#fdba74'
+    text: '#c2410c'
+fields:
+  awn-collection-type:
+    default: xml
+    locked: true
+  awn-record-file-types:
+    default: .xml
+    locked: true

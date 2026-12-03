@@ -1,0 +1,30 @@
+name: 'Коллекция потоковых однотипных данных (LOG)'
+status: active
+sort: 28
+hub: database
+extends: sections/database/_base
+description: 'Поток текстовых логов .log в data-log/'
+storage-slots:
+  - data-log
+  - task-queue
+  - todo
+  - state
+  - sessions
+  - archive
+tree-ui:
+  icon: queue
+  icon-class: text-zinc-600
+kind-ui:
+  for: collection-stream-log
+  label: 'Коллекция потоковых однотипных данных (LOG)'
+  badge:
+    background: '#f4f4f5'
+    border: '#d4d4d8'
+    text: '#52525b'
+fields:
+  awn-collection-type:
+    default: log
+    locked: true
+  awn-record-file-types:
+    default: .log
+    locked: true

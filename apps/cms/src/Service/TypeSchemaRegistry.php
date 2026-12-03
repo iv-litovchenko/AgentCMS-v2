@@ -1222,6 +1222,24 @@ class TypeSchemaRegistry
         } elseif ($folder === 'files') {
             $icon = 'folder';
             $iconClass = 'text-amber-500';
+        } elseif ($folder === 'data-md') {
+            $icon = 'database';
+            $iconClass = 'text-violet-600';
+        } elseif ($folder === 'data-csv') {
+            $icon = 'table';
+            $iconClass = 'text-emerald-600';
+        } elseif ($folder === 'data-json') {
+            $icon = 'queue';
+            $iconClass = 'text-sky-600';
+        } elseif ($folder === 'data-xml') {
+            $icon = 'queue';
+            $iconClass = 'text-orange-600';
+        } elseif ($folder === 'data-jsonl') {
+            $icon = 'queue';
+            $iconClass = 'text-cyan-600';
+        } elseif ($folder === 'data-log') {
+            $icon = 'queue';
+            $iconClass = 'text-zinc-600';
         } elseif ($folder === 'flexible') {
             $icon = 'section';
             $iconClass = 'text-zinc-400';

@@ -6,9 +6,11 @@ extends: sections/database/_base
 description: 'Один файл main.env (KEY=value) в корне узла'
 storage-slots:
   - main-env
+  - task-queue
   - todo
   - state
   - sessions
+  - archive
 tree-ui:
   icon: file
   icon-class: text-cyan-700

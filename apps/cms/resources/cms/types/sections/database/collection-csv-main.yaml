@@ -1,15 +1,16 @@
 name: 'Коллекция (на базе одного CSV-файла)'
 status: active
-sort: 23
+sort: 24
 hub: database
 extends: sections/database/_base
-description: 'Одна таблица main.csv в 0-storage/data/'
+description: 'Одна таблица main.csv (слот main-csv), без каталога data/'
 storage-slots:
-  - data
   - main-csv
+  - task-queue
   - todo
   - state
   - sessions
+  - archive
 tree-ui:
   icon: table
   icon-class: text-teal-600

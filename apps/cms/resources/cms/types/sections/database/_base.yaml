@@ -8,9 +8,11 @@ tree-ui:
 description: 'Инфоблок в databases/'
 storage-slots:
   - data
+  - task-queue
   - todo
   - state
   - sessions
+  - archive
 mixins:
   - mixins/indexing-container
 form:
@@ -25,7 +27,7 @@ fields:
   awn-collection-type:
     type: fields/choice/one
     title: '{A2!} Тип коллекции'
-    description: 'md — полные md-записи; md-lite — лёгкие md-записи (списки); csv-files — отдельный .csv на запись; csv — одна таблица main.csv; files — загрузка файлов; env — main.env KEY=value'
+    description: 'md — полные md; md-lite — лёгкие md; csv-files — .csv на запись; csv — main.csv; json/xml — поток; files — произвольные файлы; env — main.env'
     placement: aside-body
     group: infoblock
     sort: 1
@@ -35,6 +37,10 @@ fields:
       - csv-files
       - csv
       - files
+      - json
+      - xml
+      - jsonl
+      - log
       - env
     default: md
   awn-record-storage:

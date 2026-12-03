@@ -44,6 +44,12 @@ class VaultNodeStorage
             'notebooklm',
             'archive',
             'data',
+            'data-md',
+            'data-csv',
+            'data-json',
+            'data-xml',
+            'data-jsonl',
+            'data-log',
         ];
     }
 

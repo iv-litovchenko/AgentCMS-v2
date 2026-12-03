@@ -1,0 +1,16 @@
+name: 'Записи CSV'
+status: active
+extends: slots/_base
+slot-category: records
+storage-driver: external
+description: 'Коллекция csv-файлов — data-csv/, только .csv'
+path: data-csv/
+allowed-content:
+  - content/document-csv
+  - content/category
+  - content/sidecar
+accept-files:
+  - .csv
+tree-ui:
+  icon: table
+  icon-class: text-emerald-600

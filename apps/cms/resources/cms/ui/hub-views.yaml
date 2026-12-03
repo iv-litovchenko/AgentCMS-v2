@@ -7,11 +7,20 @@ views:
   channel/channel: vault/hubs/channel_channel.html.twig
   database/collection-md: vault/hubs/database_collection.html.twig
   database/collection-md-lite: vault/hubs/database_collection.html.twig
+  database/collection-md-main: vault/hubs/database_collection.html.twig
   database/collection-csv-files: vault/hubs/database_collection.html.twig
   database/collection-csv-main: vault/hubs/database_collection.html.twig
   database/collection-stream: vault/hubs/database_stream.html.twig
+  database/collection-stream-json: vault/hubs/database_stream.html.twig
+  database/collection-stream-xml: vault/hubs/database_stream.html.twig
+  database/collection-stream-jsonl: vault/hubs/database_stream.html.twig
+  database/collection-stream-log: vault/hubs/database_stream.html.twig
   database/collection: vault/hubs/database_collection.html.twig
   database/stream: vault/hubs/database_stream.html.twig
+  database/stream-json: vault/hubs/database_stream.html.twig
+  database/stream-xml: vault/hubs/database_stream.html.twig
+  database/stream-jsonl: vault/hubs/database_stream.html.twig
+  database/stream-log: vault/hubs/database_stream.html.twig
   taxonomy/reference: vault/hubs/database_collection.html.twig
   media/media: vault/hubs/media_media.html.twig
   repository/repository: vault/hubs/repository_repository.html.twig

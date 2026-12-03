@@ -1,14 +1,16 @@
 name: 'Коллекция (на базе CSV-файлов)'
 status: active
-sort: 22
+sort: 23
 hub: database
 extends: sections/database/_base
-description: 'Отдельный .csv на запись в 0-storage/data/'
+description: 'Отдельный .csv на запись в data-csv/'
 storage-slots:
-  - data
+  - data-csv
+  - task-queue
   - todo
   - state
   - sessions
+  - archive
 tree-ui:
   icon: table
   icon-class: text-emerald-600
