@@ -1,0 +1,17 @@
+name: 'MIME: multipart'
+status: active
+extends: content/_base
+description: 'multipart/* — составные сообщения (email и пр.).'
+file-view:
+  mode: binary
+  template: vault/disk_files/_binary.html.twig
+  show-frontmatter: false
+  show-body: false
+  mime-prefixes:
+    - multipart/
+kind-ui:
+  label: multipart
+  badge:
+    background: '#f4f4f5'
+    border: '#d4d4d8'
+    text: '#52525b'

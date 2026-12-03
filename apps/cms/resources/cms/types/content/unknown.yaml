@@ -1,0 +1,15 @@
+name: 'Неизвестный файл'
+status: active
+extends: content/_base
+description: 'Fallback просмотра — скачать, без превью.'
+file-view:
+  mode: binary
+  template: vault/disk_files/_binary.html.twig
+  show-frontmatter: false
+  show-body: false
+kind-ui:
+  label: Unknown
+  badge:
+    background: '#fafafa'
+    border: '#e4e4e7'
+    text: '#71717a'

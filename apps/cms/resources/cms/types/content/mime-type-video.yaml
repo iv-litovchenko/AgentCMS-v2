@@ -1,0 +1,17 @@
+name: 'MIME: видео'
+status: active
+extends: content/_base
+description: 'Видео без acms-type — плеер; метаданные — sidecar.'
+file-view:
+  mode: video
+  template: vault/disk_files/_video.html.twig
+  show-frontmatter: false
+  show-body: false
+  mime-prefixes:
+    - video/
+kind-ui:
+  label: 'MIME video'
+  badge:
+    background: '#fef2f2'
+    border: '#fecaca'
+    text: '#b91c1c'

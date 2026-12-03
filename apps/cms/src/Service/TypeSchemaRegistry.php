@@ -1036,7 +1036,7 @@ class TypeSchemaRegistry
             return 'content/document-csv';
         }
 
-        return 'content/document';
+        return 'content/document-md';
     }
 
     private function normalizeMultiFileSlotRelativePath(string $path): string

@@ -6,7 +6,7 @@ storage-driver: external
 description: 'Поток jsonl-записей — data-jsonl/, только .jsonl'
 path: data-jsonl/
 allowed-content:
-  - content/document
+  - content/document-md
   - content/category
   - content/sidecar
 accept-files:

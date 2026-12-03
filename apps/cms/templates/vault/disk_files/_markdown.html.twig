@@ -1,0 +1,11 @@
+{% set body = disk_file_body|default(disk_node.body|default(''))|trim %}
+{% set raw = disk_file_raw|default('') %}
+{% if body != '' %}
+    <div class="prose prose-sm max-w-none text-zinc-800">
+        <pre class="whitespace-pre-wrap text-sm leading-relaxed">{{ body }}</pre>
+    </div>
+{% elseif raw != '' %}
+    <pre class="whitespace-pre-wrap text-sm leading-relaxed text-zinc-800">{{ raw }}</pre>
+{% else %}
+    <p class="text-sm text-zinc-500">Файл пустой.</p>
+{% endif %}

@@ -1,0 +1,18 @@
+name: 'MIME: текст'
+status: active
+extends: content/_base
+description: |
+  text/* без acms-type. Запись с типом → document-md / document-md-lite; text/csv → document-csv (длиннее префикс).
+file-view:
+  mode: markdown_plain
+  template: vault/disk_files/_markdown.html.twig
+  show-frontmatter: false
+  show-body: true
+  mime-prefixes:
+    - text/
+kind-ui:
+  label: 'MIME текст'
+  badge:
+    background: '#f4f4f5'
+    border: '#d4d4d8'
+    text: '#3f3f46'

@@ -1,11 +1,14 @@
-name: 'Корневой markdown-файл'
-status: draft
+name: 'Файл на диске'
+status: active
 hub: root
 extends: sections/_base
 manifest-pattern: ''
 manifest-body-label: ''
-description: 'База служебных .md в корне vault (не папка с manifest.section.md)'
+description: 'Листовой файл в vault — просмотр по content type, расширению или MIME'
 storage-slots: []
 tree-ui:
   icon: file
   icon-class: text-zinc-500
+view:
+  disk:
+    template: vault/disk_nodes/_file.html.twig

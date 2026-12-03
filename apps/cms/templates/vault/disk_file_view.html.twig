@@ -11,6 +11,16 @@
                         <h1 class="text-lg font-semibold tracking-tight text-zinc-900">{{ disk_file_label }}</h1>
                         {% set _file_path_display = disk_file_path|vault_disk_path(vault.slug) %}
                         <p class="mt-1 font-mono text-[11px] text-zinc-500" title="{{ _file_path_display }}">{{ _file_path_display }}</p>
+                        {% if disk_file_content_type_id|default('') != '' or disk_file_mime|default('') != '' %}
+                            <p class="mt-1 flex flex-wrap gap-2 text-[10px] text-zinc-500">
+                                {% if disk_file_content_type_id|default('') != '' %}
+                                    <span class="font-mono">{{ disk_file_content_type_id }}</span>
+                                {% endif %}
+                                {% if disk_file_mime|default('') != '' %}
+                                    <span class="font-mono">{{ disk_file_mime }}</span>
+                                {% endif %}
+                            </p>
+                        {% endif %}
                         <p class="mt-1 text-xs text-zinc-600">
                             Узел:
                             <a href="{{ path('vault_disk_node_show', {slug: vault.slug, nodePath: disk_node_parent_path != '' ? disk_node_parent_path : '_'}) }}"
@@ -20,33 +30,23 @@
                         </p>
                     </div>
                     <div class="flex shrink-0 flex-wrap items-center gap-2">
-                        <a href="{{ path('vault_disk_node_show', {slug: vault.slug, nodePath: disk_node_parent_path != '' ? disk_node_parent_path : '_'}) }}"
-                           class="rounded-md border border-zinc-200 px-2.5 py-1.5 text-xs font-medium text-zinc-600 hover:bg-zinc-50">
-                            К узлу
-                        </a>
                         <a href="{{ path('vault_disk_node_edit', {slug: vault.slug, nodePath: disk_file_path ~ '~edit'}) }}"
                            class="rounded-md border border-zinc-200 px-2.5 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-50">
                             Редактировать
                         </a>
                     </div>
                 </div>
-                {% if disk_file_edit_mode == 'node_manifest' %}
+                {% if disk_file_show_frontmatter|default(false) and disk_file_edit_mode == 'node_manifest' %}
                     {% include 'vault/_frontmatter_table.html.twig' with {
                         frontmatter_properties: disk_file.properties|default([]),
-                        hide_acms_type: false,
+                        hide_acms_type: disk_file_content_type_id|default('') != '',
                         hide_acms_name: false,
                     } %}
                 {% endif %}
             </section>
 
             <section class="rounded-lg border border-zinc-200 bg-white px-4 py-3 shadow-sm">
-                {% if disk_file_edit_mode == 'text' or disk_file_edit_mode == 'markdown' %}
-                    <pre class="whitespace-pre-wrap text-sm leading-relaxed text-zinc-800">{{ disk_file_raw|default('') }}</pre>
-                {% elseif disk_file_body|default('')|trim != '' %}
-                    <pre class="whitespace-pre-wrap text-sm leading-relaxed text-zinc-800">{{ disk_file_body|trim }}</pre>
-                {% else %}
-                    <p class="text-sm text-zinc-500">Файл пустой.</p>
-                {% endif %}
+                {% include disk_file_view_template|default('vault/disk_files/_binary.html.twig') %}
             </section>
         {% endblock %}
     {% endembed %}

@@ -5,14 +5,7 @@
 {% block main %}
     {% embed 'vault/_shell.html.twig' %}
         {% block vault_main %}
-            {% include disk_node_view_template with {
-                disk_node: disk_node,
-                disk_node_path: disk_node_path,
-                disk_node_label: disk_node_label,
-                disk_node_acms_id: disk_node_acms_id|default(0),
-                disk_node_type_id: disk_node_type_id|default(''),
-                vault: vault,
-            } %}
+            {% include disk_node_view_template %}
         {% endblock %}
     {% endembed %}
 {% endblock %}

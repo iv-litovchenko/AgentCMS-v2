@@ -7,7 +7,7 @@ description: |
   Исходящий поток канала (awn.hub.channel) — 0-storage/outbox/. Сообщения и материалы после обработки, готовые к отправке наружу.
 path: outbox/
 allowed-content:
-  - content/document
+  - content/document-md
   - content/category
   - content/sidecar
 accept-files:

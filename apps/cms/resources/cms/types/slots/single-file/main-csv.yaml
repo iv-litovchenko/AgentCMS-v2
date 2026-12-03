@@ -7,7 +7,7 @@ description: 'Табличная память топика — main.csv'
 path: main.csv
 allowed-content:
   - content/document-csv
-  - content/document
+  - content/document-md
   - content/category
   - content/sidecar
 accept-files:

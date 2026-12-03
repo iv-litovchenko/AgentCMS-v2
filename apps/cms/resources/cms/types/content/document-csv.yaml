@@ -3,6 +3,16 @@ status: active
 extends: base/_base
 description: |
   Базовые колонки строки CSV (main.csv, csv-накопитель). Системные awn-*; пользовательские поля в schema.yml — без префикса awn-.
+file-view:
+  mode: csv
+  template: vault/disk_files/_csv.html.twig
+  show-frontmatter: true
+  show-body: true
+  extensions:
+    - .csv
+  mime-prefixes:
+    - text/csv
+    - application/csv
 kind-ui:
   label: 'Документ CSV'
   badge:

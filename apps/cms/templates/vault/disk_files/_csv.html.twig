@@ -1,0 +1,6 @@
+{% set raw = disk_file_raw|default(disk_file_body|default(disk_node.body|default(''))) %}
+{% if raw|trim != '' %}
+    <pre class="max-h-[min(60vh,480px)] overflow-auto whitespace-pre text-xs leading-snug text-zinc-800 font-mono">{{ raw }}</pre>
+{% else %}
+    <p class="text-sm text-zinc-500">CSV пустой.</p>
+{% endif %}

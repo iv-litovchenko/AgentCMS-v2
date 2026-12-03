@@ -1,12 +1,17 @@
-name: 'Документ (lite)'
+name: 'Документ md (lite)'
 status: active
 extends: base/_base
 description: |
   Минимальный документ для простых списков (md-lite в инфоблоках, тексты, слоганы). Без runtime/nav/taxonomy — базовые метаданные и поля schema store.
+file-view:
+  mode: markdown
+  template: vault/disk_files/_markdown.html.twig
+  show-frontmatter: true
+  show-body: true
 mixins:
   - mixins/indexing-record
 kind-ui:
-  label: 'Документ (lite)'
+  label: 'Документ md (lite)'
   badge:
     background: '#faf5ff'
     border: '#e9d5ff'

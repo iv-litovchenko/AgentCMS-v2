@@ -6,7 +6,7 @@ storage-driver: external
 description: 'Структурированные данные — строки и категории'
 path: base/
 allowed-content:
-  - content/document
+  - content/document-md
   - content/category
   - content/sidecar
 accept-files:

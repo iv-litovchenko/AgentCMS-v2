@@ -1,0 +1,17 @@
+name: 'MIME: font'
+status: active
+extends: content/_base
+description: 'font/* — WOFF2, TTF, OTF.'
+file-view:
+  mode: binary
+  template: vault/disk_files/_binary.html.twig
+  show-frontmatter: false
+  show-body: false
+  mime-prefixes:
+    - font/
+kind-ui:
+  label: font
+  badge:
+    background: '#f4f4f5'
+    border: '#d4d4d8'
+    text: '#52525b'

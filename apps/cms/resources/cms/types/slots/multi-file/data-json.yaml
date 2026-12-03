@@ -6,7 +6,7 @@ storage-driver: external
 description: 'Поток json-записей — data-json/, только .json'
 path: data-json/
 allowed-content:
-  - content/document
+  - content/document-md
   - content/category
   - content/sidecar
 accept-files:

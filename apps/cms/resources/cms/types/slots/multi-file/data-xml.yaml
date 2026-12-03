@@ -6,7 +6,7 @@ storage-driver: external
 description: 'Поток xml-записей — data-xml/, только .xml'
 path: data-xml/
 allowed-content:
-  - content/document
+  - content/document-md
   - content/category
   - content/sidecar
 accept-files:

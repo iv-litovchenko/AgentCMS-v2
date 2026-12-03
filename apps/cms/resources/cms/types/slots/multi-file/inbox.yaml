@@ -6,7 +6,7 @@ storage-driver: external
 description: 'Входящие заметки и черновики'
 path: inbox/
 allowed-content:
-  - content/document
+  - content/document-md
   - content/category
   - content/sidecar
 accept-files:

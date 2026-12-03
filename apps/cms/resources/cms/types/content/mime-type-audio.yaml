@@ -1,0 +1,17 @@
+name: 'MIME: аудио'
+status: active
+extends: content/_base
+description: 'Аудио без acms-type — плеер; метаданные — sidecar.'
+file-view:
+  mode: audio
+  template: vault/disk_files/_audio.html.twig
+  show-frontmatter: false
+  show-body: false
+  mime-prefixes:
+    - audio/
+kind-ui:
+  label: 'MIME audio'
+  badge:
+    background: '#eff6ff'
+    border: '#bfdbfe'
+    text: '#1d4ed8'

@@ -1,10 +1,21 @@
-name: Документ
+name: 'Документ (md)'
 status: active
 extends: content/_base
 description: 'Документ в слоте памяти (main, inbox, references, artefacts…)'
+file-view:
+  mode: markdown
+  template: vault/disk_files/_markdown.html.twig
+  show-frontmatter: true
+  show-body: true
 mixins:
   - mixins/runtime
   - mixins/indexing-record
+kind-ui:
+  label: 'Документ md'
+  badge:
+    background: '#ecfdf5'
+    border: '#86efac'
+    text: '#166534'
 fields:
   awn-attachments:
     type: fields/file/many

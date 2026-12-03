@@ -4,6 +4,7 @@ namespace App\Controller;
 
 use App\Service\AcmsIdIncrementService;
 use App\Service\AcmsManifestPropertyBridge;
+use App\Service\ContentFileViewResolver;
 use App\Service\TypeSchemaRegistry;
 use App\Service\TypeViewResolver;
 use App\Service\VaultBreadcrumbBuilder;
@@ -57,6 +58,8 @@ class VaultDiskNodeController extends AbstractController
 
     private VaultRecordPreviewStorage $vaultRecordPreviewStorage;
 
+    private ContentFileViewResolver $contentFileViewResolver;
+
     public function __construct(
         VaultService $vaultService,
         VaultNodeScanner $vaultNodeScanner,
@@ -72,7 +75,8 @@ class VaultDiskNodeController extends AbstractController
         SlugGenerator $slugGenerator,
         AcmsIdIncrementService $acmsIdIncrementService,
         VaultRecordEnvelopeCommentService $vaultRecordEnvelopeCommentService,
-        VaultRecordPreviewStorage $vaultRecordPreviewStorage
+        VaultRecordPreviewStorage $vaultRecordPreviewStorage,
+        ContentFileViewResolver $contentFileViewResolver
     ) {
         $this->vaultService = $vaultService;
         $this->vaultNodeScanner = $vaultNodeScanner;
@@ -89,6 +93,7 @@ class VaultDiskNodeController extends AbstractController
         $this->acmsIdIncrementService = $acmsIdIncrementService;
         $this->vaultRecordEnvelopeCommentService = $vaultRecordEnvelopeCommentService;
         $this->vaultRecordPreviewStorage = $vaultRecordPreviewStorage;
+        $this->contentFileViewResolver = $contentFileViewResolver;
     }
 
     /** @var list<string> */
@@ -133,15 +138,9 @@ class VaultDiskNodeController extends AbstractController
 
         $vault['initials'] = $this->vaultService->initialsFromName($vault['name']);
 
+        $fileView = $this->contentFileViewResolver->resolve($vault['slug'], $diskNode, $absolutePath);
         $editMode = $this->vaultDiskNodeEditService->resolveEditMode($diskNode);
-        $rawText = '';
-        if ($editMode === VaultDiskNodeEditService::MODE_TEXT
-            || $editMode === VaultDiskNodeEditService::MODE_MARKDOWN) {
-            $content = file_get_contents($absolutePath);
-            if (is_string($content)) {
-                $rawText = $content;
-            }
-        }
+        $rawText = $this->readDiskFileRawText($absolutePath, $fileView['mode']);
 
         $split = $this->splitNodeAndRelativeFilePath($fileDiskPath);
         $parentDiskPath = $split['node_disk_path'];
@@ -180,6 +179,9 @@ class VaultDiskNodeController extends AbstractController
         if (!is_string($body)) {
             $body = '';
         }
+        if (!$fileView['show_body'] || $this->contentFileViewResolver->isBinaryBodyMode($fileView['mode'])) {
+            $body = '';
+        }
 
         return $this->render('vault/disk_file_view.html.twig', array_merge(
             $this->vaultViewAssembler->buildViewContext($vault),
@@ -190,6 +192,11 @@ class VaultDiskNodeController extends AbstractController
                 'disk_file_body' => $body,
                 'disk_file_raw' => $rawText,
                 'disk_file_edit_mode' => $editMode,
+                'disk_file_view_template' => $fileView['template'],
+                'disk_file_view_mode' => $fileView['mode'],
+                'disk_file_mime' => $fileView['mime'],
+                'disk_file_content_type_id' => $fileView['content_type_id'],
+                'disk_file_show_frontmatter' => $fileView['show_frontmatter'],
                 'disk_node_parent_path' => $parentDiskPath,
                 'disk_node_parent_label' => $parentLabel,
                 'active_disk_node_path' => $parentDiskPath,
@@ -796,6 +803,29 @@ class VaultDiskNodeController extends AbstractController
         return $response;
     }
 
+    #[Route('/{slug}/{nodePath}/media', name: 'vault_disk_file_media', requirements: ['slug' => '[a-z0-9]+(?:-[a-z0-9]+)*', 'nodePath' => '.+'], methods: ['GET'], priority: 5)]
+    public function diskFileMedia(string $slug, string $nodePath): Response
+    {
+        $vault = $this->vaultService->findBySlug($slug);
+        if ($vault === null) {
+            throw $this->createNotFoundException('Хранилище не найдено.');
+        }
+
+        $nodePath = trim(str_replace('\\', '/', $nodePath), '/');
+        $this->assertDiskPathAllowed($nodePath);
+
+        $path = $this->vaultNodeScanner->resolveDiskNodeAbsolutePath($vault['slug'], $nodePath);
+        if ($path === null || !is_file($path)) {
+            throw $this->createNotFoundException('Файл не найден.');
+        }
+
+        $response = new BinaryFileResponse($path);
+        $response->setPublic();
+        $response->setMaxAge(3600);
+
+        return $response;
+    }
+
     #[Route('/{slug}/{nodePath}', name: 'vault_disk_node_show', requirements: ['slug' => '[a-z0-9]+(?:-[a-z0-9]+)*', 'nodePath' => '.*'], methods: ['GET'], priority: 3)]
     public function show(string $slug, string $nodePath): Response
     {
@@ -923,6 +953,23 @@ class VaultDiskNodeController extends AbstractController
                 'vault_toolbar' => $this->vaultBreadcrumbBuilder->buildToolbarForDiskNode($vault, $nodePath),
             ]
         );
+
+        $canonicalTypeId = $this->typeSchemaRegistry->normalizeTypeId($typeId);
+        if ($canonicalTypeId === 'sections/root/_file') {
+            $absolutePath = $this->vaultNodeScanner->resolveDiskNodeAbsolutePath($vault['slug'], $nodePath);
+            if ($absolutePath !== null) {
+                $context = $this->appendDiskFileViewContext($context, $vault['slug'], $nodePath, $diskNode, $absolutePath);
+                $context['disk_node_view_template'] = 'vault/disk_nodes/_file.html.twig';
+                $context['disk_node_parent_path'] = $this->parentDiskPath($nodePath);
+                $contentTypeLabel = '';
+                if (isset($context['disk_file_content_type_id']) && is_string($context['disk_file_content_type_id'])) {
+                    $contentTypeLabel = trim($context['disk_file_content_type_id']);
+                }
+                if ($contentTypeLabel !== '') {
+                    $context['disk_node_type_id'] = $contentTypeLabel;
+                }
+            }
+        }
 
         $action = $view['action'];
         if ($action !== '' && method_exists($this, $action)) {
@@ -1630,6 +1677,78 @@ class VaultDiskNodeController extends AbstractController
         }
 
         return $content;
+    }
+
+    /**
+     * @param array<string, mixed> $context
+     * @param array<string, mixed> $diskNode
+     *
+     * @return array<string, mixed>
+     */
+    private function appendDiskFileViewContext(
+        array $context,
+        string $vaultSlug,
+        string $fileDiskPath,
+        array $diskNode,
+        string $absolutePath
+    ): array {
+        $fileView = $this->contentFileViewResolver->resolve($vaultSlug, $diskNode, $absolutePath);
+        $rawText = $this->readDiskFileRawText($absolutePath, $fileView['mode']);
+
+        $body = '';
+        if (isset($diskNode['body']) && is_string($diskNode['body'])) {
+            $body = $diskNode['body'];
+        }
+        if (!$fileView['show_body'] || $this->contentFileViewResolver->isBinaryBodyMode($fileView['mode'])) {
+            $body = '';
+        }
+
+        $context['disk_file_path'] = $fileDiskPath;
+        $context['disk_file_body'] = $body;
+        $context['disk_file_raw'] = $rawText;
+        $context['disk_file_view_template'] = $fileView['template'];
+        $context['disk_file_view_mode'] = $fileView['mode'];
+        $context['disk_file_mime'] = $fileView['mime'];
+        $context['disk_file_content_type_id'] = $fileView['content_type_id'];
+        $context['disk_file_show_frontmatter'] = $fileView['show_frontmatter'];
+        if (isset($context['disk_node']) && is_array($context['disk_node'])) {
+            $context['disk_node']['body'] = $body;
+        }
+
+        return $context;
+    }
+
+    private function readDiskFileRawText(string $absolutePath, string $viewMode): string
+    {
+        if ($this->contentFileViewResolver->isBinaryBodyMode($viewMode)) {
+            return '';
+        }
+        if ($viewMode !== ContentFileViewResolver::MODE_MARKDOWN
+            && $viewMode !== ContentFileViewResolver::MODE_MARKDOWN_PLAIN
+            && $viewMode !== ContentFileViewResolver::MODE_CSV) {
+            return '';
+        }
+
+        $content = file_get_contents($absolutePath);
+        if ($content === false) {
+            return '';
+        }
+
+        return $content;
+    }
+
+    private function parentDiskPath(string $diskPath): string
+    {
+        $diskPath = trim(str_replace('\\', '/', $diskPath), '/');
+        if ($diskPath === '') {
+            return '';
+        }
+        $pos = strrpos($diskPath, '/');
+        if ($pos === false) {
+            return '';
+        }
+
+        return substr($diskPath, 0, $pos);
     }
 
     private function assertDiskPathAllowed(string $nodePath): void

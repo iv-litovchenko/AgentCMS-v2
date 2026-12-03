@@ -6,7 +6,7 @@ storage-driver: external
 description: 'Многофайловая память топика — папка main/'
 path: main/
 allowed-content:
-  - content/document
+  - content/document-md
   - content/category
   - content/sidecar
 accept-files:

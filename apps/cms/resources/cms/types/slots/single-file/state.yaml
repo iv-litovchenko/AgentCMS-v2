@@ -6,7 +6,7 @@ storage-driver: internal
 description: 'Снимок состояния темы — state.md'
 path: state.md
 allowed-content:
-  - content/document
+  - content/document-md
   - content/category
   - content/sidecar
 accept-files:

@@ -1,0 +1,17 @@
+name: 'MIME: изображение'
+status: active
+extends: content/_base
+description: 'image/* без acms-type; метаданные — sidecar.'
+file-view:
+  mode: image
+  template: vault/disk_files/_image.html.twig
+  show-frontmatter: false
+  show-body: false
+  mime-prefixes:
+    - image/
+kind-ui:
+  label: 'MIME image'
+  badge:
+    background: '#fdf4ff'
+    border: '#e9d5ff'
+    text: '#7e22ce'
