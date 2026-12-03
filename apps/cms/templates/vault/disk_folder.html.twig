@@ -5,13 +5,63 @@
 {% block main %}
     {% embed 'vault/_shell.html.twig' %}
         {% block vault_main %}
-            {% include 'vault/_disk_node_storage_slots.html.twig' with {
-                disk_node_storage_slots: disk_node_storage_slots|default([]),
-                disk_node_path: disk_node_path|default(''),
-                active_disk_node_path: disk_folder_path|default(''),
-                vault: vault,
+            {% include 'vault/_disk_neighbor_nav.html.twig' %}
+            {% set _slot_base = disk_node_storage_slots_base_path|default(disk_node_path)|default('')|trim('/') %}
+            {% set _folder = disk_folder_path|default('')|trim('/') %}
+            {% set disk_node_is_storage_section_owner = _slot_base != '' and _slot_base == _folder %}
+            {% if not disk_node_is_storage_section_owner %}
+                {% include 'vault/_disk_node_storage_slots.html.twig' with {
+                    disk_node_storage_slots: disk_node_storage_slots|default([]),
+                    disk_node_path: disk_node_path|default(''),
+                    active_disk_node_path: disk_folder_path|default(''),
+                    vault: vault,
+                } %}
+            {% endif %}
+
+            <section class="rounded-lg border border-zinc-200 bg-white px-4 py-3 shadow-sm">
+                <div class="flex flex-wrap items-start justify-between gap-3">
+                    <div class="min-w-0 flex-1">
+                        <h1 class="text-lg font-semibold tracking-tight text-zinc-900">{{ disk_folder_label }}</h1>
+                        {% set _folder_path_display = disk_folder_path|default('')|vault_disk_path(vault.slug) %}
+                        <p class="mt-1 font-mono text-[11px] text-zinc-500" title="{{ _folder_path_display }}">{{ _folder_path_display }}</p>
+                        {% if disk_folder_content_type_id|default('') != '' or disk_folder_mime|default('') != '' %}
+                            <p class="mt-1 flex flex-wrap gap-2 text-[10px] text-zinc-500">
+                                {% if disk_folder_content_type_id|default('') != '' %}
+                                    <span class="rounded-md border border-orange-200 bg-orange-50 px-1.5 py-0.5 font-mono text-orange-900">{{ disk_folder_content_type_id }}</span>
+                                {% endif %}
+                                {% if disk_folder_mime|default('') != '' %}
+                                    <span class="font-mono">{{ disk_folder_mime }}</span>
+                                {% endif %}
+                            </p>
+                        {% endif %}
+                    </div>
+                    {% if disk_folder_can_create_category_manifest|default(false) %}
+                        <div class="flex shrink-0 flex-wrap items-center gap-2">
+                            <button type="button"
+                                    data-disk-folder-open-category-manifest
+                                    class="rounded-md border border-emerald-300 bg-emerald-50 px-2.5 py-1.5 text-xs font-medium text-emerald-900 hover:bg-emerald-100">
+                                Создать манифест
+                            </button>
+                        </div>
+                    {% endif %}
+                </div>
+            </section>
+
+            {% if disk_folder_can_create_category_manifest|default(false) %}
+                {% include 'vault/_disk_folder_category_manifest.html.twig' with {
+                    vault: vault,
+                    disk_folder_path: disk_folder_path|default(''),
+                    disk_folder_category_manifest_csrf_id: disk_folder_category_manifest_csrf_id,
+                    disk_folder_label: disk_folder_label|default(''),
+                    preview_acms_id: preview_acms_id|default(null),
+                } %}
+            {% endif %}
+
+            {% include disk_folder_view_template|default('vault/disk_files/_folder.html.twig') %}
+
+            {% include 'vault/_record_envelope_comments.html.twig' with {
+                disk_node_path: disk_folder_path|default(''),
             } %}
-            {% include 'vault/_disk_folder_listing_section.html.twig' %}
         {% endblock %}
     {% endembed %}
 {% endblock %}

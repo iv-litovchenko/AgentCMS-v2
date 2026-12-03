@@ -50,7 +50,24 @@ class VaultRecordEnvelope
             }
         }
 
+        if ($manifestFile === '' && self::isDirectoryEnvelopeAnchorDiskPath($nodeDiskPath)) {
+            $base = basename($nodeDiskPath);
+            if (self::isValidEnvelopeKey($base)) {
+                return $base;
+            }
+        }
+
         return 'record';
+    }
+
+    public static function isDirectoryEnvelopeAnchorDiskPath(string $diskPath): bool
+    {
+        $diskPath = trim(str_replace('\\', '/', $diskPath), '/');
+        if ($diskPath === '') {
+            return false;
+        }
+
+        return preg_match('/\.[^\/]+$/', $diskPath) !== 1;
     }
 
     public static function isValidEnvelopeKey(string $key): bool
@@ -93,6 +110,15 @@ class VaultRecordEnvelope
             return '';
         }
         if ($manifestFile === '') {
+            if (self::isDirectoryEnvelopeAnchorDiskPath($nodeDiskPath)) {
+                $parent = dirname($nodeDiskPath);
+                if ($parent === '.' || $parent === '') {
+                    return '';
+                }
+
+                return trim(str_replace('\\', '/', $parent), '/');
+            }
+
             return $nodeDiskPath;
         }
 

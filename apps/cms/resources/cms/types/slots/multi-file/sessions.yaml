@@ -9,6 +9,5 @@ path: 0-sessions/
 allowed-content:
   - content/document-md
   - content/category
-  - content/sidecar
 accept-files:
-  - '*'
+  - .md

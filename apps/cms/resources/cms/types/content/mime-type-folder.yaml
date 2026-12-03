@@ -1,0 +1,16 @@
+name: 'MIME: папка'
+status: active
+extends: content/_base
+description: 'Каталог без manifest (sec.md) — листинг содержимого; комментарии в 0-storage/{имя-папки}/comments/.'
+file-view:
+  mode: folder
+  template: vault/disk_files/_folder.html.twig
+  show-frontmatter: false
+  show-body: false
+  match-inode: directory
+kind-ui:
+  label: 'MIME folder'
+  badge:
+    background: '#fff7ed'
+    border: '#fed7aa'
+    text: '#c2410c'

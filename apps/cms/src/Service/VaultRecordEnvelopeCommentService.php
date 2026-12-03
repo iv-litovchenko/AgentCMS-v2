@@ -16,18 +16,22 @@ class VaultRecordEnvelopeCommentService
 
     private AcmsIdIncrementService $acmsIdIncrementService;
 
+    private VaultNodeScanner $vaultNodeScanner;
+
     public function __construct(
         VaultService $vaultService,
         VaultManifestReader $manifestReader,
         TypeSchemaRegistry $typeSchemaRegistry,
         AcmsManifestPropertyBridge $acmsManifestPropertyBridge,
-        AcmsIdIncrementService $acmsIdIncrementService
+        AcmsIdIncrementService $acmsIdIncrementService,
+        VaultNodeScanner $vaultNodeScanner
     ) {
         $this->vaultService = $vaultService;
         $this->manifestReader = $manifestReader;
         $this->typeSchemaRegistry = $typeSchemaRegistry;
         $this->acmsManifestPropertyBridge = $acmsManifestPropertyBridge;
         $this->acmsIdIncrementService = $acmsIdIncrementService;
+        $this->vaultNodeScanner = $vaultNodeScanner;
     }
 
     /**
@@ -121,7 +125,12 @@ class VaultRecordEnvelopeCommentService
         }
 
         $targetDiskPath = $recordDiskPath;
-        if ($targetDiskPath === '' || !$this->isRecordFileOnDisk($vaultDir, $targetDiskPath)) {
+        if ($this->isRecordFileOnDisk($vaultDir, $targetDiskPath)) {
+            $targetDiskPath = $recordDiskPath;
+        } elseif ($manifestFile === ''
+            && VaultRecordEnvelope::isDirectoryEnvelopeAnchorDiskPath($envelopeNodeDiskPath)) {
+            $targetDiskPath = $envelopeNodeDiskPath;
+        } else {
             $targetDiskPath = $ownerNodeDiskPath;
             if ($manifestFile !== '') {
                 if ($targetDiskPath !== '') {
@@ -327,7 +336,11 @@ class VaultRecordEnvelopeCommentService
         }
 
         if (!preg_match('/\.[^\/]+$/', $path)) {
-            return $manifestFile !== '';
+            if ($manifestFile !== '') {
+                return true;
+            }
+
+            return $this->vaultNodeScanner->isPlainDirectoryWithoutManifest($vaultSlug, $path);
         }
 
         $properties = [];

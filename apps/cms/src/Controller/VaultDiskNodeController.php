@@ -692,6 +692,55 @@ class VaultDiskNodeController extends AbstractController
         ]);
     }
 
+    #[Route('/{slug}/{nodePath}', name: 'vault_disk_folder_create_category_manifest', requirements: ['slug' => '[a-z0-9]+(?:-[a-z0-9]+)*', 'nodePath' => '.+~create-category-manifest'], methods: ['POST'], priority: 4)]
+    public function createFolderCategoryManifest(string $slug, string $nodePath, Request $request): Response
+    {
+        $vault = $this->vaultService->findBySlug($slug);
+        if ($vault === null) {
+            throw $this->createNotFoundException('Хранилище не найдено.');
+        }
+
+        $diskPath = $this->stripActionSuffix($nodePath, '~create-category-manifest');
+        $this->assertDiskPathAllowed($diskPath);
+
+        $csrfId = $this->folderCategoryManifestCsrfId($diskPath);
+        $token = $request->request->getString('_token');
+        if (!$this->isCsrfTokenValid($csrfId, $token)) {
+            throw $this->createAccessDeniedException('Неверный CSRF-токен.');
+        }
+
+        try {
+            $this->vaultSlotFolderWriter->bootstrapCategoryManifest(
+                $vault['slug'],
+                $diskPath,
+                $request->request->getString('category_name'),
+                $request->request->getString('category_description'),
+                $request->request->getString('category_tags')
+            );
+        } catch (\InvalidArgumentException $exception) {
+            $this->addFlash('error', $exception->getMessage());
+
+            return $this->redirectToRoute('vault_disk_node_show', [
+                'slug' => $slug,
+                'nodePath' => $diskPath,
+            ]);
+        } catch (\RuntimeException $exception) {
+            $this->addFlash('error', $exception->getMessage());
+
+            return $this->redirectToRoute('vault_disk_node_show', [
+                'slug' => $slug,
+                'nodePath' => $diskPath,
+            ]);
+        }
+
+        $this->addFlash('success', 'Manifest категории создан.');
+
+        return $this->redirectToRoute('vault_disk_node_show', [
+            'slug' => $slug,
+            'nodePath' => $diskPath,
+        ]);
+    }
+
     #[Route('/{slug}/{nodePath}', name: 'vault_disk_node_add_comment', requirements: ['slug' => '[a-z0-9]+(?:-[a-z0-9]+)*', 'nodePath' => '.+~add-comment'], methods: ['POST'], priority: 4)]
     public function addRecordEnvelopeComment(string $slug, string $nodePath, Request $request): Response
     {
@@ -714,7 +763,15 @@ class VaultDiskNodeController extends AbstractController
 
         $diskNode = $this->vaultNodeScanner->readDiskNode($vault['slug'], $diskPath);
         if ($diskNode === null) {
-            throw $this->createNotFoundException('Узел не найден.');
+            if (!$this->vaultNodeScanner->isPlainDirectoryWithoutManifest($vault['slug'], $diskPath)) {
+                throw $this->createNotFoundException('Узел не найден.');
+            }
+            $diskNode = [
+                'properties' => [],
+                'body' => '',
+                'manifest_file' => '',
+                'disk_path' => $diskPath,
+            ];
         }
 
         try {
@@ -883,6 +940,9 @@ class VaultDiskNodeController extends AbstractController
             throw $this->createNotFoundException('Узел не найден.');
         }
         if (str_ends_with($nodePath, '~build-slot-index')) {
+            throw $this->createNotFoundException('Узел не найден.');
+        }
+        if (str_ends_with($nodePath, '~create-category-manifest')) {
             throw $this->createNotFoundException('Узел не найден.');
         }
         $this->assertDiskPathAllowed($nodePath);
@@ -1143,12 +1203,46 @@ class VaultDiskNodeController extends AbstractController
 
         $listingView = $this->buildFolderListingViewData($vault, $folderDiskPath, $folderListing);
 
+        $folderView = $this->contentFileViewResolver->resolvePlainDirectory($vault['slug']);
+        $neighborNavContext = $this->vaultDiskNeighborNavService->buildViewContext($vault['slug'], $folderDiskPath);
+
+        $plainFolderDiskNode = [
+            'properties' => [],
+            'body' => '',
+            'manifest_file' => '',
+            'disk_path' => $folderDiskPath,
+        ];
+        $recordEnvelopeCommentsContext = $this->vaultRecordEnvelopeCommentService->buildViewContext(
+            $vault['slug'],
+            $folderDiskPath,
+            $plainFolderDiskNode
+        );
+        if (isset($recordEnvelopeCommentsContext['record_envelope_comments_enabled'])
+            && $recordEnvelopeCommentsContext['record_envelope_comments_enabled'] === true) {
+            $recordEnvelopeCommentsContext['record_envelope_comments_csrf_id'] = $this->recordEnvelopeCommentCsrfId($folderDiskPath);
+        }
+
+        $canCreateCategoryManifest = $this->vaultNodeScanner->isPlainDirectoryWithoutManifest(
+            $vault['slug'],
+            $folderDiskPath
+        );
+        $categoryManifestCsrfId = '';
+        if ($canCreateCategoryManifest) {
+            $categoryManifestCsrfId = $this->folderCategoryManifestCsrfId($folderDiskPath);
+        }
+
         return $this->render('vault/disk_folder.html.twig', array_merge(
             $this->vaultViewAssembler->buildViewContext($vault),
             $slotPartition,
             $listingView,
             [
                 'disk_folder_label' => $folderLabel,
+                'disk_folder_content_type_id' => $folderView['content_type_id'],
+                'disk_folder_mime' => $folderView['mime'],
+                'disk_folder_view_template' => $folderView['template'],
+                'disk_folder_view_mode' => $folderView['mode'],
+                'disk_folder_can_create_category_manifest' => $canCreateCategoryManifest,
+                'disk_folder_category_manifest_csrf_id' => $categoryManifestCsrfId,
                 'disk_folder_listing_enabled' => true,
                 'disk_node_path' => $nodeDiskPath,
                 'active_disk_node_path' => $folderDiskPath,
@@ -1165,6 +1259,8 @@ class VaultDiskNodeController extends AbstractController
                 ),
                 'vault_toolbar' => $this->vaultBreadcrumbBuilder->buildToolbarForDiskNode($vault, $folderDiskPath),
             ],
+            $neighborNavContext,
+            $recordEnvelopeCommentsContext,
             $this->acmsIdIncrementService->formAcmsIdContext(0)
         ));
     }
@@ -1517,6 +1613,11 @@ class VaultDiskNodeController extends AbstractController
     private function recordEnvelopeCommentCsrfId(string $diskNodePath): string
     {
         return 'record_envelope_comment_' . md5($diskNodePath);
+    }
+
+    private function folderCategoryManifestCsrfId(string $folderDiskPath): string
+    {
+        return 'disk_folder_category_manifest_' . md5($folderDiskPath);
     }
 
     /**

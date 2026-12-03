@@ -23,6 +23,10 @@ class ContentFileViewResolver
 
     public const MODE_VIDEO = 'video';
 
+    public const MODE_FOLDER = 'folder';
+
+    private const PLAIN_DIRECTORY_MIME = 'inode/directory';
+
     private TypeSchemaRegistry $typeSchemaRegistry;
 
     private AcmsManifestPropertyBridge $acmsManifestPropertyBridge;
@@ -86,6 +90,41 @@ class ContentFileViewResolver
         }
 
         return $this->defaultBinaryView($mime);
+    }
+
+    /**
+     * Папка без manifest (sec.md и др.) — тип content/mime-type-folder.
+     *
+     * @return array{
+     *     template: string,
+     *     mode: string,
+     *     mime: string,
+     *     content_type_id: string,
+     *     show_frontmatter: bool,
+     *     show_body: bool
+     * }
+     */
+    public function resolvePlainDirectory(string $vaultSlug): array
+    {
+        $canonical = 'content/mime-type-folder';
+        $publicId = $this->typeSchemaRegistry->publicTypeId($canonical);
+        $fromType = $this->readFileViewFromType($canonical, $vaultSlug, $publicId);
+        if ($fromType === null) {
+            return $this->finalizeView(
+                [
+                    'mode' => self::MODE_FOLDER,
+                    'template' => 'vault/disk_files/_folder.html.twig',
+                    'show_frontmatter' => false,
+                    'show_body' => false,
+                    'content_type_id' => 'acms.content.mime-type-folder',
+                ],
+                self::PLAIN_DIRECTORY_MIME,
+                'acms.content.mime-type-folder',
+                []
+            );
+        }
+
+        return $this->finalizeView($fromType, self::PLAIN_DIRECTORY_MIME, $publicId, []);
     }
 
     public function isBinaryBodyMode(string $mode): bool

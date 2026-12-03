@@ -134,6 +134,65 @@ class VaultSlotFolderWriter
     }
 
     /**
+     * manifest.md (content/category) в существующей папке без manifest.
+     *
+     * @return array{disk_path: string}
+     */
+    public function bootstrapCategoryManifest(
+        string $vaultSlug,
+        string $directoryDiskPath,
+        string $name,
+        string $description,
+        string $tagsInput = ''
+    ): array {
+        $directoryDiskPath = trim(str_replace('\\', '/', $directoryDiskPath), '/');
+        if ($directoryDiskPath === '' || str_contains($directoryDiskPath, '..')) {
+            throw new \InvalidArgumentException('Некорректный путь.');
+        }
+        if (!$this->vaultNodeScanner->isPlainDirectoryWithoutManifest($vaultSlug, $directoryDiskPath)) {
+            throw new \InvalidArgumentException('Manifest уже есть или это не пустая папка без manifest.');
+        }
+
+        $name = trim($name);
+        if ($name === '') {
+            $name = basename($directoryDiskPath);
+        }
+        $description = trim($description);
+
+        $absolute = $this->resolveWritableDirectory($vaultSlug, $directoryDiskPath);
+        $manifestPath = $absolute . '/' . NodeDiskManifestRegistry::CATEGORY_MANIFEST;
+        if (is_file($manifestPath)) {
+            throw new \InvalidArgumentException('Manifest уже существует.');
+        }
+
+        $properties = [
+            'acms-type' => $this->typeSchemaRegistry->publicTypeId('content/category'),
+            'acms-name' => $name,
+        ];
+        if ($description !== '') {
+            $properties['acms-description'] = $description;
+        }
+        $this->acmsManifestPropertyBridge->stampNewEntity($properties);
+        $this->acmsIdIncrementService->applyNextIdToProperties($properties);
+        $this->acmsManifestPropertyBridge->applyTagsProperty(
+            $properties,
+            $this->acmsManifestPropertyBridge->parseTagsFromInput($tagsInput)
+        );
+
+        $this->vaultService->writeFileAtomicPublic(
+            $manifestPath,
+            $this->manifestReader->buildFileContent($properties, "\n")
+        );
+
+        $this->vaultNodeScanner->forgetDiskNodeRead($vaultSlug, $directoryDiskPath);
+        $this->vaultNodeScanner->forgetDiskDirectoryListing($vaultSlug, $directoryDiskPath);
+
+        return [
+            'disk_path' => $directoryDiskPath,
+        ];
+    }
+
+    /**
      * @return array{disk_path: string}
      */
     public function createRecord(

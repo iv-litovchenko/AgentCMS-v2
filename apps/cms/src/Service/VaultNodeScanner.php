@@ -604,6 +604,28 @@ class VaultNodeScanner implements ResetInterface
         return null;
     }
 
+    public function isPlainDirectoryWithoutManifest(string $vaultSlug, string $diskPath): bool
+    {
+        $diskPath = trim(str_replace('\\', '/', $diskPath), '/');
+        if ($diskPath === '' || str_contains($diskPath, '..')) {
+            return false;
+        }
+        if (!VaultRecordEnvelope::isDirectoryEnvelopeAnchorDiskPath($diskPath)) {
+            return false;
+        }
+
+        $absolute = $this->resolveAbsoluteDiskPath($vaultSlug, $diskPath);
+        if ($absolute === null || !is_dir($absolute)) {
+            return false;
+        }
+
+        if ($this->readDiskNode($vaultSlug, $diskPath) !== null) {
+            return false;
+        }
+
+        return true;
+    }
+
     public function resolveDiskNodeAbsolutePath(string $vaultSlug, string $diskPath): ?string
     {
         $base = $this->vaultService->getVaultDirectory($vaultSlug);
