@@ -1,4 +1,4 @@
-name: 'Коллекция (на базе одного CSV-файла)'
+name: 'Коллекция (на базе 1 CSV-файла — main.csv)'
 status: active
 sort: 24
 hub: database
