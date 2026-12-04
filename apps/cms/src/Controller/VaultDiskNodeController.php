@@ -730,14 +730,19 @@ class VaultDiskNodeController extends AbstractController
             throw $this->createAccessDeniedException('Неверный CSRF-токен.');
         }
 
+        $resultDiskPath = $diskPath;
         try {
-            $this->vaultSlotFolderWriter->bootstrapCategoryManifest(
+            $result = $this->vaultSlotFolderWriter->bootstrapCategoryManifest(
                 $vault['slug'],
                 $diskPath,
                 $request->request->getString('category_name'),
                 $request->request->getString('category_description'),
-                $request->request->getString('category_tags')
+                $request->request->getString('category_tags'),
+                $request->request->getString('category_slug')
             );
+            if (isset($result['disk_path']) && is_string($result['disk_path']) && $result['disk_path'] !== '') {
+                $resultDiskPath = $result['disk_path'];
+            }
         } catch (\InvalidArgumentException $exception) {
             $this->addFlash('error', $exception->getMessage());
 
@@ -758,7 +763,7 @@ class VaultDiskNodeController extends AbstractController
 
         return $this->redirectToRoute('vault_disk_node_show', [
             'slug' => $slug,
-            'nodePath' => $diskPath,
+            'nodePath' => $resultDiskPath,
         ]);
     }
 

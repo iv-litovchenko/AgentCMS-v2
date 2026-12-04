@@ -3,7 +3,7 @@
         class="w-[min(24rem,calc(100vw-2rem))] max-w-lg rounded-lg border border-zinc-200 bg-white p-0 shadow-lg backdrop:bg-zinc-900/25 open:flex open:flex-col">
     <form method="post"
           action="{{ path('vault_disk_folder_create_category_manifest', {slug: vault.slug, nodePath: disk_folder_path ~ '~create-category-manifest'}) }}"
-          class="flex flex-col gap-3 px-4 py-4">
+          class="acms-slug-form flex flex-col gap-3 px-4 py-4">
         <div class="flex items-start justify-between gap-2">
             <span class="text-sm font-medium text-zinc-900">Создать манифест категории</span>
             <button type="button"
@@ -14,7 +14,8 @@
             </button>
         </div>
         <p class="text-xs leading-snug text-zinc-600">
-            В папке появится <span class="font-mono">manifest.md</span> с типом <span class="font-mono">content/category</span> — вместо mime-type-folder.
+            В папке появится <span class="font-mono">manifest.md</span> (<span class="font-mono">content/category</span>).
+            Папка будет переименована в slug, если имя на диске отличается.
         </p>
         <input type="hidden" name="_token" value="{{ csrf_token(disk_folder_category_manifest_csrf_id) }}">
         {% if preview_acms_id is defined %}
@@ -23,7 +24,11 @@
         <input type="text" name="category_name" required
                value="{{ disk_folder_label|default('') }}"
                placeholder="Название категории"
-               class="w-full rounded-md border border-zinc-200 px-2 py-1.5 text-sm text-zinc-800">
+               class="acms-slug-source w-full rounded-md border border-zinc-200 px-2 py-1.5 text-sm text-zinc-800">
+        <input type="hidden" name="category_slug" class="acms-slug-value" value="">
+        <input type="text" disabled value="" placeholder="slug"
+               class="acms-slug-preview w-full cursor-not-allowed rounded-md border border-zinc-200 bg-zinc-100 px-2 py-1.5 font-mono text-xs text-zinc-500"
+               tabindex="-1" aria-label="Slug">
         <input type="text" name="category_description" placeholder="Описание (необяз.)"
                class="w-full rounded-md border border-zinc-200 px-2 py-1.5 text-sm text-zinc-800">
         <input type="text" name="category_tags" placeholder="Теги (через запятую)"
@@ -41,6 +46,13 @@ document.addEventListener('DOMContentLoaded', function () {
     if (openBtn !== null && dialog !== null && typeof dialog.showModal === 'function') {
         openBtn.addEventListener('click', function () {
             dialog.showModal();
+            var slugForm = dialog.querySelector('form.acms-slug-form');
+            if (slugForm !== null) {
+                var source = slugForm.querySelector('.acms-slug-source');
+                if (source !== null) {
+                    source.dispatchEvent(new Event('input', { bubbles: true }));
+                }
+            }
         });
     }
     var closeButtons = document.querySelectorAll('[data-disk-folder-category-manifest-close]');

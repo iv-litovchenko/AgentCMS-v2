@@ -143,7 +143,8 @@ class VaultSlotFolderWriter
         string $directoryDiskPath,
         string $name,
         string $description,
-        string $tagsInput = ''
+        string $tagsInput = '',
+        string $slugInput = ''
     ): array {
         $directoryDiskPath = trim(str_replace('\\', '/', $directoryDiskPath), '/');
         if ($directoryDiskPath === '' || str_contains($directoryDiskPath, '..')) {
@@ -159,7 +160,40 @@ class VaultSlotFolderWriter
         }
         $description = trim($description);
 
+        $slug = $this->slugGenerator->resolveFromRequest($slugInput, $name, 'section');
+        if (!$this->slugGenerator->isValidSlug($slug)) {
+            throw new \InvalidArgumentException('Slug: kebab-case, латиница и цифры.');
+        }
+
         $absolute = $this->resolveWritableDirectory($vaultSlug, $directoryDiskPath);
+        $finalDiskPath = $directoryDiskPath;
+        $currentBase = basename($absolute);
+        if ($currentBase !== $slug) {
+            $parentAbsolute = dirname($absolute);
+            $targetAbsolute = $parentAbsolute . '/' . $slug;
+            if (file_exists($targetAbsolute)) {
+                throw new \InvalidArgumentException('Папка с таким slug уже существует.');
+            }
+            if (!rename($absolute, $targetAbsolute)) {
+                throw new \RuntimeException('Не удалось переименовать папку.');
+            }
+            $absolute = $targetAbsolute;
+            $parentDiskPath = dirname($directoryDiskPath);
+            if ($parentDiskPath === '.' || $parentDiskPath === '') {
+                $finalDiskPath = $slug;
+            } else {
+                $finalDiskPath = $parentDiskPath . '/' . $slug;
+            }
+            $finalDiskPath = trim(str_replace('\\', '/', $finalDiskPath), '/');
+
+            $parentListingPath = dirname($directoryDiskPath);
+            if ($parentListingPath === '.' || $parentListingPath === '') {
+                $parentListingPath = '';
+            }
+            $this->vaultNodeScanner->forgetDiskDirectoryListing($vaultSlug, $parentListingPath);
+            $this->vaultNodeScanner->forgetDiskNodeRead($vaultSlug, $directoryDiskPath);
+        }
+
         $manifestPath = $absolute . '/' . NodeDiskManifestRegistry::CATEGORY_MANIFEST;
         if (is_file($manifestPath)) {
             throw new \InvalidArgumentException('Manifest уже существует.');
@@ -184,11 +218,11 @@ class VaultSlotFolderWriter
             $this->manifestReader->buildFileContent($properties, "\n")
         );
 
-        $this->vaultNodeScanner->forgetDiskNodeRead($vaultSlug, $directoryDiskPath);
-        $this->vaultNodeScanner->forgetDiskDirectoryListing($vaultSlug, $directoryDiskPath);
+        $this->vaultNodeScanner->forgetDiskNodeRead($vaultSlug, $finalDiskPath);
+        $this->vaultNodeScanner->forgetDiskDirectoryListing($vaultSlug, $finalDiskPath);
 
         return [
-            'disk_path' => $directoryDiskPath,
+            'disk_path' => $finalDiskPath,
         ];
     }
 
