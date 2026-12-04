@@ -32,12 +32,6 @@
             <p class="mt-1.5 truncate font-mono text-[11px] text-zinc-500" title="{{ _loc_display }}">{{ _loc_display }}</p>
         </div>
         <div class="flex shrink-0 flex-wrap items-center gap-2">
-            {% if disk_node_parent_path is defined %}
-                <a href="{{ path('vault_disk_node_show', {slug: vault.slug, nodePath: disk_node_parent_path != '' ? disk_node_parent_path : '_'}) }}"
-                   class="rounded-md border border-zinc-200 px-2.5 py-1.5 text-xs font-medium text-zinc-600 hover:bg-zinc-50">
-                    К узлу
-                </a>
-            {% endif %}
             <a href="{{ path('vault_disk_node_edit', {slug: vault.slug, nodePath: disk_node_path ~ '~edit'}) }}"
                class="rounded-md border border-zinc-200 px-2.5 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-50">
                 Редактировать
