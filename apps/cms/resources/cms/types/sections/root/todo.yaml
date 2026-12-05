@@ -5,3 +5,4 @@ extends: sections/root/_file
 manifest-pattern: TODO.md
 create-preset: presets/todo
 sort: 90
+description: 'Список задач по хранилищу'

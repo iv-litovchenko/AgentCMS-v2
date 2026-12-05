@@ -5,3 +5,4 @@ extends: sections/root/_file
 manifest-pattern: BUFFER.md
 create-preset: ''
 sort: 40
+description: 'Буфер контекста — быстрый снимок для агента до разбора по сессии и inbox'

@@ -5,3 +5,4 @@ extends: sections/root/_file
 manifest-pattern: BOOTSTRAP.md
 create-preset: presets/bootstrap
 sort: 30
+description: 'Первичная настройка и чеклист после создания vault'

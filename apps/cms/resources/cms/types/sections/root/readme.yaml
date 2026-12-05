@@ -5,3 +5,4 @@ extends: sections/root/_file
 manifest-pattern: README.md
 create-preset: presets/readme
 sort: 70
+description: 'Описание хранилища для человека и онбординг'

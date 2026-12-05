@@ -1,0 +1,8 @@
+name: INSTRUCTION
+status: active
+hub: root
+extends: sections/root/_file
+manifest-pattern: INSTRUCTION.md
+create-preset: presets/instruction
+sort: 12
+description: 'Описание ритма и акцентов работы с хранилищем — вечером задачи, дневник, регулярные проверки'

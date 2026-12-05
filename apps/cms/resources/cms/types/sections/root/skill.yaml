@@ -5,3 +5,4 @@ extends: sections/root/_file
 manifest-pattern: SKILL.md
 create-preset: presets/skill
 sort: 80
+description: 'Навыки и сценарии для агентов (SKILL)'

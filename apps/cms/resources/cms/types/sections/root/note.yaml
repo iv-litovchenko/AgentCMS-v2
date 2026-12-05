@@ -5,3 +5,4 @@ extends: sections/root/_file
 manifest-pattern: NOTE.md
 create-preset: presets/note
 sort: 50
+description: 'Быстрая заметка в корне vault'

@@ -107,18 +107,23 @@ class NodeDiskManifestRegistry
     }
 
     /**
-     * @return list<array{file: string, preset: string, label: string, type_id: string}>
+     * @return list<array{file: string, preset: string, label: string, type_id: string, description: string}>
      */
     public function listRootCreatableFiles(string $vaultSlug = ''): array
     {
         $fromTypes = $this->typeSchemaRegistry->listRootDiskManifestTypes($vaultSlug);
         $result = [];
         foreach ($fromTypes as $row) {
+            $description = '';
+            if (isset($row['description']) && is_string($row['description'])) {
+                $description = $row['description'];
+            }
             $result[] = [
                 'file' => $row['file'],
                 'preset' => $row['preset'],
                 'label' => $row['label'],
                 'type_id' => $row['type_id'],
+                'description' => $description,
             ];
         }
 

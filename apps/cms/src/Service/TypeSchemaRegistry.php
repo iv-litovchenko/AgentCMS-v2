@@ -329,7 +329,7 @@ class TypeSchemaRegistry
     /**
      * Служебные .md в корне хранилища (AGENTS.md и т.д.) — типы sections/root/* с manifest-pattern.
      *
-     * @return list<array{file: string, preset: string, label: string, type_id: string, sort: int}>
+     * @return list<array{file: string, preset: string, label: string, type_id: string, sort: int, description: string}>
      */
     public function listRootDiskManifestTypes(string $vaultSlug = ''): array
     {
@@ -377,12 +377,18 @@ class TypeSchemaRegistry
                 $sort = (int) $def['sort'];
             }
 
+            $description = '';
+            if (isset($def['description']) && is_string($def['description'])) {
+                $description = trim($def['description']);
+            }
+
             $result[] = [
                 'file' => $pattern,
                 'preset' => $preset,
                 'label' => $label,
                 'type_id' => $id,
                 'sort' => $sort,
+                'description' => $description,
             ];
         }
 

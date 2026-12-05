@@ -126,6 +126,9 @@ fields:
         key: AGENTS.md
         name: AGENTS.md
       -
+        key: INSTRUCTION.md
+        name: INSTRUCTION.md
+      -
         key: AUTH.md
         name: AUTH.md
       -
