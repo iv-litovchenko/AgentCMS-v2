@@ -4,6 +4,8 @@ sort: 26
 hub: database
 extends: sections/database/_base
 description: 'Поток однотипных записей .jsonl в data-jsonl/'
+disk-default-open-slot-listings:
+  - data-jsonl
 storage-slots:
   - data-jsonl
   - task-queue

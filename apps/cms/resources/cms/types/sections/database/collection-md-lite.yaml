@@ -4,6 +4,8 @@ sort: 21
 hub: database
 extends: sections/database/_base
 description: 'Записи в data-md/ — упрощённые md (списки, лёгкий frontmatter)'
+disk-default-open-slot-listings:
+  - data-md
 storage-slots:
   - data-md
   - task-queue

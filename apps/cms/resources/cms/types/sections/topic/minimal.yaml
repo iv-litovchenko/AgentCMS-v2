@@ -3,6 +3,8 @@ status: active
 sort: 20
 extends: sections/topic/_base
 description: 'main/, media/ и однофайловые слоты (main, main-csv, todo, state)'
+disk-default-open-slot-listings:
+  - main
 storage-slots:
   - main
   - media

@@ -4,6 +4,8 @@ sort: 28
 hub: database
 extends: sections/database/_base
 description: 'Поток текстовых логов .log в data-log/'
+disk-default-open-slot-listings:
+  - data-log
 storage-slots:
   - data-log
   - task-queue

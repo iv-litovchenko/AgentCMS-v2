@@ -7,6 +7,8 @@ tree-ui:
   icon-class: text-indigo-600
 description: |
   Карточка канала в channels/{slug}/ — manifest.md: inbox/ (ingress), task-queue/, outbox/, files/ (как у медиатеки). Triage сырого потока до тем и инфоблоков.
+disk-default-open-slot-listings:
+  - inbox
 storage-slots:
   - inbox
   - task-queue

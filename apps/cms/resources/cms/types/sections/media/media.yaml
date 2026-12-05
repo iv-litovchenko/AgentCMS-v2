@@ -7,6 +7,8 @@ tree-ui:
   icon-class: text-sky-500
 description: |
   Карточка медиатеки vault в media/{slug}/ — manifest.md и слоты files/, media/. Зависимые и независимые файлы: байты здесь, ссылки из тем — по path. Внутри слотов — awn.content.document, awn.content.category, awn.content.sidecar. Разделы — один уровень под files/ или media/, без вложенных категорий.
+disk-default-open-slot-listings:
+  - files
 storage-slots:
   - files
   - todo

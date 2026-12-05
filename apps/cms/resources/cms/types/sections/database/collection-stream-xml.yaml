@@ -4,6 +4,8 @@ sort: 27
 hub: database
 extends: sections/database/_base
 description: 'Поток однотипных записей .xml в data-xml/'
+disk-default-open-slot-listings:
+  - data-xml
 storage-slots:
   - data-xml
   - task-queue

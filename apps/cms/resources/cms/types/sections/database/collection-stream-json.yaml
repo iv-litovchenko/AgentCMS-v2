@@ -4,6 +4,8 @@ sort: 25
 hub: database
 extends: sections/database/_base
 description: 'Поток однотипных записей .json в data-json/'
+disk-default-open-slot-listings:
+  - data-json
 storage-slots:
   - data-json
   - task-queue

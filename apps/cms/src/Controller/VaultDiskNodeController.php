@@ -1795,11 +1795,6 @@ class VaultDiskNodeController extends AbstractController
     }
 
     /**
-     * @param array<string, mixed> $vault
-     *
-     * @return array<string, mixed>
-     */
-    /**
      * @param list<array<string, mixed>> $folderSlots
      *
      * @return array{disk_node_default_slot_listings: list<array<string, mixed>>}
@@ -1836,27 +1831,12 @@ class VaultDiskNodeController extends AbstractController
             ];
         }
 
-        $slotByFolder = [];
-        foreach ($folderSlots as $slot) {
-            if (!is_array($slot)) {
-                continue;
-            }
-            $folderKey = '';
-            if (isset($slot['folder']) && is_string($slot['folder'])) {
-                $folderKey = trim($slot['folder']);
-            }
-            if ($folderKey === '') {
-                continue;
-            }
-            $slotByFolder[$folderKey] = $slot;
-        }
-
         $listings = [];
-        foreach ($requestedFolders as $folderKey) {
-            if (!isset($slotByFolder[$folderKey])) {
+        foreach ($requestedFolders as $listingKey) {
+            $slot = $this->findStorageSlotForDefaultListingKey($folderSlots, $listingKey);
+            if ($slot === null) {
                 continue;
             }
-            $slot = $slotByFolder[$folderKey];
             $isSingle = false;
             if (isset($slot['single_file']) && $slot['single_file'] === true) {
                 $isSingle = true;
@@ -1864,46 +1844,153 @@ class VaultDiskNodeController extends AbstractController
             if ($isSingle) {
                 continue;
             }
-            $existsOnDisk = true;
-            if (isset($slot['exists_on_disk']) && $slot['exists_on_disk'] === false) {
-                $existsOnDisk = false;
-            }
-            if (!$existsOnDisk) {
-                continue;
-            }
-            $slotDiskPath = '';
-            if (isset($slot['slot_disk_path']) && is_string($slot['slot_disk_path'])) {
-                $slotDiskPath = trim(str_replace('\\', '/', $slot['slot_disk_path']), '/');
-            }
-            if ($slotDiskPath === '') {
-                continue;
-            }
 
-            $tree = $this->vaultNodeScanner->readDiskDirectoryListingTree($vaultSlug, $slotDiskPath);
-            if ($tree === null) {
+            $resolvedListing = $this->resolveDefaultOpenSlotListingTree($vaultSlug, $ownerNorm, $slot);
+            if ($resolvedListing === null) {
                 continue;
             }
+            $slotDiskPath = $resolvedListing['slot_disk_path'];
+            $tree = $resolvedListing['tree'];
 
             $listingView = $this->buildFolderListingViewData($vault, $slotDiskPath, $tree);
             $listingView = array_merge($listingView, $this->acmsIdIncrementService->formAcmsIdContext(0));
             $listingView['disk_folder_listing_enabled'] = true;
-            $listingView['disk_folder_listing_title'] = $folderKey;
+            $listingView['disk_folder_listing_title'] = $listingKey;
             if (isset($slot['name']) && is_string($slot['name']) && trim($slot['name']) !== '') {
                 $listingView['disk_folder_listing_title'] = trim($slot['name']);
             }
-            $displayPath = $folderKey . '/';
+            $displayPath = $listingKey . '/';
             if (isset($slot['display_path']) && is_string($slot['display_path']) && trim($slot['display_path']) !== '') {
                 $displayPath = trim($slot['display_path']);
                 if (!str_ends_with($displayPath, '/')) {
                     $displayPath = $displayPath . '/';
                 }
             }
+            $legacyStorageNorm = VaultNodeStorage::DIR_NAME;
+            if ($ownerNorm !== '') {
+                $legacyStorageNorm = $ownerNorm . '/' . VaultNodeStorage::DIR_NAME;
+            }
+            if ($slotDiskPath === $legacyStorageNorm) {
+                $displayPath = VaultNodeStorage::DIR_NAME . '/';
+            }
             $listingView['disk_folder_listing_display_path'] = $displayPath;
+            if (isset($slot['icon']) && is_string($slot['icon']) && trim($slot['icon']) !== '') {
+                $listingView['disk_folder_listing_icon'] = trim($slot['icon']);
+            }
             $listings[] = $listingView;
         }
 
         return [
             'disk_node_default_slot_listings' => $listings,
+        ];
+    }
+
+    /**
+     * @param list<array<string, mixed>> $folderSlots
+     *
+     * @return array<string, mixed>|null
+     */
+    private function findStorageSlotForDefaultListingKey(array $folderSlots, string $listingKey): ?array
+    {
+        $listingKey = trim($listingKey);
+        if ($listingKey === '') {
+            return null;
+        }
+
+        foreach ($folderSlots as $slot) {
+            if (!is_array($slot)) {
+                continue;
+            }
+            $folder = '';
+            if (isset($slot['folder']) && is_string($slot['folder'])) {
+                $folder = trim($slot['folder']);
+            }
+            if ($folder !== '' && $folder === $listingKey) {
+                return $slot;
+            }
+
+            $relative = '';
+            if (isset($slot['relative_path']) && is_string($slot['relative_path'])) {
+                $relative = trim(str_replace('\\', '/', $slot['relative_path']), '/');
+            }
+            if ($relative !== '' && $relative === $listingKey) {
+                return $slot;
+            }
+            if ($listingKey === VaultNodeStorage::FLEX_DIR_NAME && $folder === 'flexible') {
+                return $slot;
+            }
+            if ($listingKey === 'flexible' && $relative === VaultNodeStorage::FLEX_DIR_NAME) {
+                return $slot;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * @param array<string, mixed> $slot
+     *
+     * @return array{slot_disk_path: string, tree: array<string, mixed>}|null
+     */
+    private function resolveDefaultOpenSlotListingTree(
+        string $vaultSlug,
+        string $sectionOwnerDiskPath,
+        array $slot
+    ): ?array {
+        $slotDiskPath = '';
+        if (isset($slot['slot_disk_path']) && is_string($slot['slot_disk_path'])) {
+            $slotDiskPath = trim(str_replace('\\', '/', $slot['slot_disk_path']), '/');
+        }
+        if ($slotDiskPath === '') {
+            return null;
+        }
+
+        $tree = $this->vaultNodeScanner->readDiskDirectoryListingTree($vaultSlug, $slotDiskPath);
+        if ($tree !== null) {
+            return [
+                'slot_disk_path' => $slotDiskPath,
+                'tree' => $tree,
+            ];
+        }
+
+        $slotFolder = '';
+        if (isset($slot['folder']) && is_string($slot['folder'])) {
+            $slotFolder = trim($slot['folder']);
+        }
+        if ($slotFolder === 'flexible') {
+            $legacyStoragePath = VaultNodeStorage::DIR_NAME;
+            if ($sectionOwnerDiskPath !== '') {
+                $legacyStoragePath = $sectionOwnerDiskPath . '/' . VaultNodeStorage::DIR_NAME;
+            }
+            $legacyTree = $this->vaultNodeScanner->readDiskDirectoryListingTree($vaultSlug, $legacyStoragePath);
+            if ($legacyTree !== null) {
+                return [
+                    'slot_disk_path' => $legacyStoragePath,
+                    'tree' => $legacyTree,
+                ];
+            }
+        }
+
+        return [
+            'slot_disk_path' => $slotDiskPath,
+            'tree' => $this->buildEmptyFolderListingStub($slotDiskPath),
+        ];
+    }
+
+    /**
+     * @return array{parent_disk_path: string, entries: list<array<string, mixed>>}
+     */
+    private function buildEmptyFolderListingStub(string $folderDiskPath): array
+    {
+        $folderDiskPath = trim(str_replace('\\', '/', $folderDiskPath), '/');
+        $parentDiskPath = '';
+        if ($folderDiskPath !== '' && str_contains($folderDiskPath, '/')) {
+            $parentDiskPath = substr($folderDiskPath, 0, strrpos($folderDiskPath, '/'));
+        }
+
+        return [
+            'parent_disk_path' => $parentDiskPath,
+            'entries' => [],
         ];
     }
 

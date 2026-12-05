@@ -4,6 +4,8 @@ sort: 20
 hub: database
 extends: sections/database/_base
 description: 'Записи в data-md/ — полные md-файлы с frontmatter'
+disk-default-open-slot-listings:
+  - data-md
 storage-slots:
   - data-md
   - task-queue

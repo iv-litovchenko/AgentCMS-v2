@@ -7,6 +7,8 @@ tree-ui:
   icon: inbox
   icon-class: text-emerald-600
 description: 'Папка входящей свалки — manifest.sec.md; сырой поток в 0-storage/ (flexible, todo, state)'
+disk-default-open-slot-listings:
+  - flexible
 storage-slots:
   - flexible
   - todo

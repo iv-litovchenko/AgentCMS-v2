@@ -1,14 +1,24 @@
 {# disk_folder_path, disk_folder_parent_path?, disk_folder_entries?, disk_folder_slot_actions?, vault #}
 <section class="rounded-lg border border-zinc-200 bg-white px-4 py-3 shadow-sm">
     {% if disk_folder_listing_title|default('') != '' %}
-        <div class="mb-2 flex flex-wrap items-baseline justify-between gap-2">
-            <h2 class="text-xs font-medium uppercase tracking-wide text-zinc-500">
-                <a href="{{ path('vault_disk_node_show', {slug: vault.slug, nodePath: disk_folder_path}) }}"
-                   class="text-inherit hover:text-zinc-800 hover:underline">{{ disk_folder_listing_title }}</a>
-            </h2>
-            {% if disk_folder_listing_display_path|default('') != '' %}
-                <p class="font-mono text-[10px] text-zinc-400">{{ disk_folder_listing_display_path|vault_disk_path(vault.slug) }}</p>
-            {% endif %}
+        <div class="flex items-start justify-between gap-3">
+            <div class="flex min-w-0 flex-1 items-start gap-2">
+                <span class="mt-0.5 shrink-0">
+                    {% include 'vault/_hub_tree_icon.html.twig' with {
+                        icon: disk_folder_listing_icon|default('folder'),
+                        icon_class: 'text-zinc-500',
+                    } %}
+                </span>
+                <div class="min-w-0 flex-1">
+                    <h2 class="text-sm font-medium text-zinc-900">
+                        <a href="{{ path('vault_disk_node_show', {slug: vault.slug, nodePath: disk_folder_path}) }}"
+                           class="text-inherit hover:text-zinc-800 hover:underline">{{ disk_folder_listing_title }}</a>
+                    </h2>
+                    {% if disk_folder_listing_display_path|default('') != '' %}
+                        <p class="mt-0.5 font-mono text-[11px] text-zinc-500">{{ disk_folder_listing_display_path|vault_disk_path(vault.slug) }}</p>
+                    {% endif %}
+                </div>
+            </div>
         </div>
     {% endif %}
     {% set hasListing = disk_folder_entries|default([])|length > 0 or disk_folder_parent_path|default('') != '' %}

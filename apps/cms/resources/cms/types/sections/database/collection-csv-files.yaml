@@ -4,6 +4,8 @@ sort: 23
 hub: database
 extends: sections/database/_base
 description: 'Отдельный .csv на запись в data-csv/'
+disk-default-open-slot-listings:
+  - data-csv
 storage-slots:
   - data-csv
   - task-queue
