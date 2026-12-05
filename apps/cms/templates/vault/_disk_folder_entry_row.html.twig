@@ -1,7 +1,11 @@
 {# entry: name, disk_path, is_dir, label?, acms_id? #}
+{% import 'vault/_acms_row_markers.html.twig' as acms_markers %}
 <li>
     <a href="{{ path('vault_disk_node_show', {slug: vault.slug, nodePath: entry.disk_path}) }}"
        class="flex w-full items-center gap-2 px-3 py-2 text-sm hover:bg-zinc-50">
+        {% set listingAcmsId = entry.acms_id|default(0) %}
+        {% set listingAcmsStatus = entry.acms_status|default('') %}
+        {{ acms_markers.status_emoji(listingAcmsStatus, vault.slug, vault, true) }}
         <span class="inline-flex shrink-0 items-center gap-1.5" aria-hidden="true">
             {% if entry.is_dir %}
                 {% include 'vault/_hub_tree_icon.html.twig' with { icon: 'folder', icon_class: 'text-amber-500' } %}
@@ -20,7 +24,7 @@
             {% endif %}
         </span>
         <span class="flex min-w-0 flex-1 items-center gap-1.5 text-xs leading-none text-zinc-900">
-            {% include 'vault/_acms_id_badge.html.twig' with {acms_id: entry.acms_id|default(0), compact: true, align_row: true} %}
+            {{ acms_markers.id_chip(listingAcmsId, true) }}
             <span class="min-w-0 truncate leading-[18px]">{{ entry.label|default(entry.name) }}{% if entry.is_dir %}/{% endif %}</span>
             {% if not entry.is_dir and entry.file_extension|default('') != '' %}
                 <span class="inline-flex h-[18px] shrink-0 items-center rounded bg-zinc-100 px-1 font-mono text-[10px] font-medium leading-none text-zinc-600">.{{ entry.file_extension }}</span>

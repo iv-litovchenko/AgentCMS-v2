@@ -24,7 +24,12 @@
                         initials: disk_node_initials|default('?'),
                         size: 'h-9 w-9',
                     } only %}
-                    {% include 'vault/_acms_id_badge.html.twig' with {acms_id: disk_node_acms_id|default(0), variant: 'title'} %}
+                    {% include 'vault/_acms_id_badge.html.twig' with {
+                        acms_id: disk_node_acms_id|default(0),
+                        acms_status: disk_node_acms_status|default(''),
+                        vault_slug: vault.slug,
+                        variant: 'title',
+                    } %}
                     <span class="min-w-0 truncate">{{ disk_node_label }}</span>
                 </h1>
                 {% if disk_node_type_id|default('') != '' %}

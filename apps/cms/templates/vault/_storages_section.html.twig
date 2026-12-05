@@ -38,7 +38,11 @@
                     } only %}
                     <div class="min-w-0 flex-1">
                         <p class="flex min-w-0 items-baseline gap-2 font-medium text-zinc-900">
-                            {% include 'vault/_acms_id_badge.html.twig' with {acms_id: storage.acms_id|default(0)} %}
+                            {% include 'vault/_acms_id_badge.html.twig' with {
+                                acms_id: storage.acms_id|default(0),
+                                acms_status: storage.acms_status|default(''),
+                                vault_slug: storage.slug,
+                            } %}
                             <span class="min-w-0 truncate hover:text-blue-600 hover:underline">{{ storage.name }}</span>
                         </p>
                         {% if storage.description|default('') != '' %}

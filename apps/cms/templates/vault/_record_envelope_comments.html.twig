@@ -18,9 +18,12 @@
                 <li class="flex flex-col gap-1.5 rounded-md border border-zinc-100 bg-zinc-50/60 px-3 py-2">
                     <div class="flex items-center justify-between gap-2">
                         <div class="flex min-w-0 flex-wrap items-center gap-2">
-                            {% if item.acms_id|default(0) > 0 %}
-                                {% include 'vault/_acms_id_badge.html.twig' with {acms_id: item.acms_id, compact: true} %}
-                            {% endif %}
+                            {% include 'vault/_acms_id_badge.html.twig' with {
+                                acms_id: item.acms_id|default(0),
+                                acms_status: item.acms_status|default(''),
+                                vault_slug: vault.slug,
+                                compact: true,
+                            } %}
                             {% if item.created_at|default(0) > 0 %}
                                 <time class="font-mono text-[10px] tabular-nums text-zinc-500"
                                       datetime="{{ item.created_at|date('c') }}">

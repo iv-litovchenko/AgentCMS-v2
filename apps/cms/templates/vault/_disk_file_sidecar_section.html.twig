@@ -4,7 +4,12 @@
         <div class="flex items-start justify-between gap-3">
             <div class="min-w-0 flex-1">
                 <h2 class="flex min-w-0 items-center gap-2 text-sm font-semibold text-zinc-900">
-                    {% include 'vault/_acms_id_badge.html.twig' with {acms_id: disk_file_sidecar.acms_id|default(0), compact: true} %}
+                    {% include 'vault/_acms_id_badge.html.twig' with {
+                        acms_id: disk_file_sidecar.acms_id|default(0),
+                        acms_status: disk_file_sidecar.acms_status|default(''),
+                        vault_slug: vault.slug,
+                        compact: true,
+                    } %}
                     <span class="min-w-0 truncate">{{ disk_file_sidecar.label|default('Сайдкар') }}</span>
                     <span class="shrink-0 rounded-md border border-zinc-200 bg-zinc-50 px-2 py-0.5 font-mono text-[10px] text-zinc-600">{{ disk_file_sidecar.content_type_id|default('content/sidecar') }}</span>
                 </h2>

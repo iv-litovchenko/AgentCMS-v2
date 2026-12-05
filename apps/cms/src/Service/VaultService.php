@@ -68,12 +68,16 @@ class VaultService
     }
 
     /**
-     * @return list<array{id: string, slug: string, name: string, description: string, path: string, initials: string, location: string, avatar: string, acms_id: int}>
+     * @return list<array{id: string, slug: string, name: string, description: string, path: string, initials: string, location: string, avatar: string, acms_id: int, acms_status: string}>
      */
     public function listForDisplay(): array
     {
         $storages = [];
         foreach ($this->list() as $vault) {
+            $acmsStatus = '';
+            if (isset($vault['acms_status']) && is_string($vault['acms_status'])) {
+                $acmsStatus = $vault['acms_status'];
+            }
             $storages[] = [
                 'id' => $vault['slug'],
                 'slug' => $vault['slug'],
@@ -84,6 +88,7 @@ class VaultService
                 'location' => $vault['location'],
                 'avatar' => $vault['avatar'],
                 'acms_id' => $vault['acms_id'],
+                'acms_status' => $acmsStatus,
             ];
         }
 
@@ -473,6 +478,7 @@ class VaultService
             'type_id' => $typeId,
             'sort_order' => $meta['sort_order'],
             'acms_id' => $meta['acms_id'],
+            'acms_status' => $meta['acms_status'],
             'created_at' => $createdAt,
             'updated_at' => $updatedAt,
         ];

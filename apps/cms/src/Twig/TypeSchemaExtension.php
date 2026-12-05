@@ -29,6 +29,8 @@ class TypeSchemaExtension extends AbstractExtension
         return [
             new TwigFilter('acms_public_type_id', [$this, 'formatPublicTypeId']),
             new TwigFilter('acms_frontmatter_key', [$this, 'formatFrontmatterKey']),
+            new TwigFilter('acms_status_label', [$this, 'formatAcmsStatusLabel']),
+            new TwigFilter('acms_status_emoji', [$this, 'formatAcmsStatusEmoji']),
         ];
     }
 
@@ -48,5 +50,23 @@ class TypeSchemaExtension extends AbstractExtension
         }
 
         return $this->acmsManifestPropertyBridge->acmsKeyFromAny($key);
+    }
+
+    public function formatAcmsStatusLabel(mixed $value, string $vaultSlug = ''): string
+    {
+        if (!is_string($value)) {
+            $value = '';
+        }
+
+        return $this->typeSchemaRegistry->resolveAcmsStatusLabel($value, $vaultSlug);
+    }
+
+    public function formatAcmsStatusEmoji(mixed $value, string $vaultSlug = ''): string
+    {
+        if (!is_string($value)) {
+            $value = '';
+        }
+
+        return $this->typeSchemaRegistry->resolveAcmsStatusEmoji($value, $vaultSlug);
     }
 }

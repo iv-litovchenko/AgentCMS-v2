@@ -98,6 +98,7 @@ class VaultManifestReader
         }
 
         $acmsId = $this->acmsManifestPropertyBridge->intProperty($properties, 'acms-id');
+        $acmsStatus = $this->acmsManifestPropertyBridge->stringProperty($properties, 'acms-status');
 
         return [
             'name' => $name,
@@ -107,6 +108,7 @@ class VaultManifestReader
             'avatar' => $avatar,
             'type_id' => $typeId,
             'acms_id' => $acmsId,
+            'acms_status' => $acmsStatus,
             'created_at' => $createdAt,
             'updated_at' => $updatedAt,
         ];

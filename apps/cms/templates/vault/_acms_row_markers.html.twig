@@ -1,0 +1,35 @@
+{% macro status_emoji(acms_status, vault_slug, vault, compact, variant) %}
+    {% set _vault_slug = vault_slug|default(vault.slug|default('')) %}
+    {% set _status_key = acms_status|default('') %}
+    {% set _status_label = _status_key|acms_status_label(_vault_slug) %}
+    {% set _status_emoji = _status_key|acms_status_emoji(_vault_slug) %}
+    {% if compact|default(false) %}
+        <span class="inline-flex h-[18px] shrink-0 items-center text-[11px] leading-none"
+              title="{{ _status_label }}">{{ _status_emoji }}</span>
+    {% else %}
+        <span class="inline-flex shrink-0 items-center {% if variant|default('') == 'title' %}text-sm{% else %}text-[11px]{% endif %} leading-none"
+              title="{{ _status_label }}">{{ _status_emoji }}</span>
+    {% endif %}
+{% endmacro %}
+
+{% macro id_chip(acms_id, compact, variant) %}
+    {% if acms_id|default(0) > 0 %}
+        {% if compact|default(false) %}
+            <span class="inline-flex h-[18px] shrink-0 items-center rounded bg-blue-50 px-1 font-mono text-[10px] font-semibold leading-none tabular-nums text-blue-700"
+                  title="acms-id">{{ acms_id }}</span>
+        {% elseif variant|default('') == 'title' %}
+            <span class="shrink-0 rounded bg-blue-50 px-1.5 py-0.5 font-mono text-sm font-semibold leading-none tabular-nums text-blue-700"
+                  title="acms-id">{{ acms_id }}</span>
+        {% else %}
+            <span class="shrink-0 rounded bg-blue-50 px-1.5 py-0.5 font-mono text-xs font-semibold tabular-nums text-blue-700"
+                  title="acms-id">{{ acms_id }}</span>
+        {% endif %}
+    {% endif %}
+{% endmacro %}
+
+{% macro inline_group(acms_id, acms_status, vault_slug, vault, compact, variant, align_row) %}
+    <span class="inline-flex shrink-0 items-center {% if compact|default(false) %}gap-1{% if align_row|default(false) %} self-center{% endif %}{% else %}gap-1.5{% endif %}">
+        {{ _self.status_emoji(acms_status, vault_slug, vault, compact, variant) }}
+        {{ _self.id_chip(acms_id, compact, variant) }}
+    </span>
+{% endmacro %}

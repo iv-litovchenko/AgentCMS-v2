@@ -1,5 +1,6 @@
 {# items, vault, active_disk_node_path #}
 {% import _self as tree %}
+{% import 'vault/_acms_row_markers.html.twig' as acms_markers %}
 
 {% macro render_nodes(items, vault, active_disk_node_path) %}
     {% for item in items %}
@@ -17,6 +18,8 @@
             {% set onDiskNode = true %}
         {% endif %}
         {% set itemFilter = (item.name ~ ' ' ~ diskPath)|lower %}
+        {% set treeAcmsId = item.acms_id|default(0) %}
+        {% set treeAcmsStatus = item.acms_status|default('') %}
         {% set hasChildren = item.children|default([])|length > 0 or item.allows_section_children|default(false) %}
         <li role="treeitem" class="hub-tree-node" data-hub-tree-node data-filter-text="{{ itemFilter|e('html_attr') }}">
             {% if hasChildren %}
@@ -31,12 +34,13 @@
                                title="{{ diskPath != '' ? diskPath ~ '/' : '' }}{{ item.manifest_file|default('manifest.sec.md') }}"
                                onclick="event.stopPropagation()"
                                aria-current="page">
+                                {{ acms_markers.status_emoji(treeAcmsStatus, vault.slug, vault, true) }}
                                 {% include 'vault/_hub_tree_icon.html.twig' with {
                                     icon: item.tree_icon|default('folder'),
                                     icon_class: 'text-zinc-500',
                                 } %}
                                 <span class="flex min-w-0 items-center gap-1">
-                                    {% include 'vault/_acms_id_badge.html.twig' with {acms_id: item.acms_id|default(0), compact: true} %}
+                                    {{ acms_markers.id_chip(treeAcmsId, true) }}
                                     <span class="truncate">{{ item.name }}</span>
                                 </span>
                             </a>
@@ -45,12 +49,13 @@
                                class="flex min-w-0 flex-1 items-center gap-1 rounded px-0.5 py-0.5 text-zinc-600 hover:text-zinc-900"
                                title="{{ diskPath != '' ? diskPath ~ '/' : '' }}{{ item.manifest_file|default('manifest.sec.md') }}"
                                onclick="event.stopPropagation()">
+                                {{ acms_markers.status_emoji(treeAcmsStatus, vault.slug, vault, true) }}
                                 {% include 'vault/_hub_tree_icon.html.twig' with {
                                     icon: item.tree_icon|default('folder'),
                                     icon_class: 'text-zinc-500',
                                 } %}
                                 <span class="flex min-w-0 items-center gap-1">
-                                    {% include 'vault/_acms_id_badge.html.twig' with {acms_id: item.acms_id|default(0), compact: true} %}
+                                    {{ acms_markers.id_chip(treeAcmsId, true) }}
                                     <span class="truncate">{{ item.name }}</span>
                                 </span>
                             </a>
@@ -66,12 +71,13 @@
                        class="flex items-center gap-1 rounded bg-zinc-100 px-1 py-0.5 font-medium text-zinc-900 hover:bg-zinc-100"
                        title="{{ diskPath != '' ? diskPath ~ '/' : '' }}{{ item.manifest_file|default('manifest.sec.md') }}"
                        aria-current="page">
+                        {{ acms_markers.status_emoji(treeAcmsStatus, vault.slug, vault, true) }}
                         {% include 'vault/_hub_tree_icon.html.twig' with {
                             icon: item.tree_icon|default('folder'),
                             icon_class: 'text-zinc-500',
                         } %}
                         <span class="flex min-w-0 items-center gap-1">
-                            {% include 'vault/_acms_id_badge.html.twig' with {acms_id: item.acms_id|default(0), compact: true} %}
+                            {{ acms_markers.id_chip(treeAcmsId, true) }}
                             <span class="truncate">{{ item.name }}</span>
                         </span>
                     </a>
@@ -79,12 +85,13 @@
                     <a href="{{ path('vault_disk_node_show', {slug: vault.slug, nodePath: diskPath != '' ? diskPath : '_'}) }}"
                        class="flex items-center gap-1 rounded px-1 py-0.5 text-zinc-600 hover:bg-zinc-50"
                        title="{{ diskPath != '' ? diskPath ~ '/' : '' }}{{ item.manifest_file|default('manifest.sec.md') }}">
+                        {{ acms_markers.status_emoji(treeAcmsStatus, vault.slug, vault, true) }}
                         {% include 'vault/_hub_tree_icon.html.twig' with {
                             icon: item.tree_icon|default('folder'),
                             icon_class: 'text-zinc-500',
                         } %}
                         <span class="flex min-w-0 items-center gap-1">
-                            {% include 'vault/_acms_id_badge.html.twig' with {acms_id: item.acms_id|default(0), compact: true} %}
+                            {{ acms_markers.id_chip(treeAcmsId, true) }}
                             <span class="truncate">{{ item.name }}</span>
                         </span>
                     </a>

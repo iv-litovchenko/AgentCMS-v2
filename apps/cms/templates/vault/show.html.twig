@@ -9,7 +9,12 @@
                 <div class="flex flex-wrap items-start justify-between gap-3">
                     <div>
                         <h1 class="flex min-w-0 flex-wrap items-center gap-2 text-xl font-semibold tracking-tight text-zinc-900">
-                            {% include 'vault/_acms_id_badge.html.twig' with {acms_id: vault.acms_id|default(0), variant: 'title'} %}
+                            {% include 'vault/_acms_id_badge.html.twig' with {
+                                acms_id: vault.acms_id|default(0),
+                                acms_status: vault.acms_status|default(''),
+                                vault_slug: vault.slug,
+                                variant: 'title',
+                            } %}
                             <span class="min-w-0 truncate">{{ vault.name }}</span>
                         </h1>
                         {% if vault.description %}

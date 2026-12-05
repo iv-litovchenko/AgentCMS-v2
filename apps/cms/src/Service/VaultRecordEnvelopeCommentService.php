@@ -244,12 +244,14 @@ class VaultRecordEnvelopeCommentService
             $body = '';
             $created = 0;
             $acmsId = 0;
+            $acmsStatus = '';
             if ($parsed !== null) {
                 $body = trim($parsed['body']);
                 $props = $parsed['properties'];
                 if (is_array($props)) {
                     $created = $this->acmsManifestPropertyBridge->timestampProperty($props, 'acms-create');
                     $acmsId = $this->acmsManifestPropertyBridge->intProperty($props, 'acms-id');
+                    $acmsStatus = $this->acmsManifestPropertyBridge->stringProperty($props, 'acms-status');
                 }
             }
             if ($created <= 0) {
@@ -266,6 +268,7 @@ class VaultRecordEnvelopeCommentService
                 'body' => $body,
                 'created_at' => $created,
                 'acms_id' => $acmsId,
+                'acms_status' => $acmsStatus,
                 'delete_csrf_id' => $this->deleteCommentCsrfId($diskPath),
             ];
         }

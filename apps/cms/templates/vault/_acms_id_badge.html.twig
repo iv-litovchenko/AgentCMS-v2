@@ -1,13 +1,11 @@
-{# acms_id (int), compact — дерево; variant title — рядом с text-lg / text-xl #}
-{% if acms_id|default(0) > 0 %}
-    {% if compact|default(false) %}
-        <span class="inline-flex h-[18px] shrink-0 items-center rounded bg-blue-50 px-1 font-mono text-[10px] font-semibold leading-none tabular-nums text-blue-700{% if align_row|default(false) %} self-center{% endif %}"
-              title="acms-id">{{ acms_id }}</span>
-    {% elseif variant|default('') == 'title' %}
-        <span class="shrink-0 rounded bg-blue-50 px-1.5 py-0.5 font-mono text-sm font-semibold leading-none tabular-nums text-blue-700"
-              title="acms-id">{{ acms_id }}</span>
-    {% else %}
-        <span class="shrink-0 rounded bg-blue-50 px-1.5 py-0.5 font-mono text-xs font-semibold tabular-nums text-blue-700"
-              title="acms-id">{{ acms_id }}</span>
-    {% endif %}
-{% endif %}
+{# acms_id, acms_status, compact, variant, align_row, vault_slug #}
+{% import 'vault/_acms_row_markers.html.twig' as acms_markers %}
+{{ acms_markers.inline_group(
+    acms_id|default(0),
+    acms_status|default(''),
+    vault_slug|default(''),
+    vault|default(null),
+    compact|default(false),
+    variant|default(''),
+    align_row|default(false)
+) }}

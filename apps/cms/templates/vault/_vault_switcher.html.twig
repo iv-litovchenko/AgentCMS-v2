@@ -3,7 +3,12 @@
     <details class="group/ws relative w-full">
         <summary class="flex w-full cursor-pointer list-none items-center gap-1.5 rounded-md border border-transparent bg-zinc-100 px-2 py-1.5 text-sm font-medium text-zinc-900 hover:bg-zinc-50 [&::-webkit-details-marker]:hidden">
             <span class="flex min-w-0 flex-1 items-center gap-1 truncate text-left">
-                {% include 'vault/_acms_id_badge.html.twig' with {acms_id: vault.acms_id|default(0), compact: true} %}
+                {% include 'vault/_acms_id_badge.html.twig' with {
+                    acms_id: vault.acms_id|default(0),
+                    acms_status: vault.acms_status|default(''),
+                    vault_slug: vault.slug,
+                    compact: true,
+                } %}
                 <span class="min-w-0 truncate">{{ vault.name }}</span>
             </span>
             <svg class="h-4 w-4 shrink-0 text-zinc-400 transition group-open/ws:rotate-180" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true">
@@ -16,7 +21,12 @@
                    role="menuitem"
                    class="block px-3 py-2 {% if item.slug == vault.slug %}bg-zinc-100 font-medium text-zinc-900{% else %}text-zinc-700 hover:bg-zinc-50{% endif %}">
                     <span class="flex items-center gap-2">
-                        {% include 'vault/_acms_id_badge.html.twig' with {acms_id: item.acms_id|default(0), compact: true} %}
+                        {% include 'vault/_acms_id_badge.html.twig' with {
+                            acms_id: item.acms_id|default(0),
+                            acms_status: item.acms_status|default(''),
+                            vault_slug: item.slug,
+                            compact: true,
+                        } %}
                         <span class="min-w-0 flex-1 truncate">{{ item.name }}</span>
                     </span>
                     {% if item.description|default('') != '' %}
