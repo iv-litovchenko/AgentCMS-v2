@@ -250,7 +250,8 @@ awn.settings.vault: settings/vault
 awn.slot: slots/_base
 awn.slot.artefacts: slots/multi-file/artefacts
 awn.slot.base: slots/multi-file/base
-awn.slot.source: slots/multi-file/source
+awn.slot.code: slots/multi-file/code
+awn.slot.source: slots/multi-file/code
 awn.slot.sessions: slots/multi-file/sessions
 awn.slot.data: slots/multi-file/data
 awn.slot.data-md: slots/multi-file/data-md

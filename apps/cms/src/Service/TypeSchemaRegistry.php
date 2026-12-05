@@ -1673,6 +1673,9 @@ class TypeSchemaRegistry
         } elseif ($folder === 'media') {
             $icon = 'image';
             $iconClass = 'text-sky-500';
+        } elseif ($folder === 'code' || $folder === 'source') {
+            $icon = 'code';
+            $iconClass = 'text-zinc-600';
         } elseif ($folder === 'repository') {
             $icon = 'code';
             $iconClass = 'text-orange-600';
@@ -1745,6 +1748,12 @@ class TypeSchemaRegistry
         $folderKeys = [$folder];
         if ($folder === 'notes') {
             $folderKeys[] = 'note';
+        }
+        if ($folder === 'source') {
+            $folderKeys[] = 'code';
+        }
+        if ($folder === 'code') {
+            $folderKeys[] = 'source';
         }
 
         foreach ($folderKeys as $key) {

@@ -10,8 +10,10 @@ view:
   screen:
     template: vault/hubs/script_script.html.twig
 description: 'Скрипт — manifest и слоты (заготовка)'
+disk-default-open-slot-listings:
+  - code
 storage-slots:
-  - source
+  - code
   - todo
   - state
   - sessions

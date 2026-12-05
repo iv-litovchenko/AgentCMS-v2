@@ -7,9 +7,12 @@ tree-ui:
   icon-class: text-orange-600
 description: |
   Карточка в repositories/{slug}/ — manifest и readme в индексе; git clone — code/; память CMS — flex/, todo, state. Subtree code/ по умолчанию не в поиске.
+disk-default-open-slot-listings:
+  - flexible
+  - code
 storage-slots:
   - flexible
-  - source
+  - code
   - todo
   - state
   - sessions
