@@ -13,6 +13,34 @@
     {% endif %}
 {% endmacro %}
 
+{% macro sidecar_id_chip(entry, compact, variant) %}
+    {% set sidecarId = entry.sidecar_acms_id|default(0) %}
+    {% if sidecarId <= 0 %}
+        {% set sidecarId = entry.acms_id|default(0) %}
+    {% endif %}
+    {% if sidecarId > 0 %}
+        {% if compact|default(false) %}
+            <span class="inline-flex h-[18px] shrink-0 items-center rounded bg-violet-50 px-1 font-mono text-[10px] font-semibold leading-none tabular-nums text-violet-800"
+                  title="acms-id сайдкара">sidecar-{{ sidecarId }}</span>
+        {% elseif variant|default('') == 'title' %}
+            <span class="shrink-0 rounded bg-violet-50 px-1.5 py-0.5 font-mono text-sm font-semibold leading-none tabular-nums text-violet-800"
+                  title="acms-id сайдкара">sidecar-{{ sidecarId }}</span>
+        {% else %}
+            <span class="shrink-0 rounded bg-violet-50 px-1.5 py-0.5 font-mono text-xs font-semibold tabular-nums text-violet-800"
+                  title="acms-id сайдкара">sidecar-{{ sidecarId }}</span>
+        {% endif %}
+    {% endif %}
+{% endmacro %}
+
+{% macro listing_record_id_chip(entry, compact) %}
+    {% set hasSidecar = not entry.is_dir|default(false) and entry.sidecar_disk_path|default('') != '' %}
+    {% if hasSidecar %}
+        {{ _self.sidecar_id_chip(entry, compact) }}
+    {% else %}
+        {{ _self.id_chip(entry.acms_id|default(0), compact) }}
+    {% endif %}
+{% endmacro %}
+
 {% macro id_chip(acms_id, compact, variant) %}
     {% if acms_id|default(0) > 0 %}
         {% if compact|default(false) %}

@@ -26,18 +26,10 @@
             } only %}
         {% endif %}
         <span class="flex min-w-0 flex-1 items-center gap-1.5">
-        {{ acms_markers.id_chip(listingAcmsId, true) }}
+        {{ acms_markers.listing_record_id_chip(entry, true) }}
         <span class="min-w-0 truncate leading-[18px]">{{ entry.label|default(entry.name) }}{% if entry.is_dir %}/{% endif %}</span>
         {% if not entry.is_dir and entry.file_extension|default('') != '' %}
             <span class="inline-flex h-[18px] shrink-0 items-center rounded bg-zinc-100 px-1 font-mono text-[10px] font-medium leading-none text-zinc-600">.{{ entry.file_extension }}</span>
-        {% endif %}
-        {% if not entry.is_dir and entry.sidecar_disk_path|default('') != '' %}
-            <a href="{{ path('vault_disk_node_show', {slug: vault.slug, nodePath: entry.disk_path}) }}#disk-file-sidecar"
-               class="inline-flex h-[18px] shrink-0 items-center rounded border border-violet-200 bg-violet-50 px-1.5 font-mono text-[10px] font-medium leading-none text-violet-800 hover:bg-violet-100"
-               title="{{ entry.sidecar_label|default('Сайдкар') }}"
-               onclick="event.stopPropagation()">
-                sidecar
-            </a>
         {% endif %}
         </span>
     </span>
