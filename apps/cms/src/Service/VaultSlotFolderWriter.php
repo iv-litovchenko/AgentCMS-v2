@@ -83,7 +83,8 @@ class VaultSlotFolderWriter
         string $slug,
         string $name,
         string $description,
-        string $tagsInput = ''
+        string $tagsInput = '',
+        string $status = ''
     ): array {
         $this->assertStorageFolder($folderDiskPath);
         $name = trim($name);
@@ -113,6 +114,7 @@ class VaultSlotFolderWriter
         if ($description !== '') {
             $properties['acms-description'] = $description;
         }
+        $this->applyOptionalAcmsStatus($properties, $status);
         $this->acmsManifestPropertyBridge->stampNewEntity($properties);
         $this->acmsIdIncrementService->applyNextIdToProperties($properties);
         $this->acmsManifestPropertyBridge->applyTagsProperty(
@@ -144,7 +146,8 @@ class VaultSlotFolderWriter
         string $name,
         string $description,
         string $tagsInput = '',
-        string $slugInput = ''
+        string $slugInput = '',
+        string $status = ''
     ): array {
         $directoryDiskPath = trim(str_replace('\\', '/', $directoryDiskPath), '/');
         if ($directoryDiskPath === '' || str_contains($directoryDiskPath, '..')) {
@@ -206,6 +209,7 @@ class VaultSlotFolderWriter
         if ($description !== '') {
             $properties['acms-description'] = $description;
         }
+        $this->applyOptionalAcmsStatus($properties, $status);
         $this->acmsManifestPropertyBridge->stampNewEntity($properties);
         $this->acmsIdIncrementService->applyNextIdToProperties($properties);
         $this->acmsManifestPropertyBridge->applyTagsProperty(
@@ -238,7 +242,8 @@ class VaultSlotFolderWriter
         string $name,
         string $description,
         string $tagsInput = '',
-        string $slugInput = ''
+        string $slugInput = '',
+        string $status = ''
     ): array {
         $sourceDiskPath = trim(str_replace('\\', '/', $sourceDiskPath), '/');
         if ($sourceDiskPath === '' || str_contains($sourceDiskPath, '..')) {
@@ -359,6 +364,7 @@ class VaultSlotFolderWriter
         if ($description !== '') {
             $properties['acms-description'] = $description;
         }
+        $this->applyOptionalAcmsStatus($properties, $status);
         $this->acmsManifestPropertyBridge->stampNewEntity($properties);
         $this->acmsIdIncrementService->applyNextIdToProperties($properties);
         $this->acmsManifestPropertyBridge->applyTagsProperty(
@@ -396,7 +402,8 @@ class VaultSlotFolderWriter
         string $slug,
         string $description,
         string $extension,
-        string $tagsInput = ''
+        string $tagsInput = '',
+        string $status = ''
     ): array {
         $this->assertStorageFolder($folderDiskPath);
         $title = trim($title);
@@ -434,6 +441,7 @@ class VaultSlotFolderWriter
         if ($description !== '') {
             $properties['acms-description'] = $description;
         }
+        $this->applyOptionalAcmsStatus($properties, $status);
         $this->acmsManifestPropertyBridge->stampNewEntity($properties);
         $this->acmsIdIncrementService->applyNextIdToProperties($properties);
         $this->acmsManifestPropertyBridge->applyTagsProperty(
@@ -615,5 +623,18 @@ class VaultSlotFolderWriter
         }
 
         return $filename;
+    }
+
+    /**
+     * @param array<string, mixed> $properties
+     */
+    private function applyOptionalAcmsStatus(array &$properties, string $status): void
+    {
+        $status = trim($status);
+        if ($status === '') {
+            return;
+        }
+
+        $properties['acms-status'] = $status;
     }
 }

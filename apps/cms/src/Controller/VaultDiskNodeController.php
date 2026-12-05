@@ -621,13 +621,15 @@ class VaultDiskNodeController extends AbstractController
                 $sectionName,
                 'section'
             );
+            $acmsStatus = $this->resolvePostedAcmsStatus($request, $vaultSlug);
             $created = $this->vaultSlotFolderWriter->createCategory(
                 $vaultSlug,
                 $folderDiskPath,
                 $sectionSlug,
                 $sectionName,
                 $sectionDescription,
-                $sectionTags
+                $sectionTags,
+                $acmsStatus
             );
 
             return $created['disk_path'];
@@ -651,6 +653,7 @@ class VaultDiskNodeController extends AbstractController
                 $title,
                 'record'
             );
+            $acmsStatus = $this->resolvePostedAcmsStatus($request, $vaultSlug);
             $created = $this->vaultSlotFolderWriter->createRecord(
                 $vaultSlug,
                 $folderDiskPath,
@@ -658,7 +661,8 @@ class VaultDiskNodeController extends AbstractController
                 $recordSlug,
                 $recordDescription,
                 $recordExtension,
-                $recordTags
+                $recordTags,
+                $acmsStatus
             );
 
             return $created['disk_path'];
@@ -737,13 +741,15 @@ class VaultDiskNodeController extends AbstractController
 
         $resultDiskPath = $diskPath;
         try {
+            $acmsStatus = $this->resolvePostedAcmsStatus($request, $vault['slug']);
             $result = $this->vaultSlotFolderWriter->bootstrapCategoryManifest(
                 $vault['slug'],
                 $diskPath,
                 $request->request->getString('category_name'),
                 $request->request->getString('category_description'),
                 $request->request->getString('category_tags'),
-                $request->request->getString('category_slug')
+                $request->request->getString('category_slug'),
+                $acmsStatus
             );
             if (isset($result['disk_path']) && is_string($result['disk_path']) && $result['disk_path'] !== '') {
                 $resultDiskPath = $result['disk_path'];
@@ -807,6 +813,7 @@ class VaultDiskNodeController extends AbstractController
 
         $resultDiskPath = $diskPath;
         try {
+            $acmsStatus = $this->resolvePostedAcmsStatus($request, $vault['slug']);
             $result = $this->vaultSlotFolderWriter->bootstrapRecordSidecar(
                 $vault['slug'],
                 $diskPath,
@@ -814,7 +821,8 @@ class VaultDiskNodeController extends AbstractController
                 $request->request->getString('sidecar_name'),
                 $request->request->getString('sidecar_description'),
                 $request->request->getString('sidecar_tags'),
-                $request->request->getString('sidecar_slug')
+                $request->request->getString('sidecar_slug'),
+                $acmsStatus
             );
             if (isset($result['disk_path']) && is_string($result['disk_path']) && $result['disk_path'] !== '') {
                 $resultDiskPath = $result['disk_path'];
@@ -1771,6 +1779,28 @@ class VaultDiskNodeController extends AbstractController
         $diskPath = substr($nodePath, 0, -strlen($suffix));
 
         return trim(str_replace('\\', '/', $diskPath), '/');
+    }
+
+    private function resolvePostedAcmsStatus(Request $request, string $vaultSlug, string $fieldName = 'acms_status'): string
+    {
+        $status = trim($request->request->getString($fieldName));
+        if ($status === '') {
+            return '';
+        }
+
+        foreach ($this->typeSchemaRegistry->listAcmsStatusChoices($vaultSlug) as $row) {
+            if (!is_array($row)) {
+                continue;
+            }
+            if (!isset($row['key']) || !is_string($row['key'])) {
+                continue;
+            }
+            if ($row['key'] === $status) {
+                return $status;
+            }
+        }
+
+        return '';
     }
 
     private function slotFolderCsrfId(string $folderDiskPath): string

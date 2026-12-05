@@ -5,6 +5,10 @@
     {% if preview_acms_id is defined %}
         {% include 'vault/_acms_id_preview.html.twig' with {compact: true, field_id: 'wizard-node-acms-id'} %}
     {% endif %}
+    {% include 'vault/_acms_status_field.html.twig' with {
+        field_id: 'wizard-node-status',
+        field_name: 'node_status',
+    } %}
     <div>
         <label class="block text-xs font-medium text-zinc-700" for="wizard-node-type">Тип node</label>
         <select id="wizard-node-type" name="node_type" required class="mt-1 w-full max-w-md rounded-md border border-zinc-200 px-2 py-1.5 text-sm">
@@ -14,10 +18,6 @@
             {% endfor %}
         </select>
     </div>
-    {% include 'vault/_acms_status_field.html.twig' with {
-        field_id: 'wizard-node-status',
-        field_name: 'node_status',
-    } %}
     <div>
         <label class="block text-xs font-medium text-zinc-700" for="wizard-node-name">Имя</label>
         <input id="wizard-node-name" name="node_name" type="text" required class="acms-slug-source mt-1 w-full rounded-md border border-zinc-200 px-2 py-1.5 text-sm">

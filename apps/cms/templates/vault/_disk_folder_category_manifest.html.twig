@@ -21,6 +21,10 @@
         {% if preview_acms_id is defined %}
             {% include 'vault/_acms_id_preview.html.twig' with {compact: true, field_id: 'folder-category-manifest-acms-id'} %}
         {% endif %}
+        {% include 'vault/_acms_status_field.html.twig' with {
+            field_id: 'folder-category-manifest-status',
+            field_name: 'acms_status',
+        } %}
         <input type="text" name="category_name" required
                value="{{ disk_folder_label|default('') }}"
                placeholder="Название категории"

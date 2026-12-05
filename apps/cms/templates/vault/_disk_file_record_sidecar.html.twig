@@ -21,6 +21,10 @@
         {% if preview_acms_id is defined %}
             {% include 'vault/_acms_id_preview.html.twig' with {compact: true, field_id: 'file-record-sidecar-acms-id'} %}
         {% endif %}
+        {% include 'vault/_acms_status_field.html.twig' with {
+            field_id: 'file-record-sidecar-status',
+            field_name: 'acms_status',
+        } %}
         <input type="text" name="sidecar_name" required
                value="{{ disk_file_basename_stem|default(disk_node_label|default('')) }}"
                placeholder="Название"
