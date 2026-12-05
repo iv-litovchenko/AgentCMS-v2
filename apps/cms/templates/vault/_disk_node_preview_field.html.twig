@@ -12,9 +12,9 @@
                 size: 'h-10 w-10',
             } only %}
             {% if current_preview|default('') != '' %}
-                <span class="truncate font-mono text-[10px] text-zinc-500">acms-preview · {{ current_preview }}</span>
+                <span class="truncate font-mono text-[10px] text-zinc-500">preview/{{ current_preview }}</span>
             {% else %}
-                <span class="text-xs text-zinc-500">Нет файла — загрузите ниже</span>
+                <span class="text-xs text-zinc-500">В каталоге preview/ пока нет изображения</span>
             {% endif %}
         </div>
     {% endif %}
@@ -26,5 +26,5 @@
             Удалить текущее превью
         </label>
     {% endif %}
-    <p class="mt-1 text-xs text-zinc-500">JPEG, PNG, GIF или WebP, до 5 МБ. Файл — в конверте узла, каталог <span class="font-mono">preview/</span>.</p>
+    <p class="mt-1 text-xs text-zinc-500">Одна картинка в <span class="font-mono">preview/</span> конверта узла (имя любое). JPEG, PNG, GIF или WebP, до 5 МБ — загрузка ниже или файл на диске.</p>
 </div>

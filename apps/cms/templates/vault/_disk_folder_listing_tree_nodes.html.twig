@@ -18,8 +18,8 @@
             {% include 'vault/_avatar.html.twig' with {
                 avatar: entry.preview|default(''),
                 vault_slug: vault.slug,
-                disk_node_path: entry.disk_path,
-                use_node_preview: true,
+                disk_node_path: entry.preview_media_disk_path|default(entry.disk_path),
+                use_node_preview: entry.use_file_media_preview|default(false) ? false : true,
                 use_file_media_preview: entry.use_file_media_preview|default(false),
                 initials: entry.initials|default('?'),
                 size: 'h-7 w-7',

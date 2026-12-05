@@ -74,17 +74,27 @@ class VaultRecordPreviewStorage
             return null;
         }
 
-        $previewDir = $this->resolvePreviewDirAbsolutePath($vaultSlug, $nodeDiskPath, $manifestFile);
-        if ($previewDir === null || !is_dir($previewDir)) {
+        foreach ($this->listPreviewDirAbsoluteCandidates($vaultSlug, $nodeDiskPath, $manifestFile) as $previewDir) {
+            if (!is_dir($previewDir)) {
+                continue;
+            }
+            $path = $previewDir . '/' . $basename;
+            if (is_file($path)) {
+                return $path;
+            }
+        }
+
+        $siblingDir = $this->resolveSiblingPreviewDirAbsolutePath($vaultSlug, $nodeDiskPath);
+        if ($siblingDir === null || !is_dir($siblingDir)) {
             return null;
         }
 
-        $path = $previewDir . '/' . $basename;
-        if (!is_file($path)) {
+        $siblingPath = $siblingDir . '/' . $basename;
+        if (!is_file($siblingPath)) {
             return null;
         }
 
-        return $path;
+        return $siblingPath;
     }
 
     public function remove(string $vaultSlug, string $nodeDiskPath, string $manifestFile, string $basename): void
@@ -179,11 +189,188 @@ class VaultRecordPreviewStorage
         return $bestName;
     }
 
-    private function resolvePreviewDirAbsolutePath(string $vaultSlug, string $nodeDiskPath, string $manifestFile): ?string
+    /**
+     * Превью для строк листинга: acms-preview, иначе одна картинка в preview/ (любое имя).
+     */
+    public function resolveListingPreviewBasename(
+        string $vaultSlug,
+        string $nodeDiskPath,
+        string $manifestFile,
+        string $manifestBasename
+    ): string {
+        $manifestBasename = trim($manifestBasename);
+        if ($manifestBasename !== '') {
+            if ($this->resolveAbsolutePath($vaultSlug, $nodeDiskPath, $manifestFile, $manifestBasename) !== null) {
+                return $manifestBasename;
+            }
+        }
+
+        $fromEnvelope = $this->findSingleImagePreviewBasename($vaultSlug, $nodeDiskPath, $manifestFile);
+        if ($fromEnvelope !== '') {
+            return $fromEnvelope;
+        }
+
+        return $this->findSingleImageInDiskPreviewSubdir($vaultSlug, $nodeDiskPath);
+    }
+
+    public function findSingleImagePreviewBasename(string $vaultSlug, string $nodeDiskPath, string $manifestFile): string
+    {
+        foreach ($this->listPreviewDirAbsoluteCandidates($vaultSlug, $nodeDiskPath, $manifestFile) as $previewDir) {
+            if (!is_dir($previewDir)) {
+                continue;
+            }
+            $found = $this->scanAbsoluteDirForSingleImage($previewDir);
+            if ($found !== '') {
+                return $found;
+            }
+        }
+
+        return '';
+    }
+
+    public function findSingleImageInDiskPreviewSubdir(string $vaultSlug, string $nodeDiskPath): string
+    {
+        $previewDir = $this->resolveSiblingPreviewDirAbsolutePath($vaultSlug, $nodeDiskPath);
+        if ($previewDir === null || !is_dir($previewDir)) {
+            return '';
+        }
+
+        return $this->scanDirectoryForSingleImageBasename($previewDir);
+    }
+
+    public function scanDirectoryForSingleImageBasename(string $absoluteDir): string
+    {
+        if (!is_dir($absoluteDir)) {
+            return '';
+        }
+
+        return $this->scanAbsoluteDirForSingleImage($absoluteDir);
+    }
+
+    private function scanAbsoluteDirForSingleImage(string $absoluteDir): string
+    {
+        $bestName = '';
+        $bestMtime = 0;
+        $firstName = '';
+        $count = 0;
+        $handle = opendir($absoluteDir);
+        if ($handle === false) {
+            return '';
+        }
+
+        while (true) {
+            $name = readdir($handle);
+            if ($name === false) {
+                break;
+            }
+            if ($name === '.' || $name === '..') {
+                continue;
+            }
+            if (!$this->isValidBasename($name)) {
+                continue;
+            }
+            if (!$this->isPreviewImageBasename($name)) {
+                continue;
+            }
+
+            $path = $absoluteDir . '/' . $name;
+            if (!is_file($path)) {
+                continue;
+            }
+
+            $count++;
+            if ($firstName === '') {
+                $firstName = $name;
+            }
+
+            $mtime = filemtime($path);
+            if ($mtime === false) {
+                continue;
+            }
+            if ($mtime > $bestMtime) {
+                $bestMtime = $mtime;
+                $bestName = $name;
+            }
+        }
+
+        closedir($handle);
+
+        if ($count === 0) {
+            return '';
+        }
+        if ($count === 1) {
+            if ($firstName !== '') {
+                return $firstName;
+            }
+
+            return '';
+        }
+        if ($bestName !== '') {
+            return $bestName;
+        }
+
+        return $firstName;
+    }
+
+    private function resolveSiblingPreviewDirAbsolutePath(string $vaultSlug, string $nodeDiskPath): ?string
     {
         $vaultDir = $this->vaultDir($vaultSlug);
         if ($vaultDir === null) {
             return null;
+        }
+
+        $nodeDiskPath = trim(str_replace('\\', '/', $nodeDiskPath), '/');
+        if ($nodeDiskPath === '' || str_contains($nodeDiskPath, '..')) {
+            return null;
+        }
+
+        return $vaultDir . '/' . $nodeDiskPath . '/' . VaultRecordEnvelope::SUBDIR_PREVIEW;
+    }
+
+    private function isPreviewImageBasename(string $basename): bool
+    {
+        $ext = pathinfo($basename, PATHINFO_EXTENSION);
+        if (!is_string($ext) || $ext === '') {
+            return false;
+        }
+        $ext = strtolower($ext);
+        if ($ext === 'jpg') {
+            return true;
+        }
+        if ($ext === 'jpeg') {
+            return true;
+        }
+        if ($ext === 'png') {
+            return true;
+        }
+        if ($ext === 'gif') {
+            return true;
+        }
+        if ($ext === 'webp') {
+            return true;
+        }
+
+        return false;
+    }
+
+    private function resolvePreviewDirAbsolutePath(string $vaultSlug, string $nodeDiskPath, string $manifestFile): ?string
+    {
+        $candidates = $this->listPreviewDirAbsoluteCandidates($vaultSlug, $nodeDiskPath, $manifestFile);
+        if (count($candidates) === 0) {
+            return null;
+        }
+
+        return $candidates[0];
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function listPreviewDirAbsoluteCandidates(string $vaultSlug, string $nodeDiskPath, string $manifestFile): array
+    {
+        $vaultDir = $this->vaultDir($vaultSlug);
+        if ($vaultDir === null) {
+            return [];
         }
 
         $nodeDiskPath = trim(str_replace('\\', '/', $nodeDiskPath), '/');
@@ -195,17 +382,45 @@ class VaultRecordPreviewStorage
             $nodeDirAbsolute = $vaultDir . '/' . $ownerDiskPath;
         }
 
-        $relative = VaultRecordEnvelope::resolveEnvelopeSubdirDiskRelative(
+        $seen = [];
+        $absolutePaths = [];
+
+        $pushRelative = function (string $relative) use ($vaultDir, &$seen, &$absolutePaths): void {
+            $relative = trim(str_replace('\\', '/', $relative), '/');
+            if ($relative === '' || str_contains($relative, '..')) {
+                return;
+            }
+            if (isset($seen[$relative])) {
+                return;
+            }
+            $seen[$relative] = true;
+            $absolutePaths[] = $vaultDir . '/' . $relative;
+        };
+
+        $envelopePreview = VaultRecordEnvelope::resolveEnvelopeSubdirDiskRelative(
             $nodeDiskPath,
             $nodeDirAbsolute,
             $manifestFile,
             VaultRecordEnvelope::SUBDIR_PREVIEW
         );
-        if ($relative === '') {
-            return null;
+        if ($envelopePreview !== '') {
+            $pushRelative($envelopePreview);
         }
 
-        return $vaultDir . '/' . $relative;
+        $envelopeKey = VaultRecordEnvelope::resolveEnvelopeKey($nodeDiskPath, $manifestFile);
+        if ($ownerDiskPath !== '') {
+            $pushRelative($ownerDiskPath . '/' . $envelopeKey . '/' . VaultRecordEnvelope::SUBDIR_PREVIEW);
+            $pushRelative($ownerDiskPath . '/' . VaultNodeStorage::LEGACY_DIR_NAME . '/' . $envelopeKey . '/' . VaultRecordEnvelope::SUBDIR_PREVIEW);
+            $pushRelative($ownerDiskPath . '/' . VaultNodeStorage::DIR_NAME . '/' . $envelopeKey . '/' . VaultRecordEnvelope::SUBDIR_PREVIEW);
+        } else {
+            $pushRelative($envelopeKey . '/' . VaultRecordEnvelope::SUBDIR_PREVIEW);
+        }
+
+        if ($ownerDiskPath !== '') {
+            $pushRelative($ownerDiskPath . '/' . VaultRecordEnvelope::SUBDIR_PREVIEW);
+        }
+
+        return $absolutePaths;
     }
 
     private function ensurePreviewDirExists(string $absolute): void
