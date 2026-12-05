@@ -138,7 +138,8 @@ class VaultNodeCreator
         string $nodeSlug,
         string $name,
         string $description = '',
-        string $tagsInput = ''
+        string $tagsInput = '',
+        string $status = ''
     ): array {
         $hubFamily = trim($hubFamily);
         $nodeTypeId = trim($nodeTypeId);
@@ -207,6 +208,10 @@ class VaultNodeCreator
             'acms-name' => $name,
             'acms-description' => $description,
         ];
+        $status = trim($status);
+        if ($status !== '') {
+            $properties['acms-status'] = $status;
+        }
         $this->acmsManifestPropertyBridge->stampNewEntity($properties);
         $this->acmsIdIncrementService->applyNextIdToProperties($properties);
         $this->acmsManifestPropertyBridge->applyTagsProperty(

@@ -17,7 +17,16 @@ class VaultFormType extends AbstractType
 {
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
+        $statusChoices = [];
+        if (isset($options['status_choices']) && is_array($options['status_choices'])) {
+            $statusChoices = $options['status_choices'];
+        }
+
         $builder
+            ->add('status', ChoiceType::class, [
+                'label' => 'Статус',
+                'choices' => $statusChoices,
+            ])
             ->add('name', TextType::class, [
                 'label' => 'Название',
                 'constraints' => [new NotBlank()],
@@ -67,8 +76,10 @@ class VaultFormType extends AbstractType
         $resolver->setDefaults([
             'data_class' => VaultData::class,
             'submit_label' => 'Сохранить',
+            'status_choices' => [],
         ]);
 
         $resolver->setAllowedTypes('submit_label', 'string');
+        $resolver->setAllowedTypes('status_choices', 'array');
     }
 }

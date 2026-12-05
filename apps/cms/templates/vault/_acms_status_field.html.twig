@@ -1,0 +1,18 @@
+{# acms_status_choices, field_name, field_id, selected_status, acms_status_default #}
+{% set _name = field_name|default('disk_node_status') %}
+{% set _id = field_id|default('disk-node-status') %}
+{% set _selected = selected_status|default('') %}
+{% if _selected == '' %}
+    {% set _selected = acms_status_default|default('open') %}
+{% endif %}
+{% if acms_status_choices|default([])|length > 0 %}
+    <div>
+        <label class="mb-1 block text-sm font-medium text-zinc-700" for="{{ _id }}">Статус</label>
+        <select id="{{ _id }}" name="{{ _name }}"
+                class="block w-full max-w-lg rounded-md border border-zinc-200 bg-white px-2 py-1.5 text-sm text-zinc-900">
+            {% for choice in acms_status_choices %}
+                <option value="{{ choice.key }}"{% if choice.key == _selected %} selected{% endif %}>{{ choice.name }}</option>
+            {% endfor %}
+        </select>
+    </div>
+{% endif %}

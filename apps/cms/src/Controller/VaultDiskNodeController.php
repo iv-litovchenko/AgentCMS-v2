@@ -306,6 +306,7 @@ class VaultDiskNodeController extends AbstractController
         if (!is_string($formBody)) {
             $formBody = '';
         }
+        $formStatus = $this->acmsManifestPropertyBridge->stringProperty($properties, 'acms-status');
 
         if ($request->isMethod('POST')) {
             $token = $request->request->getString('_token');
@@ -315,6 +316,7 @@ class VaultDiskNodeController extends AbstractController
 
             $postName = trim($request->request->getString('disk_node_name'));
             $postDescription = trim($request->request->getString('disk_node_description'));
+            $postStatus = trim($request->request->getString('disk_node_status'));
             $postBody = $request->request->getString('disk_node_body');
             $postRaw = $request->request->getString('disk_node_raw');
 
@@ -365,6 +367,7 @@ class VaultDiskNodeController extends AbstractController
                     $postDescription,
                     $postBody,
                     $postRaw,
+                    $postStatus,
                     $previewFile,
                     $removePreview,
                     $attachmentFiles,
@@ -419,6 +422,7 @@ class VaultDiskNodeController extends AbstractController
                 'disk_node_edit_csrf_id' => $csrfId,
                 'disk_node_form_name' => $formName,
                 'disk_node_form_description' => $formDescription,
+                'disk_node_form_status' => $formStatus,
                 'disk_node_form_body' => $formBody,
                 'disk_node_form_raw' => $this->resolveRawFileContents($vault['slug'], $diskPath, $diskNode, $editMode),
                 'active_disk_node_path' => $diskPath,

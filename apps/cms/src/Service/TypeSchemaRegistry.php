@@ -407,6 +407,90 @@ class TypeSchemaRegistry
     }
 
     /**
+     * @return list<array{key: string, name: string}>
+     */
+    public function listAcmsStatusChoices(string $vaultSlug = ''): array
+    {
+        $def = $this->resolveType('base/base', $vaultSlug);
+        if (!is_array($def)) {
+            return [];
+        }
+
+        $fields = [];
+        if (isset($def['fields']) && is_array($def['fields'])) {
+            $fields = $def['fields'];
+        }
+
+        $fieldDef = null;
+        if (isset($fields['awn-status']) && is_array($fields['awn-status'])) {
+            $fieldDef = $fields['awn-status'];
+        }
+
+        if ($fieldDef === null) {
+            return [];
+        }
+
+        $enum = [];
+        if (isset($fieldDef['enum']) && is_array($fieldDef['enum'])) {
+            $enum = $fieldDef['enum'];
+        }
+
+        $result = [];
+        foreach ($enum as $item) {
+            if (!is_array($item)) {
+                continue;
+            }
+            $key = '';
+            $name = '';
+            if (isset($item['key']) && is_string($item['key'])) {
+                $key = trim($item['key']);
+            }
+            if (isset($item['name']) && is_string($item['name'])) {
+                $name = trim($item['name']);
+            }
+            if ($key === '') {
+                continue;
+            }
+            if ($name === '') {
+                $name = $key;
+            }
+            $result[] = [
+                'key' => $key,
+                'name' => $name,
+            ];
+        }
+
+        return $result;
+    }
+
+    public function defaultAcmsStatus(string $vaultSlug = ''): string
+    {
+        $def = $this->resolveType('base/base', $vaultSlug);
+        if (!is_array($def)) {
+            return 'open';
+        }
+
+        $fields = [];
+        if (isset($def['fields']) && is_array($def['fields'])) {
+            $fields = $def['fields'];
+        }
+
+        if (!isset($fields['awn-status']) || !is_array($fields['awn-status'])) {
+            return 'open';
+        }
+
+        $fieldDef = $fields['awn-status'];
+        if (isset($fieldDef['default']) && is_string($fieldDef['default'])) {
+            $default = trim($fieldDef['default']);
+            if ($default !== '') {
+                return $default;
+            }
+        }
+
+        return 'open';
+    }
+
+    /**
      * @return array{family: string, label: string, folder: string, tree_sort: int, tree_icon: string, tree_icon_class: string, items: list<array{id: string, hub_path: string, name: string}>}|null
      */
     public function resolveDefaultNodeTypeIdForHub(string $hubFamily, string $vaultSlug = ''): string

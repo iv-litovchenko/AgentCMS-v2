@@ -92,6 +92,7 @@ class VaultDiskNodeEditService
         string $description,
         string $body,
         string $rawText,
+        string $status = '',
         ?UploadedFile $previewFile = null,
         bool $removePreview = false,
         array $attachmentFiles = [],
@@ -122,9 +123,9 @@ class VaultDiskNodeEditService
 
         $content = '';
         if ($mode === self::MODE_NODE_MANIFEST) {
-            $content = $this->buildNodeManifestContent($diskNode, $name, $description, $body);
+            $content = $this->buildNodeManifestContent($diskNode, $name, $description, $body, $status);
         } elseif ($mode === self::MODE_MARKDOWN) {
-            $content = $this->buildMarkdownContent($diskNode, $name, $description, $body);
+            $content = $this->buildMarkdownContent($diskNode, $name, $description, $body, $status);
         } else {
             $content = $rawText;
         }
@@ -144,9 +145,9 @@ class VaultDiskNodeEditService
             $diskNode['properties']['acms-version'] = $nextVersion;
             unset($diskNode['properties']['awn-version']);
             if ($mode === self::MODE_NODE_MANIFEST) {
-                $content = $this->buildNodeManifestContent($diskNode, $name, $description, $body);
+                $content = $this->buildNodeManifestContent($diskNode, $name, $description, $body, $status);
             } elseif ($mode === self::MODE_MARKDOWN) {
-                $content = $this->buildMarkdownContent($diskNode, $name, $description, $body);
+                $content = $this->buildMarkdownContent($diskNode, $name, $description, $body, $status);
             }
         }
 
@@ -400,8 +401,13 @@ class VaultDiskNodeEditService
     /**
      * @param array<string, mixed> $diskNode
      */
-    private function buildNodeManifestContent(array $diskNode, string $name, string $description, string $body): string
-    {
+    private function buildNodeManifestContent(
+        array $diskNode,
+        string $name,
+        string $description,
+        string $body,
+        string $status = ''
+    ): string {
         $properties = [];
         if (isset($diskNode['properties']) && is_array($diskNode['properties'])) {
             $properties = $diskNode['properties'];
@@ -409,6 +415,7 @@ class VaultDiskNodeEditService
 
         $properties['acms-name'] = $name;
         $properties['acms-description'] = $description;
+        $properties = $this->applyAcmsStatusToProperties($properties, $status);
         $this->acmsIdIncrementService->ensureAssignedToProperties($properties, $this->acmsManifestPropertyBridge);
         $this->acmsManifestPropertyBridge->stampUpdated($properties);
 
@@ -418,8 +425,13 @@ class VaultDiskNodeEditService
     /**
      * @param array<string, mixed> $diskNode
      */
-    private function buildMarkdownContent(array $diskNode, string $name, string $description, string $body): string
-    {
+    private function buildMarkdownContent(
+        array $diskNode,
+        string $name,
+        string $description,
+        string $body,
+        string $status = ''
+    ): string {
         $properties = [];
         if (isset($diskNode['properties']) && is_array($diskNode['properties'])) {
             $properties = $diskNode['properties'];
@@ -451,6 +463,8 @@ class VaultDiskNodeEditService
             $properties['acms-description'] = $description;
         }
 
+        $properties = $this->applyAcmsStatusToProperties($properties, $status);
+
         $this->acmsIdIncrementService->ensureAssignedToProperties($properties, $this->acmsManifestPropertyBridge);
 
         if (isset($properties['acms-update']) || isset($properties['awn-update'])) {
@@ -458,5 +472,23 @@ class VaultDiskNodeEditService
         }
 
         return $this->manifestReader->buildFileContent($properties, $body);
+    }
+
+    /**
+     * @param array<string, mixed> $properties
+     *
+     * @return array<string, mixed>
+     */
+    private function applyAcmsStatusToProperties(array $properties, string $status): array
+    {
+        $status = trim($status);
+        if ($status === '') {
+            return $properties;
+        }
+
+        $properties['acms-status'] = $status;
+        unset($properties['awn-status']);
+
+        return $properties;
     }
 }

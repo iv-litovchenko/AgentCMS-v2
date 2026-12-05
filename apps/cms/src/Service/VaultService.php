@@ -148,6 +148,14 @@ class VaultService
             'cms-location' => $location,
             'acms-sort' => $sortOrder,
         ];
+        $status = '';
+        if (isset($input['status']) && is_string($input['status'])) {
+            $status = trim($input['status']);
+        }
+        if ($status === '') {
+            $status = $this->typeSchemaRegistry->defaultAcmsStatus($slug);
+        }
+        $properties['acms-status'] = $status;
         $this->acmsManifestPropertyBridge->stampNewEntity($properties);
         $this->acmsIdIncrementService->applyNextIdToProperties($properties);
 
@@ -206,6 +214,14 @@ class VaultService
         $properties['acms-name'] = $name;
         $properties['cms-location'] = $location;
         $properties['acms-sort'] = $sortOrder;
+        $status = '';
+        if (isset($input['status']) && is_string($input['status'])) {
+            $status = trim($input['status']);
+        }
+        if ($status !== '') {
+            $properties['acms-status'] = $status;
+            unset($properties['awn-status']);
+        }
         $this->acmsIdIncrementService->ensureAssignedToProperties($properties, $this->acmsManifestPropertyBridge);
         $this->acmsManifestPropertyBridge->stampUpdated($properties);
 
@@ -338,6 +354,51 @@ class VaultService
         }
 
         return (bool) preg_match('/^[a-zA-Z0-9._-]+$/', $filename);
+    }
+
+    public function readRootManifestStatus(string $slug): string
+    {
+        if (!$this->isValidSlug($slug)) {
+            return $this->typeSchemaRegistry->defaultAcmsStatus('');
+        }
+
+        $manifestPath = $this->manifestPathForRead($slug);
+        $parts = $this->manifestReader->parseFile($manifestPath);
+        if ($parts === null) {
+            return $this->typeSchemaRegistry->defaultAcmsStatus($slug);
+        }
+
+        $properties = $parts['properties'];
+        if (!is_array($properties)) {
+            return $this->typeSchemaRegistry->defaultAcmsStatus($slug);
+        }
+
+        $status = $this->acmsManifestPropertyBridge->stringProperty($properties, 'acms-status');
+        if ($status === '') {
+            return $this->typeSchemaRegistry->defaultAcmsStatus($slug);
+        }
+
+        return $status;
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function acmsStatusFormChoices(): array
+    {
+        $choices = [];
+        foreach ($this->typeSchemaRegistry->listAcmsStatusChoices('') as $row) {
+            if (!isset($row['key']) || !is_string($row['key'])) {
+                continue;
+            }
+            $label = $row['key'];
+            if (isset($row['name']) && is_string($row['name']) && $row['name'] !== '') {
+                $label = $row['name'];
+            }
+            $choices[$label] = $row['key'];
+        }
+
+        return $choices;
     }
 
     public function initialsFromName(string $name): string

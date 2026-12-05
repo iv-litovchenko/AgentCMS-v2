@@ -200,8 +200,10 @@ class VaultController extends AbstractController
     public function create(Request $request): Response
     {
         $data = new VaultData();
+        $data->status = $this->typeSchemaRegistry->defaultAcmsStatus('');
         $form = $this->createForm(VaultFormType::class, $data, [
             'submit_label' => 'Создать',
+            'status_choices' => $this->vaultService->acmsStatusFormChoices(),
         ]);
         $form->handleRequest($request);
 
@@ -215,6 +217,7 @@ class VaultController extends AbstractController
                     'name' => $data->name,
                     'slug' => $data->slug,
                     'location' => $data->location,
+                    'status' => $data->status,
                 ], $data->previewUpload);
             } catch (\InvalidArgumentException $exception) {
                 $this->addFlash('error', $exception->getMessage());
@@ -250,9 +253,11 @@ class VaultController extends AbstractController
         $data->name = $vault['name'];
         $data->slug = $vault['slug'];
         $data->location = $vault['location'];
+        $data->status = $this->vaultService->readRootManifestStatus($vault['slug']);
 
         $form = $this->createForm(VaultFormType::class, $data, [
             'submit_label' => 'Сохранить',
+            'status_choices' => $this->vaultService->acmsStatusFormChoices(),
         ]);
         $form->handleRequest($request);
 
@@ -263,6 +268,7 @@ class VaultController extends AbstractController
                     'name' => $data->name,
                     'slug' => $data->slug,
                     'location' => $data->location,
+                    'status' => $data->status,
                 ], $data->previewUpload, $removePreview);
             } catch (\InvalidArgumentException $exception) {
                 $this->addFlash('error', $exception->getMessage());
@@ -384,6 +390,7 @@ class VaultController extends AbstractController
         $nodeName = trim($request->request->getString('node_name'));
         $nodeDescription = trim($request->request->getString('node_description'));
         $nodeTags = trim($request->request->getString('node_tags'));
+        $nodeStatus = trim($request->request->getString('node_status'));
         $nodeSlug = $this->slugGenerator->resolveFromRequest(
             $request->request->getString('node_slug'),
             $nodeName,
@@ -398,7 +405,8 @@ class VaultController extends AbstractController
                 $nodeSlug,
                 $nodeName,
                 $nodeDescription,
-                $nodeTags
+                $nodeTags,
+                $nodeStatus
             );
         } catch (\InvalidArgumentException $exception) {
             $this->addFlash('error', $exception->getMessage());

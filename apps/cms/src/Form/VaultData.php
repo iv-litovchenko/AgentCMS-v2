@@ -12,5 +12,7 @@ class VaultData
 
     public string $location = 'local';
 
+    public string $status = 'open';
+
     public ?UploadedFile $previewUpload = null;
 }

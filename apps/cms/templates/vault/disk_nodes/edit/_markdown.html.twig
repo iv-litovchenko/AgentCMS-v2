@@ -23,6 +23,11 @@
                 disk_node_path: disk_node_path,
                 record_envelope_attachments: record_envelope_attachments|default([]),
             } %}
+            {% include 'vault/_acms_status_field.html.twig' with {
+                field_id: 'disk-node-status-md',
+                field_name: 'disk_node_status',
+                selected_status: disk_node_form_status|default(''),
+            } %}
             <div>
                 <label class="block text-xs font-medium text-zinc-700" for="disk-node-name-md">Имя (frontmatter)</label>
                 <input id="disk-node-name-md" name="disk_node_name" type="text" value="{{ disk_node_form_name|e('html_attr') }}"
