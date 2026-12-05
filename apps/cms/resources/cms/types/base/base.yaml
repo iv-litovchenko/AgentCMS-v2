@@ -98,58 +98,11 @@ fields:
     group: content
     sort: 2
   awn-status:
-    type: fields/choice/one
+    type: statuses/catalog
     title: '{A2!} Статус'
     placement: aside-body
     group: content
     sort: 2
-    enum:
-      -
-        key: new
-        name: '🔵 Новая'
-      -
-        key: draft
-        name: '🟡 Черновик'
-      -
-        key: open
-        name: '🟢 Открыта'
-      -
-        key: planned
-        name: '🟠 Запланирована'
-      -
-        key: in-progress
-        name: '🟣 В работе'
-      -
-        key: blocked
-        name: '🚧 Заблокирована'
-      -
-        key: waiting-review
-        name: '⏳ Ожидает проверку'
-      -
-        key: done
-        name: '✅ Готова'
-      -
-        key: closed
-        name: '🔴 Закрыта'
-      -
-        key: archived
-        name: '⚫ Архив'
-      -
-        key: backlog
-        name: '📥 Backlog'
-      -
-        key: incoming
-        name: '📬 Входящей'
-      -
-        key: in-discussion
-        name: '💬 На обсуждении'
-      -
-        key: outgoing
-        name: '📤 Исходящей'
-      -
-        key: none
-        name: '⚪ Без статуса'
-    default: open
   awn-quality:
     type: fields/number/stars
     title: '{A2!} Качество проверки'

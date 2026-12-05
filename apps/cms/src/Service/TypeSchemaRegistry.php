@@ -8,6 +8,10 @@ use Symfony\Component\Yaml\Yaml;
 
 class TypeSchemaRegistry
 {
+    private const ACMS_STATUS_CATALOG_TYPE_ID = 'statuses/catalog';
+
+    private const ACMS_STATUS_CACHE_KEY = 'platform';
+
     private string $platformTypesDir;
 
     private string $vaultsDir;
@@ -35,11 +39,11 @@ class TypeSchemaRegistry
     /** @var array<string, list<array{key: string, name: string}>> */
     private array $acmsStatusChoicesCache = [];
 
-    /** @var array<string, array<string, string>> */
-    private array $acmsStatusLabelByVaultCache = [];
+    /** @var array<string, string>|null */
+    private ?array $acmsStatusLabelMapCache = null;
 
-    /** @var array<string, array<string, string>> */
-    private array $acmsStatusEmojiByVaultCache = [];
+    /** @var array<string, string>|null */
+    private ?array $acmsStatusEmojiMapCache = null;
 
     private VaultRecordCreateExtensionCatalog $recordCreateExtensionCatalog;
 
@@ -420,35 +424,136 @@ class TypeSchemaRegistry
      */
     public function listAcmsStatusChoices(string $vaultSlug = ''): array
     {
-        $cacheKey = $vaultSlug;
-        if (isset($this->acmsStatusChoicesCache[$cacheKey])) {
-            return $this->acmsStatusChoicesCache[$cacheKey];
+        if (isset($this->acmsStatusChoicesCache[self::ACMS_STATUS_CACHE_KEY])) {
+            return $this->acmsStatusChoicesCache[self::ACMS_STATUS_CACHE_KEY];
         }
 
-        $def = $this->resolveType('base/base', $vaultSlug);
+        $def = $this->resolveType(self::ACMS_STATUS_CATALOG_TYPE_ID, '');
         if (!is_array($def)) {
             return [];
         }
 
-        $fields = [];
-        if (isset($def['fields']) && is_array($def['fields'])) {
-            $fields = $def['fields'];
-        }
-
-        $fieldDef = null;
-        if (isset($fields['awn-status']) && is_array($fields['awn-status'])) {
-            $fieldDef = $fields['awn-status'];
-        }
-
-        if ($fieldDef === null) {
-            return [];
-        }
-
         $enum = [];
-        if (isset($fieldDef['enum']) && is_array($fieldDef['enum'])) {
-            $enum = $fieldDef['enum'];
+        if (isset($def['enum']) && is_array($def['enum'])) {
+            $enum = $def['enum'];
         }
 
+        $result = $this->buildAcmsStatusChoicesFromEnum($enum);
+        $this->acmsStatusChoicesCache[self::ACMS_STATUS_CACHE_KEY] = $result;
+
+        return $result;
+    }
+
+    public function defaultAcmsStatus(string $vaultSlug = ''): string
+    {
+        $def = $this->resolveType(self::ACMS_STATUS_CATALOG_TYPE_ID, '');
+        if (!is_array($def)) {
+            return 'open';
+        }
+
+        if (isset($def['default']) && is_string($def['default'])) {
+            $default = trim($def['default']);
+            if ($default !== '') {
+                return $default;
+            }
+        }
+
+        return 'open';
+    }
+
+    /**
+     * @return array{label: string, emoji: string}
+     */
+    public function resolveAcmsStatusMarkers(string $statusKey, string $vaultSlug = ''): array
+    {
+        $statusKey = trim($statusKey);
+        if ($statusKey === '') {
+            $statusKey = 'none';
+        }
+
+        $this->ensureAcmsStatusMaps();
+        $labelMap = $this->acmsStatusLabelMapCache;
+        $emojiMap = $this->acmsStatusEmojiMapCache;
+        if ($labelMap === null || $emojiMap === null) {
+            return [
+                'label' => $statusKey === 'none' ? '⚪ Без статуса' : $statusKey,
+                'emoji' => $statusKey === 'none' ? '⚪' : '',
+            ];
+        }
+
+        $label = $statusKey;
+        if (isset($labelMap[$statusKey])) {
+            $label = $labelMap[$statusKey];
+        } elseif ($statusKey === 'none') {
+            $label = '⚪ Без статуса';
+        }
+
+        $emoji = '';
+        if (isset($emojiMap[$statusKey])) {
+            $emoji = $emojiMap[$statusKey];
+        } elseif ($statusKey === 'none') {
+            $emoji = '⚪';
+        }
+
+        return [
+            'label' => $label,
+            'emoji' => $emoji,
+        ];
+    }
+
+    public function resolveAcmsStatusLabel(string $statusKey, string $vaultSlug = ''): string
+    {
+        $markers = $this->resolveAcmsStatusMarkers($statusKey, $vaultSlug);
+
+        return $markers['label'];
+    }
+
+    public function resolveAcmsStatusEmoji(string $statusKey, string $vaultSlug = ''): string
+    {
+        $markers = $this->resolveAcmsStatusMarkers($statusKey, $vaultSlug);
+
+        return $markers['emoji'];
+    }
+
+    private function ensureAcmsStatusMaps(): void
+    {
+        if ($this->acmsStatusLabelMapCache !== null && $this->acmsStatusEmojiMapCache !== null) {
+            return;
+        }
+
+        $labelMap = [
+            'none' => '⚪ Без статуса',
+        ];
+        $emojiMap = [
+            'none' => '⚪',
+        ];
+        foreach ($this->listAcmsStatusChoices('') as $row) {
+            if (!isset($row['key']) || !is_string($row['key'])) {
+                continue;
+            }
+            $key = trim($row['key']);
+            if ($key === '') {
+                continue;
+            }
+            $label = $key;
+            if (isset($row['name']) && is_string($row['name']) && trim($row['name']) !== '') {
+                $label = trim($row['name']);
+            }
+            $labelMap[$key] = $label;
+            $emojiMap[$key] = $this->extractLeadingStatusEmoji($label);
+        }
+
+        $this->acmsStatusLabelMapCache = $labelMap;
+        $this->acmsStatusEmojiMapCache = $emojiMap;
+    }
+
+    /**
+     * @param list<mixed> $enum
+     *
+     * @return list<array{key: string, name: string}>
+     */
+    private function buildAcmsStatusChoicesFromEnum(array $enum): array
+    {
         $result = [];
         foreach ($enum as $item) {
             if (!is_array($item)) {
@@ -474,117 +579,7 @@ class TypeSchemaRegistry
             ];
         }
 
-        $this->acmsStatusChoicesCache[$cacheKey] = $result;
-
         return $result;
-    }
-
-    public function defaultAcmsStatus(string $vaultSlug = ''): string
-    {
-        $def = $this->resolveType('base/base', $vaultSlug);
-        if (!is_array($def)) {
-            return 'open';
-        }
-
-        $fields = [];
-        if (isset($def['fields']) && is_array($def['fields'])) {
-            $fields = $def['fields'];
-        }
-
-        if (!isset($fields['awn-status']) || !is_array($fields['awn-status'])) {
-            return 'open';
-        }
-
-        $fieldDef = $fields['awn-status'];
-        if (isset($fieldDef['default']) && is_string($fieldDef['default'])) {
-            $default = trim($fieldDef['default']);
-            if ($default !== '') {
-                return $default;
-            }
-        }
-
-        return 'open';
-    }
-
-    public function resolveAcmsStatusLabel(string $statusKey, string $vaultSlug = ''): string
-    {
-        $statusKey = trim($statusKey);
-        if ($statusKey === '') {
-            $statusKey = 'none';
-        }
-
-        $map = $this->acmsStatusLabelMapForVault($vaultSlug);
-        if (isset($map[$statusKey])) {
-            return $map[$statusKey];
-        }
-
-        if ($statusKey === 'none') {
-            return '⚪ Без статуса';
-        }
-
-        return $statusKey;
-    }
-
-    public function resolveAcmsStatusEmoji(string $statusKey, string $vaultSlug = ''): string
-    {
-        $statusKey = trim($statusKey);
-        if ($statusKey === '') {
-            $statusKey = 'none';
-        }
-
-        $this->ensureAcmsStatusMapsForVault($vaultSlug);
-        $emojiMap = $this->acmsStatusEmojiByVaultCache[$vaultSlug];
-        if (isset($emojiMap[$statusKey])) {
-            return $emojiMap[$statusKey];
-        }
-
-        if ($statusKey === 'none') {
-            return '⚪';
-        }
-
-        return '';
-    }
-
-    /**
-     * @return array<string, string>
-     */
-    private function acmsStatusLabelMapForVault(string $vaultSlug): array
-    {
-        $this->ensureAcmsStatusMapsForVault($vaultSlug);
-
-        return $this->acmsStatusLabelByVaultCache[$vaultSlug];
-    }
-
-    private function ensureAcmsStatusMapsForVault(string $vaultSlug): void
-    {
-        if (isset($this->acmsStatusLabelByVaultCache[$vaultSlug])) {
-            return;
-        }
-
-        $labelMap = [
-            'none' => '⚪ Без статуса',
-        ];
-        $emojiMap = [
-            'none' => '⚪',
-        ];
-        foreach ($this->listAcmsStatusChoices($vaultSlug) as $row) {
-            if (!isset($row['key']) || !is_string($row['key'])) {
-                continue;
-            }
-            $key = trim($row['key']);
-            if ($key === '') {
-                continue;
-            }
-            $label = $key;
-            if (isset($row['name']) && is_string($row['name']) && trim($row['name']) !== '') {
-                $label = trim($row['name']);
-            }
-            $labelMap[$key] = $label;
-            $emojiMap[$key] = $this->extractLeadingStatusEmoji($label);
-        }
-
-        $this->acmsStatusLabelByVaultCache[$vaultSlug] = $labelMap;
-        $this->acmsStatusEmojiByVaultCache[$vaultSlug] = $emojiMap;
     }
 
     private function extractLeadingStatusEmoji(string $label): string

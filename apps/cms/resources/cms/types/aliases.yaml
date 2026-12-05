@@ -5,6 +5,8 @@ awn.content.sidecar: content/sidecar
 awn.annotation.comment: content/comment
 awn.annotation.sidecar: content/sidecar
 awn.base: base/base
+acms.status: statuses/catalog
+acms.status.lite: statuses/catalog-lite
 awn.base.lite: base/base-lite
 awn.base.lite.row.sketch: base/base-lite.row.sketch
 awn.block.awn-dataview: md-blocks/awn-dataview

@@ -1,0 +1,51 @@
+name: '{A2!} Каталог статусов'
+status: active
+description: 'Единый справочник acms-status для manifest и UI'
+extends: fields/choice/one
+default: open
+enum:
+  -
+    key: new
+    name: '🔵 Новая'
+  -
+    key: draft
+    name: '🟡 Черновик'
+  -
+    key: open
+    name: '🟢 Открыта'
+  -
+    key: planned
+    name: '🟠 Запланирована'
+  -
+    key: in-progress
+    name: '🟣 В работе'
+  -
+    key: blocked
+    name: '🚧 Заблокирована'
+  -
+    key: waiting-review
+    name: '⏳ Ожидает проверку'
+  -
+    key: done
+    name: '✅ Готова'
+  -
+    key: closed
+    name: '🔴 Закрыта'
+  -
+    key: archived
+    name: '⚫ Архив'
+  -
+    key: backlog
+    name: '📥 Backlog'
+  -
+    key: incoming
+    name: '📬 Входящей'
+  -
+    key: in-discussion
+    name: '💬 На обсуждении'
+  -
+    key: outgoing
+    name: '📤 Исходящей'
+  -
+    key: none
+    name: '⚪ Без статуса'

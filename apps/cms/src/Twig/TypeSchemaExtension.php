@@ -31,6 +31,7 @@ class TypeSchemaExtension extends AbstractExtension
             new TwigFilter('acms_frontmatter_key', [$this, 'formatFrontmatterKey']),
             new TwigFilter('acms_status_label', [$this, 'formatAcmsStatusLabel']),
             new TwigFilter('acms_status_emoji', [$this, 'formatAcmsStatusEmoji']),
+            new TwigFilter('acms_status_markers', [$this, 'formatAcmsStatusMarkers']),
         ];
     }
 
@@ -68,5 +69,17 @@ class TypeSchemaExtension extends AbstractExtension
         }
 
         return $this->typeSchemaRegistry->resolveAcmsStatusEmoji($value, $vaultSlug);
+    }
+
+    /**
+     * @return array{label: string, emoji: string}
+     */
+    public function formatAcmsStatusMarkers(mixed $value, string $vaultSlug = ''): array
+    {
+        if (!is_string($value)) {
+            $value = '';
+        }
+
+        return $this->typeSchemaRegistry->resolveAcmsStatusMarkers($value, $vaultSlug);
     }
 }

@@ -1,6 +1,3 @@
 name: Статус
-widget: choice
-choices:
-  - draft
-  - active
-  - archived
+extends: statuses/catalog
+status: active

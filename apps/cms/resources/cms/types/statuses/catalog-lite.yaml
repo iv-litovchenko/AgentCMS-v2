@@ -1,0 +1,24 @@
+name: '{A2!} Каталог статусов (lite)'
+status: active
+description: 'Сокращённый справочник для base-lite'
+extends: statuses/catalog
+default: open
+enum:
+  -
+    key: new
+    name: '🔵 Новая'
+  -
+    key: draft
+    name: '🟡 Черновик'
+  -
+    key: open
+    name: '🟢 Открыта'
+  -
+    key: done
+    name: '✅ Готова'
+  -
+    key: archived
+    name: '⚫ Архив'
+  -
+    key: none
+    name: '⚪ Без статуса'

@@ -1,8 +1,9 @@
 {% macro status_emoji(acms_status, vault_slug, vault, compact, variant) %}
     {% set _vault_slug = vault_slug|default(vault.slug|default('')) %}
     {% set _status_key = acms_status|default('') %}
-    {% set _status_label = _status_key|acms_status_label(_vault_slug) %}
-    {% set _status_emoji = _status_key|acms_status_emoji(_vault_slug) %}
+    {% set _status_markers = _status_key|acms_status_markers(_vault_slug) %}
+    {% set _status_label = _status_markers.label|default('') %}
+    {% set _status_emoji = _status_markers.emoji|default('') %}
     {% if compact|default(false) %}
         <span class="inline-flex h-[18px] shrink-0 items-center text-[11px] leading-none"
               title="{{ _status_label }}">{{ _status_emoji }}</span>

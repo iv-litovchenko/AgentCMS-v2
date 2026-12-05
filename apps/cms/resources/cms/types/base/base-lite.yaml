@@ -38,32 +38,12 @@ field-groups:
     collapsed: true
 fields:
   awn-status:
-    type: fields/choice/one
+    type: statuses/catalog-lite
     title: '{A2!} Статус'
     hint: 'Единственное поле «жизненного цикла» в lite-схеме'
     placement: aside-body
     group: main
     sort: 1
-    enum:
-      -
-        key: new
-        name: '🔵 Новая'
-      -
-        key: draft
-        name: '🟡 Черновик'
-      -
-        key: open
-        name: '🟢 Открыта'
-      -
-        key: done
-        name: '✅ Готова'
-      -
-        key: archived
-        name: '⚫ Архив'
-      -
-        key: none
-        name: '⚪ Без статуса'
-    default: open
   awn-id:
     type: fields/number/integer
     title: '{A2!} ID'
