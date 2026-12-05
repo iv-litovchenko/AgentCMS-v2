@@ -66,7 +66,7 @@ class VaultSlotTocIndexBuilder
     }
 
     /**
-     * @return list<array{slot: string, path: string, name: string, description: string, name_check: string, description_check: string, size: string, lines: string, comments: string, content_type_id: string}>
+     * @return list<array{slot: string, path: string, name: string, description: string, name_check: string, description_check: string, size: string, lines: string, comments: string, content_type_id: string, sidecar_path: string, sidecar_name: string}>
      */
     public function collectRowsForNode(string $vaultSlug, string $nodeDiskPath, string $typeId): array
     {
@@ -82,8 +82,8 @@ class VaultSlotTocIndexBuilder
         $lines[] = '## Индекс оглавлений содержимого слотов';
         $lines[] = '';
 
-        $lines[] = '| Слот | Путь | Название | Проверка названия | Описание | Проверка описания | Размер файла | Кол-во строк | Кол-во комментариев |';
-        $lines[] = '| --- | --- | --- | --- | --- | --- | --- | --- | --- |';
+        $lines[] = '| Слот | Путь | Название | Проверка названия | Описание | Проверка описания | Размер файла | Кол-во строк | Кол-во комментариев | Сайдкар | Название сайдкара |';
+        $lines[] = '| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |';
 
         $i = 0;
         for ($i = 0; $i < count($rows); $i = $i + 1) {
@@ -97,11 +97,13 @@ class VaultSlotTocIndexBuilder
                 . $this->escapeTableCell($row['description_check']) . ' | '
                 . $this->escapeTableCell($row['size']) . ' | '
                 . $this->escapeTableCell($row['lines']) . ' | '
-                . $this->escapeTableCell($row['comments']) . ' |';
+                . $this->escapeTableCell($row['comments']) . ' | '
+                . $this->escapeTableCell($row['sidecar_path']) . ' | '
+                . $this->escapeTableCell($row['sidecar_name']) . ' |';
         }
 
         if (count($rows) === 0) {
-            $lines[] = '| — | — | — | — | Нет файлов в слотах | — | — | — | — |';
+            $lines[] = '| — | — | — | — | Нет файлов в слотах | — | — | — | — | — | — |';
         }
 
         $lines[] = '';
@@ -112,8 +114,80 @@ class VaultSlotTocIndexBuilder
         foreach ($this->buildSlotsCatalogLines($vaultSlug, $typeId) as $catalogLine) {
             $lines[] = $catalogLine;
         }
+        foreach ($this->buildAcmsStatusCatalogLines($vaultSlug) as $catalogLine) {
+            $lines[] = $catalogLine;
+        }
 
         return implode("\n", $lines);
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function buildAcmsStatusCatalogLines(string $vaultSlug): array
+    {
+        $lines = [];
+        $lines[] = '## Описание статусов записей';
+        $lines[] = '';
+
+        $def = $this->typeSchemaRegistry->resolveType('statuses/catalog', $vaultSlug);
+        if (is_array($def)) {
+            if (isset($def['description']) && is_string($def['description'])) {
+                $description = trim($def['description']);
+                if ($description !== '') {
+                    $lines[] = $description;
+                    $lines[] = '';
+                }
+            }
+        }
+
+        $typeIdLabel = $this->typeSchemaRegistry->publicTypeId('statuses/catalog');
+        $defaultStatus = $this->typeSchemaRegistry->defaultAcmsStatus($vaultSlug);
+        $lines[] = 'Справочник: `' . $typeIdLabel . '`, по умолчанию: `' . $defaultStatus . '`.';
+        $lines[] = '';
+
+        $choices = $this->typeSchemaRegistry->listAcmsStatusChoices($vaultSlug);
+        if (count($choices) === 0) {
+            $lines[] = '_Каталог статусов пуст._';
+            $lines[] = '';
+
+            return $lines;
+        }
+
+        $lines[] = '| Ключ | Название |';
+        $lines[] = '| --- | --- |';
+
+        $i = 0;
+        for ($i = 0; $i < count($choices); $i = $i + 1) {
+            $choice = $choices[$i];
+            if (!is_array($choice)) {
+                continue;
+            }
+
+            $key = '';
+            if (isset($choice['key']) && is_string($choice['key'])) {
+                $key = trim($choice['key']);
+            }
+
+            $name = '';
+            if (isset($choice['name']) && is_string($choice['name'])) {
+                $name = trim($choice['name']);
+            }
+            if ($key === '') {
+                continue;
+            }
+            if ($name === '') {
+                $name = $key;
+            }
+
+            $lines[] = '| '
+                . $this->escapeTableCell($key) . ' | '
+                . $this->escapeTableCell($name) . ' |';
+        }
+
+        $lines[] = '';
+
+        return $lines;
     }
 
     /**
@@ -369,7 +443,7 @@ class VaultSlotTocIndexBuilder
     }
 
     /**
-     * @return list<array{slot: string, path: string, name: string, description: string, name_check: string, description_check: string, size: string, lines: string, comments: string, content_type_id: string}>
+     * @return list<array{slot: string, path: string, name: string, description: string, name_check: string, description_check: string, size: string, lines: string, comments: string, content_type_id: string, sidecar_path: string, sidecar_name: string}>
      */
     private function collectRows(string $vaultSlug, string $nodeDiskPath, string $typeId): array
     {
@@ -473,6 +547,9 @@ class VaultSlotTocIndexBuilder
                     continue;
                 }
                 $baseName = basename($fileAbsolute);
+                if (VaultRecordSidecarPaths::isSidecarFilename($baseName)) {
+                    continue;
+                }
                 if ($baseName === NodeDiskManifestRegistry::HUB_SECTION_MANIFEST
                     || $baseName === NodeDiskManifestRegistry::LEGACY_HUB_SECTION_MANIFEST
                     || $baseName === NodeDiskManifestRegistry::LEGACY_HUB_SECTION_MANIFEST_SECT
@@ -496,7 +573,7 @@ class VaultSlotTocIndexBuilder
     /**
      * @param array{name: string, description: string, acms_name_set: bool, acms_description_set: bool, description_from_body: bool, content_type_id: string} $meta
      *
-     * @return array{slot: string, path: string, name: string, description: string, name_check: string, description_check: string, size: string, lines: string, comments: string, content_type_id: string}
+     * @return array{slot: string, path: string, name: string, description: string, name_check: string, description_check: string, size: string, lines: string, comments: string, content_type_id: string, sidecar_path: string, sidecar_name: string}
      */
     private function buildRow(
         string $vaultSlug,
@@ -519,6 +596,7 @@ class VaultSlotTocIndexBuilder
         }
 
         $commentCount = $this->countRecordComments($vaultSlug, $nodeDiskPath, $path, $absoluteFile);
+        $sidecarFields = $this->resolveSidecarFieldsForSource($vaultSlug, $path, $absoluteFile);
 
         return [
             'slot' => $slotName,
@@ -531,6 +609,44 @@ class VaultSlotTocIndexBuilder
             'lines' => (string) $lineCount,
             'comments' => (string) $commentCount,
             'content_type_id' => $meta['content_type_id'],
+            'sidecar_path' => $sidecarFields['path'],
+            'sidecar_name' => $sidecarFields['name'],
+        ];
+    }
+
+    /**
+     * @return array{path: string, name: string}
+     */
+    private function resolveSidecarFieldsForSource(string $vaultSlug, string $sourceRelToNode, string $sourceAbsolute): array
+    {
+        $empty = [
+            'path' => '—',
+            'name' => '—',
+        ];
+
+        $sidecarAbsolute = VaultRecordSidecarPaths::findSidecarAbsoluteForSource($sourceAbsolute);
+        if ($sidecarAbsolute === null) {
+            return $empty;
+        }
+
+        $sidecarBasename = basename($sidecarAbsolute);
+        $sidecarRel = VaultRecordSidecarPaths::sidecarDiskPathFromSourceAndSidecarBasename(
+            $sourceRelToNode,
+            $sidecarBasename
+        );
+        if ($sidecarRel === '') {
+            return $empty;
+        }
+
+        $sidecarMeta = $this->resolveFileMeta($sidecarAbsolute);
+        $sidecarName = $sidecarMeta['name'];
+        if ($sidecarName === '') {
+            $sidecarName = $sidecarBasename;
+        }
+
+        return [
+            'path' => VaultTocIndexDisplayPath::withVaultPrefix($vaultSlug, $sidecarRel),
+            'name' => $sidecarName,
         ];
     }
 

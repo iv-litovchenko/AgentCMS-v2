@@ -1152,7 +1152,6 @@ class VaultDiskNodeController extends AbstractController
             $slotOwner['type_id'],
             $slotPartition
         );
-
         $folderListingContext = $this->resolveCategoryFolderListingContext($vault, $nodePath);
 
         $defaultSlotListingsContext = $this->buildDefaultOpenSlotListingsContext(
