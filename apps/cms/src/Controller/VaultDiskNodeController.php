@@ -1155,6 +1155,14 @@ class VaultDiskNodeController extends AbstractController
 
         $folderListingContext = $this->resolveCategoryFolderListingContext($vault, $nodePath);
 
+        $defaultSlotListingsContext = $this->buildDefaultOpenSlotListingsContext(
+            $vault,
+            $nodePath,
+            $slotOwner['disk_path'],
+            $slotOwner['type_id'],
+            $slotPartition['disk_node_storage_slots']
+        );
+
         $outsideSlotsContext = $this->buildDiskNodeOutsideSlotsContext(
             $vault['slug'],
             $slotOwner['disk_path'],
@@ -1181,6 +1189,7 @@ class VaultDiskNodeController extends AbstractController
             $slotIndexContext,
             $outsideSlotsContext,
             $folderListingContext,
+            $defaultSlotListingsContext,
             $recordEnvelopeCommentsContext,
             $this->diskNodeEnvelopeViewFields($vault['slug'], $nodePath, $diskNode, $nodeLabel),
             [
@@ -1790,6 +1799,114 @@ class VaultDiskNodeController extends AbstractController
      *
      * @return array<string, mixed>
      */
+    /**
+     * @param list<array<string, mixed>> $folderSlots
+     *
+     * @return array{disk_node_default_slot_listings: list<array<string, mixed>>}
+     */
+    private function buildDefaultOpenSlotListingsContext(
+        array $vault,
+        string $nodeDiskPath,
+        string $sectionOwnerDiskPath,
+        string $typeId,
+        array $folderSlots
+    ): array {
+        $nodeNorm = trim(str_replace('\\', '/', $nodeDiskPath), '/');
+        $ownerNorm = trim(str_replace('\\', '/', $sectionOwnerDiskPath), '/');
+        if ($nodeNorm !== $ownerNorm) {
+            return [
+                'disk_node_default_slot_listings' => [],
+            ];
+        }
+
+        $vaultSlug = '';
+        if (isset($vault['slug']) && is_string($vault['slug'])) {
+            $vaultSlug = $vault['slug'];
+        }
+        if ($vaultSlug === '') {
+            return [
+                'disk_node_default_slot_listings' => [],
+            ];
+        }
+
+        $requestedFolders = $this->typeSchemaRegistry->listDiskDefaultOpenSlotListings($typeId, $vaultSlug);
+        if (count($requestedFolders) === 0) {
+            return [
+                'disk_node_default_slot_listings' => [],
+            ];
+        }
+
+        $slotByFolder = [];
+        foreach ($folderSlots as $slot) {
+            if (!is_array($slot)) {
+                continue;
+            }
+            $folderKey = '';
+            if (isset($slot['folder']) && is_string($slot['folder'])) {
+                $folderKey = trim($slot['folder']);
+            }
+            if ($folderKey === '') {
+                continue;
+            }
+            $slotByFolder[$folderKey] = $slot;
+        }
+
+        $listings = [];
+        foreach ($requestedFolders as $folderKey) {
+            if (!isset($slotByFolder[$folderKey])) {
+                continue;
+            }
+            $slot = $slotByFolder[$folderKey];
+            $isSingle = false;
+            if (isset($slot['single_file']) && $slot['single_file'] === true) {
+                $isSingle = true;
+            }
+            if ($isSingle) {
+                continue;
+            }
+            $existsOnDisk = true;
+            if (isset($slot['exists_on_disk']) && $slot['exists_on_disk'] === false) {
+                $existsOnDisk = false;
+            }
+            if (!$existsOnDisk) {
+                continue;
+            }
+            $slotDiskPath = '';
+            if (isset($slot['slot_disk_path']) && is_string($slot['slot_disk_path'])) {
+                $slotDiskPath = trim(str_replace('\\', '/', $slot['slot_disk_path']), '/');
+            }
+            if ($slotDiskPath === '') {
+                continue;
+            }
+
+            $tree = $this->vaultNodeScanner->readDiskDirectoryListingTree($vaultSlug, $slotDiskPath);
+            if ($tree === null) {
+                continue;
+            }
+
+            $listingView = $this->buildFolderListingViewData($vault, $slotDiskPath, $tree);
+            $listingView = array_merge($listingView, $this->acmsIdIncrementService->formAcmsIdContext(0));
+            $listingView['disk_folder_listing_enabled'] = true;
+            $listingView['disk_folder_listing_title'] = $folderKey;
+            if (isset($slot['name']) && is_string($slot['name']) && trim($slot['name']) !== '') {
+                $listingView['disk_folder_listing_title'] = trim($slot['name']);
+            }
+            $displayPath = $folderKey . '/';
+            if (isset($slot['display_path']) && is_string($slot['display_path']) && trim($slot['display_path']) !== '') {
+                $displayPath = trim($slot['display_path']);
+                if (!str_ends_with($displayPath, '/')) {
+                    $displayPath = $displayPath . '/';
+                }
+            }
+            $listingView['disk_folder_listing_display_path'] = $displayPath;
+            $listings[] = $listingView;
+        }
+
+        return [
+            'disk_node_default_slot_listings' => $listings,
+        ];
+    }
+
     private function resolveCategoryFolderListingContext(array $vault, string $diskPath): array
     {
         $split = VaultNodeStorage::splitFolderDiskPath($diskPath);

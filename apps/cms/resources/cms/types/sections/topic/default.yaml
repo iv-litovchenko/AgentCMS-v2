@@ -4,6 +4,10 @@ default: true
 sort: 10
 extends: sections/topic/_base
 description: 'Полный набор слотов памяти (как раньше sections/topic/topic)'
+# На странице секции (manifest): после блока «Многофайловые слоты» — листинги этих папок
+disk-default-open-slot-listings:
+  - main
+  - media
 storage-slots:
   - main
   - main-md

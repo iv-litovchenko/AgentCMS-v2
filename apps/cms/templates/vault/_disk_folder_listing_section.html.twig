@@ -1,6 +1,16 @@
 {# disk_folder_path, disk_folder_parent_path?, disk_folder_entries?, disk_folder_slot_actions?, vault #}
 <section class="rounded-lg border border-zinc-200 bg-white px-4 py-3 shadow-sm">
-    {# <h2 class="font-mono text-sm font-medium text-zinc-900">{{ disk_folder_path }}</h2> #}
+    {% if disk_folder_listing_title|default('') != '' %}
+        <div class="mb-2 flex flex-wrap items-baseline justify-between gap-2">
+            <h2 class="text-xs font-medium uppercase tracking-wide text-zinc-500">
+                <a href="{{ path('vault_disk_node_show', {slug: vault.slug, nodePath: disk_folder_path}) }}"
+                   class="text-inherit hover:text-zinc-800 hover:underline">{{ disk_folder_listing_title }}</a>
+            </h2>
+            {% if disk_folder_listing_display_path|default('') != '' %}
+                <p class="font-mono text-[10px] text-zinc-400">{{ disk_folder_listing_display_path|vault_disk_path(vault.slug) }}</p>
+            {% endif %}
+        </div>
+    {% endif %}
     {% set hasListing = disk_folder_entries|default([])|length > 0 or disk_folder_parent_path|default('') != '' %}
     {% set showToolbar = hasListing or disk_folder_slot_actions|default(false) %}
     {% if showToolbar %}

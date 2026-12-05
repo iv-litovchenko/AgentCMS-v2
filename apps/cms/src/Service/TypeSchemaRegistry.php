@@ -954,6 +954,45 @@ class TypeSchemaRegistry
     }
 
     /**
+     * Папки multi-file слотов (ключ storage-slots), чей листинг показывать на странице секции.
+     *
+     * @return list<string>
+     */
+    public function listDiskDefaultOpenSlotListings(string $typeId, string $vaultSlug = ''): array
+    {
+        if (trim($typeId) === '') {
+            return [];
+        }
+
+        $nodeType = $this->getTypeForVault($vaultSlug, $typeId);
+        if ($nodeType === null) {
+            return [];
+        }
+
+        $raw = null;
+        if (isset($nodeType['disk-default-open-slot-listings'])) {
+            $raw = $nodeType['disk-default-open-slot-listings'];
+        }
+        if (!is_array($raw)) {
+            return [];
+        }
+
+        $result = [];
+        foreach ($raw as $item) {
+            if (!is_string($item)) {
+                continue;
+            }
+            $folder = trim(str_replace('\\', '/', $item), '/');
+            if ($folder === '' || str_contains($folder, '..')) {
+                continue;
+            }
+            $result[] = $folder;
+        }
+
+        return $result;
+    }
+
+    /**
      * Каталоги 0-storage/ по storage-slots в YAML типа (создаются вручную в UI).
      *
      * @return list<array{folder: string, name: string, category: string, icon: string, icon_class: string, single_file: bool, relative_path: string, display_path: string, accept_files: list<string>, accept_files_label: string}>
