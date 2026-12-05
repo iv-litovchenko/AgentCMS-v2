@@ -2,6 +2,7 @@ name: 'MIME: изображение'
 status: active
 extends: content/_base
 description: 'image/* без acms-type; метаданные — sidecar.'
+record-sidecar: true
 file-view:
   mode: image
   template: vault/disk_files/_image.html.twig

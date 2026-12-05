@@ -2,6 +2,7 @@ name: 'MIME: видео'
 status: active
 extends: content/_base
 description: 'Видео без acms-type — плеер; метаданные — sidecar.'
+record-sidecar: true
 file-view:
   mode: video
   template: vault/disk_files/_video.html.twig

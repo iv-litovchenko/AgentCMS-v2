@@ -32,6 +32,13 @@
             <p class="mt-1.5 truncate font-mono text-[11px] text-zinc-500" title="{{ _loc_display }}">{{ _loc_display }}</p>
         </div>
         <div class="flex shrink-0 flex-wrap items-center gap-2">
+            {% if disk_file_sidecar_enabled|default(false) and not disk_file_sidecar_exists|default(false) %}
+                <button type="button"
+                        data-disk-file-open-record-sidecar
+                        class="rounded-md border border-emerald-300 bg-emerald-50 px-2.5 py-1.5 text-xs font-medium text-emerald-900 hover:bg-emerald-100">
+                    Создать сайдкар
+                </button>
+            {% endif %}
             <a href="{{ path('vault_disk_node_edit', {slug: vault.slug, nodePath: disk_node_path ~ '~edit'}) }}"
                class="rounded-md border border-zinc-200 px-2.5 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-50">
                 Редактировать
@@ -55,5 +62,23 @@
 <section class="rounded-lg border border-zinc-200 bg-white px-4 py-3 shadow-sm">
     {% include disk_file_view_template|default('vault/disk_files/_binary.html.twig') %}
 </section>
+
+{% if disk_file_sidecar|default(null) is iterable %}
+    {% include 'vault/_disk_file_sidecar_section.html.twig' with {
+        disk_file_sidecar: disk_file_sidecar,
+        vault: vault,
+    } %}
+{% endif %}
+
+{% if disk_file_sidecar_enabled|default(false) and not disk_file_sidecar_exists|default(false) %}
+    {% include 'vault/_disk_file_record_sidecar.html.twig' with {
+        vault: vault,
+        disk_node_path: disk_node_path,
+        disk_file_sidecar_create_csrf_id: disk_file_sidecar_create_csrf_id,
+        disk_node_label: disk_node_label|default(''),
+        disk_file_basename_stem: disk_file_basename_stem|default(''),
+        preview_acms_id: preview_acms_id|default(null),
+    } %}
+{% endif %}
 
 {% include 'vault/_record_envelope_comments.html.twig' %}

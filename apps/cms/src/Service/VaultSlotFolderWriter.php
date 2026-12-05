@@ -227,6 +227,166 @@ class VaultSlotFolderWriter
     }
 
     /**
+     * content/sidecar рядом с исходным файлом (.{basename}.sidecar.md).
+     *
+     * @return array{disk_path: string}
+     */
+    public function bootstrapRecordSidecar(
+        string $vaultSlug,
+        string $sourceDiskPath,
+        string $contentTypeCanonical,
+        string $name,
+        string $description,
+        string $tagsInput = '',
+        string $slugInput = ''
+    ): array {
+        $sourceDiskPath = trim(str_replace('\\', '/', $sourceDiskPath), '/');
+        if ($sourceDiskPath === '' || str_contains($sourceDiskPath, '..')) {
+            throw new \InvalidArgumentException('Некорректный путь.');
+        }
+
+        $basename = basename($sourceDiskPath);
+        if (VaultRecordSidecarPaths::isSidecarFilename($basename)) {
+            throw new \InvalidArgumentException('Нельзя создать сайдкар для файла сайдкара.');
+        }
+
+        $contentTypeCanonical = trim($contentTypeCanonical);
+        if (!$this->typeSchemaRegistry->typeSupportsRecordSidecar($contentTypeCanonical, $vaultSlug)) {
+            throw new \InvalidArgumentException('Для этого типа файл сайдкар не поддерживается.');
+        }
+
+        $sourceAbsolute = $this->vaultNodeScanner->resolveDiskNodeAbsolutePath($vaultSlug, $sourceDiskPath);
+        if ($sourceAbsolute === null || !is_file($sourceAbsolute)) {
+            throw new \InvalidArgumentException('Исходный файл не найден.');
+        }
+
+        $name = trim($name);
+        if ($name === '') {
+            $name = $basename;
+        }
+        $description = trim($description);
+
+        $basenameParts = VaultRecordSidecarPaths::splitSourceBasename($basename);
+        $extensionSuffix = $basenameParts['extension_suffix'];
+
+        $nameForSlug = $name;
+        if ($extensionSuffix !== '' && strlen($nameForSlug) > strlen($extensionSuffix)) {
+            $nameTail = substr($nameForSlug, -strlen($extensionSuffix));
+            if (strtolower($nameTail) === strtolower($extensionSuffix)) {
+                $nameForSlug = substr($nameForSlug, 0, -strlen($extensionSuffix));
+            }
+        }
+        if (trim($nameForSlug) === '') {
+            $nameForSlug = $basenameParts['stem'];
+        }
+
+        $slug = $this->slugGenerator->resolveFromRequest($slugInput, $nameForSlug, 'file');
+        if (!$this->slugGenerator->isValidSlug($slug)) {
+            throw new \InvalidArgumentException('Slug: kebab-case, латиница и цифры.');
+        }
+
+        $newBasename = $slug . $extensionSuffix;
+        $finalDiskPath = $sourceDiskPath;
+        $finalAbsolute = $sourceAbsolute;
+        if ($basename !== $newBasename) {
+            $parentAbsolute = dirname($sourceAbsolute);
+            $targetAbsolute = $parentAbsolute . '/' . $newBasename;
+            if (file_exists($targetAbsolute)) {
+                throw new \InvalidArgumentException('Файл с таким slug уже существует.');
+            }
+            if (!rename($sourceAbsolute, $targetAbsolute)) {
+                throw new \RuntimeException('Не удалось переименовать файл.');
+            }
+            $finalAbsolute = $targetAbsolute;
+            $parentDiskPath = dirname($sourceDiskPath);
+            if ($parentDiskPath === '.' || $parentDiskPath === '') {
+                $finalDiskPath = $newBasename;
+            } else {
+                $finalDiskPath = $parentDiskPath . '/' . $newBasename;
+            }
+            $finalDiskPath = trim(str_replace('\\', '/', $finalDiskPath), '/');
+
+            $parentListingPath = dirname($sourceDiskPath);
+            if ($parentListingPath === '.' || $parentListingPath === '') {
+                $parentListingPath = '';
+            }
+            $this->vaultNodeScanner->forgetDiskDirectoryListing($vaultSlug, $parentListingPath);
+            $this->vaultNodeScanner->forgetDiskNodeRead($vaultSlug, $sourceDiskPath);
+        }
+
+        $sidecarDiskPath = VaultRecordSidecarPaths::sidecarDiskPathForSource($finalDiskPath);
+        if ($sidecarDiskPath === '') {
+            throw new \InvalidArgumentException('Некорректный путь.');
+        }
+
+        $existingSidecar = VaultRecordSidecarPaths::findSidecarAbsoluteForSource($finalAbsolute);
+        if ($existingSidecar !== null) {
+            throw new \InvalidArgumentException('Файл сайдкар уже существует.');
+        }
+
+        $sidecarAbsolute = null;
+        $sidecarCandidates = VaultRecordSidecarPaths::sidecarAbsoluteCandidatesForSource($finalAbsolute);
+        if (count($sidecarCandidates) > 0) {
+            $sidecarAbsolute = $sidecarCandidates[0];
+        }
+        if ($sidecarAbsolute === null || $sidecarAbsolute === '') {
+            throw new \RuntimeException('Не удалось определить путь сайдкара.');
+        }
+
+        $mime = '';
+        if (function_exists('mime_content_type')) {
+            $guessed = mime_content_type($finalAbsolute);
+            if (is_string($guessed) && $guessed !== '') {
+                $mime = $guessed;
+            }
+        }
+        if ($mime === '') {
+            $mime = 'application/octet-stream';
+        }
+
+        $size = filesize($finalAbsolute);
+        if ($size === false) {
+            $size = 0;
+        }
+
+        $properties = [
+            'acms-type' => $this->typeSchemaRegistry->publicTypeId('content/sidecar'),
+            'acms-name' => $name,
+            'awn-mime' => $mime,
+            'awn-size' => (int) $size,
+            'awn-ocr-source' => $finalDiskPath,
+        ];
+        if ($description !== '') {
+            $properties['acms-description'] = $description;
+        }
+        $this->acmsManifestPropertyBridge->stampNewEntity($properties);
+        $this->acmsIdIncrementService->applyNextIdToProperties($properties);
+        $this->acmsManifestPropertyBridge->applyTagsProperty(
+            $properties,
+            $this->acmsManifestPropertyBridge->parseTagsFromInput($tagsInput)
+        );
+
+        $body = "\n";
+        $this->vaultService->writeFileAtomicPublic(
+            $sidecarAbsolute,
+            $this->manifestReader->buildFileContent($properties, $body)
+        );
+
+        $parentListingPath = dirname($finalDiskPath);
+        if ($parentListingPath === '.' || $parentListingPath === '') {
+            $parentListingPath = '';
+        }
+        $this->vaultNodeScanner->forgetDiskDirectoryListing($vaultSlug, $parentListingPath);
+        $this->vaultNodeScanner->forgetDiskNodeRead($vaultSlug, $sidecarDiskPath);
+        $this->vaultNodeScanner->forgetDiskNodeRead($vaultSlug, $finalDiskPath);
+
+        return [
+            'disk_path' => $sidecarDiskPath,
+            'source_disk_path' => $finalDiskPath,
+        ];
+    }
+
+    /**
      * @return array{disk_path: string}
      */
     public function createRecord(

@@ -959,6 +959,9 @@ class VaultNodeScanner implements ResetInterface
                     || $this->nodeDiskManifestRegistry->isHubSectionManifestFilename($name)) {
                     continue;
                 }
+                if (VaultRecordSidecarPaths::isSidecarFilename($name)) {
+                    continue;
+                }
             }
             $meta = $this->resolveDiskListingEntryMeta($vaultSlug, $childDiskPath, $name);
             $fileExtension = '';
@@ -976,6 +979,24 @@ class VaultNodeScanner implements ResetInterface
             if (isset($meta['has_manifest_label']) && $meta['has_manifest_label'] === true) {
                 $hasManifestLabel = true;
             }
+            $sidecarDiskPath = '';
+            $sidecarLabel = '';
+            $sidecarAcmsId = 0;
+            if (!$isDir) {
+                $sidecarAbsolute = VaultRecordSidecarPaths::findSidecarAbsoluteForSource($childAbsolute);
+                if ($sidecarAbsolute !== null) {
+                    $sidecarFilename = basename($sidecarAbsolute);
+                    $sidecarDiskPath = VaultRecordSidecarPaths::sidecarDiskPathFromSourceAndSidecarBasename(
+                        $childDiskPath,
+                        $sidecarFilename
+                    );
+                    if ($sidecarDiskPath !== '') {
+                        $sidecarMeta = $this->resolveDiskListingEntryMeta($vaultSlug, $sidecarDiskPath, $sidecarFilename);
+                        $sidecarLabel = $sidecarMeta['label'];
+                        $sidecarAcmsId = $sidecarMeta['acms_id'];
+                    }
+                }
+            }
             $entries[] = [
                 'name' => $name,
                 'disk_path' => $childDiskPath,
@@ -987,6 +1008,9 @@ class VaultNodeScanner implements ResetInterface
                 'preview' => $meta['preview'],
                 'initials' => $meta['initials'],
                 'file_extension' => $fileExtension,
+                'sidecar_disk_path' => $sidecarDiskPath,
+                'sidecar_label' => $sidecarLabel,
+                'sidecar_acms_id' => $sidecarAcmsId,
             ];
         }
         closedir($handle);

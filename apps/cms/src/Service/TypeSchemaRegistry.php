@@ -1051,6 +1051,30 @@ class TypeSchemaRegistry
         return false;
     }
 
+    public function typeSupportsRecordSidecar(string $typeId, string $vaultSlug = ''): bool
+    {
+        $typeId = trim($typeId);
+        if ($typeId === '') {
+            return false;
+        }
+
+        $canonical = $this->normalizeTypeId($typeId);
+        if ($canonical === 'content/sidecar') {
+            return false;
+        }
+
+        $def = $this->resolveType($typeId, $vaultSlug);
+        if (!is_array($def)) {
+            return false;
+        }
+
+        if (isset($def['record-sidecar']) && $def['record-sidecar'] === true) {
+            return true;
+        }
+
+        return false;
+    }
+
     public function typeHasMixin(string $typeId, string $mixinId, string $vaultSlug = ''): bool
     {
         $typeId = trim($typeId);

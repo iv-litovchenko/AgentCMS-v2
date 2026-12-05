@@ -2,6 +2,7 @@ name: 'MIME: font'
 status: active
 extends: content/_base
 description: 'font/* — WOFF2, TTF, OTF.'
+record-sidecar: true
 file-view:
   mode: binary
   template: vault/disk_files/_binary.html.twig

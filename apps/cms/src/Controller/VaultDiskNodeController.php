@@ -18,6 +18,7 @@ use App\Service\SlugGenerator;
 use App\Service\VaultRecordEnvelopeCommentService;
 use App\Service\VaultRecordAttachmentStorage;
 use App\Service\VaultRecordPreviewStorage;
+use App\Service\VaultRecordSidecarPaths;
 use App\Service\VaultSlotFolderWriter;
 use App\Service\VaultSlotTocIndexBuilder;
 use App\Service\VaultViewAssembler;
@@ -767,6 +768,77 @@ class VaultDiskNodeController extends AbstractController
         ]);
     }
 
+    #[Route('/{slug}/{nodePath}', name: 'vault_disk_file_create_sidecar', requirements: ['slug' => '[a-z0-9]+(?:-[a-z0-9]+)*', 'nodePath' => '.+~create-sidecar'], methods: ['POST'], priority: 4)]
+    public function createFileRecordSidecar(string $slug, string $nodePath, Request $request): Response
+    {
+        $vault = $this->vaultService->findBySlug($slug);
+        if ($vault === null) {
+            throw $this->createNotFoundException('Хранилище не найдено.');
+        }
+
+        $diskPath = $this->stripActionSuffix($nodePath, '~create-sidecar');
+        $this->assertDiskPathAllowed($diskPath);
+
+        $csrfId = $this->fileRecordSidecarCsrfId($diskPath);
+        $token = $request->request->getString('_token');
+        if (!$this->isCsrfTokenValid($csrfId, $token)) {
+            throw $this->createAccessDeniedException('Неверный CSRF-токен.');
+        }
+
+        $absolutePath = $this->vaultNodeScanner->resolveDiskNodeAbsolutePath($vault['slug'], $diskPath);
+        if ($absolutePath === null || !is_file($absolutePath)) {
+            throw $this->createNotFoundException('Файл не найден.');
+        }
+
+        $diskNode = $this->vaultNodeScanner->readDiskNode($vault['slug'], $diskPath);
+        if ($diskNode === null) {
+            throw $this->createNotFoundException('Файл не найден.');
+        }
+
+        $fileView = $this->contentFileViewResolver->resolve($vault['slug'], $diskNode, $absolutePath);
+        $contentTypeId = '';
+        if (isset($fileView['content_type_id']) && is_string($fileView['content_type_id'])) {
+            $contentTypeId = trim($fileView['content_type_id']);
+        }
+
+        $resultDiskPath = $diskPath;
+        try {
+            $result = $this->vaultSlotFolderWriter->bootstrapRecordSidecar(
+                $vault['slug'],
+                $diskPath,
+                $contentTypeId,
+                $request->request->getString('sidecar_name'),
+                $request->request->getString('sidecar_description'),
+                $request->request->getString('sidecar_tags'),
+                $request->request->getString('sidecar_slug')
+            );
+            if (isset($result['disk_path']) && is_string($result['disk_path']) && $result['disk_path'] !== '') {
+                $resultDiskPath = $result['disk_path'];
+            }
+        } catch (\InvalidArgumentException $exception) {
+            $this->addFlash('error', $exception->getMessage());
+
+            return $this->redirectToRoute('vault_disk_node_show', [
+                'slug' => $slug,
+                'nodePath' => $diskPath,
+            ]);
+        } catch (\RuntimeException $exception) {
+            $this->addFlash('error', $exception->getMessage());
+
+            return $this->redirectToRoute('vault_disk_node_show', [
+                'slug' => $slug,
+                'nodePath' => $diskPath,
+            ]);
+        }
+
+        $this->addFlash('success', 'Сайдкар создан.');
+
+        return $this->redirectToRoute('vault_disk_node_edit', [
+            'slug' => $slug,
+            'nodePath' => $resultDiskPath . '~edit',
+        ]);
+    }
+
     #[Route('/{slug}/{nodePath}', name: 'vault_disk_node_add_comment', requirements: ['slug' => '[a-z0-9]+(?:-[a-z0-9]+)*', 'nodePath' => '.+~add-comment'], methods: ['POST'], priority: 4)]
     public function addRecordEnvelopeComment(string $slug, string $nodePath, Request $request): Response
     {
@@ -1012,6 +1084,9 @@ class VaultDiskNodeController extends AbstractController
         if (str_ends_with($nodePath, '~create-category-manifest')) {
             throw $this->createNotFoundException('Узел не найден.');
         }
+        if (str_ends_with($nodePath, '~create-sidecar')) {
+            throw $this->createNotFoundException('Узел не найден.');
+        }
         $this->assertDiskPathAllowed($nodePath);
         $diskNode = $this->vaultNodeScanner->readDiskNode($vault['slug'], $nodePath);
         if ($diskNode === null) {
@@ -1033,6 +1108,14 @@ class VaultDiskNodeController extends AbstractController
             $nodePath,
             $diskNode
         );
+
+        $sourceDiskPathForSidecar = $this->resolveSourceDiskPathForSidecarView($vault['slug'], $nodePath, $diskNode);
+        if ($sourceDiskPathForSidecar !== '') {
+            return $this->redirectToRoute('vault_disk_node_show', [
+                'slug' => $slug,
+                'nodePath' => $sourceDiskPathForSidecar,
+            ]);
+        }
 
         $vault['initials'] = $this->vaultService->initialsFromName($vault['name']);
 
@@ -1126,6 +1209,11 @@ class VaultDiskNodeController extends AbstractController
             $absolutePath = $this->vaultNodeScanner->resolveDiskNodeAbsolutePath($vault['slug'], $nodePath);
             if ($absolutePath !== null) {
                 $context = $this->appendDiskFileViewContext($context, $vault['slug'], $nodePath, $diskNode, $absolutePath);
+                $context = $this->appendDiskFileSidecarViewContext($context, $vault['slug'], $nodePath, $absolutePath);
+                if (isset($context['disk_file_sidecar_enabled']) && $context['disk_file_sidecar_enabled'] === true
+                    && isset($context['disk_file_sidecar_exists']) && $context['disk_file_sidecar_exists'] === false) {
+                    $context = array_merge($context, $this->acmsIdIncrementService->formAcmsIdContext(0));
+                }
                 $context['disk_node_view_template'] = 'vault/disk_nodes/_file.html.twig';
                 $context['disk_node_parent_path'] = $this->parentDiskPath($nodePath);
                 $contentTypeLabel = '';
@@ -1687,6 +1775,11 @@ class VaultDiskNodeController extends AbstractController
         return 'disk_folder_category_manifest_' . md5($folderDiskPath);
     }
 
+    private function fileRecordSidecarCsrfId(string $fileDiskPath): string
+    {
+        return 'disk_file_record_sidecar_' . md5($fileDiskPath);
+    }
+
     /**
      * @param array<string, mixed> $vault
      *
@@ -1997,6 +2090,8 @@ class VaultDiskNodeController extends AbstractController
         }
 
         $context['disk_file_path'] = $fileDiskPath;
+        $basenameParts = VaultRecordSidecarPaths::splitSourceBasename(basename($fileDiskPath));
+        $context['disk_file_basename_stem'] = $basenameParts['stem'];
         $context['disk_file_body'] = $body;
         $context['disk_file_raw'] = $rawText;
         $context['disk_file_view_template'] = $fileView['template'];
@@ -2009,6 +2104,126 @@ class VaultDiskNodeController extends AbstractController
         }
 
         return $context;
+    }
+
+    /**
+     * @param array<string, mixed> $context
+     *
+     * @return array<string, mixed>
+     */
+    private function appendDiskFileSidecarViewContext(
+        array $context,
+        string $vaultSlug,
+        string $fileDiskPath,
+        string $absolutePath
+    ): array {
+        $context['disk_file_sidecar_enabled'] = false;
+        $context['disk_file_sidecar_exists'] = false;
+        $context['disk_file_sidecar_path'] = '';
+        $context['disk_file_sidecar_create_csrf_id'] = '';
+        $context['disk_file_sidecar'] = null;
+
+        $contentTypeId = '';
+        if (isset($context['disk_file_content_type_id']) && is_string($context['disk_file_content_type_id'])) {
+            $contentTypeId = trim($context['disk_file_content_type_id']);
+        }
+        if ($contentTypeId === '' && isset($context['disk_node_type_id']) && is_string($context['disk_node_type_id'])) {
+            $contentTypeId = trim($context['disk_node_type_id']);
+        }
+
+        if (!$this->typeSchemaRegistry->typeSupportsRecordSidecar($contentTypeId, $vaultSlug)) {
+            return $context;
+        }
+
+        $sidecarDiskPath = VaultRecordSidecarPaths::sidecarDiskPathForSource($fileDiskPath);
+        if ($sidecarDiskPath === '') {
+            return $context;
+        }
+
+        $sidecarAbsolute = VaultRecordSidecarPaths::findSidecarAbsoluteForSource($absolutePath);
+        $exists = $sidecarAbsolute !== null;
+
+        $context['disk_file_sidecar_enabled'] = true;
+        $context['disk_file_sidecar_exists'] = $exists;
+        $context['disk_file_sidecar_path'] = $sidecarDiskPath;
+        if (!$exists) {
+            $context['disk_file_sidecar_create_csrf_id'] = $this->fileRecordSidecarCsrfId($fileDiskPath);
+        } else {
+            $resolvedSidecarDiskPath = VaultRecordSidecarPaths::sidecarDiskPathFromSourceAndSidecarBasename(
+                $fileDiskPath,
+                basename($sidecarAbsolute)
+            );
+            if ($resolvedSidecarDiskPath !== '') {
+                $context['disk_file_sidecar_path'] = $resolvedSidecarDiskPath;
+                $sidecarDiskPath = $resolvedSidecarDiskPath;
+            }
+            $sidecarNode = $this->vaultNodeScanner->readDiskNode($vaultSlug, $sidecarDiskPath);
+            if (is_array($sidecarNode)) {
+                $sidecarProperties = [];
+                if (isset($sidecarNode['properties']) && is_array($sidecarNode['properties'])) {
+                    $sidecarProperties = $sidecarNode['properties'];
+                }
+                $sidecarBody = '';
+                if (isset($sidecarNode['body']) && is_string($sidecarNode['body'])) {
+                    $sidecarBody = trim($sidecarNode['body']);
+                }
+                $sidecarLabel = $this->acmsManifestPropertyBridge->stringProperty($sidecarProperties, 'acms-name');
+                if ($sidecarLabel === '') {
+                    $sidecarLabel = basename($sidecarDiskPath);
+                }
+                $context['disk_file_sidecar'] = [
+                    'disk_path' => $sidecarDiskPath,
+                    'label' => $sidecarLabel,
+                    'acms_id' => $this->acmsManifestPropertyBridge->intProperty($sidecarProperties, 'acms-id'),
+                    'content_type_id' => $this->typeSchemaRegistry->publicTypeId('content/sidecar'),
+                    'properties' => $sidecarProperties,
+                    'body' => $sidecarBody,
+                ];
+            }
+        }
+
+        return $context;
+    }
+
+    /**
+     * @param array<string, mixed> $diskNode
+     */
+    private function resolveSourceDiskPathForSidecarView(string $vaultSlug, string $nodePath, array $diskNode): string
+    {
+        $properties = [];
+        if (isset($diskNode['properties']) && is_array($diskNode['properties'])) {
+            $properties = $diskNode['properties'];
+        }
+
+        $typeRaw = $this->acmsManifestPropertyBridge->stringProperty($properties, 'acms-type');
+        $canonical = $this->typeSchemaRegistry->normalizeTypeId($typeRaw);
+        $isSidecarFile = VaultRecordSidecarPaths::isSidecarFilename(basename($nodePath));
+        if (!$isSidecarFile && $canonical !== 'content/sidecar') {
+            return '';
+        }
+
+        $fromProperty = $this->acmsManifestPropertyBridge->stringProperty($properties, 'awn-ocr-source');
+        if ($fromProperty !== '') {
+            $fromProperty = trim(str_replace('\\', '/', $fromProperty), '/');
+            if ($fromProperty !== '' && !str_contains($fromProperty, '..')) {
+                $absolute = $this->vaultNodeScanner->resolveDiskNodeAbsolutePath($vaultSlug, $fromProperty);
+                if ($absolute !== null && is_file($absolute)) {
+                    return $fromProperty;
+                }
+            }
+        }
+
+        $fromName = VaultRecordSidecarPaths::sourceDiskPathForSidecar($nodePath);
+        if ($fromName === '') {
+            return '';
+        }
+
+        $absolute = $this->vaultNodeScanner->resolveDiskNodeAbsolutePath($vaultSlug, $fromName);
+        if ($absolute === null || !is_file($absolute)) {
+            return '';
+        }
+
+        return $fromName;
     }
 
     private function readDiskFileRawText(string $absolutePath, string $viewMode): string

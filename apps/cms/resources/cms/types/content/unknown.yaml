@@ -2,6 +2,7 @@ name: 'Неизвестный файл'
 status: active
 extends: content/_base
 description: 'Fallback просмотра — скачать, без превью.'
+record-sidecar: true
 file-view:
   mode: binary
   template: vault/disk_files/_binary.html.twig

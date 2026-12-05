@@ -1,0 +1,31 @@
+{# disk_file_sidecar, vault #}
+{% if disk_file_sidecar is iterable %}
+    <section id="disk-file-sidecar" class="rounded-lg border border-zinc-200 bg-white px-4 py-3 shadow-sm">
+        <div class="flex items-start justify-between gap-3">
+            <div class="min-w-0 flex-1">
+                <h2 class="flex min-w-0 items-center gap-2 text-sm font-semibold text-zinc-900">
+                    {% include 'vault/_acms_id_badge.html.twig' with {acms_id: disk_file_sidecar.acms_id|default(0), compact: true} %}
+                    <span class="min-w-0 truncate">{{ disk_file_sidecar.label|default('Сайдкар') }}</span>
+                    <span class="shrink-0 rounded-md border border-zinc-200 bg-zinc-50 px-2 py-0.5 font-mono text-[10px] text-zinc-600">{{ disk_file_sidecar.content_type_id|default('content/sidecar') }}</span>
+                </h2>
+                {% set _sidecar_loc = disk_file_sidecar.disk_path|default('')|vault_disk_path(vault.slug) %}
+                <p class="mt-1 truncate font-mono text-[11px] text-zinc-500" title="{{ _sidecar_loc }}">{{ _sidecar_loc }}</p>
+            </div>
+            <a href="{{ path('vault_disk_node_edit', {slug: vault.slug, nodePath: disk_file_sidecar.disk_path ~ '~edit'}) }}"
+               class="shrink-0 rounded-md border border-zinc-200 px-2.5 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-50">
+                Редактировать
+            </a>
+        </div>
+        {% include 'vault/_frontmatter_table.html.twig' with {
+            frontmatter_properties: disk_file_sidecar.properties|default([]),
+            hide_acms_type: true,
+            hide_acms_name: true,
+        } %}
+        {% set _sidecar_body = disk_file_sidecar.body|default('')|trim %}
+        {% if _sidecar_body != '' %}
+            <div class="mt-3 border-t border-zinc-100 pt-3 prose prose-sm max-w-none text-zinc-800">
+                <pre class="whitespace-pre-wrap text-sm leading-relaxed">{{ _sidecar_body }}</pre>
+            </div>
+        {% endif %}
+    </section>
+{% endif %}

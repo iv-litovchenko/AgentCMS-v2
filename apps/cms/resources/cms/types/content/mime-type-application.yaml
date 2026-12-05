@@ -2,6 +2,7 @@ name: 'MIME: application'
 status: active
 extends: content/_base
 description: 'application/* — PDF, ZIP, JSON, Office и пр.; превью позже, пока скачать.'
+record-sidecar: true
 file-view:
   mode: binary
   template: vault/disk_files/_binary.html.twig
