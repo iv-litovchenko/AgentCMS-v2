@@ -129,6 +129,9 @@ fields:
         key: INSTRUCTION.md
         name: INSTRUCTION.md
       -
+        key: PROTOCOLS.md
+        name: PROTOCOLS.md
+      -
         key: AUTH.md
         name: AUTH.md
       -

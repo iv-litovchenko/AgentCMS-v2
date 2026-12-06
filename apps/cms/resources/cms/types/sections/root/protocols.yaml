@@ -1,0 +1,8 @@
+name: PROTOCOLS
+status: active
+hub: root
+extends: sections/root/_file
+manifest-pattern: PROTOCOLS.md
+create-preset: presets/protocols
+sort: 13
+description: 'Протоколы взаимодействия человека и агента — защита, подтверждения, границы (идея)'
