@@ -1,7 +1,9 @@
-{# hub_group, hub_family, vault, default_node_type_id #}
-<p class="mt-1 text-xs text-zinc-500">Папка в <span class="font-mono">{{ hub_group.folder|default('.') }}</span> с <span class="font-mono">manifest.sec.md</span></p>
-<form method="post" action="{{ path('vault_hub_create_node', {slug: vault.slug, zone: hub_url_zone|default(hub_family)}) }}" class="acms-slug-form mt-3 space-y-3 text-sm">
-    <input type="hidden" name="_token" value="{{ csrf_token('hub_create_node_' ~ hub_family) }}">
+{# create_wizard_type_groups, vault, default_node_type_id #}
+<form method="post"
+      action="{{ path('vault_module_create_node', {slug: vault.slug}) }}"
+      class="acms-slug-form acms-slug-form--type-prefix space-y-3 text-sm{% if create_form_standalone|default(false) %} mt-0{% else %} mt-4 border-t border-zinc-100 pt-4{% endif %}"
+      data-acms-slug-prefix="">
+    <input type="hidden" name="_token" value="{{ csrf_token('module_create_node') }}">
     {% if preview_acms_id is defined %}
         {% include 'vault/_acms_id_preview.html.twig' with {compact: true, field_id: 'wizard-node-acms-id'} %}
     {% endif %}
@@ -11,23 +13,30 @@
     } %}
     <div>
         <label class="block text-xs font-medium text-zinc-700" for="wizard-node-type">Тип node</label>
-        <select id="wizard-node-type" name="node_type" required class="mt-1 w-full max-w-md rounded-md border border-zinc-200 px-2 py-1.5 text-sm">
-            {% for item in hub_group.type_items %}
-                {% set typeId = 'sections/' ~ item.hub_path %}
-                <option value="{{ typeId }}"{% if default_node_type_id|default('') == typeId %} selected{% endif %}>{{ item.name }}</option>
+        <select id="wizard-node-type" name="node_type" required class="mt-1 w-full max-w-lg rounded-md border border-zinc-200 px-2 py-1.5 text-sm">
+            {% for group in create_wizard_type_groups %}
+                <optgroup label="{{ group.label }}">
+                    {% for typeRow in group.types %}
+                        <option value="{{ typeRow.id }}"
+                                data-prefix="{{ typeRow.folder_slug_prefix|default('')|e('html_attr') }}"
+                                {% if default_node_type_id|default('') == typeRow.id %}selected{% endif %}>
+                            {{ typeRow.name }}
+                        </option>
+                    {% endfor %}
+                </optgroup>
             {% endfor %}
         </select>
     </div>
     <div>
         <label class="block text-xs font-medium text-zinc-700" for="wizard-node-name">Имя</label>
-        <input id="wizard-node-name" name="node_name" type="text" required class="acms-slug-source mt-1 w-full rounded-md border border-zinc-200 px-2 py-1.5 text-sm">
+        <input id="wizard-node-name" name="node_name" type="text" required class="acms-slug-source mt-1 w-full max-w-lg rounded-md border border-zinc-200 px-2 py-1.5 text-sm">
     </div>
     <div>
-        <label class="block text-xs font-medium text-zinc-700" for="wizard-node-slug-preview">Папка (slug)</label>
+        <label class="block text-xs font-medium text-zinc-700" for="wizard-node-slug-preview">Папка в корне vault</label>
         <input type="hidden" id="wizard-node-slug" name="node_slug" class="acms-slug-value" value="">
         <input id="wizard-node-slug-preview" type="text" disabled value=""
-               class="acms-slug-preview mt-1 w-full cursor-not-allowed rounded-md border border-zinc-200 bg-zinc-100 px-2 py-1.5 font-mono text-sm text-zinc-500"
-               placeholder="telegram"
+               class="acms-slug-preview mt-1 w-full max-w-lg cursor-not-allowed rounded-md border border-zinc-200 bg-zinc-100 px-2 py-1.5 font-mono text-sm text-zinc-500"
+               placeholder="my-section"
                tabindex="-1"
                autocomplete="off">
     </div>
@@ -44,3 +53,41 @@
     </div>
     <button type="submit" class="rounded-md bg-zinc-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-zinc-800">Создать</button>
 </form>
+<script>
+(function () {
+    var form = document.querySelector('form.acms-slug-form--type-prefix');
+    if (form === null) {
+        return;
+    }
+    var select = form.querySelector('#wizard-node-type');
+    if (select === null) {
+        return;
+    }
+
+    function readPrefix() {
+        var opt = select.options[select.selectedIndex];
+        if (opt === undefined || opt === null) {
+            return '';
+        }
+        var p = opt.getAttribute('data-prefix');
+        if (p === null) {
+            return '';
+        }
+
+        return p;
+    }
+
+    function applyPrefixMeta() {
+        var prefix = readPrefix();
+        form.setAttribute('data-acms-slug-prefix', prefix);
+        if (typeof form.dispatchEvent === 'function') {
+            form.dispatchEvent(new Event('acms-slug-prefix-change', { bubbles: false }));
+        }
+    }
+
+    select.addEventListener('change', function () {
+        applyPrefixMeta();
+    });
+    applyPrefixMeta();
+})();
+</script>

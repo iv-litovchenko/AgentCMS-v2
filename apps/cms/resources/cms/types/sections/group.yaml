@@ -1,0 +1,23 @@
+name: 'Группа (промежуточный уровень)'
+status: active
+folder-slug-prefix: 0-grp-
+extends: sections/_base
+hub: spaces
+description: 'manifest.sec.md — группа секций в корне vault (0-grp-)'
+tree-ui:
+  icon: group
+  icon-class: text-blue-600
+allows-section-children: true
+storage-slots:
+  - task-queue
+  - todo
+  - state
+  - sessions
+  - archive
+kind-ui:
+  for: group
+  label: Группа
+  badge:
+    background: '#e0e7ff'
+    border: '#a5b4fc'
+    text: '#4338ca'

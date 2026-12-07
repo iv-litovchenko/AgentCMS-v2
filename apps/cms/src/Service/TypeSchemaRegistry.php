@@ -136,6 +136,37 @@ class TypeSchemaRegistry
         return $this->resolveType($typeId, $vaultSlug);
     }
 
+    public function resolveFolderSlugPrefix(string $typeId, string $vaultSlug = ''): string
+    {
+        $def = $this->resolveType($typeId, $vaultSlug);
+        if ($def === null) {
+            return '';
+        }
+        if (!isset($def['folder-slug-prefix']) || !is_string($def['folder-slug-prefix'])) {
+            return '';
+        }
+
+        return trim($def['folder-slug-prefix']);
+    }
+
+    public function applyFolderSlugPrefix(string $typeId, string $slug, string $vaultSlug = ''): string
+    {
+        $slug = trim($slug);
+        if ($slug === '') {
+            return '';
+        }
+
+        $prefix = $this->resolveFolderSlugPrefix($typeId, $vaultSlug);
+        if ($prefix === '') {
+            return $slug;
+        }
+        if (str_starts_with($slug, $prefix)) {
+            return $slug;
+        }
+
+        return $prefix . $slug;
+    }
+
     /**
      * @return array<string, mixed>|null
      */
@@ -215,7 +246,7 @@ class TypeSchemaRegistry
             }
 
             $parts = explode('/', $id);
-            if (count($parts) < 3) {
+            if (count($parts) < 2) {
                 continue;
             }
 
@@ -224,24 +255,9 @@ class TypeSchemaRegistry
                 continue;
             }
 
-            $hubKey = '';
-            if (is_array($def) && isset($def['hub']) && is_string($def['hub']) && $def['hub'] !== '') {
-                $hubKey = $def['hub'];
-            }
-            if ($hubKey === '') {
+            $hubFamilies = $this->sectionHubFamilies(is_array($def) ? $def : null);
+            if (count($hubFamilies) === 0) {
                 continue;
-            }
-
-            if (!isset($groups[$hubKey])) {
-                $hubZoneId = 'hubs/' . $hubKey;
-                $hubDef = $this->resolveType($hubZoneId, $vaultSlug);
-                if (!is_array($hubDef)) {
-                    continue;
-                }
-                if (isset($hubDef['status']) && is_string($hubDef['status']) && $hubDef['status'] === 'draft') {
-                    continue;
-                }
-                $groups[$hubKey] = $this->buildHubTreeGroupShell($hubKey, $hubDef);
             }
 
             $nodePath = implode('/', array_slice($parts, 1));
@@ -254,21 +270,39 @@ class TypeSchemaRegistry
                 }
             }
 
-            if (!isset($groups[$hubKey]['type_items'])) {
-                $groups[$hubKey]['type_items'] = [];
-            }
-
             $sort = 100;
             if (is_array($def) && isset($def['sort'])) {
                 $sort = (int) $def['sort'];
             }
 
-            $groups[$hubKey]['type_items'][] = [
-                'id' => $id,
-                'hub_path' => $nodePath,
-                'name' => $name,
-                'sort' => $sort,
-            ];
+            foreach ($hubFamilies as $hubKey) {
+                if ($hubKey === '') {
+                    continue;
+                }
+
+                if (!isset($groups[$hubKey])) {
+                    $hubZoneId = 'hubs/' . $hubKey;
+                    $hubDef = $this->resolveType($hubZoneId, $vaultSlug);
+                    if (!is_array($hubDef)) {
+                        continue;
+                    }
+                    if (isset($hubDef['status']) && is_string($hubDef['status']) && $hubDef['status'] === 'draft') {
+                        continue;
+                    }
+                    $groups[$hubKey] = $this->buildHubTreeGroupShell($hubKey, $hubDef);
+                }
+
+                if (!isset($groups[$hubKey]['type_items'])) {
+                    $groups[$hubKey]['type_items'] = [];
+                }
+
+                $groups[$hubKey]['type_items'][] = [
+                    'id' => $id,
+                    'hub_path' => $nodePath,
+                    'name' => $name,
+                    'sort' => $sort,
+                ];
+            }
         }
 
         $result = array_values($groups);
@@ -622,11 +656,8 @@ class TypeSchemaRegistry
                 continue;
             }
 
-            $hub = '';
-            if (isset($def['hub']) && is_string($def['hub'])) {
-                $hub = $def['hub'];
-            }
-            if ($hub !== $hubFamily) {
+            $hubFamilies = $this->sectionHubFamilies($def);
+            if (!in_array($hubFamily, $hubFamilies, true)) {
                 continue;
             }
 
@@ -873,6 +904,161 @@ class TypeSchemaRegistry
         return false;
     }
 
+    /**
+     * @param array<string, mixed>|null $def
+     *
+     * @return list<string>
+     */
+    private function sectionHubFamilies(?array $def): array
+    {
+        if ($def === null) {
+            return [];
+        }
+
+        if (isset($def['hub-families']) && is_array($def['hub-families'])) {
+            $families = [];
+            foreach ($def['hub-families'] as $hubKey) {
+                if (!is_string($hubKey)) {
+                    continue;
+                }
+                $hubKey = trim($hubKey);
+                if ($hubKey === '') {
+                    continue;
+                }
+                if (!in_array($hubKey, $families, true)) {
+                    $families[] = $hubKey;
+                }
+            }
+            if (count($families) > 0) {
+                return $families;
+            }
+        }
+
+        if (isset($def['hub']) && is_string($def['hub'])) {
+            $hub = trim($def['hub']);
+            if ($hub !== '') {
+                return [$hub];
+            }
+        }
+
+        return [];
+    }
+
+    /**
+     * @return list<string>
+     */
+    public function sectionTypeHubFamilies(string $typeId, string $vaultSlug = ''): array
+    {
+        $typeId = trim($typeId);
+        if ($typeId === '') {
+            return [];
+        }
+
+        $def = $this->resolveType($typeId, $vaultSlug);
+        if ($def === null) {
+            return [];
+        }
+
+        return $this->sectionHubFamilies($def);
+    }
+
+    public function resolvePrimaryHubFamilyForSectionType(string $typeId, string $vaultSlug = ''): string
+    {
+        $families = $this->sectionTypeHubFamilies($typeId, $vaultSlug);
+        if (count($families) === 0) {
+            return '';
+        }
+
+        return $families[0];
+    }
+
+    /**
+     * Типы секций для мастера «Создать» — по семьям hub (как в дереве типов).
+     *
+     * @return list<array{family: string, label: string, folder: string, tree_icon: string, tree_icon_class: string, types: list<array{id: string, name: string, folder_slug_prefix: string}>}>
+     */
+    public function listCreateWizardTypeGroups(string $vaultSlug = ''): array
+    {
+        $result = [];
+
+        foreach ($this->listHubTreeGroups($vaultSlug) as $group) {
+            $family = '';
+            if (isset($group['family']) && is_string($group['family'])) {
+                $family = trim($group['family']);
+            }
+            if ($family === '' || $family === 'root') {
+                continue;
+            }
+            if (!$this->hubAllowsSectionChildren($family, $vaultSlug)) {
+                continue;
+            }
+
+            $typeItems = [];
+            if (isset($group['type_items']) && is_array($group['type_items'])) {
+                $typeItems = $group['type_items'];
+            }
+            if (count($typeItems) === 0) {
+                continue;
+            }
+
+            $label = $family;
+            if (isset($group['label']) && is_string($group['label']) && $group['label'] !== '') {
+                $label = $group['label'];
+            }
+
+            $folder = '';
+            if (isset($group['folder']) && is_string($group['folder'])) {
+                $folder = trim($group['folder']);
+            }
+
+            $treeIcon = 'folder';
+            if (isset($group['tree_icon']) && is_string($group['tree_icon']) && $group['tree_icon'] !== '') {
+                $treeIcon = $group['tree_icon'];
+            }
+            $treeIconClass = 'text-amber-500';
+            if (isset($group['tree_icon_class']) && is_string($group['tree_icon_class']) && $group['tree_icon_class'] !== '') {
+                $treeIconClass = $group['tree_icon_class'];
+            }
+
+            $types = [];
+            foreach ($typeItems as $typeItem) {
+                $typeId = '';
+                if (isset($typeItem['id']) && is_string($typeItem['id'])) {
+                    $typeId = trim($typeItem['id']);
+                }
+                if ($typeId === '') {
+                    continue;
+                }
+
+                $name = $typeId;
+                if (isset($typeItem['name']) && is_string($typeItem['name']) && $typeItem['name'] !== '') {
+                    $name = $typeItem['name'];
+                }
+
+                $types[] = [
+                    'id' => $typeId,
+                    'name' => $name,
+                    'folder_slug_prefix' => $this->resolveFolderSlugPrefix($typeId, $vaultSlug),
+                ];
+            }
+
+            if (count($types) === 0) {
+                continue;
+            }
+
+            $result[] = [
+                'family' => $family,
+                'label' => $label,
+                'folder' => $folder,
+                'tree_icon' => $treeIcon,
+                'tree_icon_class' => $treeIconClass,
+                'types' => $types,
+            ];
+        }
+
+        return $result;
+    }
+
     public function hubAllowsSectionChildren(string $family, string $vaultSlug = ''): bool
     {
         $family = trim($family);
@@ -955,6 +1141,17 @@ class TypeSchemaRegistry
             if ($icon === 'folder' || $icon === '') {
                 $icon = 'group';
             }
+        }
+        if ($kindFor === 'area') {
+            if ($icon === 'folder' || $icon === '') {
+                $icon = 'area';
+            }
+            if ($iconClass === 'text-zinc-400' || $iconClass === '') {
+                $iconClass = 'text-amber-500';
+            }
+        }
+        if ($kindFor === 'group' && ($iconClass === 'text-zinc-400' || $iconClass === '')) {
+            $iconClass = 'text-blue-600';
         }
         if ($kindFor === 'materials') {
             if ($icon === 'folder' || $icon === '') {

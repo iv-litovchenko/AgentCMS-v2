@@ -104,10 +104,49 @@ class VaultNodeScanner implements ResetInterface
                 $folder = $group['folder'];
             }
             $items = $this->listNodeFilesInHubFolder($vaultSlug, $folder);
-            $groups[$index]['items'] = $this->filterItemsExcludedByNestedHubZones($items, $folder, $groups);
+            $items = $this->filterItemsExcludedByNestedHubZones($items, $folder, $groups);
+            $family = '';
+            if (isset($group['family']) && is_string($group['family'])) {
+                $family = trim($group['family']);
+            }
+            if ($family === 'spaces') {
+                $items = $this->filterItemsForHubFamily($items, $family, $vaultSlug);
+            }
+            $groups[$index]['items'] = $items;
         }
 
         return $groups;
+    }
+
+    /**
+     * @param list<array<string, mixed>> $items
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function filterItemsForHubFamily(array $items, string $family, string $vaultSlug): array
+    {
+        $family = trim($family);
+        if ($family === '') {
+            return $items;
+        }
+
+        $filtered = [];
+        foreach ($items as $item) {
+            $typeId = '';
+            if (isset($item['type_id']) && is_string($item['type_id'])) {
+                $typeId = trim($item['type_id']);
+            }
+            if ($typeId === '') {
+                continue;
+            }
+
+            $families = $this->typeSchemaRegistry->sectionTypeHubFamilies($typeId, $vaultSlug);
+            if (in_array($family, $families, true)) {
+                $filtered[] = $item;
+            }
+        }
+
+        return $filtered;
     }
 
     /**
@@ -345,7 +384,51 @@ class VaultNodeScanner implements ResetInterface
      *
      * @return list<array<string, mixed>>
      */
-    public function listHubZoneDiskSections(string $vaultSlug, string $hubFolder): array
+    /**
+     * @return list<array<string, mixed>>
+     */
+    public function buildVaultSidebarSectionTree(string $vaultSlug): array
+    {
+        $items = $this->listHubZoneDiskSections($vaultSlug, '', false);
+        $rootItems = $this->listNodeFilesInHubFolder($vaultSlug, '.');
+        $byPath = [];
+        foreach ($items as $item) {
+            if (!is_array($item)) {
+                continue;
+            }
+            $diskPath = '';
+            if (isset($item['disk_path']) && is_string($item['disk_path'])) {
+                $diskPath = trim(str_replace('\\', '/', $item['disk_path']), '/');
+            }
+            if ($diskPath === '') {
+                continue;
+            }
+            $byPath[$diskPath] = $item;
+        }
+        foreach ($rootItems as $item) {
+            if (!is_array($item)) {
+                continue;
+            }
+            $diskPath = '';
+            if (isset($item['disk_path']) && is_string($item['disk_path'])) {
+                $diskPath = trim(str_replace('\\', '/', $item['disk_path']), '/');
+            }
+            if ($diskPath === '') {
+                continue;
+            }
+            if (!isset($byPath[$diskPath])) {
+                $byPath[$diskPath] = $item;
+            }
+        }
+        $merged = array_values($byPath);
+        usort($merged, function (array $a, array $b): int {
+            return $this->compareHubTreeDiskItems($a, $b);
+        });
+
+        return $this->nestDiskNodeItems($merged);
+    }
+
+    public function listHubZoneDiskSections(string $vaultSlug, string $hubFolder, bool $excludeNestedHubZones = true): array
     {
         $hubFolder = trim(str_replace('\\', '/', $hubFolder), '/');
         $base = $this->vaultService->getVaultDirectory($vaultSlug);
@@ -427,8 +510,10 @@ class VaultNodeScanner implements ResetInterface
             ], $previewFields);
         }
 
-        $groups = $this->typeSchemaRegistry->listHubTreeGroups($vaultSlug);
-        $items = $this->filterItemsExcludedByNestedHubZones($items, $hubFolder, $groups);
+        if ($excludeNestedHubZones) {
+            $groups = $this->typeSchemaRegistry->listHubTreeGroups($vaultSlug);
+            $items = $this->filterItemsExcludedByNestedHubZones($items, $hubFolder, $groups);
+        }
 
         usort($items, function (array $a, array $b): int {
             return $this->compareHubTreeDiskItems($a, $b);

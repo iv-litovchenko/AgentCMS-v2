@@ -44,12 +44,16 @@ class VaultViewAssembler
         }
 
         $slug = $vault['slug'];
+        $sidebarSections = $this->partitionSidebarSectionTree($slug);
 
         return [
             'vault' => $vault,
             'vaults' => $this->vaultService->listForDisplay(),
             'vault_modules' => $this->vaultModuleRegistry->listSidebarModules($slug),
-            'hub_tree' => $this->buildHubTreeForSidebar($slug),
+            'hub_tree' => [],
+            'hub_tree_root' => $this->typeSchemaRegistry->findHubTreeGroupByFamily('root', $slug),
+            'hub_tree_root_sections' => $sidebarSections['root'],
+            'hub_tree_sections' => $sidebarSections['rest'],
             'type_label' => $typeLabel,
             'type_kind' => $typeKind,
             'active_hub_path' => '',
@@ -65,62 +69,33 @@ class VaultViewAssembler
     }
 
     /**
-     * @return list<array<string, mixed>>
+     * @return array{root: list<array<string, mixed>>, rest: list<array<string, mixed>>}
      */
-    private function buildHubTreeForSidebar(string $vaultSlug): array
+    private function partitionSidebarSectionTree(string $vaultSlug): array
     {
-        $groups = $this->typeSchemaRegistry->listHubTreeGroups($vaultSlug);
-
-        foreach ($groups as $index => $group) {
-            $family = '';
-            if (isset($group['family']) && is_string($group['family'])) {
-                $family = trim($group['family']);
-            }
-            $folderOnly = false;
-            if ($family !== '') {
-                if (!$this->typeSchemaRegistry->hubAllowsSectionChildren($family, $vaultSlug)) {
-                    $folderOnly = true;
-                }
-            }
-            $groups[$index]['zone_folder_only'] = $folderOnly;
-            $groups[$index]['tree_section_children'] = !$folderOnly;
-        }
-
-        $groups = $this->vaultNodeScanner->attachNestedDiskNodesToHubTree($groups, $vaultSlug);
-
-        $visible = [];
-        foreach ($groups as $group) {
-            $itemCount = 0;
-            if (isset($group['items']) && is_array($group['items'])) {
-                $itemCount = count($group['items']);
-            }
-            if ($itemCount > 0) {
-                $visible[] = $group;
+        $tree = $this->vaultNodeScanner->buildVaultSidebarSectionTree($vaultSlug);
+        $root = [];
+        $rest = [];
+        foreach ($tree as $item) {
+            if (!is_array($item)) {
                 continue;
             }
-
-            $folderOnly = false;
-            if (isset($group['zone_folder_only']) && $group['zone_folder_only'] === true) {
-                $folderOnly = true;
+            $diskPath = '';
+            if (isset($item['disk_path']) && is_string($item['disk_path'])) {
+                $diskPath = trim(str_replace('\\', '/', $item['disk_path']), '/');
             }
-            if (!$folderOnly) {
-                continue;
-            }
-
-            $folder = '';
-            if (isset($group['folder']) && is_string($group['folder'])) {
-                $folder = trim($group['folder']);
-            }
-            if ($folder === '' || $folder === '.') {
-                continue;
-            }
-
-            if ($this->vaultNodeScanner->hasVisibleDiskDirectoryEntries($vaultSlug, $folder)) {
-                $visible[] = $group;
+            $isRootLevel = ($diskPath !== '' && !str_contains($diskPath, '/'));
+            if ($isRootLevel) {
+                $root[] = $item;
+            } else {
+                $rest[] = $item;
             }
         }
 
-        return $visible;
+        return [
+            'root' => $root,
+            'rest' => $rest,
+        ];
     }
 
     public function resolveHubFamilyForDiskPath(string $diskPath, string $vaultSlug): string

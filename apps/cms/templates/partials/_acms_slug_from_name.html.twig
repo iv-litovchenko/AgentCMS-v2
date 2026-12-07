@@ -45,7 +45,19 @@
         var slug = slugify(source.value);
         valueInput.value = slug;
         if (preview) {
-            preview.value = slug;
+            var prefix = '';
+            if (form.getAttribute('data-acms-slug-prefix') !== null) {
+                prefix = form.getAttribute('data-acms-slug-prefix');
+            }
+            var full = slug;
+            if (prefix !== '' && slug !== '') {
+                if (slug.indexOf(prefix) === 0) {
+                    full = slug;
+                } else {
+                    full = prefix + slug;
+                }
+            }
+            preview.value = full;
         }
     }
 
@@ -61,6 +73,9 @@
             syncForm(form);
         });
         form.addEventListener('submit', function () {
+            syncForm(form);
+        });
+        form.addEventListener('acms-slug-prefix-change', function () {
             syncForm(form);
         });
     }

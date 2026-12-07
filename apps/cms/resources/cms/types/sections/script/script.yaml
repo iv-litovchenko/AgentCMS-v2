@@ -1,5 +1,6 @@
 name: Скрипт
 status: active
+folder-slug-prefix: scr-
 default: true
 hub: script
 extends: sections/_base

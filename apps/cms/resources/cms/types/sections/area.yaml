@@ -1,0 +1,23 @@
+name: 'Область (верхний уровень)'
+status: active
+folder-slug-prefix: 0-area-
+extends: sections/_base
+hub: spaces
+description: 'manifest.sec.md — жизненная область в корне vault (0-area-)'
+tree-ui:
+  icon: area
+  icon-class: text-amber-500
+allows-section-children: true
+storage-slots:
+  - todo
+  - state
+  - sessions
+kind-ui:
+  for: area
+  label: Область
+view:
+  screen:
+    template: vault/hubs/_default.html.twig
+  disk:
+    template: vault/disk_nodes/topic/area.html.twig
+    action: showDiskNodeTopicArea

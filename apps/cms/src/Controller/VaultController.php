@@ -362,6 +362,33 @@ class VaultController extends AbstractController
         return $this->hubCreateNode($slug, $request);
     }
 
+    #[Route('/{slug}/module/create-node', name: 'vault_module_create_node', requirements: ['slug' => '[a-z0-9]+(?:-[a-z0-9]+)*'], methods: ['POST'], priority: 9)]
+    public function moduleCreateNode(string $slug, Request $request): Response
+    {
+        $vault = $this->vaultService->findBySlug($slug);
+        if ($vault === null) {
+            throw $this->createNotFoundException('Хранилище не найдено.');
+        }
+
+        $token = $request->request->getString('_token');
+        if (!$this->isCsrfTokenValid('module_create_node', $token)) {
+            throw $this->createAccessDeniedException('Неверный CSRF-токен.');
+        }
+
+        $nodeTypeId = trim($request->request->getString('node_type'));
+        $hubFamily = $this->typeSchemaRegistry->resolvePrimaryHubFamilyForSectionType($nodeTypeId, $vault['slug']);
+        if ($hubFamily === '') {
+            $this->addFlash('error', 'Неизвестный тип node.');
+
+            return $this->redirectToRoute('vault_module_show', [
+                'slug' => $slug,
+                'module' => 'create',
+            ]);
+        }
+
+        return $this->submitHubCreateNode($slug, $vault, $hubFamily, $request);
+    }
+
     #[Route('/{slug}/{zone}/create-node', name: 'vault_hub_create_node', requirements: ['slug' => '[a-z0-9]+(?:-[a-z0-9]+)*', 'zone' => '[a-z0-9]+(?:-[a-z0-9]+)*'], methods: ['POST'], priority: 8)]
     public function hubCreateNode(string $slug, Request $request): Response
     {
@@ -386,6 +413,14 @@ class VaultController extends AbstractController
             throw $this->createAccessDeniedException('Неверный CSRF-токен.');
         }
 
+        return $this->submitHubCreateNode($slug, $vault, $family, $request);
+    }
+
+    /**
+     * @param array<string, mixed> $vault
+     */
+    private function submitHubCreateNode(string $slug, array $vault, string $family, Request $request): Response
+    {
         $nodeTypeId = trim($request->request->getString('node_type'));
         $nodeName = trim($request->request->getString('node_name'));
         $nodeDescription = trim($request->request->getString('node_description'));
@@ -411,16 +446,21 @@ class VaultController extends AbstractController
         } catch (\InvalidArgumentException $exception) {
             $this->addFlash('error', $exception->getMessage());
 
-            return $this->redirect(
-                $this->generateUrl('vault_module_show', [
-                    'slug' => $slug,
-                    'module' => 'create',
-                ]) . '?family=' . rawurlencode($family)
-            );
+            $redirectUrl = $this->generateUrl('vault_module_create_form', [
+                'slug' => $slug,
+            ]);
+            if ($nodeTypeId !== '') {
+                $redirectUrl .= '?type=' . rawurlencode($nodeTypeId);
+            }
+
+            return $this->redirect($redirectUrl);
         }
 
         $diskPath = $created['disk_path'];
-        $nodePath = $diskPath !== '' ? $diskPath : '_';
+        $nodePath = $diskPath;
+        if ($nodePath === '') {
+            $nodePath = '_';
+        }
         $this->addFlash('success', 'Узел создан.');
 
         return $this->redirectToRoute('vault_disk_node_show', [
@@ -720,6 +760,41 @@ class VaultController extends AbstractController
         ));
     }
 
+    #[Route('/{slug}/module/create/new', name: 'vault_module_create_form', requirements: ['slug' => '[a-z0-9]+(?:-[a-z0-9]+)*'], methods: ['GET'], priority: 6)]
+    public function moduleCreateForm(string $slug, Request $request): Response
+    {
+        $vault = $this->vaultService->findBySlug($slug);
+        if ($vault === null) {
+            throw $this->createNotFoundException('Хранилище не найдено.');
+        }
+
+        $moduleMeta = $this->vaultModuleRegistry->findModule($vault['slug'], 'create');
+        if ($moduleMeta === null) {
+            throw $this->createNotFoundException('Модуль не найден.');
+        }
+
+        $vault['initials'] = $this->vaultService->initialsFromName($vault['name']);
+
+        $extra = [
+            'module' => $moduleMeta,
+            'active_module_slug' => $moduleMeta['slug'],
+            'active_hub_path' => '',
+            'create_wizard_page' => 'form',
+            'vault_breadcrumbs' => $this->vaultBreadcrumbBuilder->buildForModule(
+                $vault,
+                'Новая секция',
+                $moduleMeta['slug']
+            ),
+            'vault_toolbar' => ['reveal_enabled' => false, 'reveal_relative_path' => ''],
+        ];
+        $extra = array_merge($extra, $this->buildCreateWizardContext($vault['slug'], $request, 'form'));
+
+        return $this->render('vault/module.html.twig', array_merge(
+            $this->vaultViewAssembler->buildViewContext($vault),
+            $extra
+        ));
+    }
+
     #[Route('/{slug}/module/{module}', name: 'vault_module_show', requirements: ['slug' => '[a-z0-9]+(?:-[a-z0-9]+)*', 'module' => '[a-z][a-z0-9-]*'], methods: ['GET'], priority: 5)]
     public function moduleShow(string $slug, string $module, Request $request): Response
     {
@@ -760,7 +835,8 @@ class VaultController extends AbstractController
                     'zone' => $createZone,
                 ]);
             }
-            $extra = array_merge($extra, $this->buildCreateWizardContext($vault['slug'], $request));
+            $extra = array_merge($extra, $this->buildCreateWizardContext($vault['slug'], $request, 'index'));
+            $extra['create_wizard_page'] = 'index';
         }
 
         return $this->render('vault/module.html.twig', array_merge(
@@ -867,129 +943,69 @@ class VaultController extends AbstractController
     /**
      * @return array<string, mixed>
      */
-    private function buildCreateWizardContext(string $vaultSlug, Request $request): array
+    private function buildCreateWizardContext(string $vaultSlug, Request $request, string $page = 'index'): array
     {
-        $selectedFamily = trim($request->query->getString('family'));
-        $groups = $this->typeSchemaRegistry->listHubTreeGroups($vaultSlug);
         $rootCreatableFiles = $this->nodeDiskManifestRegistry->listRootCreatableFiles($vaultSlug);
+        $existingRootFiles = $this->vaultNodeScanner->mapExistingRootCreatableFiles($vaultSlug);
+        $typeGroups = $this->typeSchemaRegistry->listCreateWizardTypeGroups($vaultSlug);
 
-        $zones = [];
-        foreach ($groups as $group) {
-            $family = '';
-            if (isset($group['family']) && is_string($group['family'])) {
-                $family = $group['family'];
-            }
-            if ($family === '') {
-                continue;
-            }
-
-            if (!$this->typeSchemaRegistry->hubAllowsSectionChildren($family, $vaultSlug)) {
-                continue;
-            }
-
-            $isRoot = $family === 'root';
-            $typeItems = [];
-            if (isset($group['type_items']) && is_array($group['type_items'])) {
-                $typeItems = $group['type_items'];
-            }
-
-            $canCreate = false;
-            $hint = '';
-            if ($isRoot) {
-                if (count($rootCreatableFiles) > 0) {
-                    $canCreate = true;
-                    $hint = 'Служебные файлы в корне хранилища';
+        $filterFamily = trim($request->query->getString('family'));
+        if ($page === 'form' && $filterFamily !== '') {
+            $narrowed = [];
+            foreach ($typeGroups as $group) {
+                if (!isset($group['family']) || !is_string($group['family'])) {
+                    continue;
                 }
-            } elseif (count($typeItems) > 0) {
-                $canCreate = true;
-                $hint = 'Секция с manifest.sec.md';
+                if ($group['family'] === $filterFamily) {
+                    $narrowed[] = $group;
+                }
             }
-
-            if (!$canCreate) {
-                continue;
+            if (count($narrowed) > 0) {
+                $typeGroups = $narrowed;
             }
-
-            $label = $family;
-            if (isset($group['label']) && is_string($group['label']) && $group['label'] !== '') {
-                $label = $group['label'];
-            }
-
-            $folder = '';
-            if (isset($group['folder']) && is_string($group['folder'])) {
-                $folder = $group['folder'];
-            }
-
-            $treeIcon = 'folder';
-            if (isset($group['tree_icon']) && is_string($group['tree_icon']) && $group['tree_icon'] !== '') {
-                $treeIcon = $group['tree_icon'];
-            }
-            $treeIconClass = 'text-amber-500';
-            if (isset($group['tree_icon_class']) && is_string($group['tree_icon_class']) && $group['tree_icon_class'] !== '') {
-                $treeIconClass = $group['tree_icon_class'];
-            }
-
-            $urlSegment = $family;
-            if (isset($group['url_segment']) && is_string($group['url_segment']) && $group['url_segment'] !== '') {
-                $urlSegment = $group['url_segment'];
-            } elseif ($folder !== '' && $folder !== '.') {
-                $urlSegment = $folder;
-            }
-
-            $zones[] = [
-                'family' => $family,
-                'url_segment' => $urlSegment,
-                'label' => $label,
-                'folder' => $folder,
-                'hint' => $hint,
-                'tree_icon' => $treeIcon,
-                'tree_icon_class' => $treeIconClass,
-            ];
         }
 
-        $wizardGroup = null;
-        $defaultNodeTypeId = '';
-        $existingRootFiles = [];
+        $defaultNodeTypeId = trim($request->query->getString('type'));
+        if ($defaultNodeTypeId === '') {
+            $selectedFamily = trim($request->query->getString('family'));
+            if ($selectedFamily !== '') {
+                $defaultNodeTypeId = $this->typeSchemaRegistry->resolveDefaultNodeTypeIdForHub($selectedFamily, $vaultSlug);
+            }
+        }
 
-        if ($selectedFamily !== '') {
-            $wizardGroup = $this->typeSchemaRegistry->findHubTreeGroupByFamily($selectedFamily, $vaultSlug);
-            if ($wizardGroup === null) {
-                $selectedFamily = '';
-            } else {
-                if ($selectedFamily === 'root') {
-                    $hubTree = $this->vaultNodeScanner->attachDiskNodesToHubTree([$wizardGroup], $vaultSlug);
-                    $wizardGroup = $hubTree[0];
-                    $existingRootFiles = $this->vaultNodeScanner->mapExistingRootCreatableFiles($vaultSlug);
-                } else {
-                    $defaultNodeTypeId = $this->typeSchemaRegistry->resolveDefaultNodeTypeIdForHub($selectedFamily, $vaultSlug);
-                    $requestedType = trim($request->query->getString('type'));
-                    if ($requestedType !== '' && $wizardGroup !== null && isset($wizardGroup['type_items']) && is_array($wizardGroup['type_items'])) {
-                        foreach ($wizardGroup['type_items'] as $typeItem) {
-                            $candidate = '';
-                            if (isset($typeItem['id']) && is_string($typeItem['id']) && $typeItem['id'] !== '') {
-                                $candidate = $typeItem['id'];
-                            } elseif (isset($typeItem['hub_path']) && is_string($typeItem['hub_path']) && $typeItem['hub_path'] !== '') {
-                                $candidate = 'sections/' . $typeItem['hub_path'];
-                            }
-                            if ($candidate === $requestedType) {
-                                $defaultNodeTypeId = $candidate;
-                                break;
-                            }
-                        }
+        if ($defaultNodeTypeId !== '') {
+            $found = false;
+            foreach ($typeGroups as $group) {
+                if (!isset($group['types']) || !is_array($group['types'])) {
+                    continue;
+                }
+                foreach ($group['types'] as $typeRow) {
+                    if (!isset($typeRow['id']) || !is_string($typeRow['id'])) {
+                        continue;
+                    }
+                    if ($typeRow['id'] === $defaultNodeTypeId) {
+                        $found = true;
+                        break 2;
                     }
                 }
             }
+            if (!$found) {
+                $defaultNodeTypeId = '';
+            }
         }
 
-        $wizardUrlZone = '';
-        if ($selectedFamily !== '') {
-            $wizardUrlZone = $this->typeSchemaRegistry->hubUrlSegmentForFamily($selectedFamily, $vaultSlug);
+        if ($defaultNodeTypeId === '' && count($typeGroups) > 0) {
+            $firstGroup = $typeGroups[0];
+            if (isset($firstGroup['types']) && is_array($firstGroup['types']) && count($firstGroup['types']) > 0) {
+                $firstType = $firstGroup['types'][0];
+                if (isset($firstType['id']) && is_string($firstType['id'])) {
+                    $defaultNodeTypeId = $firstType['id'];
+                }
+            }
         }
 
         return [
-            'create_wizard_zones' => $zones,
-            'create_wizard_family' => $selectedFamily,
-            'create_wizard_url_zone' => $wizardUrlZone,
-            'create_wizard_group' => $wizardGroup,
+            'create_wizard_type_groups' => $typeGroups,
             'default_node_type_id' => $defaultNodeTypeId,
             'root_creatable_files' => $rootCreatableFiles,
             'existing_root_files' => $existingRootFiles,

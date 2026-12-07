@@ -73,7 +73,7 @@
         <section class="rounded-lg border border-zinc-200 bg-white px-3 py-2 shadow-sm">
             {% if hub_family|default('') != '' and hub_family != 'root' %}
                 <div class="mb-2 flex justify-end">
-                    <a href="{{ path('vault_module_show', {slug: vault.slug, module: 'create'}) }}?family={{ hub_family|url_encode }}"
+                    <a href="{{ path('vault_module_create_form', {slug: vault.slug}) }}?family={{ hub_family|url_encode }}"
                        class="inline-flex shrink-0 items-center gap-1 rounded-md border border-zinc-200 px-2 py-1 text-xs font-medium text-zinc-600 hover:border-zinc-300 hover:bg-zinc-50 hover:text-zinc-900">
                         <svg class="h-3.5 w-3.5 shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
@@ -91,7 +91,7 @@
     {% else %}
         <section class="rounded-lg border border-dashed border-zinc-200 bg-zinc-50 px-3 py-6 text-center text-sm text-zinc-500 shadow-sm">
             В зоне пока нет узлов.
-            <a href="{{ path('vault_module_show', {slug: vault.slug, module: 'create'}) }}?family={{ hub_family }}" class="mt-1 block font-medium text-zinc-800 hover:underline">Создать</a>
+            <a href="{{ path('vault_module_create_form', {slug: vault.slug}) }}?family={{ hub_family|url_encode }}" class="mt-1 block font-medium text-zinc-800 hover:underline">Создать</a>
         </section>
     {% endif %}
 {% endif %}

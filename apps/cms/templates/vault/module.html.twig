@@ -6,7 +6,11 @@
     {% embed 'vault/_shell.html.twig' %}
         {% block vault_main %}
             {% if module.slug == 'create' %}
-                {% include 'vault/modules/create_wizard.html.twig' %}
+                {% if create_wizard_page|default('index') == 'form' %}
+                    {% include 'vault/modules/create_form.html.twig' %}
+                {% else %}
+                    {% include 'vault/modules/create_wizard.html.twig' %}
+                {% endif %}
             {% else %}
                 <header class="rounded-lg border border-zinc-200 bg-white px-4 py-4 shadow-sm">
                     <h1 class="text-xl font-semibold tracking-tight text-zinc-900">{{ module.label }}</h1>

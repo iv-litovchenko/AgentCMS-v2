@@ -1,5 +1,6 @@
 name: Команда
 status: active
+folder-slug-prefix: cmd-
 default: true
 hub: command
 extends: sections/_base

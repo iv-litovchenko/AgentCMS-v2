@@ -1,5 +1,6 @@
 name: Репозиторий
 status: active
+folder-slug-prefix: repo-
 hub: repository
 extends: sections/_base
 tree-ui:

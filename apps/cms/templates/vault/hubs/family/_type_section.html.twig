@@ -12,7 +12,7 @@
             <span class="min-w-0 flex-1" aria-hidden="true"></span>
         {% endif %}
         {% if hub_family|default('') != '' and hub_family != 'root' %}
-            <a href="{{ path('vault_module_show', {slug: vault.slug, module: 'create'}) }}?{{ create_query }}"
+            <a href="{{ path('vault_module_create_form', {slug: vault.slug}) }}?{{ create_query }}"
                class="inline-flex shrink-0 items-center gap-1 rounded-md border border-zinc-200 px-2 py-1 text-xs font-medium text-zinc-600 hover:border-zinc-300 hover:bg-zinc-50 hover:text-zinc-900">
                 <svg class="h-3.5 w-3.5 shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>

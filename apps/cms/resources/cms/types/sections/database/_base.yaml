@@ -1,5 +1,6 @@
 name: 'База node database'
 status: active
+folder-slug-prefix: ib-
 hub: database
 extends: sections/_base
 tree-ui:

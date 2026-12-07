@@ -164,17 +164,12 @@ class VaultNodeCreator
             throw new \InvalidArgumentException('Тип node не найден.');
         }
 
-        $nodeHub = '';
-        if (isset($nodeType['hub']) && is_string($nodeType['hub'])) {
-            $nodeHub = $nodeType['hub'];
+        $nodeFamilies = $this->typeSchemaRegistry->sectionTypeHubFamilies($nodeTypeId, $vaultSlug);
+        if (count($nodeFamilies) === 0) {
+            throw new \InvalidArgumentException('У типа node не задан hub.');
         }
-        if ($nodeHub !== $hubFamily) {
+        if (!in_array($hubFamily, $nodeFamilies, true)) {
             throw new \InvalidArgumentException('Тип node не относится к этой зоне hub.');
-        }
-
-        $hubFolder = '';
-        if (isset($hubType['folder']) && is_string($hubType['folder'])) {
-            $hubFolder = $hubType['folder'];
         }
 
         $base = $this->vaultService->getVaultDirectory($vaultSlug);
@@ -182,18 +177,12 @@ class VaultNodeCreator
             throw new \RuntimeException('Vault не найден на диске.');
         }
 
-        $nodeDir = $base;
-        if ($hubFolder !== '' && $hubFolder !== '.') {
-            $hubDir = $base . '/' . $hubFolder;
-            if (!is_dir($hubDir)) {
-                if (!mkdir($hubDir, 0775, true) && !is_dir($hubDir)) {
-                    throw new \RuntimeException('Не удалось создать каталог зоны hub.');
-                }
-            }
-            $nodeDir = $hubDir . '/' . $nodeSlug;
-        } else {
-            $nodeDir = $base . '/' . $nodeSlug;
+        $nodeSlug = $this->typeSchemaRegistry->applyFolderSlugPrefix($nodeTypeId, $nodeSlug, $vaultSlug);
+        if ($nodeSlug === '') {
+            throw new \InvalidArgumentException('Slug пустой после префикса типа.');
         }
+
+        $nodeDir = $base . '/' . $nodeSlug;
 
         if (is_dir($nodeDir)) {
             throw new \InvalidArgumentException('Папка узла уже существует.');
