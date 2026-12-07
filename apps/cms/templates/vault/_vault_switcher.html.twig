@@ -50,7 +50,7 @@
 
     {% set onOverview = active_module_slug is not defined or active_module_slug == '' %}
     <a href="{{ path('vault_show', {slug: vault.slug}) }}"
-       class="block overflow-hidden rounded-lg ring-1 {% if onOverview %}ring-emerald-500 ring-2{% else %}ring-zinc-200 hover:ring-zinc-300{% endif %}"
+       class="block overflow-hidden rounded-lg border-2 {% if onOverview %}border-emerald-500{% else %}border-zinc-200 hover:border-zinc-300{% endif %}"
        aria-label="Обзор хранилища"
        title="Обзор">
         {% include 'vault/_avatar.html.twig' with {
