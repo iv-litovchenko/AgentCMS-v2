@@ -12,16 +12,20 @@ class VaultViewAssembler
 
     private VaultNodeScanner $vaultNodeScanner;
 
+    private NodeDiskManifestRegistry $nodeDiskManifestRegistry;
+
     public function __construct(
         VaultService $vaultService,
         TypeSchemaRegistry $typeSchemaRegistry,
         VaultModuleRegistry $vaultModuleRegistry,
-        VaultNodeScanner $vaultNodeScanner
+        VaultNodeScanner $vaultNodeScanner,
+        NodeDiskManifestRegistry $nodeDiskManifestRegistry
     ) {
         $this->vaultService = $vaultService;
         $this->typeSchemaRegistry = $typeSchemaRegistry;
         $this->vaultModuleRegistry = $vaultModuleRegistry;
         $this->vaultNodeScanner = $vaultNodeScanner;
+        $this->nodeDiskManifestRegistry = $nodeDiskManifestRegistry;
     }
 
     /**
@@ -80,12 +84,7 @@ class VaultViewAssembler
             if (!is_array($item)) {
                 continue;
             }
-            $diskPath = '';
-            if (isset($item['disk_path']) && is_string($item['disk_path'])) {
-                $diskPath = trim(str_replace('\\', '/', $item['disk_path']), '/');
-            }
-            $isRootLevel = ($diskPath !== '' && !str_contains($diskPath, '/'));
-            if ($isRootLevel) {
+            if ($this->isSidebarRootHubFileItem($item, $vaultSlug)) {
                 $root[] = $item;
             } else {
                 $rest[] = $item;
@@ -96,6 +95,53 @@ class VaultViewAssembler
             'root' => $root,
             'rest' => $rest,
         ];
+    }
+
+    /**
+     * @param array<string, mixed> $item
+     */
+    private function isSidebarRootHubFileItem(array $item, string $vaultSlug): bool
+    {
+        $diskPath = '';
+        if (isset($item['disk_path']) && is_string($item['disk_path'])) {
+            $diskPath = trim(str_replace('\\', '/', $item['disk_path']), '/');
+        }
+        if ($diskPath === '' || str_contains($diskPath, '/')) {
+            return false;
+        }
+
+        $manifestFile = '';
+        if (isset($item['manifest_file']) && is_string($item['manifest_file'])) {
+            $manifestFile = $item['manifest_file'];
+        }
+        if ($this->nodeDiskManifestRegistry->isHubSectionManifestFilename($manifestFile)) {
+            return false;
+        }
+
+        $typeId = '';
+        if (isset($item['type_id']) && is_string($item['type_id'])) {
+            $typeId = trim($item['type_id']);
+        }
+        if ($typeId === 'sections/root/vault') {
+            return false;
+        }
+        if ($typeId !== '' && str_starts_with($typeId, 'sections/root/')) {
+            return true;
+        }
+
+        foreach ($this->nodeDiskManifestRegistry->listRootCreatableFiles($vaultSlug) as $entry) {
+            if (!is_array($entry)) {
+                continue;
+            }
+            if (!isset($entry['file']) || !is_string($entry['file'])) {
+                continue;
+            }
+            if ($entry['file'] === $diskPath) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     public function resolveHubFamilyForDiskPath(string $diskPath, string $vaultSlug): string

@@ -560,7 +560,10 @@ class VaultController extends AbstractController
         $zone = trim($zone);
         $family = $this->typeSchemaRegistry->hubFamilyForUrlSegment($zone, $vault['slug']);
         if ($family === null) {
-            throw $this->createNotFoundException('Семья hub не найдена.');
+            return $this->forward('App\\Controller\\VaultDiskNodeController::show', [
+                'slug' => $slug,
+                'nodePath' => $zone,
+            ]);
         }
 
         $family = trim($family);

@@ -20,7 +20,7 @@
         {% set itemFilter = (item.name ~ ' ' ~ diskPath)|lower %}
         {% set treeAcmsId = item.acms_id|default(0) %}
         {% set treeAcmsStatus = item.acms_status|default('') %}
-        {% set hasChildren = item.children|default([])|length > 0 or item.allows_section_children|default(false) %}
+        {% set hasChildren = item.allows_section_children|default(false) %}
         <li role="treeitem" class="hub-tree-node" data-hub-tree-node data-filter-text="{{ itemFilter|e('html_attr') }}">
             {% if hasChildren %}
                 <details class="group/node" open>
@@ -70,12 +70,6 @@
                 </details>
             {% else %}
                 <div class="flex items-center gap-0.5 rounded px-0.5 py-0.5">
-                    <button type="button"
-                            class="inline-flex shrink-0 rounded p-0.5 text-zinc-400 invisible pointer-events-none"
-                            tabindex="-1"
-                            aria-hidden="true">
-                        <svg class="h-3.5 w-3.5 shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5"/></svg>
-                    </button>
                 {% if onDiskNode %}
                     <a href="{{ path('vault_disk_node_show', {slug: vault.slug, nodePath: diskPath != '' ? diskPath : '_'}) }}"
                        class="flex min-w-0 flex-1 items-center gap-1 rounded bg-zinc-100 px-1 py-0.5 font-medium text-zinc-900 hover:bg-zinc-100"

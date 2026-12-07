@@ -71,7 +71,7 @@
         {% set _section_items = hub_tree_sections|default([]) %}
         {% if _section_items|length > 0 %}
             <li role="none" class="hub-tree-sections" data-hub-tree-flat-sections>
-                <ul class="mt-0.5 space-y-0.5" role="group">
+                <ul class="ml-3 mt-0.5 space-y-0.5 border-l border-zinc-200 pl-2" role="group">
                     {% include 'vault/_hub_tree_nodes.html.twig' with {
                         items: _section_items,
                         vault: vault,

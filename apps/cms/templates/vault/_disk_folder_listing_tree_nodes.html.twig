@@ -69,36 +69,22 @@
     {% endif %}
 {% endmacro %}
 
-{% macro branch_gutter(disabled) %}
-    {% if disabled %}
-        <span class="inline-flex h-3 w-3 shrink-0 items-center justify-center text-zinc-300" aria-hidden="true" title="Нет вложений">
-            <svg class="h-3 w-3" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5"/></svg>
-        </span>
-    {% else %}
-        <span class="inline-flex h-3 w-3 shrink-0 items-center justify-center text-zinc-400" aria-hidden="true">
-            <svg class="h-3 w-3 transition-transform duration-150 group-open/node:rotate-90" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5"/></svg>
-        </span>
-    {% endif %}
+{% macro branch_gutter_toggle() %}
+    <span class="inline-flex shrink-0 rounded p-0.5 text-zinc-400" aria-hidden="true">
+        <svg class="h-3.5 w-3.5 shrink-0 transition-transform duration-150 group-open/node:rotate-90" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5"/></svg>
+    </span>
 {% endmacro %}
 
-{% macro branch_column_spacer() %}
-    <span class="inline-block h-3 w-3 shrink-0" aria-hidden="true"></span>
-{% endmacro %}
-
-{# branch: toggle | disabled | spacer #}
+{# branch: toggle — раскрытие только у content/category с детьми #}
 {% macro render_listing_row(entry, vault, depth, branch, link_stop_propagation) %}
     <div class="flex w-full items-center gap-2 rounded-md px-1 py-1 hover:bg-zinc-50">
         <span class="flex w-3.5 shrink-0 items-center justify-center">
             {{ _self.render_select_checkbox_cell(entry, depth) }}
         </span>
-        <div class="flex min-w-0 flex-1 items-center gap-2{% if depth > 0 %} border-l border-zinc-200 pl-2{% endif %}"
-             {% if depth > 0 %}style="margin-left: {{ depth * 12 }}px"{% endif %}>
+        <div class="flex min-w-0 flex-1 items-center gap-0.5{% if depth > 0 %} ml-3 border-l border-zinc-200 pl-2{% endif %}"
+             {% if depth > 1 %}style="margin-left: {{ (depth - 1) * 12 }}px"{% endif %}>
             {% if branch == 'toggle' %}
-                {{ _self.branch_gutter(false) }}
-            {% elseif branch == 'disabled' %}
-                {{ _self.branch_gutter(true) }}
-            {% else %}
-                {{ _self.branch_column_spacer() }}
+                {{ _self.branch_gutter_toggle() }}
             {% endif %}
             <a href="{{ path('vault_disk_node_show', {slug: vault.slug, nodePath: entry.disk_path}) }}"
                class="flex min-w-0 flex-1 items-center gap-2 hover:opacity-90"
@@ -121,22 +107,20 @@
             data-sort-name="{{ entry.name|lower|e('html_attr') }}"
             data-sort-id="{{ entry.acms_id|default(0) }}"
             data-sort-dir="{% if entry.is_dir %}1{% else %}0{% endif %}">
-            {% if hasChildren and isCategory %}
+            {% if isCategory and hasChildren %}
                 <details class="group/node" open>
                     <summary class="cursor-pointer list-none rounded-md hover:bg-zinc-50 [&::-webkit-details-marker]:hidden">
                         {{ _self.render_listing_row(entry, vault, depth, 'toggle', true) }}
                     </summary>
-                    <ul class="disk-listing-sort-group mt-0.5 space-y-0.5" role="group">
+                    <ul class="disk-listing-sort-group mt-0.5 space-y-0.5 border-l border-zinc-200 pl-2 ml-3" role="group">
                         {{ _self.render_nodes(kids, vault, depth + 1) }}
                     </ul>
                 </details>
             {% elseif hasChildren %}
                 {{ _self.render_listing_row(entry, vault, depth, 'spacer', false) }}
-                <ul class="disk-listing-sort-group mt-0.5 space-y-0.5" role="group">
+                <ul class="disk-listing-sort-group mt-0.5 space-y-0.5 ml-3 border-l border-zinc-200 pl-2" role="group">
                     {{ _self.render_nodes(kids, vault, depth + 1) }}
                 </ul>
-            {% elseif isCategory %}
-                {{ _self.render_listing_row(entry, vault, depth, 'disabled', false) }}
             {% else %}
                 {{ _self.render_listing_row(entry, vault, depth, 'spacer', false) }}
             {% endif %}
