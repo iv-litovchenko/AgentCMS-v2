@@ -226,6 +226,7 @@ class VaultController extends AbstractController
                     'form' => $form->createView(),
                     'page_title' => 'Новое хранилище',
                     'vault_slug_locked' => false,
+                    'vault_slug_folder_prefix' => $this->vaultFormSlugFolderPrefix(),
                 ], $this->acmsIdIncrementService->formAcmsIdContext(0)));
             }
 
@@ -238,6 +239,7 @@ class VaultController extends AbstractController
             'form' => $form->createView(),
             'page_title' => 'Новое хранилище',
             'vault_slug_locked' => false,
+            'vault_slug_folder_prefix' => $this->vaultFormSlugFolderPrefix(),
         ], $this->acmsIdIncrementService->formAcmsIdContext(0)));
     }
 
@@ -279,6 +281,7 @@ class VaultController extends AbstractController
                     'current_preview' => $vault['avatar'],
                     'preview_vault_slug' => $vault['slug'],
                     'vault_slug_locked' => true,
+                    'vault_slug_folder_prefix' => $this->vaultFormSlugFolderPrefix(),
                 ], $this->acmsIdIncrementService->formAcmsIdContext($vault['acms_id'])));
             }
 
@@ -297,6 +300,7 @@ class VaultController extends AbstractController
             'current_preview' => $vault['avatar'],
             'preview_vault_slug' => $vault['slug'],
             'vault_slug_locked' => true,
+            'vault_slug_folder_prefix' => $this->vaultFormSlugFolderPrefix(),
         ], $this->acmsIdIncrementService->formAcmsIdContext($vault['acms_id'])));
     }
 
@@ -1013,6 +1017,11 @@ class VaultController extends AbstractController
             'root_creatable_files' => $rootCreatableFiles,
             'existing_root_files' => $existingRootFiles,
         ] + $this->acmsIdIncrementService->formAcmsIdContext(0);
+    }
+
+    private function vaultFormSlugFolderPrefix(): string
+    {
+        return $this->typeSchemaRegistry->resolveFolderSlugPrefix('sections/root/vault', '');
     }
 
 }

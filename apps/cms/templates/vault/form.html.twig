@@ -8,11 +8,13 @@
             <h1 class="text-xl font-semibold tracking-tight text-zinc-900">{{ page_title }}</h1>
 
             {% set slug_locked = vault_slug_locked|default(false) %}
+            {% set slug_folder_prefix = vault_slug_folder_prefix|default('') %}
             {{ form_start(form, {attr: {
                 class: 'acms-slug-form mt-6 space-y-4',
                 enctype: 'multipart/form-data',
                 novalidate: 'novalidate',
                 'data-acms-slug-locked': slug_locked ? '1' : '0',
+                'data-acms-slug-prefix': slug_folder_prefix,
             }}) }}
 
             {% include 'vault/_acms_id_preview.html.twig' with {
@@ -36,6 +38,16 @@
             <input type="hidden" name="{{ form.slug.vars.full_name }}" class="acms-slug-value" value="{{ form.slug.vars.value }}">
             {% do form.slug.setRendered %}
             {{ form_errors(form.slug) }}
+
+            {% if not slug_locked and slug_folder_prefix != '' %}
+                <div>
+                    <label class="mb-1 block text-sm font-medium text-zinc-700" for="vault-slug-preview">Ключ папки</label>
+                    <input id="vault-slug-preview" type="text" readonly tabindex="-1"
+                           class="acms-slug-preview block w-full max-w-lg cursor-not-allowed rounded-lg border border-zinc-200 bg-zinc-100 px-3 py-2 font-mono text-sm text-zinc-500"
+                           value="">
+                    <p class="mt-1 text-xs text-zinc-500">Папка в <span class="font-mono">vaults/</span> с префиксом <span class="font-mono">{{ slug_folder_prefix }}</span></p>
+                </div>
+            {% endif %}
 
             <div>
                 {{ form_label(form.location, null, {label_attr: {class: 'mb-1 block text-sm font-medium text-zinc-700'}}) }}

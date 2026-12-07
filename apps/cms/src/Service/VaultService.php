@@ -8,6 +8,8 @@ class VaultService
 {
     public const ROOT_MANIFEST_FILENAME = 'manifest.root.md';
 
+    private const ROOT_VAULT_TYPE_ID = 'sections/root/vault';
+
     private string $vaultsDir;
 
     private VaultManifestReader $manifestReader;
@@ -127,7 +129,7 @@ class VaultService
         $this->ensureDirectory();
 
         $name = trim($input['name']);
-        $slug = strtolower(trim($input['slug']));
+        $slug = $this->normalizeVaultCatalogSlug($input['slug']);
         if (!$this->isValidSlug($slug)) {
             throw new \InvalidArgumentException('Ключ папки: латиница, цифры и дефис (например demo-main).');
         }
@@ -193,7 +195,7 @@ class VaultService
         }
 
         $name = trim($input['name']);
-        $newSlug = strtolower(trim($input['slug']));
+        $newSlug = $this->normalizeVaultCatalogSlug($input['slug']);
         if (!$this->isValidSlug($newSlug)) {
             throw new \InvalidArgumentException('Ключ папки: латиница, цифры и дефис.');
         }
@@ -650,6 +652,16 @@ class VaultService
     private function isValidSlug(string $slug): bool
     {
         return (bool) preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/', $slug);
+    }
+
+    private function normalizeVaultCatalogSlug(string $slug): string
+    {
+        $slug = strtolower(trim($slug));
+        if ($slug === '') {
+            return '';
+        }
+
+        return $this->typeSchemaRegistry->applyFolderSlugPrefix(self::ROOT_VAULT_TYPE_ID, $slug, '');
     }
 
     private function normalizeSortOrder(mixed $value): int
