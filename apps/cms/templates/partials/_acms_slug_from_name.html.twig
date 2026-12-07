@@ -57,6 +57,15 @@
                     full = prefix + slug;
                 }
             }
+            var parentPrefix = '';
+            if (form.getAttribute('data-acms-slug-parent-prefix') !== null) {
+                parentPrefix = form.getAttribute('data-acms-slug-parent-prefix');
+            }
+            if (parentPrefix !== '' && full !== '') {
+                full = parentPrefix + '/' + full;
+            } else if (parentPrefix !== '') {
+                full = parentPrefix + '/';
+            }
             preview.value = full;
         }
     }

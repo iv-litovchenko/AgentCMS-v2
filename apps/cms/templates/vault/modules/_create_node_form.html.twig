@@ -1,9 +1,12 @@
-{# create_wizard_type_groups, vault, default_node_type_id #}
+{# create_wizard_type_groups, vault, default_node_type_id, create_parent_disk_path? #}
+{% set _section_parent = create_parent_disk_path|default('') %}
 <form method="post"
       action="{{ path('vault_module_create_node', {slug: vault.slug}) }}"
       class="acms-slug-form acms-slug-form--type-prefix space-y-3 text-sm{% if create_form_standalone|default(false) %} mt-0{% else %} mt-4 border-t border-zinc-100 pt-4{% endif %}"
-      data-acms-slug-prefix="">
+      data-acms-slug-prefix=""
+      data-acms-slug-parent-prefix="{{ _section_parent }}">
     <input type="hidden" name="_token" value="{{ csrf_token('module_create_node') }}">
+    <input type="hidden" name="parent_disk_path" value="{{ _section_parent }}">
     {% if preview_acms_id is defined %}
         {% include 'vault/_acms_id_preview.html.twig' with {compact: true, field_id: 'wizard-node-acms-id'} %}
     {% endif %}
@@ -32,7 +35,9 @@
         <input id="wizard-node-name" name="node_name" type="text" required class="acms-slug-source mt-1 w-full max-w-lg rounded-md border border-zinc-200 px-2 py-1.5 text-sm">
     </div>
     <div>
-        <label class="block text-xs font-medium text-zinc-700" for="wizard-node-slug-preview">Папка в корне vault</label>
+        <label class="block text-xs font-medium text-zinc-700" for="wizard-node-slug-preview" id="wizard-node-slug-label">
+            {% if _section_parent != '' %}Папка внутри {{ _section_parent }}/{% else %}Папка в корне vault{% endif %}
+        </label>
         <input type="hidden" id="wizard-node-slug" name="node_slug" class="acms-slug-value" value="">
         <input id="wizard-node-slug-preview" type="text" disabled value=""
                class="acms-slug-preview mt-1 w-full max-w-lg cursor-not-allowed rounded-md border border-zinc-200 bg-zinc-100 px-2 py-1.5 font-mono text-sm text-zinc-500"

@@ -18,7 +18,8 @@
             {% include 'vault/_build_toc_index_icon.html.twig' %}
         </button>
     </form>
-    <a href="{{ path('vault_module_show', {slug: vault.slug, module: 'create'}) }}"
+    {% set _create_parent = create_parent_disk_path|default('') %}
+    <a href="{{ path('vault_module_show', {slug: vault.slug, module: 'create'}) }}{% if _create_parent != '' %}?parent={{ _create_parent|url_encode }}{% endif %}"
        class="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-zinc-200 text-zinc-600 hover:border-zinc-300 hover:bg-zinc-50 hover:text-zinc-900{% if active_module_slug|default('') == 'create' %} border-zinc-300 bg-zinc-100 text-zinc-900{% endif %}"
        title="Создать"
        aria-label="Создать">

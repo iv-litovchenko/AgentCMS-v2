@@ -2,7 +2,9 @@
 {% set storage_header_btn = 'inline-flex shrink-0 items-center justify-center rounded-md border border-zinc-300 bg-white px-2 py-1 text-xs font-medium text-zinc-700 hover:bg-zinc-50' %}
 <section class="w-full rounded-lg border border-zinc-200 bg-white shadow-sm" aria-labelledby="storages-heading">
     <div class="flex items-center justify-between border-b border-zinc-100 {{ is_compact ? 'px-3 py-2' : 'px-4 py-3' }}">
-        <h2 id="storages-heading" class="{{ is_compact ? 'text-xs' : 'text-sm' }} font-semibold text-zinc-900">Хранилища</h2>
+        <h2 id="storages-heading" class="{{ is_compact ? 'text-xs' : 'text-sm' }} font-semibold text-zinc-900">
+            <span class="font-normal text-zinc-500">2 уровень |</span> Хранилище
+        </h2>
         <div class="flex shrink-0 items-center gap-1">
             <form method="post" action="{{ path('vault_build_vaults_toc_index') }}" class="shrink-0">
                 <input type="hidden" name="_token" value="{{ csrf_token(vaults_toc_index_build_csrf_id|default('vaults_toc_index_build')) }}">

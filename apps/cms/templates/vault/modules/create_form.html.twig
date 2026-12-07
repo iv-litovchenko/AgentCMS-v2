@@ -1,6 +1,13 @@
 <header class="rounded-lg border border-zinc-200 bg-white px-4 py-4 shadow-sm">
-    <a href="{{ path('vault_module_show', {slug: vault.slug, module: 'create'}) }}" class="text-xs text-zinc-500 hover:text-zinc-800 hover:underline">← Создать</a>
+    <a href="{{ path('vault_module_show', {slug: vault.slug, module: 'create'}) }}{% if create_parent_disk_path|default('') != '' %}?parent={{ create_parent_disk_path|url_encode }}{% endif %}" class="text-xs text-zinc-500 hover:text-zinc-800 hover:underline">← Создать</a>
     <h1 class="mt-2 text-xl font-semibold tracking-tight text-zinc-900">Новая секция</h1>
+    {% if create_parent_disk_path|default('') != '' %}
+        <p class="mt-2 text-xs text-zinc-600">
+            Внутри
+            <span class="font-medium text-zinc-800">{{ create_parent_label|default(create_parent_disk_path) }}</span>
+            <span class="font-mono text-zinc-500">({{ create_parent_disk_path }}/)</span>
+        </p>
+    {% endif %}
 </header>
 
 <section class="rounded-lg border border-zinc-200 bg-white px-4 py-4 shadow-sm">
@@ -11,6 +18,7 @@
             default_node_type_id: default_node_type_id|default(''),
             preview_acms_id: preview_acms_id|default(''),
             create_form_standalone: true,
+            create_parent_disk_path: create_parent_disk_path|default(''),
         } %}
     {% else %}
         <p class="text-sm text-zinc-500">Нет доступных типов.</p>

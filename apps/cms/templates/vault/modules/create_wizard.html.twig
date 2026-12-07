@@ -1,5 +1,12 @@
 <header class="rounded-lg border border-zinc-200 bg-white px-4 py-4 shadow-sm">
     <h1 class="text-xl font-semibold tracking-tight text-zinc-900">Создать</h1>
+    {% if create_parent_disk_path|default('') != '' %}
+        <p class="mt-2 text-xs text-zinc-600">
+            Внутри секции
+            <span class="font-medium text-zinc-800">{{ create_parent_label|default(create_parent_disk_path) }}</span>
+            <span class="font-mono text-zinc-500">({{ create_parent_disk_path }}/)</span>
+        </p>
+    {% endif %}
 </header>
 
 {% set _has_sections = create_wizard_type_groups|default([])|length > 0 %}
@@ -25,7 +32,7 @@
                         <li role="listitem"
                             data-create-type-item
                             data-filter-text="{{ _filter|e('html_attr') }}">
-                            <a href="{{ path('vault_module_create_form', {slug: vault.slug}) }}?type={{ typeRow.id|url_encode }}"
+                            <a href="{{ path('vault_module_create_form', {slug: vault.slug}) }}?type={{ typeRow.id|url_encode }}{% if create_parent_disk_path|default('') != '' %}&amp;parent={{ create_parent_disk_path|url_encode }}{% endif %}"
                                class="flex min-w-0 items-center gap-2 rounded-md px-2 py-1.5 text-zinc-700 transition-colors hover:bg-zinc-50 hover:text-zinc-900">
                                 {% include 'vault/_hub_tree_icon.html.twig' with {
                                     icon: group.tree_icon|default('folder'),
