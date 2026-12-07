@@ -2,7 +2,7 @@ name: 'Зона repository'
 status: active
 folder: repositories
 tree-ui:
-  label: Репозитории
+  label: 'Репозитории (исходный код)'
   sort: 50
   icon: code
   icon-class: text-emerald-600

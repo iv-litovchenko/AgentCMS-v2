@@ -2,7 +2,7 @@ name: 'Зона channel'
 status: active
 folder: channels
 tree-ui:
-  label: Каналы
+  label: 'Каналы (источники информации)'
   sort: 10
   icon: channel
   icon-class: text-emerald-600

@@ -2,7 +2,7 @@ name: 'Зона медиатеки'
 status: active
 folder: media
 tree-ui:
-  label: Медиатеки
+  label: 'Медиатеки (отдельные файлы)'
   sort: 40
   icon: image
   icon-class: text-emerald-600

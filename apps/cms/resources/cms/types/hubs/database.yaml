@@ -2,7 +2,7 @@ name: 'Зона database'
 status: active
 folder: databases
 tree-ui:
-  label: Накопители
+  label: 'Накопители (структурированные данные)'
   sort: 30
   icon: database
   icon-class: text-emerald-600

@@ -2,7 +2,7 @@ name: 'Зона topic'
 status: active
 folder: topics
 tree-ui:
-  label: Темы
+  label: 'Темы (не структурированные данные)'
   sort: 20
   icon: topic
   icon-class: text-emerald-600
