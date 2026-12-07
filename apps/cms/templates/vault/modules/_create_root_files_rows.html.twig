@@ -1,0 +1,41 @@
+{# root_creatable_files, existing_root_files, vault — строки для общего списка «Создать» #}
+{% for entry in root_creatable_files %}
+    {% set _label = entry.label|default(entry.file) %}
+    {% set _filter = (entry.file ~ ' ' ~ _label ~ ' ' ~ entry.description|default('') ~ ' корень root файл')|lower %}
+    <li role="listitem"
+        class="{% if loop.first %}mt-3 border-t border-zinc-100 pt-2{% endif %}"
+        data-create-type-item
+        data-filter-text="{{ _filter|e('html_attr') }}">
+        {% if existing_root_files[entry.file]|default(false) %}
+            <a href="{{ path('vault_disk_node_show', {slug: vault.slug, nodePath: entry.file}) }}"
+               class="flex min-w-0 items-center gap-2 rounded-md px-2 py-1.5 text-zinc-700 transition-colors hover:bg-zinc-50 hover:text-zinc-900">
+                {% include 'vault/_hub_tree_icon.html.twig' with { icon: 'file', icon_class: 'text-zinc-500' } %}
+                <span class="min-w-0 flex-1 truncate text-xs text-zinc-800">
+                    <span class="font-mono font-medium">{{ entry.file }}</span>
+                    {% if entry.description|default('') != '' %}
+                        <span class="font-sans font-normal text-zinc-500"> ({{ entry.description }})</span>
+                    {% endif %}
+                </span>
+                <span class="shrink-0 text-[10px] font-medium uppercase tracking-wide text-zinc-400">Корень</span>
+            </a>
+        {% else %}
+            <form method="post"
+                  action="{{ path('vault_hub_create_root_file', {slug: vault.slug, family: 'root'}) }}"
+                  class="block min-w-0">
+                <input type="hidden" name="_token" value="{{ csrf_token('hub_create_root_file') }}">
+                <input type="hidden" name="root_file" value="{{ entry.file }}">
+                <button type="submit"
+                        class="flex w-full min-w-0 cursor-pointer items-center gap-2 rounded-md border-0 bg-transparent px-2 py-1.5 text-left text-zinc-700 transition-colors hover:bg-zinc-50 hover:text-zinc-900">
+                    {% include 'vault/_hub_tree_icon.html.twig' with { icon: 'file', icon_class: 'text-zinc-500' } %}
+                    <span class="min-w-0 flex-1 truncate text-xs text-zinc-800">
+                        <span class="font-mono font-medium">{{ entry.file }}</span>
+                        {% if entry.description|default('') != '' %}
+                            <span class="font-sans font-normal text-zinc-500"> ({{ entry.description }})</span>
+                        {% endif %}
+                    </span>
+                    <span class="shrink-0 text-[10px] font-medium uppercase tracking-wide text-zinc-400">Корень</span>
+                </button>
+            </form>
+        {% endif %}
+    </li>
+{% endfor %}
