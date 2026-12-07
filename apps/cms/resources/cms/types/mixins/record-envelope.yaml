@@ -16,6 +16,9 @@ envelope-subdirs:
   attachments:
     accept-files:
       - '*'
+  materials:
+    accept-files:
+      - '*'
   files:
     accept-files:
       - '*'

@@ -892,7 +892,7 @@ class VaultNodeScanner implements ResetInterface
             }
             if (!$isDir) {
                 $lowerName = strtolower($name);
-                if ($lowerName === NodeDiskManifestRegistry::CATEGORY_MANIFEST
+                if ($this->nodeDiskManifestRegistry->isContentFolderManifestFilename($name)
                     || $this->nodeDiskManifestRegistry->isHubSectionManifestFilename($name)) {
                     continue;
                 }
@@ -961,7 +961,7 @@ class VaultNodeScanner implements ResetInterface
             }
             if (!$isDir) {
                 $lowerName = strtolower($name);
-                if ($lowerName === NodeDiskManifestRegistry::CATEGORY_MANIFEST
+                if ($this->nodeDiskManifestRegistry->isContentFolderManifestFilename($name)
                     || $this->nodeDiskManifestRegistry->isHubSectionManifestFilename($name)) {
                     continue;
                 }
@@ -1406,7 +1406,7 @@ class VaultNodeScanner implements ResetInterface
         }
 
         if ($filename === VaultService::ROOT_MANIFEST_FILENAME
-            || strtolower($filename) === NodeDiskManifestRegistry::CATEGORY_MANIFEST
+            || $this->nodeDiskManifestRegistry->isContentFolderManifestFilename($filename)
             || $this->nodeDiskManifestRegistry->isHubSectionManifestFilename($filename)) {
             return 'sections/root/vault';
         }
@@ -1487,9 +1487,14 @@ class VaultNodeScanner implements ResetInterface
             return false;
         }
 
-        $manifestPath = $absoluteDirPath . '/' . NodeDiskManifestRegistry::CATEGORY_MANIFEST;
+        $categoryManifest = $absoluteDirPath . '/' . NodeDiskManifestRegistry::CATEGORY_MANIFEST;
+        if (is_file($categoryManifest)) {
+            return true;
+        }
 
-        return is_file($manifestPath);
+        $materialsManifest = $absoluteDirPath . '/' . NodeDiskManifestRegistry::MATERIALS_MANIFEST;
+
+        return is_file($materialsManifest);
     }
 
     /**

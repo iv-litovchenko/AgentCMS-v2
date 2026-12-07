@@ -554,7 +554,8 @@ class VaultSlotTocIndexBuilder
                     || $baseName === NodeDiskManifestRegistry::LEGACY_HUB_SECTION_MANIFEST
                     || $baseName === NodeDiskManifestRegistry::LEGACY_HUB_SECTION_MANIFEST_SECT
                     || $baseName === VaultService::ROOT_MANIFEST_FILENAME
-                    || $baseName === NodeDiskManifestRegistry::CATEGORY_MANIFEST) {
+                    || $baseName === NodeDiskManifestRegistry::CATEGORY_MANIFEST
+                    || $baseName === NodeDiskManifestRegistry::MATERIALS_MANIFEST) {
                     continue;
                 }
 

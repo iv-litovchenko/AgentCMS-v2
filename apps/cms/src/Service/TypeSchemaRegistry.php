@@ -809,6 +809,9 @@ class TypeSchemaRegistry
         if ($kindFor === 'category') {
             return 20;
         }
+        if ($kindFor === 'materials') {
+            return 22;
+        }
         if ($kindFor === 'group') {
             return 30;
         }
@@ -819,12 +822,18 @@ class TypeSchemaRegistry
         if (str_ends_with($typeId, '/category')) {
             return 20;
         }
+        if (str_ends_with($typeId, '/materials')) {
+            return 22;
+        }
         if (str_ends_with($typeId, '/group')) {
             return 30;
         }
 
         if ($typeId === 'content/category') {
             return 20;
+        }
+        if ($typeId === 'content/materials') {
+            return 22;
         }
 
         if ($this->sectionAllowsSectionChildren($typeId, $vaultSlug)) {
@@ -857,7 +866,7 @@ class TypeSchemaRegistry
         }
 
         $kindFor = $this->typeKindUiFor($def);
-        if ($kindFor === 'group' || $kindFor === 'area') {
+        if ($kindFor === 'group' || $kindFor === 'materials' || $kindFor === 'area') {
             return true;
         }
 
@@ -941,9 +950,15 @@ class TypeSchemaRegistry
             $iconClass = $ui['icon_class'];
         }
 
-        if ($this->typeKindUiFor($def) === 'group') {
+        $kindFor = $this->typeKindUiFor($def);
+        if ($kindFor === 'group') {
             if ($icon === 'folder' || $icon === '') {
                 $icon = 'group';
+            }
+        }
+        if ($kindFor === 'materials') {
+            if ($icon === 'folder' || $icon === '') {
+                $icon = 'materials';
             }
         }
 

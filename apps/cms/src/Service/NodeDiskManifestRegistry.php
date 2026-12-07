@@ -14,6 +14,8 @@ class NodeDiskManifestRegistry
 
     public const CATEGORY_MANIFEST = 'manifest.md';
 
+    public const MATERIALS_MANIFEST = 'manifest.materials.md';
+
     private string $configPath;
 
     private TypeSchemaRegistry $typeSchemaRegistry;
@@ -28,6 +30,19 @@ class NodeDiskManifestRegistry
     {
         $this->configPath = $configPath;
         $this->typeSchemaRegistry = $typeSchemaRegistry;
+    }
+
+    public function isMaterialsManifestFilename(string $filename): bool
+    {
+        return strtolower(trim($filename)) === strtolower(self::MATERIALS_MANIFEST);
+    }
+
+    public function isContentFolderManifestFilename(string $filename): bool
+    {
+        $lower = strtolower(trim($filename));
+
+        return $lower === strtolower(self::CATEGORY_MANIFEST)
+            || $lower === strtolower(self::MATERIALS_MANIFEST);
     }
 
     public function isHubSectionManifestFilename(string $filename): bool
@@ -85,7 +100,7 @@ class NodeDiskManifestRegistry
     {
         if ($this->isHubSectionManifestFilename($filename)
             || $filename === VaultService::ROOT_MANIFEST_FILENAME
-            || strtolower($filename) === self::CATEGORY_MANIFEST) {
+            || $this->isContentFolderManifestFilename($filename)) {
             $dir = dirname($relativeToVault);
             if ($dir === '.' || $dir === '') {
                 return '';

@@ -1,0 +1,13 @@
+name: Материалы
+status: active
+extends: content/_base
+description: 'Папка материалов к md-записи — дерево файлов; manifest.materials.md (обычно 0-storage/{файл}/materials/)'
+allow-children: true
+record-history: true
+kind-ui:
+  for: materials
+  label: Материалы
+mixins:
+  - mixins/runtime
+  - mixins/indexing-record
+  - mixins/record-envelope
