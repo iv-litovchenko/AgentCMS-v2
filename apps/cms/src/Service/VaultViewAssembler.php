@@ -33,7 +33,7 @@ class VaultViewAssembler
      *
      * @return array<string, mixed>
      */
-    public function buildViewContext(array $vault): array
+    public function buildViewContext(array $vault, string $activeDiskNodePath = '', string $queryCreateParentDiskPath = ''): array
     {
         $typeSchema = $this->typeSchemaRegistry->resolveType($vault['type_id'], $vault['slug']);
         $typeLabel = $vault['type_id'];
@@ -50,7 +50,9 @@ class VaultViewAssembler
         $slug = $vault['slug'];
         $sidebarSections = $this->partitionSidebarSectionTree($slug);
 
-        return [
+        $createParent = $this->buildSectionCreateParentContext($slug, $activeDiskNodePath, $queryCreateParentDiskPath);
+
+        return array_merge([
             'vault' => $vault,
             'vaults' => $this->vaultService->listForDisplay(),
             'vault_modules' => $this->vaultModuleRegistry->listSidebarModules($slug),
@@ -69,6 +71,43 @@ class VaultViewAssembler
             'vault_toc_index_build_csrf_id' => 'vault_toc_index_build_' . md5($slug),
             'acms_status_choices' => $this->typeSchemaRegistry->listAcmsStatusChoices($slug),
             'acms_status_default' => $this->typeSchemaRegistry->defaultAcmsStatus($slug),
+        ], $createParent);
+    }
+
+    /**
+     * @return array{create_parent_disk_path: string, create_parent_label: string}
+     */
+    public function buildSectionCreateParentContext(
+        string $vaultSlug,
+        string $contextDiskPath,
+        string $queryParentDiskPath = ''
+    ): array {
+        $queryParentDiskPath = trim(str_replace('\\', '/', $queryParentDiskPath), '/');
+        if ($queryParentDiskPath !== '') {
+            if (str_contains($queryParentDiskPath, '..')) {
+                return $this->emptySectionCreateParentContext();
+            }
+            $fromQuery = $this->resolveSectionContainerDiskPath($vaultSlug, $queryParentDiskPath);
+            if ($fromQuery['disk_path'] !== '') {
+                return [
+                    'create_parent_disk_path' => $fromQuery['disk_path'],
+                    'create_parent_label' => $fromQuery['label'],
+                ];
+            }
+
+            return $this->emptySectionCreateParentContext();
+        }
+
+        $contextDiskPath = trim(str_replace('\\', '/', $contextDiskPath), '/');
+        if ($contextDiskPath === '' || str_contains($contextDiskPath, '..')) {
+            return $this->emptySectionCreateParentContext();
+        }
+
+        $fromContext = $this->resolveSectionContainerForNestedCreate($vaultSlug, $contextDiskPath);
+
+        return [
+            'create_parent_disk_path' => $fromContext['disk_path'],
+            'create_parent_label' => $fromContext['label'],
         ];
     }
 
@@ -167,5 +206,131 @@ class VaultViewAssembler
         }
 
         return '';
+    }
+
+    /**
+     * @return array{disk_path: string, label: string}
+     */
+    private function resolveSectionContainerForNestedCreate(string $vaultSlug, string $diskPath): array
+    {
+        $resolved = $this->resolveSectionContainerDiskPath($vaultSlug, $diskPath);
+        if ($resolved['disk_path'] !== '') {
+            return $resolved;
+        }
+
+        $parentPath = $this->parentDiskPath($diskPath);
+        if ($parentPath === '') {
+            return $this->emptySectionContainer();
+        }
+
+        return $this->resolveSectionContainerForNestedCreate($vaultSlug, $parentPath);
+    }
+
+    /**
+     * @return array{disk_path: string, label: string}
+     */
+    private function resolveSectionContainerDiskPath(string $vaultSlug, string $diskPath): array
+    {
+        $diskPath = trim(str_replace('\\', '/', $diskPath), '/');
+        if ($diskPath === '' || str_contains($diskPath, '..')) {
+            return $this->emptySectionContainer();
+        }
+
+        $node = $this->vaultNodeScanner->readDiskNode($vaultSlug, $diskPath);
+        if ($node === null) {
+            return $this->emptySectionContainer();
+        }
+
+        $typeId = $this->typeIdFromNode($node, $vaultSlug);
+        if (!$this->typeSchemaRegistry->sectionAllowsSectionChildren($typeId, $vaultSlug)) {
+            return $this->emptySectionContainer();
+        }
+
+        return [
+            'disk_path' => $diskPath,
+            'label' => $this->nodeLabelFromNode($node),
+        ];
+    }
+
+    /**
+     * @param array{properties: array<string, mixed>, body: string, manifest_file: string, disk_path: string} $node
+     */
+    private function typeIdFromNode(array $node, string $vaultSlug): string
+    {
+        $properties = $node['properties'];
+        if (!is_array($properties)) {
+            return '';
+        }
+
+        $raw = '';
+        if (isset($properties['acms-type']) && is_string($properties['acms-type'])) {
+            $raw = trim($properties['acms-type']);
+        }
+        if ($raw === '') {
+            return '';
+        }
+
+        $canonical = $this->typeSchemaRegistry->normalizeTypeId($raw);
+        if ($canonical !== '') {
+            return $canonical;
+        }
+
+        return $raw;
+    }
+
+    /**
+     * @param array{properties: array<string, mixed>, body: string, manifest_file: string, disk_path: string} $node
+     */
+    private function nodeLabelFromNode(array $node): string
+    {
+        $properties = $node['properties'];
+        if (!is_array($properties)) {
+            return '';
+        }
+
+        if (isset($properties['acms-name']) && is_string($properties['acms-name'])) {
+            $name = trim($properties['acms-name']);
+            if ($name !== '') {
+                return $name;
+            }
+        }
+
+        if (isset($node['disk_path']) && is_string($node['disk_path'])) {
+            return trim($node['disk_path'], '/');
+        }
+
+        return '';
+    }
+
+    private function parentDiskPath(string $diskPath): string
+    {
+        $slashPos = strrpos($diskPath, '/');
+        if ($slashPos === false) {
+            return '';
+        }
+
+        return substr($diskPath, 0, $slashPos);
+    }
+
+    /**
+     * @return array{create_parent_disk_path: string, create_parent_label: string}
+     */
+    private function emptySectionCreateParentContext(): array
+    {
+        return [
+            'create_parent_disk_path' => '',
+            'create_parent_label' => '',
+        ];
+    }
+
+    /**
+     * @return array{disk_path: string, label: string}
+     */
+    private function emptySectionContainer(): array
+    {
+        return [
+            'disk_path' => '',
+            'label' => '',
+        ];
     }
 }

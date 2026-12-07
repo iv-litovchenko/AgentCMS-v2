@@ -222,7 +222,7 @@ class VaultDiskNodeController extends AbstractController
         $neighborNavContext = $this->vaultDiskNeighborNavService->buildViewContext($vault['slug'], $fileDiskPath);
 
         return $this->render('vault/disk_file_view.html.twig', array_merge(
-            $this->vaultViewAssembler->buildViewContext($vault),
+            $this->vaultViewAssembler->buildViewContext($vault, $fileDiskPath),
             $slotPartition,
             $recordEnvelopeCommentsContext,
             $neighborNavContext,
@@ -410,7 +410,7 @@ class VaultDiskNodeController extends AbstractController
         $formAcmsId = $this->acmsManifestPropertyBridge->intProperty($properties, 'acms-id');
 
         return $this->render('vault/disk_node_edit.html.twig', array_merge(
-            $this->vaultViewAssembler->buildViewContext($vault),
+            $this->vaultViewAssembler->buildViewContext($vault, $diskPath),
             $this->diskNodeEnvelopeViewFields($vault['slug'], $diskPath, $diskNode, $nodeLabel),
             [
                 'disk_node' => $diskNode,
@@ -1190,7 +1190,7 @@ class VaultDiskNodeController extends AbstractController
         $neighborNavContext = $this->vaultDiskNeighborNavService->buildViewContext($vault['slug'], $nodePath);
 
         $context = array_merge(
-            $this->vaultViewAssembler->buildViewContext($vault),
+            $this->vaultViewAssembler->buildViewContext($vault, $nodePath),
             $neighborNavContext,
             $slotPartition,
             $slotIndexContext,
@@ -1305,7 +1305,7 @@ class VaultDiskNodeController extends AbstractController
         $csrfId = 'disk_slot_create_' . md5($slotDiskPath);
 
         return $this->render('vault/disk_slot_missing.html.twig', array_merge(
-            $this->vaultViewAssembler->buildViewContext($vault),
+            $this->vaultViewAssembler->buildViewContext($vault, $nodeDiskPath),
             [
                 'disk_slot_path' => $slotDiskPath,
                 'disk_slot_name' => $slotName,
@@ -1407,8 +1407,13 @@ class VaultDiskNodeController extends AbstractController
             $categoryManifestCsrfId = $this->folderCategoryManifestCsrfId($folderDiskPath);
         }
 
+        $createParentContextPath = $nodeDiskPath;
+        if ($createParentContextPath === '') {
+            $createParentContextPath = $folderDiskPath;
+        }
+
         return $this->render('vault/disk_folder.html.twig', array_merge(
-            $this->vaultViewAssembler->buildViewContext($vault),
+            $this->vaultViewAssembler->buildViewContext($vault, $createParentContextPath),
             $slotPartition,
             $listingView,
             [

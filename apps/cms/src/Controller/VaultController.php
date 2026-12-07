@@ -435,6 +435,7 @@ class VaultController extends AbstractController
             $nodeName,
             'node'
         );
+        $parentDiskPath = trim(str_replace('\\', '/', $request->request->getString('parent_disk_path')), '/');
 
         try {
             $created = $this->vaultNodeCreator->createInHub(
@@ -445,7 +446,8 @@ class VaultController extends AbstractController
                 $nodeName,
                 $nodeDescription,
                 $nodeTags,
-                $nodeStatus
+                $nodeStatus,
+                $parentDiskPath
             );
         } catch (\InvalidArgumentException $exception) {
             $this->addFlash('error', $exception->getMessage());
@@ -453,8 +455,15 @@ class VaultController extends AbstractController
             $redirectUrl = $this->generateUrl('vault_module_create_form', [
                 'slug' => $slug,
             ]);
+            $queryParts = [];
             if ($nodeTypeId !== '') {
-                $redirectUrl .= '?type=' . rawurlencode($nodeTypeId);
+                $queryParts[] = 'type=' . rawurlencode($nodeTypeId);
+            }
+            if ($parentDiskPath !== '') {
+                $queryParts[] = 'parent=' . rawurlencode($parentDiskPath);
+            }
+            if (count($queryParts) > 0) {
+                $redirectUrl .= '?' . implode('&', $queryParts);
             }
 
             return $this->redirect($redirectUrl);
@@ -796,8 +805,10 @@ class VaultController extends AbstractController
         ];
         $extra = array_merge($extra, $this->buildCreateWizardContext($vault['slug'], $request, 'form'));
 
+        $createParentQuery = trim($request->query->getString('parent'));
+
         return $this->render('vault/module.html.twig', array_merge(
-            $this->vaultViewAssembler->buildViewContext($vault),
+            $this->vaultViewAssembler->buildViewContext($vault, '', $createParentQuery),
             $extra
         ));
     }
@@ -846,8 +857,13 @@ class VaultController extends AbstractController
             $extra['create_wizard_page'] = 'index';
         }
 
+        $createParentQuery = '';
+        if ($moduleMeta['slug'] === 'create') {
+            $createParentQuery = trim($request->query->getString('parent'));
+        }
+
         return $this->render('vault/module.html.twig', array_merge(
-            $this->vaultViewAssembler->buildViewContext($vault),
+            $this->vaultViewAssembler->buildViewContext($vault, '', $createParentQuery),
             $extra
         ));
     }

@@ -139,7 +139,8 @@ class VaultNodeCreator
         string $name,
         string $description = '',
         string $tagsInput = '',
-        string $status = ''
+        string $status = '',
+        string $parentDiskPath = ''
     ): array {
         $hubFamily = trim($hubFamily);
         $nodeTypeId = trim($nodeTypeId);
@@ -182,7 +183,31 @@ class VaultNodeCreator
             throw new \InvalidArgumentException('Slug пустой после префикса типа.');
         }
 
-        $nodeDir = $base . '/' . $nodeSlug;
+        $parentDiskPath = trim(str_replace('\\', '/', $parentDiskPath), '/');
+        if ($parentDiskPath !== '') {
+            if (str_contains($parentDiskPath, '..')) {
+                throw new \InvalidArgumentException('Некорректный путь родителя.');
+            }
+            $parentNode = $this->vaultNodeScanner->readDiskNode($vaultSlug, $parentDiskPath);
+            if ($parentNode === null) {
+                throw new \InvalidArgumentException('Родительская секция не найдена.');
+            }
+            $parentTypeRaw = $this->acmsManifestPropertyBridge->stringProperty($parentNode['properties'], 'acms-type');
+            $parentTypeId = $this->typeSchemaRegistry->normalizeTypeId($parentTypeRaw);
+            if ($parentTypeId === '') {
+                $parentTypeId = trim($parentTypeRaw);
+            }
+            if (!$this->typeSchemaRegistry->sectionAllowsSectionChildren($parentTypeId, $vaultSlug)) {
+                throw new \InvalidArgumentException('В этой секции нельзя создавать вложенные секции.');
+            }
+            $parentDir = $base . '/' . $parentDiskPath;
+            if (!is_dir($parentDir)) {
+                throw new \InvalidArgumentException('Каталог родительской секции не найден.');
+            }
+            $nodeDir = $parentDir . '/' . $nodeSlug;
+        } else {
+            $nodeDir = $base . '/' . $nodeSlug;
+        }
 
         if (is_dir($nodeDir)) {
             throw new \InvalidArgumentException('Папка узла уже существует.');
@@ -212,6 +237,12 @@ class VaultNodeCreator
         $this->vaultService->writeFileAtomicPublic($manifestPath, $this->manifestReader->buildFileContent($properties, "\n"));
 
         $diskPath = $this->relativeDiskPath($base, $nodeDir);
+
+        if ($parentDiskPath !== '') {
+            $this->vaultNodeScanner->forgetDiskDirectoryListing($vaultSlug, $parentDiskPath);
+        } else {
+            $this->vaultNodeScanner->forgetDiskDirectoryListing($vaultSlug, '');
+        }
 
         return [
             'disk_path' => $diskPath,
