@@ -10,6 +10,7 @@ storage-slots:
   - media
   - main-md
   - main-csv
+  - inbox
   - todo
   - state
   - sessions

@@ -8,6 +8,7 @@ disk-default-open-slot-listings:
   - data-json
 storage-slots:
   - data-json
+  - inbox
   - task-queue
   - todo
   - state

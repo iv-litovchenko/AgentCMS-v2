@@ -6,6 +6,7 @@ extends: sections/database/_base
 description: 'Один файл main.env (KEY=value) в корне узла'
 storage-slots:
   - main-env
+  - inbox
   - task-queue
   - todo
   - state

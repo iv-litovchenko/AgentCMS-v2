@@ -8,6 +8,7 @@ disk-default-open-slot-listings:
   - data-xml
 storage-slots:
   - data-xml
+  - inbox
   - task-queue
   - todo
   - state

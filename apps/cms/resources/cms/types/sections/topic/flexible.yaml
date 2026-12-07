@@ -9,6 +9,7 @@ storage-slots:
   - flexible
   - main-md
   - main-csv
+  - inbox
   - todo
   - state
   - sessions

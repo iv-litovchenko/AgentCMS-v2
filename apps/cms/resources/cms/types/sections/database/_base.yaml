@@ -9,6 +9,7 @@ tree-ui:
 description: 'Инфоблок в databases/'
 storage-slots:
   - data
+  - inbox
   - task-queue
   - todo
   - state

@@ -9,6 +9,7 @@ tree-ui:
   icon-class: text-cyan-700
 storage-slots:
   - main-md
+  - inbox
   - task-queue
   - todo
   - state

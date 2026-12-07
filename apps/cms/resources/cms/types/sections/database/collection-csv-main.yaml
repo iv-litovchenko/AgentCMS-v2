@@ -6,6 +6,7 @@ extends: sections/database/_base
 description: 'Одна таблица main.csv (слот main-csv), без каталога data/'
 storage-slots:
   - main-csv
+  - inbox
   - task-queue
   - todo
   - state

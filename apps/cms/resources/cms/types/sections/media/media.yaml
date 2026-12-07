@@ -12,6 +12,7 @@ disk-default-open-slot-listings:
   - files
 storage-slots:
   - files
+  - inbox
   - todo
   - state
   - sessions

@@ -6,6 +6,7 @@ extends: sections/database/_base
 description: 'Одна запись main.md (слот main-md), без каталога data-md/'
 storage-slots:
   - main-md
+  - inbox
   - task-queue
   - todo
   - state
