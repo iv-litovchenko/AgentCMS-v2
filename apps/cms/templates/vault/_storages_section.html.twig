@@ -5,7 +5,7 @@
         <h2 id="storages-heading" class="{{ is_compact ? 'text-xs' : 'text-sm' }} font-semibold text-zinc-900">
             <span class="font-normal text-zinc-500">2 уровень |</span> Хранилище
         </h2>
-        <div class="flex shrink-0 items-center gap-1">
+        <div class="flex shrink-0 items-center gap-1 overflow-visible">
             <form method="post" action="{{ path('vault_build_vaults_toc_index') }}" class="shrink-0">
                 <input type="hidden" name="_token" value="{{ csrf_token(vaults_toc_index_build_csrf_id|default('vaults_toc_index_build')) }}">
                 <button type="submit"
@@ -22,9 +22,27 @@
                     INDEX
                 </a>
             {% endif %}
-            <a href="{{ path('vault_new') }}" class="{{ storage_header_btn }}">
-                + Создать
-            </a>
+            <details class="group/storage-create relative shrink-0 overflow-visible">
+                <summary class="{{ storage_header_btn }} cursor-pointer list-none gap-1 pr-1.5 [&::-webkit-details-marker]:hidden">
+                    <span>+ Создать</span>
+                    <svg class="h-3.5 w-3.5 shrink-0 text-zinc-400 transition group-open/storage-create:rotate-180" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5"/>
+                    </svg>
+                </summary>
+                <div class="absolute right-0 z-50 mt-1 w-fit min-w-max rounded-lg border border-zinc-200 bg-white py-1 text-xs shadow-lg" role="menu">
+                    <a href="{{ path('vault_new') }}"
+                       role="menuitem"
+                       class="block whitespace-nowrap px-3 py-1.5 text-zinc-700 hover:bg-zinc-50">
+                        Обычное хранилище
+                    </a>
+                    <span role="menuitem"
+                          aria-disabled="true"
+                          title="Скоро"
+                          class="block cursor-not-allowed whitespace-nowrap px-3 py-1.5 text-zinc-400">
+                        Хранилище-ссылка
+                    </span>
+                </div>
+            </details>
         </div>
     </div>
     <ul class="divide-y divide-zinc-100">
