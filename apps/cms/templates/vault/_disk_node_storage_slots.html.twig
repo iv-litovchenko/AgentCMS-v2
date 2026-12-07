@@ -3,9 +3,10 @@
 <section class="rounded-lg border border-zinc-200 bg-white px-4 py-3 shadow-sm">
     {% set _slots_hub_path = disk_node_path|default('')|trim('/') %}
     <h2 class="text-xs font-medium uppercase tracking-wide text-zinc-500">
+        <span>4 уровень |</span>
         {% if _slots_hub_path != '' %}
             <a href="{{ path('vault_disk_node_show', {slug: vault.slug, nodePath: _slots_hub_path}) }}"
-               class="text-inherit hover:text-zinc-800 hover:underline">{{ 'Многофайловые слоты' }}</a>
+               class="text-inherit hover:text-zinc-800 hover:underline">Многофайловые слоты</a>
         {% else %}
             Многофайловые слоты
         {% endif %}

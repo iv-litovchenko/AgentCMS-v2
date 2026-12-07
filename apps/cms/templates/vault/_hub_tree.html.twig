@@ -29,6 +29,13 @@
     </a>
 </div>
 
+<div class="mb-2 border-b border-zinc-100 pb-2">
+    <p class="rounded-md border border-zinc-100 bg-zinc-50 px-2 py-1 text-[10px] font-semibold leading-snug tracking-wide text-zinc-800">
+        <span class="font-medium text-zinc-400">3 уровень |</span>
+        Секции (направления). Ячейки для памяти
+    </p>
+</div>
+
 <nav class="text-xs leading-snug" id="hub-tree-nav" aria-label="Дерево хранилища">
     <ul class="space-y-0.5" role="tree">
         {% include 'vault/_query_registry_nav.html.twig' %}
@@ -72,7 +79,7 @@
         {% set _section_items = hub_tree_sections|default([]) %}
         {% if _section_items|length > 0 %}
             <li role="none" class="hub-tree-sections" data-hub-tree-flat-sections>
-                <ul class="ml-3 mt-0.5 space-y-0.5 border-l border-zinc-200 pl-2" role="group">
+                <ul class="mt-0.5 space-y-0.5" role="group">
                     {% include 'vault/_hub_tree_nodes.html.twig' with {
                         items: _section_items,
                         vault: vault,
