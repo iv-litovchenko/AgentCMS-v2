@@ -37,11 +37,11 @@
                                title="{{ diskPath != '' ? diskPath ~ '/' : '' }}{{ item.manifest_file|default('manifest.sec.md') }}"
                                onclick="event.stopPropagation()"
                                aria-current="page">
+                                {{ acms_markers.status_emoji(treeAcmsStatus, vault.slug, vault, true) }}
                                 {% include 'vault/_hub_tree_icon.html.twig' with {
                                     icon: item.tree_icon|default('folder'),
                                     icon_class: item.tree_icon_class|default('text-zinc-500'),
                                 } %}
-                                {{ acms_markers.status_emoji(treeAcmsStatus, vault.slug, vault, true) }}
                                 <span class="flex min-w-0 items-center gap-1">
                                     {{ acms_markers.id_chip(treeAcmsId, true) }}
                                     <span class="truncate">{{ item.name }}</span>
@@ -52,11 +52,11 @@
                                class="flex min-w-0 flex-1 items-center gap-1 rounded px-1 py-0.5 font-medium text-zinc-800 hover:bg-zinc-50 hover:text-zinc-900"
                                title="{{ diskPath != '' ? diskPath ~ '/' : '' }}{{ item.manifest_file|default('manifest.sec.md') }}"
                                onclick="event.stopPropagation()">
+                                {{ acms_markers.status_emoji(treeAcmsStatus, vault.slug, vault, true) }}
                                 {% include 'vault/_hub_tree_icon.html.twig' with {
                                     icon: item.tree_icon|default('folder'),
                                     icon_class: item.tree_icon_class|default('text-zinc-500'),
                                 } %}
-                                {{ acms_markers.status_emoji(treeAcmsStatus, vault.slug, vault, true) }}
                                 <span class="flex min-w-0 items-center gap-1">
                                     {{ acms_markers.id_chip(treeAcmsId, true) }}
                                     <span class="truncate">{{ item.name }}</span>
@@ -75,11 +75,11 @@
                        class="flex min-w-0 flex-1 items-center gap-1 rounded bg-zinc-100 px-1 py-0.5 font-medium text-zinc-900 hover:bg-zinc-100"
                        title="{{ diskPath != '' ? diskPath ~ '/' : '' }}{{ item.manifest_file|default('manifest.sec.md') }}"
                        aria-current="page">
+                        {{ acms_markers.status_emoji(treeAcmsStatus, vault.slug, vault, true) }}
                         {% include 'vault/_hub_tree_icon.html.twig' with {
                             icon: item.tree_icon|default('folder'),
                             icon_class: item.tree_icon_class|default('text-zinc-500'),
                         } %}
-                        {{ acms_markers.status_emoji(treeAcmsStatus, vault.slug, vault, true) }}
                         <span class="flex min-w-0 items-center gap-1">
                             {{ acms_markers.id_chip(treeAcmsId, true) }}
                             <span class="truncate">{{ item.name }}</span>
@@ -89,11 +89,11 @@
                     <a href="{{ path('vault_disk_node_show', {slug: vault.slug, nodePath: diskPath != '' ? diskPath : '_'}) }}"
                        class="flex min-w-0 flex-1 items-center gap-1 rounded px-1 py-0.5 text-zinc-600 hover:bg-zinc-50"
                        title="{{ diskPath != '' ? diskPath ~ '/' : '' }}{{ item.manifest_file|default('manifest.sec.md') }}">
+                        {{ acms_markers.status_emoji(treeAcmsStatus, vault.slug, vault, true) }}
                         {% include 'vault/_hub_tree_icon.html.twig' with {
                             icon: item.tree_icon|default('folder'),
                             icon_class: item.tree_icon_class|default('text-zinc-500'),
                         } %}
-                        {{ acms_markers.status_emoji(treeAcmsStatus, vault.slug, vault, true) }}
                         <span class="flex min-w-0 items-center gap-1">
                             {{ acms_markers.id_chip(treeAcmsId, true) }}
                             <span class="truncate">{{ item.name }}</span>

@@ -6,6 +6,7 @@
     {% set listingAcmsId = entry.acms_id|default(0) %}
     {% set listingAcmsStatus = entry.acms_status|default('') %}
     <span class="flex min-w-0 flex-1 items-center gap-2 text-xs leading-none text-zinc-900">
+        {{ acms_markers.status_emoji(listingAcmsStatus, vault.slug, vault, true) }}
         <span class="inline-flex shrink-0 items-center" aria-hidden="true">
             {% if entry.is_dir %}
                 {% include 'vault/_hub_tree_icon.html.twig' with { icon: 'folder', icon_class: 'text-amber-500' } %}
@@ -13,7 +14,6 @@
                 {% include 'vault/_hub_tree_icon.html.twig' with { icon: 'file', icon_class: 'text-zinc-500' } %}
             {% endif %}
         </span>
-        {{ acms_markers.status_emoji(listingAcmsStatus, vault.slug, vault, true) }}
         {% if entry.preview|default('') != '' or entry.use_file_media_preview|default(false) %}
             {% include 'vault/_avatar.html.twig' with {
                 avatar: entry.preview|default(''),
