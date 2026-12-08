@@ -432,6 +432,10 @@ class VaultDiskNodeEditService
         string $body,
         string $status = ''
     ): string {
+        if (isset($diskNode['had_yaml_frontmatter']) && $diskNode['had_yaml_frontmatter'] === false) {
+            return $body;
+        }
+
         $properties = [];
         if (isset($diskNode['properties']) && is_array($diskNode['properties'])) {
             $properties = $diskNode['properties'];

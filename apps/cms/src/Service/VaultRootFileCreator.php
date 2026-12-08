@@ -32,18 +32,10 @@ class VaultRootFileCreator
 
         $allowed = false;
         $presetId = '';
-        $typeId = '';
-        $typeName = '';
         foreach ($this->nodeDiskManifestRegistry->listRootCreatableFiles($vaultSlug) as $entry) {
             if ($entry['file'] === $filename) {
                 $allowed = true;
                 $presetId = $entry['preset'];
-                if (isset($entry['type_id']) && is_string($entry['type_id'])) {
-                    $typeId = $entry['type_id'];
-                }
-                if (isset($entry['label']) && is_string($entry['label'])) {
-                    $typeName = $entry['label'];
-                }
                 break;
             }
         }
@@ -62,9 +54,6 @@ class VaultRootFileCreator
         }
 
         $body = $this->resolvePresetBody($presetId, $filename);
-        if ($typeId !== '' && str_ends_with($filename, '.md')) {
-            $body = $this->wrapWithFrontmatter($body, $typeId, $typeName);
-        }
 
         $this->vaultService->writeFileAtomicPublic($path, $body);
 
@@ -89,20 +78,5 @@ class VaultRootFileCreator
         }
 
         return "# " . $title . "\n\n";
-    }
-
-    private function wrapWithFrontmatter(string $body, string $typeId, string $typeName): string
-    {
-        $lines = [
-            '---',
-            'acms-type: ' . $this->typeSchemaRegistry->publicTypeId($typeId),
-        ];
-        if ($typeName !== '') {
-            $lines[] = 'acms-name: ' . $typeName;
-        }
-        $lines[] = '---';
-        $lines[] = '';
-
-        return implode("\n", $lines) . ltrim($body, "\n");
     }
 }

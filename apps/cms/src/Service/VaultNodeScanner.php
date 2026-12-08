@@ -678,11 +678,17 @@ class VaultNodeScanner implements ResetInterface
         foreach ($candidates as $path) {
             $parsed = $this->manifestReader->parseFile($path);
             if ($parsed !== null) {
+                $hadYamlFrontmatter = false;
+                $raw = file_get_contents($path);
+                if (is_string($raw)) {
+                    $hadYamlFrontmatter = $this->manifestReader->contentHasYamlFrontmatter($raw);
+                }
                 $node = [
                     'properties' => $parsed['properties'],
                     'body' => $parsed['body'],
                     'manifest_file' => basename($path),
                     'disk_path' => $diskPath,
+                    'had_yaml_frontmatter' => $hadYamlFrontmatter,
                 ];
                 $this->diskNodeReadCache[$cacheKey] = $node;
 

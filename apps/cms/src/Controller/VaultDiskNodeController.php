@@ -1226,7 +1226,7 @@ class VaultDiskNodeController extends AbstractController
         );
 
         $canonicalTypeId = $this->typeSchemaRegistry->normalizeTypeId($typeId);
-        if ($canonicalTypeId === 'sections/root/_file') {
+        if ($this->typeSchemaRegistry->isVaultRootDiskLeafFileType($canonicalTypeId)) {
             $absolutePath = $this->vaultNodeScanner->resolveDiskNodeAbsolutePath($vault['slug'], $nodePath);
             if ($absolutePath !== null) {
                 $context = $this->appendDiskFileViewContext($context, $vault['slug'], $nodePath, $diskNode, $absolutePath);
@@ -2351,7 +2351,15 @@ class VaultDiskNodeController extends AbstractController
         $context['disk_file_view_mode'] = $fileView['mode'];
         $context['disk_file_mime'] = $fileView['mime'];
         $context['disk_file_content_type_id'] = $fileView['content_type_id'];
-        $context['disk_file_show_frontmatter'] = $fileView['show_frontmatter'];
+        $showFrontmatter = $fileView['show_frontmatter'];
+        $hadYamlFrontmatter = false;
+        if (isset($diskNode['had_yaml_frontmatter']) && $diskNode['had_yaml_frontmatter'] === true) {
+            $hadYamlFrontmatter = true;
+        }
+        if (!$hadYamlFrontmatter) {
+            $showFrontmatter = false;
+        }
+        $context['disk_file_show_frontmatter'] = $showFrontmatter;
         if (isset($context['disk_node']) && is_array($context['disk_node'])) {
             $context['disk_node']['body'] = $body;
         }

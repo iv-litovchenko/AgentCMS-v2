@@ -32,6 +32,11 @@ class VaultManifestReader
         return $this->parseMarkdownWithFrontmatter($content);
     }
 
+    public function contentHasYamlFrontmatter(string $content): bool
+    {
+        return str_starts_with(ltrim($content), self::FRONTMATTER_DELIM);
+    }
+
     /**
      * @return array{name: string, description: string}|null
      */

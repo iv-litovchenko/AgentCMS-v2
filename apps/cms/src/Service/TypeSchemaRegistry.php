@@ -795,6 +795,14 @@ class TypeSchemaRegistry
      */
     public function isRootDiskMarkdownManifestType(string $typeId): bool
     {
+        return $this->isVaultRootDiskLeafFileType($typeId);
+    }
+
+    /**
+     * Листовые файлы в корне vault (AGENTS.md, CATEGORIES.csv, .gitignore) — не manifest.root и не hub root.
+     */
+    public function isVaultRootDiskLeafFileType(string $typeId): bool
+    {
         $typeId = trim($typeId);
         if ($typeId === '') {
             return false;
@@ -809,9 +817,7 @@ class TypeSchemaRegistry
             return false;
         }
 
-        if ($canonicalId === 'sections/root/_file'
-            || $canonicalId === 'sections/root/vault'
-            || $canonicalId === 'sections/root/root') {
+        if ($canonicalId === 'sections/root/vault' || $canonicalId === 'sections/root/root') {
             return false;
         }
 
