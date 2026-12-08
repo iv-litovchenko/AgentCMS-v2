@@ -1,0 +1,20 @@
+{# disk_node_show_category_field, acms_category_choices, field_name, field_id, selected_category #}
+{% if disk_node_show_category_field|default(false) and acms_category_choices|default([])|length > 0 %}
+    {% set _name = field_name|default('disk_node_category') %}
+    {% set _id = field_id|default('disk-node-category') %}
+    {% set _selected = selected_category|default('') %}
+    <div>
+        <label class="mb-1 block text-sm font-medium text-zinc-700" for="{{ _id }}">Категория</label>
+        <select id="{{ _id }}" name="{{ _name }}"
+                class="block w-full max-w-lg rounded-md border border-zinc-200 bg-white px-2 py-1.5 text-sm text-zinc-900">
+            <option value=""{% if _selected == '' %} selected{% endif %}>— без категории —</option>
+            {% for choice in acms_category_choices %}
+                {% set _label = choice.name %}
+                {% if choice.emoji|default('') != '' %}
+                    {% set _label = choice.emoji ~ ' ' ~ choice.name %}
+                {% endif %}
+                <option value="{{ choice.slug }}"{% if choice.slug == _selected %} selected{% endif %}>{{ _label }}</option>
+            {% endfor %}
+        </select>
+    </div>
+{% endif %}

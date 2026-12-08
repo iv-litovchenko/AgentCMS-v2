@@ -28,6 +28,8 @@ class VaultDiskNodeEditService
 
     private VaultRecordHistoryService $vaultRecordHistoryService;
 
+    private VaultCategoriesCsvReader $vaultCategoriesCsvReader;
+
     public function __construct(
         VaultNodeScanner $vaultNodeScanner,
         VaultManifestReader $manifestReader,
@@ -36,7 +38,8 @@ class VaultDiskNodeEditService
         AcmsIdIncrementService $acmsIdIncrementService,
         VaultRecordPreviewStorage $vaultRecordPreviewStorage,
         VaultRecordAttachmentStorage $vaultRecordAttachmentStorage,
-        VaultRecordHistoryService $vaultRecordHistoryService
+        VaultRecordHistoryService $vaultRecordHistoryService,
+        VaultCategoriesCsvReader $vaultCategoriesCsvReader
     ) {
         $this->vaultNodeScanner = $vaultNodeScanner;
         $this->manifestReader = $manifestReader;
@@ -46,6 +49,7 @@ class VaultDiskNodeEditService
         $this->vaultRecordPreviewStorage = $vaultRecordPreviewStorage;
         $this->vaultRecordAttachmentStorage = $vaultRecordAttachmentStorage;
         $this->vaultRecordHistoryService = $vaultRecordHistoryService;
+        $this->vaultCategoriesCsvReader = $vaultCategoriesCsvReader;
     }
 
     /**
@@ -93,6 +97,7 @@ class VaultDiskNodeEditService
         string $body,
         string $rawText,
         string $status = '',
+        string $category = '',
         ?UploadedFile $previewFile = null,
         bool $removePreview = false,
         array $attachmentFiles = [],
@@ -101,6 +106,11 @@ class VaultDiskNodeEditService
         $absolutePath = $this->vaultNodeScanner->resolveDiskNodeAbsolutePath($vaultSlug, $diskPath);
         if ($absolutePath === null) {
             throw new \InvalidArgumentException('Файл узла не найден.');
+        }
+
+        $category = trim($category);
+        if ($category !== '' && !$this->vaultCategoriesCsvReader->isKnownCategorySlug($vaultSlug, $category)) {
+            throw new \InvalidArgumentException('Выберите категорию из CATEGORIES.csv.');
         }
 
         if ($previewFile !== null) {
@@ -123,9 +133,9 @@ class VaultDiskNodeEditService
 
         $content = '';
         if ($mode === self::MODE_NODE_MANIFEST) {
-            $content = $this->buildNodeManifestContent($diskNode, $name, $description, $body, $status);
+            $content = $this->buildNodeManifestContent($diskNode, $name, $description, $body, $status, $category);
         } elseif ($mode === self::MODE_MARKDOWN) {
-            $content = $this->buildMarkdownContent($diskNode, $name, $description, $body, $status);
+            $content = $this->buildMarkdownContent($diskNode, $name, $description, $body, $status, $category);
         } else {
             $content = $rawText;
         }
@@ -145,9 +155,9 @@ class VaultDiskNodeEditService
             $diskNode['properties']['acms-version'] = $nextVersion;
             unset($diskNode['properties']['awn-version']);
             if ($mode === self::MODE_NODE_MANIFEST) {
-                $content = $this->buildNodeManifestContent($diskNode, $name, $description, $body, $status);
+                $content = $this->buildNodeManifestContent($diskNode, $name, $description, $body, $status, $category);
             } elseif ($mode === self::MODE_MARKDOWN) {
-                $content = $this->buildMarkdownContent($diskNode, $name, $description, $body, $status);
+                $content = $this->buildMarkdownContent($diskNode, $name, $description, $body, $status, $category);
             }
         }
 
@@ -406,7 +416,8 @@ class VaultDiskNodeEditService
         string $name,
         string $description,
         string $body,
-        string $status = ''
+        string $status = '',
+        string $category = ''
     ): string {
         $properties = [];
         if (isset($diskNode['properties']) && is_array($diskNode['properties'])) {
@@ -416,6 +427,7 @@ class VaultDiskNodeEditService
         $properties['acms-name'] = $name;
         $properties['acms-description'] = $description;
         $properties = $this->applyAcmsStatusToProperties($properties, $status);
+        $properties = $this->applyAcmsCategoryToProperties($properties, $category);
         $this->acmsIdIncrementService->ensureAssignedToProperties($properties, $this->acmsManifestPropertyBridge);
         $this->acmsManifestPropertyBridge->stampUpdated($properties);
 
@@ -430,7 +442,8 @@ class VaultDiskNodeEditService
         string $name,
         string $description,
         string $body,
-        string $status = ''
+        string $status = '',
+        string $category = ''
     ): string {
         if (isset($diskNode['had_yaml_frontmatter']) && $diskNode['had_yaml_frontmatter'] === false) {
             return $body;
@@ -468,6 +481,7 @@ class VaultDiskNodeEditService
         }
 
         $properties = $this->applyAcmsStatusToProperties($properties, $status);
+        $properties = $this->applyAcmsCategoryToProperties($properties, $category);
 
         $this->acmsIdIncrementService->ensureAssignedToProperties($properties, $this->acmsManifestPropertyBridge);
 
@@ -492,6 +506,27 @@ class VaultDiskNodeEditService
 
         $properties['acms-status'] = $status;
         unset($properties['awn-status']);
+
+        return $properties;
+    }
+
+    /**
+     * @param array<string, mixed> $properties
+     *
+     * @return array<string, mixed>
+     */
+    private function applyAcmsCategoryToProperties(array $properties, string $categorySlug): array
+    {
+        $categorySlug = trim($categorySlug);
+        if ($categorySlug === '') {
+            unset($properties['acms-category']);
+            unset($properties['awn-category']);
+
+            return $properties;
+        }
+
+        $properties['acms-category'] = $categorySlug;
+        unset($properties['awn-category']);
 
         return $properties;
     }

@@ -15,6 +15,11 @@
                 field_name: 'disk_node_status',
                 selected_status: disk_node_form_status|default(''),
             } %}
+            {% include 'vault/_acms_category_field.html.twig' with {
+                field_id: 'disk-node-category-md',
+                field_name: 'disk_node_category',
+                selected_category: disk_node_form_category|default(''),
+            } %}
             {% include 'vault/_disk_node_preview_field.html.twig' with {
                 vault: vault,
                 disk_node_path: disk_node_path,

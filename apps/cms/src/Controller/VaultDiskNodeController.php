@@ -8,6 +8,7 @@ use App\Service\ContentFileViewResolver;
 use App\Service\TypeSchemaRegistry;
 use App\Service\TypeViewResolver;
 use App\Service\VaultBreadcrumbBuilder;
+use App\Service\VaultCategoriesCsvReader;
 use App\Service\VaultDiskNeighborNavService;
 use App\Service\VaultDiskNodeEditService;
 use App\Service\VaultNodeCreator;
@@ -67,6 +68,8 @@ class VaultDiskNodeController extends AbstractController
 
     private VaultDiskNeighborNavService $vaultDiskNeighborNavService;
 
+    private VaultCategoriesCsvReader $vaultCategoriesCsvReader;
+
     public function __construct(
         VaultService $vaultService,
         VaultNodeScanner $vaultNodeScanner,
@@ -85,7 +88,8 @@ class VaultDiskNodeController extends AbstractController
         VaultRecordPreviewStorage $vaultRecordPreviewStorage,
         VaultRecordAttachmentStorage $vaultRecordAttachmentStorage,
         ContentFileViewResolver $contentFileViewResolver,
-        VaultDiskNeighborNavService $vaultDiskNeighborNavService
+        VaultDiskNeighborNavService $vaultDiskNeighborNavService,
+        VaultCategoriesCsvReader $vaultCategoriesCsvReader
     ) {
         $this->vaultService = $vaultService;
         $this->vaultNodeScanner = $vaultNodeScanner;
@@ -105,6 +109,7 @@ class VaultDiskNodeController extends AbstractController
         $this->vaultRecordAttachmentStorage = $vaultRecordAttachmentStorage;
         $this->contentFileViewResolver = $contentFileViewResolver;
         $this->vaultDiskNeighborNavService = $vaultDiskNeighborNavService;
+        $this->vaultCategoriesCsvReader = $vaultCategoriesCsvReader;
     }
 
     /** @var list<string> */
@@ -307,6 +312,8 @@ class VaultDiskNodeController extends AbstractController
             $formBody = '';
         }
         $formStatus = $this->acmsManifestPropertyBridge->stringProperty($properties, 'acms-status');
+        $formCategory = $this->acmsManifestPropertyBridge->stringProperty($properties, 'acms-category');
+        $showCategoryField = $this->resolveDiskNodeCategoryFieldVisible($editMode, $typeId, $diskNode);
 
         if ($request->isMethod('POST')) {
             $token = $request->request->getString('_token');
@@ -317,6 +324,10 @@ class VaultDiskNodeController extends AbstractController
             $postName = trim($request->request->getString('disk_node_name'));
             $postDescription = trim($request->request->getString('disk_node_description'));
             $postStatus = trim($request->request->getString('disk_node_status'));
+            $postCategory = $formCategory;
+            if ($showCategoryField) {
+                $postCategory = trim($request->request->getString('disk_node_category'));
+            }
             $postBody = $request->request->getString('disk_node_body');
             $postRaw = $request->request->getString('disk_node_raw');
 
@@ -368,6 +379,7 @@ class VaultDiskNodeController extends AbstractController
                     $postBody,
                     $postRaw,
                     $postStatus,
+                    $postCategory,
                     $previewFile,
                     $removePreview,
                     $attachmentFiles,
@@ -423,6 +435,11 @@ class VaultDiskNodeController extends AbstractController
                 'disk_node_form_name' => $formName,
                 'disk_node_form_description' => $formDescription,
                 'disk_node_form_status' => $formStatus,
+                'disk_node_form_category' => $formCategory,
+                'disk_node_show_category_field' => $showCategoryField,
+                'acms_category_choices' => $showCategoryField
+                    ? $this->vaultCategoriesCsvReader->listChoices($vault['slug'])
+                    : [],
                 'disk_node_form_body' => $formBody,
                 'disk_node_form_raw' => $this->resolveRawFileContents($vault['slug'], $diskPath, $diskNode, $editMode),
                 'active_disk_node_path' => $diskPath,
@@ -654,6 +671,7 @@ class VaultDiskNodeController extends AbstractController
                 'record'
             );
             $acmsStatus = $this->resolvePostedAcmsStatus($request, $vaultSlug);
+            $acmsCategory = $this->resolvePostedAcmsCategory($request, $vaultSlug);
             $created = $this->vaultSlotFolderWriter->createRecord(
                 $vaultSlug,
                 $folderDiskPath,
@@ -662,7 +680,8 @@ class VaultDiskNodeController extends AbstractController
                 $recordDescription,
                 $recordExtension,
                 $recordTags,
-                $acmsStatus
+                $acmsStatus,
+                $acmsCategory
             );
 
             return $created['disk_path'];
@@ -1576,6 +1595,35 @@ class VaultDiskNodeController extends AbstractController
     /**
      * @param array<string, mixed> $properties
      */
+    /**
+     * @param array<string, mixed> $diskNode
+     */
+    private function resolveDiskNodeCategoryFieldVisible(string $editMode, string $typeId, array $diskNode): bool
+    {
+        if (!$this->typeSchemaRegistry->supportsAcmsCategoryProperty($typeId)) {
+            return false;
+        }
+
+        if ($editMode === VaultDiskNodeEditService::MODE_NODE_MANIFEST) {
+            return true;
+        }
+
+        if ($editMode !== VaultDiskNodeEditService::MODE_MARKDOWN) {
+            return false;
+        }
+
+        if (isset($diskNode['had_yaml_frontmatter']) && $diskNode['had_yaml_frontmatter'] === false) {
+            return false;
+        }
+
+        $properties = [];
+        if (isset($diskNode['properties']) && is_array($diskNode['properties'])) {
+            $properties = $diskNode['properties'];
+        }
+
+        return count($properties) > 0;
+    }
+
     private function resolveNodeLabel(string $nodePath, array $properties): string
     {
         $nodeLabel = $nodePath;
@@ -1806,6 +1854,20 @@ class VaultDiskNodeController extends AbstractController
         }
 
         return '';
+    }
+
+    private function resolvePostedAcmsCategory(Request $request, string $vaultSlug, string $fieldName = 'acms_category'): string
+    {
+        $category = trim($request->request->getString($fieldName));
+        if ($category === '') {
+            return '';
+        }
+
+        if (!$this->vaultCategoriesCsvReader->isKnownCategorySlug($vaultSlug, $category)) {
+            return '';
+        }
+
+        return $category;
     }
 
     private function slotFolderCsrfId(string $folderDiskPath): string
@@ -2083,6 +2145,7 @@ class VaultDiskNodeController extends AbstractController
         $slotFolderCsrfId = '';
         $recordExtensions = ['md'];
         $recordExtensionGroups = [];
+        $categoryChoices = [];
         if ($slotActionsEnabled) {
             $slotFolderCsrfId = $this->slotFolderCsrfId($folderDiskPath);
             $recordExtensions = $this->vaultSlotFolderWriter->listRecordCreateExtensions($vault['slug'], $folderDiskPath);
@@ -2090,6 +2153,7 @@ class VaultDiskNodeController extends AbstractController
                 $vault['slug'],
                 $folderDiskPath
             );
+            $categoryChoices = $this->vaultCategoriesCsvReader->listChoices($vault['slug']);
         }
 
         return [
@@ -2100,6 +2164,7 @@ class VaultDiskNodeController extends AbstractController
             'disk_folder_slot_csrf_id' => $slotFolderCsrfId,
             'disk_folder_record_extensions' => $recordExtensions,
             'disk_folder_record_extension_groups' => $recordExtensionGroups,
+            'acms_category_choices' => $categoryChoices,
         ];
     }
 

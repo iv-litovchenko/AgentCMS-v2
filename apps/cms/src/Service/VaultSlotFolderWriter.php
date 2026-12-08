@@ -403,7 +403,8 @@ class VaultSlotFolderWriter
         string $description,
         string $extension,
         string $tagsInput = '',
-        string $status = ''
+        string $status = '',
+        string $category = ''
     ): array {
         $this->assertStorageFolder($folderDiskPath);
         $title = trim($title);
@@ -442,6 +443,7 @@ class VaultSlotFolderWriter
             $properties['acms-description'] = $description;
         }
         $this->applyOptionalAcmsStatus($properties, $status);
+        $this->applyOptionalAcmsCategory($properties, $category);
         $this->acmsManifestPropertyBridge->stampNewEntity($properties);
         $this->acmsIdIncrementService->applyNextIdToProperties($properties);
         $this->acmsManifestPropertyBridge->applyTagsProperty(
@@ -636,5 +638,18 @@ class VaultSlotFolderWriter
         }
 
         $properties['acms-status'] = $status;
+    }
+
+    /**
+     * @param array<string, mixed> $properties
+     */
+    private function applyOptionalAcmsCategory(array &$properties, string $categorySlug): void
+    {
+        $categorySlug = trim($categorySlug);
+        if ($categorySlug === '') {
+            return;
+        }
+
+        $properties['acms-category'] = $categorySlug;
     }
 }

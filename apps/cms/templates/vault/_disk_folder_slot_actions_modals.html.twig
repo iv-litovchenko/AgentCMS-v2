@@ -60,6 +60,13 @@
             field_id: 'slot-record-status',
             field_name: 'acms_status',
         } %}
+        {% include 'vault/_acms_category_field.html.twig' with {
+            disk_node_show_category_field: true,
+            acms_category_choices: acms_category_choices|default([]),
+            field_id: 'slot-record-category',
+            field_name: 'acms_category',
+            selected_category: '',
+        } %}
         <input type="text" name="record_title" required placeholder="Заголовок"
                class="acms-slug-source w-full rounded-md border border-zinc-200 px-2 py-1.5 text-sm text-zinc-800">
         <input type="hidden" name="record_slug" class="acms-slug-value" value="">

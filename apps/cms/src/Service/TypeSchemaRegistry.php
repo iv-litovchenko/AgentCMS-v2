@@ -825,6 +825,40 @@ class TypeSchemaRegistry
     }
 
     /**
+     * Поле acms-category на форме редактирования — секции (не root/*.md) и контент.
+     */
+    public function supportsAcmsCategoryProperty(string $typeId): bool
+    {
+        $typeId = trim($typeId);
+        if ($typeId === '') {
+            return false;
+        }
+
+        $canonicalId = $this->normalizeTypeId($typeId);
+        if ($canonicalId === '') {
+            return false;
+        }
+
+        if (str_starts_with($canonicalId, 'content/')) {
+            return true;
+        }
+
+        if (!str_starts_with($canonicalId, 'sections/')) {
+            return false;
+        }
+
+        if ($canonicalId === 'sections/_base' || str_ends_with($canonicalId, '/_base')) {
+            return false;
+        }
+
+        if (str_starts_with($canonicalId, 'sections/root/')) {
+            return false;
+        }
+
+        return true;
+    }
+
+    /**
      * Порядок в дереве hub: сначала контейнеры (область → категория → группа), затем листовые разделы.
      */
     public function hubDiskItemDisplayRank(string $typeId, string $vaultSlug = ''): int
