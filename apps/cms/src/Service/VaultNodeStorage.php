@@ -18,7 +18,7 @@ class VaultNodeStorage
     /** @deprecated renamed to code/ */
     public const LEGACY_SOURCE_DIR_NAME = '0-source';
 
-    public const SESSIONS_DIR_NAME = 'slot--sessions';
+    public const SESSIONS_DIR_NAME = '0-sessions';
 
     public const LEGACY_FLEX_DIR_NAME = 'flex';
 
@@ -125,6 +125,9 @@ class VaultNodeStorage
         }
         if ($canonicalDirName === self::SESSIONS_DIR_NAME) {
             return self::LEGACY_SESSIONS_DIR_NAME;
+        }
+        if ($canonicalDirName === 'slot--sessions') {
+            return self::SESSIONS_DIR_NAME;
         }
         if (str_starts_with($canonicalDirName, self::SLOT_PATH_PREFIX)) {
             return substr($canonicalDirName, strlen(self::SLOT_PATH_PREFIX));
@@ -335,6 +338,7 @@ class VaultNodeStorage
             self::SESSIONS_DIR_NAME,
             self::LEGACY_CODE_DIR_NAME,
             self::LEGACY_SESSIONS_DIR_NAME,
+            'slot--sessions',
         ];
     }
 
@@ -376,6 +380,14 @@ class VaultNodeStorage
         }
         if (str_starts_with($displayRelativeDir, self::LEGACY_SESSIONS_DIR_NAME . '/')) {
             $rest = substr($displayRelativeDir, strlen(self::LEGACY_SESSIONS_DIR_NAME) + 1);
+
+            return self::SESSIONS_DIR_NAME . '/' . $rest;
+        }
+        if ($displayRelativeDir === 'slot--sessions') {
+            return self::SESSIONS_DIR_NAME;
+        }
+        if (str_starts_with($displayRelativeDir, 'slot--sessions/')) {
+            $rest = substr($displayRelativeDir, strlen('slot--sessions') + 1);
 
             return self::SESSIONS_DIR_NAME . '/' . $rest;
         }

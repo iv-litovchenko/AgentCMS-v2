@@ -1900,13 +1900,6 @@ class VaultDiskNodeController extends AbstractController
                     $displayPath = $displayPath . '/';
                 }
             }
-            $legacyStorageNorm = VaultNodeStorage::DIR_NAME;
-            if ($ownerNorm !== '') {
-                $legacyStorageNorm = $ownerNorm . '/' . VaultNodeStorage::DIR_NAME;
-            }
-            if ($slotDiskPath === $legacyStorageNorm) {
-                $displayPath = VaultNodeStorage::DIR_NAME . '/';
-            }
             $listingView['disk_folder_listing_display_path'] = $displayPath;
             if (isset($slot['icon']) && is_string($slot['icon']) && trim($slot['icon']) !== '') {
                 $listingView['disk_folder_listing_icon'] = trim($slot['icon']);
@@ -2002,16 +1995,24 @@ class VaultDiskNodeController extends AbstractController
             $slotFolder = trim($slot['folder']);
         }
         if ($slotFolder === 'flexible') {
-            $legacyStoragePath = VaultNodeStorage::DIR_NAME;
+            $legacyCandidates = [];
             if ($sectionOwnerDiskPath !== '') {
-                $legacyStoragePath = $sectionOwnerDiskPath . '/' . VaultNodeStorage::DIR_NAME;
+                $legacyCandidates[] = $sectionOwnerDiskPath . '/' . VaultNodeStorage::LEGACY_FLEX_DIR_NAME;
+                $legacyCandidates[] = $sectionOwnerDiskPath . '/' . VaultNodeStorage::DIR_NAME;
+            } else {
+                $legacyCandidates[] = VaultNodeStorage::LEGACY_FLEX_DIR_NAME;
+                $legacyCandidates[] = VaultNodeStorage::DIR_NAME;
             }
-            $legacyTree = $this->vaultNodeScanner->readDiskDirectoryListingTree($vaultSlug, $legacyStoragePath);
-            if ($legacyTree !== null) {
-                return [
-                    'slot_disk_path' => $legacyStoragePath,
-                    'tree' => $legacyTree,
-                ];
+            $c = 0;
+            for ($c = 0; $c < count($legacyCandidates); $c = $c + 1) {
+                $legacyPath = $legacyCandidates[$c];
+                $legacyTree = $this->vaultNodeScanner->readDiskDirectoryListingTree($vaultSlug, $legacyPath);
+                if ($legacyTree !== null) {
+                    return [
+                        'slot_disk_path' => $legacyPath,
+                        'tree' => $legacyTree,
+                    ];
+                }
             }
         }
 
