@@ -139,6 +139,7 @@ awn.hub.zone.command: hubs/command
 awn.hub.zone.script: hubs/script
 awn.hub.zone.inbox: hubs/inbox
 awn.hub.zone.spaces: hubs/spaces
+awn.hub.zone.timed: hubs/timed
 awn.section.base: sections/_base
 awn.section.database.base: sections/database/_base
 awn.hub.channel: sections/channel/channel
@@ -166,6 +167,7 @@ awn.hub.command: sections/command/command
 awn.hub.command.group: sections/group
 awn.hub.script: sections/script/script
 awn.hub.script.group: sections/group
+awn.hub.timed: sections/timed/project
 awn.hub.inbox: sections/inbox/inbox
 awn.hub.root: sections/root/root
 awn.hub.root.vault: sections/root/vault
@@ -242,6 +244,8 @@ hubs/media/media: sections/media/media
 hubs/repository/repository: sections/repository/repository
 hubs/command/command: sections/command/command
 hubs/script/script: sections/script/script
+hubs/timed/project: sections/timed/project
+acms.section.timed.project: sections/timed/project
 hubs/inbox/inbox: sections/inbox/inbox
 awn.mixin.attachments: mixins/attachments
 awn.mixin.indexing-container: mixins/indexing-container

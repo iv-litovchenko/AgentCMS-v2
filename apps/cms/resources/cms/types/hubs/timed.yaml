@@ -1,0 +1,10 @@
+name: 'Зона timed'
+status: active
+folder: .
+tree-ui:
+  label: 'Ограничен во времени'
+  sort: 25
+  icon: check
+  icon-class: text-orange-600
+extends: hubs/_base
+description: 'Проекты с временным горизонтом — префикс proj- в корне vault'

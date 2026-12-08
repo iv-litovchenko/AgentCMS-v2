@@ -1,0 +1,23 @@
+name: Проект
+status: active
+folder-slug-prefix: proj-
+default: true
+hub: timed
+extends: sections/_base
+tree-ui:
+  icon: check
+  icon-class: text-orange-600
+view:
+  screen:
+    template: vault/hubs/timed_project.html.twig
+description: 'Проект с ограничением по времени — гибкий слот как у темы flexible'
+disk-default-open-slot-listings:
+  - flexible
+storage-slots:
+  - flexible
+  - main-md
+  - main-csv
+  - inbox
+  - todo
+  - state
+  - sessions
