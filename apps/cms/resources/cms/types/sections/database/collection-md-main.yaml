@@ -14,7 +14,7 @@ storage-slots:
   - archive
 tree-ui:
   icon: file
-  icon-class: text-violet-700
+  icon-class: text-emerald-600
 kind-ui:
   for: collection-md-main
   label: 'Коллекция (записи на базе 1 MD-файла main.md)'

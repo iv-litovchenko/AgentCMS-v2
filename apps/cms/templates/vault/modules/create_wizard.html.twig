@@ -35,8 +35,8 @@
                             <a href="{{ path('vault_module_create_form', {slug: vault.slug}) }}?type={{ typeRow.id|url_encode }}{% if create_parent_disk_path|default('') != '' %}&amp;parent={{ create_parent_disk_path|url_encode }}{% endif %}"
                                class="flex min-w-0 items-center gap-2 rounded-md px-2 py-1.5 text-zinc-700 transition-colors hover:bg-zinc-50 hover:text-zinc-900">
                                 {% include 'vault/_hub_tree_icon.html.twig' with {
-                                    icon: group.tree_icon|default('folder'),
-                                    icon_class: group.tree_icon_class|default('text-amber-500'),
+                                    icon: typeRow.tree_icon|default(group.tree_icon|default('folder')),
+                                    icon_class: typeRow.tree_icon_class|default(group.tree_icon_class|default('text-amber-500')),
                                 } %}
                                 <span class="min-w-0 flex-1 truncate font-medium text-zinc-800">{{ typeRow.name }}</span>
                                 <span class="max-w-[11rem] shrink-0 text-right text-[10px] font-medium leading-snug text-zinc-400">{{ group.label }}</span>

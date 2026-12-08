@@ -6,7 +6,7 @@ hub: timed
 extends: sections/_base
 tree-ui:
   icon: check
-  icon-class: text-orange-600
+  icon-class: text-emerald-600
 view:
   screen:
     template: vault/hubs/timed_project.html.twig

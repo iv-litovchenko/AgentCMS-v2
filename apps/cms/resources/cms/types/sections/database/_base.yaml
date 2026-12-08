@@ -5,7 +5,7 @@ hub: database
 extends: sections/_base
 tree-ui:
   icon: database
-  icon-class: text-violet-500
+  icon-class: text-emerald-600
 description: 'Инфоблок в databases/'
 storage-slots:
   - data

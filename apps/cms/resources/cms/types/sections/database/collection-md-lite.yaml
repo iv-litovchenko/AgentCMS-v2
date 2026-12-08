@@ -16,7 +16,7 @@ storage-slots:
   - archive
 tree-ui:
   icon: database
-  icon-class: text-violet-600
+  icon-class: text-emerald-600
 kind-ui:
   for: collection-md-lite
   label: 'Коллекция (записи на базе MD-файлов — упрощённая схема)'

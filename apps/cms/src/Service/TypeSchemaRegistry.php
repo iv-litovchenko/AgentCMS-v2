@@ -1035,10 +1035,13 @@ class TypeSchemaRegistry
                     $name = $typeItem['name'];
                 }
 
+                $typeTreeUi = $this->resolveTreeUiForTypeId($typeId, $vaultSlug);
                 $types[] = [
                     'id' => $typeId,
                     'name' => $name,
                     'folder_slug_prefix' => $this->resolveFolderSlugPrefix($typeId, $vaultSlug),
+                    'tree_icon' => $typeTreeUi['icon'],
+                    'tree_icon_class' => $typeTreeUi['icon_class'],
                 ];
             }
 

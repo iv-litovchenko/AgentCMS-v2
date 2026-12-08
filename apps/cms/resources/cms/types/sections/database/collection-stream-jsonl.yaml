@@ -16,7 +16,7 @@ storage-slots:
   - archive
 tree-ui:
   icon: queue
-  icon-class: text-cyan-600
+  icon-class: text-emerald-600
 kind-ui:
   for: collection-stream-jsonl
   label: 'Коллекция потоковых однотипных данных (JSONL)'

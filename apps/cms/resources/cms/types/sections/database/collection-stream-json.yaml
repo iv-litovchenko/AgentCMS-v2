@@ -16,7 +16,7 @@ storage-slots:
   - archive
 tree-ui:
   icon: queue
-  icon-class: text-sky-600
+  icon-class: text-emerald-600
 kind-ui:
   for: collection-stream-json
   label: 'Коллекция потоковых однотипных данных (JSON)'

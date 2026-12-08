@@ -14,7 +14,7 @@ storage-slots:
   - archive
 tree-ui:
   icon: file
-  icon-class: text-cyan-700
+  icon-class: text-emerald-600
 kind-ui:
   for: single-kv
   label: 'Одиночка (характеристики ключ=значение)'

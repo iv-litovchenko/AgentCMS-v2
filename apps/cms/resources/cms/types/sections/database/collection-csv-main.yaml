@@ -14,7 +14,7 @@ storage-slots:
   - archive
 tree-ui:
   icon: table
-  icon-class: text-teal-600
+  icon-class: text-emerald-600
 kind-ui:
   for: collection-csv-main
   label: 'Коллекция (на базе одного CSV-файла)'

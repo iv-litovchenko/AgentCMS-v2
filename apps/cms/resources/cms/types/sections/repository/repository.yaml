@@ -5,7 +5,7 @@ hub: repository
 extends: sections/_base
 tree-ui:
   icon: code
-  icon-class: text-orange-600
+  icon-class: text-emerald-600
 description: |
   Карточка в repositories/{slug}/ — manifest и readme в индексе; git clone — code/; память CMS — flex/, todo, state. Subtree code/ по умолчанию не в поиске.
 disk-default-open-slot-listings:

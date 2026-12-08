@@ -6,7 +6,7 @@ extends: sections/database/_base
 description: 'manifest + schema в корне; однофайловые main.md, todo.md, state.md (как у темы-одиночки + main)'
 tree-ui:
   icon: file
-  icon-class: text-cyan-700
+  icon-class: text-emerald-600
 storage-slots:
   - main-md
   - inbox
