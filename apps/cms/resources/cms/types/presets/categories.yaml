@@ -3,8 +3,8 @@ status: active
 extends: presets/_base
 target-file: CATEGORIES.csv
 hint-title: 'CATEGORIES.csv — категории для секций и записей'
-hint-text: 'Корневой реестр категорий vault: id, slug, название, эмодзи, порядок. Ссылки из manifest и frontmatter — по slug.'
+hint-text: 'Корневой реестр категорий vault: acms-emoji, acms-slug, acms-name. Ссылки из manifest и frontmatter — по acms-slug.'
 sort: 12
 body: |
-  id,slug,name,emoji,sort
-  1,general,Общее,📁,10
+  acms-emoji,acms-slug,acms-name
+  📁,general,Общее
