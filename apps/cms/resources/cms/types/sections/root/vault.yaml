@@ -1,6 +1,6 @@
 name: Vault
 status: active
-folder-slug-prefix: ws-
+folder-slug-prefix: ws--
 default: true
 hub: root
 extends: sections/_base

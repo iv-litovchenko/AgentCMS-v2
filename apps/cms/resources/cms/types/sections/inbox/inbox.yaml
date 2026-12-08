@@ -1,6 +1,6 @@
 name: 'Входящая свалка'
 status: active
-folder-slug-prefix: inbox-
+folder-slug-prefix: inbox--
 default: true
 hub: inbox
 extends: sections/_base

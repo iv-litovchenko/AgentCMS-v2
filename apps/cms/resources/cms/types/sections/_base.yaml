@@ -4,7 +4,7 @@ manifest-pattern: manifest.sec.md
 manifest-body-label: 'Бриф, контекст, инструкция и договоренности с агентом'
 extends: base/base
 description: 'Секция vault — manifest.sec.md в папке зоны hub'
-# folder-slug-prefix: префикс имени папки на диске (kebab), напр. ch-telegram; без дубля если slug уже с префиксом
+# folder-slug-prefix: префикс имени папки на диске (kebab), напр. ch--telegram; без дубля если slug уже с префиксом
 allows-section-children: false
 storage-slots:
   - todo

@@ -1,6 +1,6 @@
 name: 'Группа (промежуточный уровень)'
 status: active
-folder-slug-prefix: 0-grp-
+folder-slug-prefix: 0-grp--
 extends: sections/_base
 hub: spaces
 description: 'manifest.sec.md — группа секций в корне vault (0-grp-)'

@@ -1,6 +1,6 @@
 name: 'База вариантов темы'
 status: active
-folder-slug-prefix: topic-
+folder-slug-prefix: topic--
 hub: topic
 extends: sections/_base
 tree-ui:

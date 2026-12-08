@@ -1,6 +1,6 @@
 name: Проект
 status: active
-folder-slug-prefix: proj-
+folder-slug-prefix: proj--
 default: true
 hub: timed
 extends: sections/_base

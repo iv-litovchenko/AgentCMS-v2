@@ -1,6 +1,6 @@
 name: Канал
 status: active
-folder-slug-prefix: ch-
+folder-slug-prefix: ch--
 hub: channel
 extends: sections/_base
 tree-ui:

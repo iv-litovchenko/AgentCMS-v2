@@ -1,6 +1,6 @@
 name: Медиатека
 status: active
-folder-slug-prefix: media-
+folder-slug-prefix: media--
 hub: media
 extends: sections/_base
 tree-ui:
