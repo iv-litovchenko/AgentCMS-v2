@@ -50,6 +50,36 @@ class VaultCategoriesCsvReader
         return $choices;
     }
 
+    /**
+     * @return array{emoji: string, name: string}
+     */
+    public function resolveMarkers(string $vaultSlug, string $categorySlug): array
+    {
+        $categorySlug = trim($categorySlug);
+        if ($categorySlug === '') {
+            return [
+                'emoji' => '',
+                'name' => '',
+            ];
+        }
+
+        $choices = $this->listChoices($vaultSlug);
+        $i = 0;
+        for ($i = 0; $i < count($choices); $i = $i + 1) {
+            if ($choices[$i]['slug'] === $categorySlug) {
+                return [
+                    'emoji' => $choices[$i]['emoji'],
+                    'name' => $choices[$i]['name'],
+                ];
+            }
+        }
+
+        return [
+            'emoji' => '',
+            'name' => '',
+        ];
+    }
+
     public function isKnownCategorySlug(string $vaultSlug, string $slug): bool
     {
         $slug = trim($slug);

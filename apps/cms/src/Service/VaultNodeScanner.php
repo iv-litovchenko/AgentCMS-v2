@@ -365,6 +365,7 @@ class VaultNodeScanner implements ResetInterface
                 'type_id' => $typeId,
                 'acms_id' => $this->resolveAcmsIdFromParsed($parsed),
                 'acms_status' => $this->resolveAcmsStatusFromParsed($parsed),
+                'acms_category' => $this->resolveAcmsCategoryFromParsed($parsed),
                 'tree_icon' => $treeUi['icon'],
                 'tree_icon_class' => $treeUi['icon_class'],
                 'allows_section_children' => $allowsChildren,
@@ -503,6 +504,7 @@ class VaultNodeScanner implements ResetInterface
                 'type_id' => $typeId,
                 'acms_id' => $this->resolveAcmsIdFromParsed($parsed),
                 'acms_status' => $this->resolveAcmsStatusFromParsed($parsed),
+                'acms_category' => $this->resolveAcmsCategoryFromParsed($parsed),
                 'tree_icon' => $treeUi['icon'],
                 'tree_icon_class' => $treeUi['icon_class'],
                 'allows_section_children' => $allowsChildren,
@@ -1097,6 +1099,7 @@ class VaultNodeScanner implements ResetInterface
                 'label' => $meta['label'],
                 'acms_id' => $meta['acms_id'],
                 'acms_status' => $meta['acms_status'],
+                'acms_category' => $meta['acms_category'],
                 'preview' => '',
                 'use_file_media_preview' => false,
                 'initials' => $meta['initials'],
@@ -1591,7 +1594,7 @@ class VaultNodeScanner implements ResetInterface
     /**
      * Метаданные файла в листинге: manifest исходника, при отсутствии — из co-located sidecar.
      *
-     * @return array{meta: array{label: string, acms_id: int, acms_status: string, has_manifest_label: bool, initials: string}, sidecar_disk_path: string, sidecar_label: string, sidecar_acms_id: int}
+     * @return array{meta: array{label: string, acms_id: int, acms_status: string, acms_category: string, has_manifest_label: bool, initials: string}, sidecar_disk_path: string, sidecar_label: string, sidecar_acms_id: int}
      */
     private function resolveDiskListingFileMetaWithSidecar(
         string $vaultSlug,
@@ -1627,6 +1630,7 @@ class VaultNodeScanner implements ResetInterface
         $hasManifestLabel = $meta['has_manifest_label'];
         $acmsId = $meta['acms_id'];
         $acmsStatus = $meta['acms_status'];
+        $acmsCategory = $meta['acms_category'];
 
         if (!$hasManifestLabel && $sidecarMeta['has_manifest_label']) {
             $label = $sidecarMeta['label'];
@@ -1638,11 +1642,15 @@ class VaultNodeScanner implements ResetInterface
         if ($acmsStatus === '' && $sidecarMeta['acms_status'] !== '') {
             $acmsStatus = $sidecarMeta['acms_status'];
         }
+        if ($acmsCategory === '' && $sidecarMeta['acms_category'] !== '') {
+            $acmsCategory = $sidecarMeta['acms_category'];
+        }
 
         $mergedMeta = [
             'label' => $label,
             'acms_id' => $acmsId,
             'acms_status' => $acmsStatus,
+            'acms_category' => $acmsCategory,
             'has_manifest_label' => $hasManifestLabel,
             'initials' => $this->vaultService->initialsFromName($label),
         ];
@@ -1656,13 +1664,14 @@ class VaultNodeScanner implements ResetInterface
     }
 
     /**
-     * @return array{label: string, acms_id: int, acms_status: string, has_manifest_label: bool, initials: string}
+     * @return array{label: string, acms_id: int, acms_status: string, acms_category: string, has_manifest_label: bool, initials: string}
      */
     private function resolveDiskListingEntryMeta(string $vaultSlug, string $childDiskPath, string $fallbackName, bool $isDir): array
     {
         $label = $fallbackName;
         $acmsId = 0;
         $acmsStatus = '';
+        $acmsCategory = '';
         $hasManifestLabel = false;
 
         $diskNode = $this->readDiskNode($vaultSlug, $childDiskPath);
@@ -1675,12 +1684,14 @@ class VaultNodeScanner implements ResetInterface
             }
             $acmsId = $this->acmsManifestPropertyBridge->intProperty($properties, 'acms-id');
             $acmsStatus = $this->acmsManifestPropertyBridge->stringProperty($properties, 'acms-status');
+            $acmsCategory = $this->acmsManifestPropertyBridge->stringProperty($properties, 'acms-category');
         }
 
         return [
             'label' => $label,
             'acms_id' => $acmsId,
             'acms_status' => $acmsStatus,
+            'acms_category' => $acmsCategory,
             'has_manifest_label' => $hasManifestLabel,
             'initials' => $this->vaultService->initialsFromName($label),
         ];
@@ -1882,6 +1893,18 @@ class VaultNodeScanner implements ResetInterface
         }
 
         return $this->acmsManifestPropertyBridge->stringProperty($parsed['properties'], 'acms-status');
+    }
+
+    /**
+     * @param array{properties?: array<string, mixed>, body?: string}|null $parsed
+     */
+    private function resolveAcmsCategoryFromParsed(?array $parsed): string
+    {
+        if ($parsed === null || !isset($parsed['properties']) || !is_array($parsed['properties'])) {
+            return '';
+        }
+
+        return $this->acmsManifestPropertyBridge->stringProperty($parsed['properties'], 'acms-category');
     }
 
     /**

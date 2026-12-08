@@ -8,3 +8,12 @@ sort: 12
 body: |
   emoji,slug,name
   📁,general,Общее
+  💰,finance,Финансы
+  ⚽,sport,Спорт
+  ✈️,travel,Путешествия
+  ✅,tasks,Задачи
+  📚,study,Учеба
+  💼,work,Работа
+  🩺,health,Здоровье
+  🏠,home,Дом и быт
+  🎨,creative,Творчество

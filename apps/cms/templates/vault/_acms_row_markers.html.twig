@@ -1,3 +1,17 @@
+{% macro category_emoji(acms_category, vault_slug, vault, compact) %}
+    {% set _slug = acms_category|default('') %}
+    {% if _slug != '' %}
+        {% set _vault_slug = vault_slug|default(vault.slug|default('')) %}
+        {% set _markers = _slug|acms_category_markers(_vault_slug) %}
+        {% set _emoji = _markers.emoji|default('') %}
+        {% set _name = _markers.name|default('') %}
+        {% if _emoji != '' %}
+            <span class="inline-flex h-[18px] shrink-0 items-center text-[11px] leading-none"
+                  title="{{ _name != '' ? _name : _slug }}">{{ _emoji }}</span>
+        {% endif %}
+    {% endif %}
+{% endmacro %}
+
 {% macro status_emoji(acms_status, vault_slug, vault, compact, variant) %}
     {% set _vault_slug = vault_slug|default(vault.slug|default('')) %}
     {% set _status_key = acms_status|default('') %}
@@ -32,13 +46,16 @@
     {% endif %}
 {% endmacro %}
 
-{% macro listing_record_id_chip(entry, compact) %}
-    {% set hasSidecar = not entry.is_dir|default(false) and entry.sidecar_disk_path|default('') != '' %}
-    {% if hasSidecar %}
-        {{ _self.sidecar_id_chip(entry, compact) }}
-    {% else %}
-        {{ _self.id_chip(entry.acms_id|default(0), compact) }}
-    {% endif %}
+{% macro listing_record_id_chip(entry, vault, compact) %}
+    <span class="inline-flex shrink-0 items-center gap-1">
+        {{ _self.category_emoji(entry.acms_category|default(''), vault.slug|default(''), vault, compact) }}
+        {% set hasSidecar = not entry.is_dir|default(false) and entry.sidecar_disk_path|default('') != '' %}
+        {% if hasSidecar %}
+            {{ _self.sidecar_id_chip(entry, compact) }}
+        {% else %}
+            {{ _self.id_chip(entry.acms_id|default(0), compact) }}
+        {% endif %}
+    </span>
 {% endmacro %}
 
 {% macro id_chip(acms_id, compact, variant) %}

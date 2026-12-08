@@ -20,6 +20,7 @@
         {% set itemFilter = (item.name ~ ' ' ~ diskPath)|lower %}
         {% set treeAcmsId = item.acms_id|default(0) %}
         {% set treeAcmsStatus = item.acms_status|default('') %}
+        {% set treeAcmsCategory = item.acms_category|default('') %}
         {% set hasChildren = item.allows_section_children|default(false) %}
         <li role="treeitem" class="hub-tree-node" data-hub-tree-node data-filter-text="{{ itemFilter|e('html_attr') }}">
             {% if hasChildren %}
@@ -43,6 +44,7 @@
                                     icon_class: item.tree_icon_class|default('text-zinc-500'),
                                 } %}
                                 <span class="flex min-w-0 items-center gap-1">
+                                    {{ acms_markers.category_emoji(treeAcmsCategory, vault.slug, vault, true) }}
                                     {{ acms_markers.id_chip(treeAcmsId, true) }}
                                     <span class="truncate">{{ item.name }}</span>
                                 </span>
@@ -58,6 +60,7 @@
                                     icon_class: item.tree_icon_class|default('text-zinc-500'),
                                 } %}
                                 <span class="flex min-w-0 items-center gap-1">
+                                    {{ acms_markers.category_emoji(treeAcmsCategory, vault.slug, vault, true) }}
                                     {{ acms_markers.id_chip(treeAcmsId, true) }}
                                     <span class="truncate">{{ item.name }}</span>
                                 </span>
@@ -81,6 +84,7 @@
                             icon_class: item.tree_icon_class|default('text-zinc-500'),
                         } %}
                         <span class="flex min-w-0 items-center gap-1">
+                            {{ acms_markers.category_emoji(treeAcmsCategory, vault.slug, vault, true) }}
                             {{ acms_markers.id_chip(treeAcmsId, true) }}
                             <span class="truncate">{{ item.name }}</span>
                         </span>
@@ -95,6 +99,7 @@
                             icon_class: item.tree_icon_class|default('text-zinc-500'),
                         } %}
                         <span class="flex min-w-0 items-center gap-1">
+                            {{ acms_markers.category_emoji(treeAcmsCategory, vault.slug, vault, true) }}
                             {{ acms_markers.id_chip(treeAcmsId, true) }}
                             <span class="truncate">{{ item.name }}</span>
                         </span>

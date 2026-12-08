@@ -4,6 +4,7 @@ namespace App\Twig;
 
 use App\Service\AcmsManifestPropertyBridge;
 use App\Service\TypeSchemaRegistry;
+use App\Service\VaultCategoriesCsvReader;
 use Twig\Extension\AbstractExtension;
 use Twig\TwigFilter;
 
@@ -13,12 +14,16 @@ class TypeSchemaExtension extends AbstractExtension
 
     private AcmsManifestPropertyBridge $acmsManifestPropertyBridge;
 
+    private VaultCategoriesCsvReader $vaultCategoriesCsvReader;
+
     public function __construct(
         TypeSchemaRegistry $typeSchemaRegistry,
-        AcmsManifestPropertyBridge $acmsManifestPropertyBridge
+        AcmsManifestPropertyBridge $acmsManifestPropertyBridge,
+        VaultCategoriesCsvReader $vaultCategoriesCsvReader
     ) {
         $this->typeSchemaRegistry = $typeSchemaRegistry;
         $this->acmsManifestPropertyBridge = $acmsManifestPropertyBridge;
+        $this->vaultCategoriesCsvReader = $vaultCategoriesCsvReader;
     }
 
     /**
@@ -32,6 +37,7 @@ class TypeSchemaExtension extends AbstractExtension
             new TwigFilter('acms_status_label', [$this, 'formatAcmsStatusLabel']),
             new TwigFilter('acms_status_emoji', [$this, 'formatAcmsStatusEmoji']),
             new TwigFilter('acms_status_markers', [$this, 'formatAcmsStatusMarkers']),
+            new TwigFilter('acms_category_markers', [$this, 'formatAcmsCategoryMarkers']),
         ];
     }
 
@@ -81,5 +87,19 @@ class TypeSchemaExtension extends AbstractExtension
         }
 
         return $this->typeSchemaRegistry->resolveAcmsStatusMarkers($value, $vaultSlug);
+    }
+
+    /**
+     * @return array{emoji: string, name: string}
+     */
+    public function formatAcmsCategoryMarkers(mixed $value, string $vaultSlug = ''): array
+    {
+        if (!is_string($value)) {
+            $value = '';
+        }
+
+        $vaultSlug = trim($vaultSlug);
+
+        return $this->vaultCategoriesCsvReader->resolveMarkers($vaultSlug, $value);
     }
 }
