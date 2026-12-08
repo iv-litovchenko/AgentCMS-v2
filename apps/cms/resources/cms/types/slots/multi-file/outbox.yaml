@@ -5,7 +5,7 @@ slot-category: memory
 storage-driver: external
 description: |
   Исходящий поток канала (awn.hub.channel) — 0-storage/outbox/. Сообщения и материалы после обработки, готовые к отправке наружу.
-path: outbox/
+path: slot--outbox/
 allowed-content:
   - content/document-md
   - content/category

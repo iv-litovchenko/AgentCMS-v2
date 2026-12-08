@@ -5,7 +5,7 @@ slot-category: files
 storage-driver: external
 description: |
   Рабочая копия репозитория — code/ рядом с manifest (git clone). Subtree по умолчанию не в поиске; manifest и readme — в индексе.
-path: code/
+path: slot--code/
 allowed-content:
   - content/document-md
   - content/category

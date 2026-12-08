@@ -4,7 +4,7 @@ extends: slots/_base
 slot-category: single-file
 storage-driver: internal
 description: 'Список задач топика — todo.md'
-path: todo.md
+path: slot--todo.md
 allowed-content:
   - content/document-md
   - content/category

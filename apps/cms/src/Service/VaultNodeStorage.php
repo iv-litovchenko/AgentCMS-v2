@@ -9,14 +9,22 @@ class VaultNodeStorage
 
     public const LEGACY_DIR_NAME = 'awn-storage';
 
-    public const FLEX_DIR_NAME = 'flex';
+    public const SLOT_PATH_PREFIX = 'slot--';
 
-    public const CODE_DIR_NAME = 'code';
+    public const FLEX_DIR_NAME = 'slot--flex';
+
+    public const CODE_DIR_NAME = 'slot--code';
 
     /** @deprecated renamed to code/ */
     public const LEGACY_SOURCE_DIR_NAME = '0-source';
 
-    public const SESSIONS_DIR_NAME = '0-sessions';
+    public const SESSIONS_DIR_NAME = 'slot--sessions';
+
+    public const LEGACY_FLEX_DIR_NAME = 'flex';
+
+    public const LEGACY_CODE_DIR_NAME = 'code';
+
+    public const LEGACY_SESSIONS_DIR_NAME = '0-sessions';
 
     public static function canonicalPrefix(): string
     {
@@ -26,10 +34,10 @@ class VaultNodeStorage
     /**
      * @return list<string>
      */
-    public static function flatSlotStorageDirNames(): array
+    public static function flatSlotStorageBasenames(): array
     {
         return [
-            self::FLEX_DIR_NAME,
+            'flex',
             'main',
             'inbox',
             'outbox',
@@ -53,14 +61,125 @@ class VaultNodeStorage
         ];
     }
 
+    /**
+     * @return list<string>
+     */
+    public static function flatSlotSingleFileNames(): array
+    {
+        return [
+            'main.md',
+            'main.csv',
+            'main.env',
+            'todo.md',
+            'state.md',
+        ];
+    }
+
+    /**
+     * @return list<string>
+     */
+    public static function flatSlotStorageDirNames(): array
+    {
+        $names = [];
+        foreach (self::flatSlotStorageBasenames() as $base) {
+            $names[] = self::SLOT_PATH_PREFIX . $base;
+        }
+
+        return $names;
+    }
+
+    public static function slotPrefixedDirName(string $basename): string
+    {
+        $basename = trim(str_replace('\\', '/', $basename), '/');
+        if ($basename === '') {
+            return '';
+        }
+        if (str_starts_with($basename, self::SLOT_PATH_PREFIX)) {
+            return $basename;
+        }
+
+        return self::SLOT_PATH_PREFIX . $basename;
+    }
+
+    public static function slotPrefixedFileName(string $filename): string
+    {
+        $filename = trim(str_replace('\\', '/', $filename));
+        if ($filename === '' || str_contains($filename, '/')) {
+            return $filename;
+        }
+        if (str_starts_with($filename, self::SLOT_PATH_PREFIX)) {
+            return $filename;
+        }
+
+        return self::SLOT_PATH_PREFIX . $filename;
+    }
+
+    public static function legacyFlatSlotDirName(string $canonicalDirName): string
+    {
+        $canonicalDirName = trim($canonicalDirName);
+        if ($canonicalDirName === self::FLEX_DIR_NAME) {
+            return self::LEGACY_FLEX_DIR_NAME;
+        }
+        if ($canonicalDirName === self::CODE_DIR_NAME) {
+            return self::LEGACY_CODE_DIR_NAME;
+        }
+        if ($canonicalDirName === self::SESSIONS_DIR_NAME) {
+            return self::LEGACY_SESSIONS_DIR_NAME;
+        }
+        if (str_starts_with($canonicalDirName, self::SLOT_PATH_PREFIX)) {
+            return substr($canonicalDirName, strlen(self::SLOT_PATH_PREFIX));
+        }
+
+        return $canonicalDirName;
+    }
+
+    public static function legacyFlatSlotFileName(string $canonicalFileName): string
+    {
+        $canonicalFileName = trim($canonicalFileName);
+        if (str_starts_with($canonicalFileName, self::SLOT_PATH_PREFIX)) {
+            return substr($canonicalFileName, strlen(self::SLOT_PATH_PREFIX));
+        }
+
+        return $canonicalFileName;
+    }
+
     public static function isFlatSlotStorageDirName(string $dirName): bool
     {
         $dirName = trim($dirName);
         if ($dirName === '') {
             return false;
         }
+        if (in_array($dirName, self::flatSlotStorageDirNames(), true)) {
+            return true;
+        }
 
-        return in_array($dirName, self::flatSlotStorageDirNames(), true);
+        return in_array($dirName, self::flatSlotStorageBasenames(), true);
+    }
+
+    public static function isFlatSlotStorageFileName(string $fileName): bool
+    {
+        $fileName = trim($fileName);
+        if ($fileName === '') {
+            return false;
+        }
+        if (in_array($fileName, self::flatSlotSingleFileNamesPrefixed(), true)) {
+            return true;
+        }
+
+        return in_array($fileName, self::flatSlotSingleFileNames(), true);
+    }
+
+    /**
+     * @return list<string>
+     */
+    public static function flatSlotSingleFileNamesPrefixed(): array
+    {
+        $names = [];
+        foreach (self::flatSlotSingleFileNames() as $fileName) {
+            $names[] = self::slotPrefixedFileName($fileName);
+        }
+
+        return $names;
     }
 
     public static function isLegacyStorageContainerDirName(string $dirName): bool
@@ -214,6 +333,8 @@ class VaultNodeStorage
         return [
             self::CODE_DIR_NAME,
             self::SESSIONS_DIR_NAME,
+            self::LEGACY_CODE_DIR_NAME,
+            self::LEGACY_SESSIONS_DIR_NAME,
         ];
     }
 
@@ -242,6 +363,22 @@ class VaultNodeStorage
 
             return self::CODE_DIR_NAME . '/' . $rest;
         }
+        if ($displayRelativeDir === self::LEGACY_CODE_DIR_NAME) {
+            return self::CODE_DIR_NAME;
+        }
+        if (str_starts_with($displayRelativeDir, self::LEGACY_CODE_DIR_NAME . '/')) {
+            $rest = substr($displayRelativeDir, strlen(self::LEGACY_CODE_DIR_NAME) + 1);
+
+            return self::CODE_DIR_NAME . '/' . $rest;
+        }
+        if ($displayRelativeDir === self::LEGACY_SESSIONS_DIR_NAME) {
+            return self::SESSIONS_DIR_NAME;
+        }
+        if (str_starts_with($displayRelativeDir, self::LEGACY_SESSIONS_DIR_NAME . '/')) {
+            $rest = substr($displayRelativeDir, strlen(self::LEGACY_SESSIONS_DIR_NAME) + 1);
+
+            return self::SESSIONS_DIR_NAME . '/' . $rest;
+        }
 
         return $displayRelativeDir;
     }
@@ -259,7 +396,35 @@ class VaultNodeStorage
             return $legacyPath;
         }
 
+        $legacyFromCanonical = $nodeDir . '/' . self::legacyMountRelativePath($canonical);
+        if ($legacyFromCanonical !== $absolute && file_exists($legacyFromCanonical)) {
+            return $legacyFromCanonical;
+        }
+
         return $absolute;
+    }
+
+    public static function legacyMountRelativePath(string $canonicalRelativeDir): string
+    {
+        $canonicalRelativeDir = trim(str_replace('\\', '/', $canonicalRelativeDir), '/');
+        if ($canonicalRelativeDir === self::CODE_DIR_NAME) {
+            return self::LEGACY_CODE_DIR_NAME;
+        }
+        if (str_starts_with($canonicalRelativeDir, self::CODE_DIR_NAME . '/')) {
+            $rest = substr($canonicalRelativeDir, strlen(self::CODE_DIR_NAME) + 1);
+
+            return self::LEGACY_CODE_DIR_NAME . '/' . $rest;
+        }
+        if ($canonicalRelativeDir === self::SESSIONS_DIR_NAME) {
+            return self::LEGACY_SESSIONS_DIR_NAME;
+        }
+        if (str_starts_with($canonicalRelativeDir, self::SESSIONS_DIR_NAME . '/')) {
+            $rest = substr($canonicalRelativeDir, strlen(self::SESSIONS_DIR_NAME) + 1);
+
+            return self::LEGACY_SESSIONS_DIR_NAME . '/' . $rest;
+        }
+
+        return $canonicalRelativeDir;
     }
 
     public static function resolveSubtreeAbsolutePath(string $nodeDir, string $displayRelativeDir): ?string
@@ -297,7 +462,85 @@ class VaultNodeStorage
             return self::resolveStorageRootDir($nodeDir) . '/' . $suffix;
         }
 
-        return $nodeDir . '/' . $displayRelativeDir;
+        return self::resolveFlatSlotSubtreeAbsolutePath($nodeDir, $displayRelativeDir);
+    }
+
+    public static function resolveFlatSlotSubtreeAbsolutePath(string $nodeDir, string $displayRelativeDir): string
+    {
+        $canonical = self::canonicalFlatSlotRelativePath($displayRelativeDir);
+        $absolute = $nodeDir . '/' . $canonical;
+        if (file_exists($absolute)) {
+            return $absolute;
+        }
+
+        $legacy = self::legacyFlatSlotRelativePath($canonical);
+        if ($legacy !== $canonical) {
+            $legacyAbsolute = $nodeDir . '/' . $legacy;
+            if (file_exists($legacyAbsolute)) {
+                return $legacyAbsolute;
+            }
+        }
+
+        if ($canonical !== $displayRelativeDir) {
+            $rawAbsolute = $nodeDir . '/' . $displayRelativeDir;
+            if (file_exists($rawAbsolute)) {
+                return $rawAbsolute;
+            }
+        }
+
+        return $absolute;
+    }
+
+    public static function canonicalFlatSlotRelativePath(string $displayRelativeDir): string
+    {
+        $displayRelativeDir = trim(str_replace('\\', '/', $displayRelativeDir), '/');
+        if ($displayRelativeDir === '') {
+            return '';
+        }
+
+        $parts = explode('/', $displayRelativeDir);
+        $first = $parts[0];
+        if (self::isFlatSlotStorageDirName($first)) {
+            if (in_array($first, self::flatSlotStorageBasenames(), true)) {
+                $parts[0] = self::slotPrefixedDirName($first);
+            } elseif ($first === self::LEGACY_FLEX_DIR_NAME) {
+                $parts[0] = self::FLEX_DIR_NAME;
+            }
+        } elseif (self::isFlatSlotStorageFileName($first)) {
+            if (in_array($first, self::flatSlotSingleFileNames(), true)) {
+                $parts[0] = self::slotPrefixedFileName($first);
+            }
+        }
+
+        return implode('/', $parts);
+    }
+
+    public static function legacyFlatSlotRelativePath(string $canonicalRelativeDir): string
+    {
+        $canonicalRelativeDir = trim(str_replace('\\', '/', $canonicalRelativeDir), '/');
+        if ($canonicalRelativeDir === '') {
+            return '';
+        }
+
+        $parts = explode('/', $canonicalRelativeDir);
+        $first = $parts[0];
+        if ($first === self::FLEX_DIR_NAME) {
+            $parts[0] = self::LEGACY_FLEX_DIR_NAME;
+        } elseif (str_starts_with($first, self::SLOT_PATH_PREFIX)) {
+            $base = substr($first, strlen(self::SLOT_PATH_PREFIX));
+            if (in_array($base, self::flatSlotStorageBasenames(), true)) {
+                $parts[0] = $base;
+            }
+        } elseif (str_starts_with($first, self::SLOT_PATH_PREFIX)) {
+            $rest = substr($first, strlen(self::SLOT_PATH_PREFIX));
+            if (in_array($rest, self::flatSlotSingleFileNames(), true)) {
+                $parts[0] = $rest;
+            } elseif (in_array($rest, self::flatSlotStorageBasenames(), true)) {
+                $parts[0] = $rest;
+            }
+        }
+
+        return implode('/', $parts);
     }
 
     /**
@@ -321,7 +564,7 @@ class VaultNodeStorage
             if ($part === '') {
                 continue;
             }
-            if (!$inStorage && ($part === self::DIR_NAME || $part === self::LEGACY_DIR_NAME || self::isNodeMountDirName($part) || self::isFlatSlotStorageDirName($part))) {
+            if (!$inStorage && ($part === self::DIR_NAME || $part === self::LEGACY_DIR_NAME || self::isNodeMountDirName($part) || self::isFlatSlotStorageDirName($part) || self::isFlatSlotStorageFileName($part))) {
                 $inStorage = true;
                 if ($part === self::LEGACY_DIR_NAME) {
                     $tailParts[] = self::DIR_NAME;

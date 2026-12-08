@@ -4,7 +4,7 @@ extends: slots/_base
 slot-category: records
 storage-driver: external
 description: 'Коллекция csv-файлов — data-csv/, только .csv'
-path: data-csv/
+path: slot--data-csv/
 allowed-content:
   - content/document-csv
   - content/category

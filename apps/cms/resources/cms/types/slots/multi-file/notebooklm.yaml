@@ -4,7 +4,7 @@ extends: slots/_base
 slot-category: files
 storage-driver: external
 description: 'Материалы для NotebookLM — любые файлы (PDF, аудио, markdown и др.)'
-path: notebooklm/
+path: slot--notebooklm/
 allowed-content:
   - content/document-md
   - content/category

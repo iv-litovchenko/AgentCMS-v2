@@ -4,7 +4,7 @@ extends: slots/_base
 slot-category: records
 storage-driver: external
 description: 'Поток xml-записей — data-xml/, только .xml'
-path: data-xml/
+path: slot--data-xml/
 allowed-content:
   - content/document-md
   - content/category

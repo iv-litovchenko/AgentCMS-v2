@@ -1950,11 +1950,21 @@ class VaultDiskNodeController extends AbstractController
             if ($relative !== '' && $relative === $listingKey) {
                 return $slot;
             }
-            if ($listingKey === VaultNodeStorage::FLEX_DIR_NAME && $folder === 'flexible') {
-                return $slot;
+            if ($folder === 'flexible') {
+                if ($listingKey === VaultNodeStorage::FLEX_DIR_NAME) {
+                    return $slot;
+                }
+                if ($listingKey === VaultNodeStorage::LEGACY_FLEX_DIR_NAME) {
+                    return $slot;
+                }
             }
-            if ($listingKey === 'flexible' && $relative === VaultNodeStorage::FLEX_DIR_NAME) {
-                return $slot;
+            if ($listingKey === 'flexible') {
+                if ($relative === VaultNodeStorage::FLEX_DIR_NAME) {
+                    return $slot;
+                }
+                if ($relative === VaultNodeStorage::LEGACY_FLEX_DIR_NAME) {
+                    return $slot;
+                }
             }
         }
 

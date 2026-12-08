@@ -4,7 +4,7 @@ extends: slots/_base
 slot-category: memory
 storage-driver: external
 description: 'Входящие заметки и черновики'
-path: inbox/
+path: slot--inbox/
 allowed-content:
   - content/document-md
   - content/category

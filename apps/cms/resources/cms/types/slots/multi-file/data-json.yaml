@@ -4,7 +4,7 @@ extends: slots/_base
 slot-category: records
 storage-driver: external
 description: 'Поток json-записей — data-json/, только .json'
-path: data-json/
+path: slot--data-json/
 allowed-content:
   - content/document-md
   - content/category

@@ -4,6 +4,6 @@ extends: slots/_base
 slot-category: single-file
 storage-driver: internal
 description: 'Однофайловый слот инфоблока — main.env, строки KEY=value'
-path: main.env
+path: slot--main.env
 accept-files:
   - .env

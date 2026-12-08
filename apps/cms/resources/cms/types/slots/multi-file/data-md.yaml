@@ -4,7 +4,7 @@ extends: slots/_base
 slot-category: records
 storage-driver: external
 description: 'Коллекция md-записей — data-md/, только .md'
-path: data-md/
+path: slot--data-md/
 allowed-content:
   - content/document-md
   - content/document-md-lite

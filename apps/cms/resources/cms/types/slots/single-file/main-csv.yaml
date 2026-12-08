@@ -4,7 +4,7 @@ extends: slots/_base
 slot-category: single-file
 storage-driver: tabular
 description: 'Табличная память топика — main.csv'
-path: main.csv
+path: slot--main.csv
 allowed-content:
   - content/document-csv
   - content/document-md

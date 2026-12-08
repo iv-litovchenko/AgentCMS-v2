@@ -5,7 +5,7 @@ slot-category: files
 storage-driver: external
 description: |
   Библиотека файлов hub — 0-storage/files/ у awn.hub.media и awn.hub.channel. Разделы (awn.content.category), записи .md, бинарники + sidecar — как слот media у темы.
-path: files/
+path: slot--files/
 allowed-content:
   - content/document-md
   - content/category

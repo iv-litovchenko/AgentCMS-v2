@@ -4,7 +4,7 @@ extends: slots/_base
 slot-category: files
 storage-driver: external
 description: 'Структурированные данные — строки и категории'
-path: base/
+path: slot--base/
 allowed-content:
   - content/document-md
   - content/category

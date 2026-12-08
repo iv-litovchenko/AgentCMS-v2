@@ -46,7 +46,7 @@ properties:
     default: external
   path:
     title: Путь
-    description: 'Путь от корня узла (manifest): media/, flex/ (flexible), code/, 0-sessions/; однофайловые — main.md рядом с manifest'
+    description: 'Путь от корня узла (manifest): slot--inbox/, slot--flex/, slot--code/, slot--sessions/; однофайловые — slot--main.md и др.'
     required: true
   allowed-content:
     title: 'Разрешённый контент'

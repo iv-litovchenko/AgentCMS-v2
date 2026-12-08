@@ -4,7 +4,7 @@ extends: slots/_base
 slot-category: records
 storage-driver: external
 description: 'Текстовый лог — data-log/, только .log'
-path: data-log/
+path: slot--data-log/
 allowed-content:
   - content/document-md
   - content/category

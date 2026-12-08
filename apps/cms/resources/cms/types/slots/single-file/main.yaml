@@ -4,7 +4,7 @@ extends: slots/_base
 slot-category: single-file
 storage-driver: internal
 description: 'Однофайловая память топика — main.md рядом с manifest'
-path: main.md
+path: slot--main.md
 allowed-content:
   - content/document-md
   - content/category
