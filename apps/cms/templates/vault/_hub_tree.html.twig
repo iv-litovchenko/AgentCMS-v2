@@ -1,4 +1,73 @@
-<div class="mb-2 flex items-center gap-1">
+<div class="relative mb-2 overflow-visible">
+<div class="flex items-center gap-1">
+    <details class="group/hub-sort z-20 shrink-0" data-hub-tree-sort-menu>
+        <summary class="inline-flex h-8 w-8 cursor-pointer list-none items-center justify-center gap-0 rounded-md border border-zinc-200 bg-white text-zinc-600 hover:border-zinc-300 hover:bg-zinc-50 hover:text-zinc-900 [&::-webkit-details-marker]:hidden"
+                title="Сортировка дерева"
+                data-hub-tree-sort-summary-wrap>
+            <span class="sr-only">Сортировка дерева</span>
+            <svg class="h-4 w-4 shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 7.5 7.5 3m0 0L12 7.5M7.5 3v13.5m13.5 0L16.5 21m0 0L12 16.5m4.5 4.5V7.5"/>
+            </svg>
+        </summary>
+        <div class="absolute left-0 top-8 z-50 mt-0.5 inline-block w-max max-w-none rounded-lg border border-zinc-200 bg-white py-1 shadow-lg" role="menu" aria-label="Сортировка дерева">
+            <button type="button" role="menuitem"
+                    class="hub-tree-sort-option block whitespace-nowrap px-3 py-1.5 text-left text-xs font-medium text-zinc-900 hover:bg-zinc-50"
+                    data-hub-tree-sort="name-asc"
+                    data-hub-tree-sort-label="название ↑"
+                    data-hub-tree-sort-title="↑ По названию">
+                ↑ По названию
+            </button>
+            <button type="button" role="menuitem"
+                    class="hub-tree-sort-option block whitespace-nowrap px-3 py-1.5 text-left text-xs text-zinc-700 hover:bg-zinc-50"
+                    data-hub-tree-sort="name-desc"
+                    data-hub-tree-sort-label="название ↓"
+                    data-hub-tree-sort-title="↓ По названию">
+                ↓ По названию
+            </button>
+            <button type="button" role="menuitem"
+                    class="hub-tree-sort-option block whitespace-nowrap px-3 py-1.5 text-left text-xs text-zinc-700 hover:bg-zinc-50"
+                    data-hub-tree-sort="id-asc"
+                    data-hub-tree-sort-label="ID ↑"
+                    data-hub-tree-sort-title="↑ По ID">
+                ↑ По ID
+            </button>
+            <button type="button" role="menuitem"
+                    class="hub-tree-sort-option block whitespace-nowrap px-3 py-1.5 text-left text-xs text-zinc-700 hover:bg-zinc-50"
+                    data-hub-tree-sort="id-desc"
+                    data-hub-tree-sort-label="ID ↓"
+                    data-hub-tree-sort-title="↓ По ID">
+                ↓ По ID
+            </button>
+            <button type="button" role="menuitem"
+                    class="hub-tree-sort-option block whitespace-nowrap px-3 py-1.5 text-left text-xs text-zinc-700 hover:bg-zinc-50"
+                    data-hub-tree-sort="type-asc"
+                    data-hub-tree-sort-label="тип ↑"
+                    data-hub-tree-sort-title="↑ По типу">
+                ↑ По типу
+            </button>
+            <button type="button" role="menuitem"
+                    class="hub-tree-sort-option block whitespace-nowrap px-3 py-1.5 text-left text-xs text-zinc-700 hover:bg-zinc-50"
+                    data-hub-tree-sort="type-desc"
+                    data-hub-tree-sort-label="тип ↓"
+                    data-hub-tree-sort-title="↓ По типу">
+                ↓ По типу
+            </button>
+            <button type="button" role="menuitem"
+                    class="hub-tree-sort-option block whitespace-nowrap px-3 py-1.5 text-left text-xs text-zinc-700 hover:bg-zinc-50"
+                    data-hub-tree-sort="category-asc"
+                    data-hub-tree-sort-label="кат ↑"
+                    data-hub-tree-sort-title="↑ По категории">
+                ↑ По категории
+            </button>
+            <button type="button" role="menuitem"
+                    class="hub-tree-sort-option block whitespace-nowrap px-3 py-1.5 text-left text-xs text-zinc-700 hover:bg-zinc-50"
+                    data-hub-tree-sort="category-desc"
+                    data-hub-tree-sort-label="кат ↓"
+                    data-hub-tree-sort-title="↓ По категории">
+                ↓ По категории
+            </button>
+        </div>
+    </details>
     <label class="sr-only" for="hub-tree-filter">Фильтр дерева</label>
     <div class="min-w-0 flex-1">
         {% include 'partials/_search_input_with_icon.html.twig' with {
@@ -27,6 +96,7 @@
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
         </svg>
     </a>
+</div>
 </div>
 
 <div class="mb-2 border-b border-zinc-100 pb-2">
@@ -65,7 +135,7 @@
                         </a>
                     </summary>
                     {% if _root_items|length > 0 %}
-                        <ul class="ml-3 mt-0.5 space-y-0.5 border-l border-zinc-200 pl-2" role="group">
+                        <ul class="hub-tree-sort-group ml-3 mt-0.5 space-y-0.5 border-l border-zinc-200 pl-2" role="group">
                             {% include 'vault/_hub_tree_nodes.html.twig' with {
                                 items: _root_items,
                                 vault: vault,
@@ -79,7 +149,7 @@
         {% set _section_items = hub_tree_sections|default([]) %}
         {% if _section_items|length > 0 %}
             <li role="none" class="hub-tree-sections" data-hub-tree-flat-sections>
-                <ul class="mt-0.5 space-y-0.5" role="group">
+                <ul class="hub-tree-sort-group mt-0.5 space-y-0.5" role="group">
                     {% include 'vault/_hub_tree_nodes.html.twig' with {
                         items: _section_items,
                         vault: vault,
@@ -103,6 +173,152 @@ document.addEventListener('DOMContentLoaded', function () {
     if (input === null || nav === null) {
         return;
     }
+    var sortOptions = document.querySelectorAll('.hub-tree-sort-option');
+    var sortMenu = document.querySelector('[data-hub-tree-sort-menu]');
+    var sortSummaryWrap = document.querySelector('[data-hub-tree-sort-summary-wrap]');
+    var hubTreeSortMode = '';
+
+    function setActiveHubTreeSortOption(mode) {
+        var i = 0;
+        for (i = 0; i < sortOptions.length; i = i + 1) {
+            var opt = sortOptions[i];
+            var active = opt.getAttribute('data-hub-tree-sort') === mode;
+            opt.classList.remove('font-medium', 'text-zinc-900');
+            opt.classList.add('text-zinc-700');
+            if (active) {
+                opt.classList.add('font-medium', 'text-zinc-900');
+                opt.classList.remove('text-zinc-700');
+                var sortTitle = opt.getAttribute('data-hub-tree-sort-title');
+                if (sortSummaryWrap !== null && sortTitle !== null && sortTitle !== '') {
+                    sortSummaryWrap.setAttribute('title', sortTitle);
+                }
+            }
+        }
+        if (sortSummaryWrap !== null && mode !== '') {
+            sortSummaryWrap.classList.add('border-zinc-300', 'bg-zinc-100', 'text-zinc-900');
+            sortSummaryWrap.classList.remove('border-zinc-200', 'text-zinc-600');
+        }
+    }
+
+    function hubTreeSortValue(node, key) {
+        var attr = 'data-sort-' + key;
+        if (!node.hasAttribute(attr)) {
+            return '';
+        }
+        return node.getAttribute(attr) || '';
+    }
+
+    function compareHubTreeNodes(a, b, mode) {
+        if (mode === 'id-asc' || mode === 'id-desc') {
+            var aId = parseInt(hubTreeSortValue(a, 'id'), 10);
+            var bId = parseInt(hubTreeSortValue(b, 'id'), 10);
+            if (isNaN(aId)) {
+                aId = 0;
+            }
+            if (isNaN(bId)) {
+                bId = 0;
+            }
+            if (aId !== bId) {
+                if (mode === 'id-desc') {
+                    return bId - aId;
+                }
+                return aId - bId;
+            }
+            return hubTreeSortValue(a, 'name').localeCompare(hubTreeSortValue(b, 'name'));
+        }
+        if (mode === 'type-asc' || mode === 'type-desc') {
+            var aType = hubTreeSortValue(a, 'type');
+            var bType = hubTreeSortValue(b, 'type');
+            if (aType === '' && bType !== '') {
+                return 1;
+            }
+            if (aType !== '' && bType === '') {
+                return -1;
+            }
+            var typeCmp = aType.localeCompare(bType);
+            if (typeCmp !== 0) {
+                if (mode === 'type-desc') {
+                    return -typeCmp;
+                }
+                return typeCmp;
+            }
+            return hubTreeSortValue(a, 'name').localeCompare(hubTreeSortValue(b, 'name'));
+        }
+        if (mode === 'category-asc' || mode === 'category-desc') {
+            var aCat = hubTreeSortValue(a, 'category');
+            var bCat = hubTreeSortValue(b, 'category');
+            if (aCat === '' && bCat !== '') {
+                return 1;
+            }
+            if (aCat !== '' && bCat === '') {
+                return -1;
+            }
+            var catCmp = aCat.localeCompare(bCat);
+            if (catCmp !== 0) {
+                if (mode === 'category-desc') {
+                    return -catCmp;
+                }
+                return catCmp;
+            }
+            return hubTreeSortValue(a, 'name').localeCompare(hubTreeSortValue(b, 'name'));
+        }
+        var aName = hubTreeSortValue(a, 'name');
+        var bName = hubTreeSortValue(b, 'name');
+        if (mode === 'name-desc') {
+            return bName.localeCompare(aName);
+        }
+        return aName.localeCompare(bName);
+    }
+
+    function sortHubTreeGroup(ul, mode) {
+        var items = [];
+        var i = 0;
+        for (i = 0; i < ul.children.length; i = i + 1) {
+            var child = ul.children[i];
+            if (child.hasAttribute('data-hub-tree-node')) {
+                items.push(child);
+            }
+        }
+        items.sort(function (a, b) {
+            return compareHubTreeNodes(a, b, mode);
+        });
+        var j = 0;
+        for (j = 0; j < items.length; j = j + 1) {
+            ul.appendChild(items[j]);
+        }
+        for (j = 0; j < items.length; j = j + 1) {
+            var nestedLists = items[j].querySelectorAll(':scope > ul.hub-tree-sort-group, :scope > details > ul.hub-tree-sort-group');
+            var k = 0;
+            for (k = 0; k < nestedLists.length; k = k + 1) {
+                sortHubTreeGroup(nestedLists[k], mode);
+            }
+        }
+    }
+
+    function applyHubTreeSort(mode) {
+        hubTreeSortMode = mode;
+        setActiveHubTreeSortOption(mode);
+        var groups = nav.querySelectorAll('.hub-tree-sort-group');
+        var g = 0;
+        for (g = 0; g < groups.length; g = g + 1) {
+            sortHubTreeGroup(groups[g], mode);
+        }
+    }
+
+    var btnIndex = 0;
+    for (btnIndex = 0; btnIndex < sortOptions.length; btnIndex = btnIndex + 1) {
+        sortOptions[btnIndex].addEventListener('click', function () {
+            var mode = this.getAttribute('data-hub-tree-sort');
+            if (mode === null || mode === '') {
+                return;
+            }
+            applyHubTreeSort(mode);
+            if (sortMenu !== null) {
+                sortMenu.removeAttribute('open');
+            }
+        });
+    }
+
     function normalize(value) {
         if (typeof value !== 'string') {
             return '';

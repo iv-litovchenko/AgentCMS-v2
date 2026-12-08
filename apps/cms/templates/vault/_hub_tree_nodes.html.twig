@@ -21,8 +21,18 @@
         {% set treeAcmsId = item.acms_id|default(0) %}
         {% set treeAcmsStatus = item.acms_status|default('') %}
         {% set treeAcmsCategory = item.acms_category|default('') %}
+        {% set treeSortName = item.name|default('')|lower %}
+        {% set treeSortType = item.type_id|default('')|acms_public_type_id|lower %}
+        {% set treeSortCategory = treeAcmsCategory|lower %}
         {% set hasChildren = item.allows_section_children|default(false) %}
-        <li role="treeitem" class="hub-tree-node" data-hub-tree-node data-filter-text="{{ itemFilter|e('html_attr') }}">
+        <li role="treeitem"
+            class="hub-tree-node"
+            data-hub-tree-node
+            data-filter-text="{{ itemFilter|e('html_attr') }}"
+            data-sort-id="{{ treeAcmsId }}"
+            data-sort-name="{{ treeSortName|e('html_attr') }}"
+            data-sort-type="{{ treeSortType|e('html_attr') }}"
+            data-sort-category="{{ treeSortCategory|e('html_attr') }}">
             {% if hasChildren %}
                 <details class="group/node" open>
                     <summary class="flex cursor-pointer list-none items-center gap-0.5 rounded px-0.5 py-0.5 hover:bg-zinc-50 [&::-webkit-details-marker]:hidden">
@@ -67,7 +77,7 @@
                             </a>
                         {% endif %}
                     </summary>
-                    <ul class="ml-3 mt-0.5 space-y-0.5 border-l border-zinc-200 pl-2" role="group">
+                    <ul class="hub-tree-sort-group ml-3 mt-0.5 space-y-0.5 border-l border-zinc-200 pl-2" role="group">
                         {{ _self.render_nodes(item.children, vault, active_disk_node_path) }}
                     </ul>
                 </details>
