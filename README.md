@@ -237,7 +237,7 @@ agent-cms-cli-v2 env set KEY=VALUE                # запись в .env (whitel
                     ···  ячеек может быть больше  ···
 ```
 
-## Timeline, Memory, Activity
+## 🟡 Timeline, Memory, Activity (черновик)
 
 ### Оригинал
 
