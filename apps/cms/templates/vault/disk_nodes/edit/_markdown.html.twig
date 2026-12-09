@@ -1,7 +1,6 @@
 <section class="rounded-lg border border-zinc-200 bg-white px-4 py-4 shadow-sm">
-    <p class="text-xs text-zinc-500">Markdown-файл в vault.</p>
     {% set hasFm = disk_node.properties|default([])|length > 0 %}
-    <form method="post" action="{{ app.request.requestUri }}" enctype="multipart/form-data" class="mt-4 space-y-3 text-sm">
+    <form method="post" action="{{ app.request.requestUri }}" enctype="multipart/form-data" class="space-y-3 text-sm">
         <input type="hidden" name="_token" value="{{ csrf_token(disk_node_edit_csrf_id) }}">
         {% if hasFm %}
             {% include 'vault/_acms_id_preview.html.twig' with {
@@ -25,10 +24,6 @@
                 disk_node_path: disk_node_path,
                 current_preview: disk_node_preview|default(''),
                 disk_node_initials: disk_node_initials|default('?'),
-            } %}
-            {% include 'vault/_record_envelope_materials_action.html.twig' with {
-                vault: vault,
-                disk_node_path: disk_node_path,
             } %}
             {% include 'vault/_disk_node_attachments_field.html.twig' with {
                 vault: vault,

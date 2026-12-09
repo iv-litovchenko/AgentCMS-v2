@@ -10,7 +10,8 @@
             input_class: 'text-xs text-zinc-900 placeholder:text-zinc-400',
         } %}
     </div>
-    <div class="flex shrink-0 items-center gap-1" role="group" aria-label="Сортировка">
+    <div class="flex shrink-0 items-center gap-1" role="group" aria-label="Сортировка и архив">
+        {% include 'vault/_archive_filter_stub.html.twig' %}
         <button type="button"
                 class="disk-folder-listing-sort-btn inline-flex h-8 items-center justify-center rounded-md border border-zinc-300 bg-zinc-100 px-2.5 text-xs font-medium text-zinc-900 hover:bg-zinc-50"
                 data-disk-listing-sort="name-asc"

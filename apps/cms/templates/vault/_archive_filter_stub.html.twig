@@ -1,0 +1,7 @@
+{# vault, full_width? #}
+{% import 'vault/_acms_row_markers.html.twig' as acms_markers %}
+<span class="inline-flex h-8 cursor-default items-center gap-1 rounded-md border border-zinc-200 bg-white px-2.5 text-xs font-medium text-zinc-600{% if full_width|default(false) %} w-full shrink-0 justify-center{% else %} shrink-0{% endif %}"
+      title="Показ архива — скоро">
+    {{ acms_markers.status_emoji('archived', vault.slug|default(''), vault, true) }}
+    Архив
+</span>

@@ -1,4 +1,4 @@
-<div class="relative mb-2 overflow-visible">
+<div class="relative mb-2 flex flex-col gap-1 overflow-visible">
 <div class="flex items-center gap-1">
     <details class="group/hub-sort z-20 shrink-0" data-hub-tree-sort-menu>
         <summary class="inline-flex h-8 w-8 cursor-pointer list-none items-center justify-center gap-0 rounded-md border border-zinc-300 bg-zinc-100 text-zinc-900 hover:border-zinc-300 hover:bg-zinc-50 hover:text-zinc-900 [&::-webkit-details-marker]:hidden"
@@ -97,6 +97,7 @@
         </svg>
     </a>
 </div>
+    {% include 'vault/_archive_filter_stub.html.twig' with { full_width: true } %}
 </div>
 
 <div class="mb-2 border-b border-zinc-100 pb-2">
