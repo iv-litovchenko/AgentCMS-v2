@@ -22,6 +22,8 @@ class VaultSlotFolderWriter
 
     private AcmsIdIncrementService $acmsIdIncrementService;
 
+    private VaultRecordMaterialsStorage $vaultRecordMaterialsStorage;
+
     public function __construct(
         VaultService $vaultService,
         VaultNodeScanner $vaultNodeScanner,
@@ -30,7 +32,8 @@ class VaultSlotFolderWriter
         VaultRecordCreateExtensionCatalog $recordCreateExtensionCatalog,
         SlugGenerator $slugGenerator,
         AcmsManifestPropertyBridge $acmsManifestPropertyBridge,
-        AcmsIdIncrementService $acmsIdIncrementService
+        AcmsIdIncrementService $acmsIdIncrementService,
+        VaultRecordMaterialsStorage $vaultRecordMaterialsStorage
     ) {
         $this->vaultService = $vaultService;
         $this->vaultNodeScanner = $vaultNodeScanner;
@@ -40,6 +43,7 @@ class VaultSlotFolderWriter
         $this->slugGenerator = $slugGenerator;
         $this->acmsManifestPropertyBridge = $acmsManifestPropertyBridge;
         $this->acmsIdIncrementService = $acmsIdIncrementService;
+        $this->vaultRecordMaterialsStorage = $vaultRecordMaterialsStorage;
     }
 
     public function isStorageFolderDiskPath(string $folderDiskPath): bool
@@ -389,6 +393,83 @@ class VaultSlotFolderWriter
         return [
             'disk_path' => $sidecarDiskPath,
             'source_disk_path' => $finalDiskPath,
+        ];
+    }
+
+    /**
+     * content/materials в 0-storage/{file.md}/materials/manifest.materials.md
+     *
+     * @return array{disk_path: string}
+     */
+    public function bootstrapRecordMaterials(string $vaultSlug, string $sourceDiskPath, string $contentTypeId): array
+    {
+        $sourceDiskPath = trim(str_replace('\\', '/', $sourceDiskPath), '/');
+        if ($sourceDiskPath === '' || str_contains($sourceDiskPath, '..')) {
+            throw new \InvalidArgumentException('Некорректный путь.');
+        }
+
+        $contentTypeId = trim($contentTypeId);
+        if (!$this->typeSchemaRegistry->typeSupportsRecordMaterials($contentTypeId, $vaultSlug)) {
+            throw new \InvalidArgumentException('Материалы доступны только для md-записей с конвертом.');
+        }
+
+        $sourceAbsolute = $this->vaultNodeScanner->resolveDiskNodeAbsolutePath($vaultSlug, $sourceDiskPath);
+        if ($sourceAbsolute === null || !is_file($sourceAbsolute)) {
+            throw new \InvalidArgumentException('Запись не найдена.');
+        }
+
+        if ($this->vaultRecordMaterialsStorage->materialsFolderExists($vaultSlug, $sourceDiskPath)) {
+            throw new \InvalidArgumentException('Папка материалов уже существует.');
+        }
+
+        $materialsAbsolute = $this->vaultRecordMaterialsStorage->resolveMaterialsFolderAbsolutePath($vaultSlug, $sourceDiskPath);
+        if ($materialsAbsolute === null) {
+            throw new \InvalidArgumentException('Не удалось определить путь материалов.');
+        }
+
+        if (!is_dir($materialsAbsolute) && !@mkdir($materialsAbsolute, 0775, true) && !is_dir($materialsAbsolute)) {
+            throw new \RuntimeException('Не удалось создать каталог материалов.');
+        }
+
+        $manifestPath = $materialsAbsolute . '/' . NodeDiskManifestRegistry::MATERIALS_MANIFEST;
+        if (is_file($manifestPath)) {
+            throw new \InvalidArgumentException('Manifest материалов уже существует.');
+        }
+
+        $diskNode = $this->vaultNodeScanner->readDiskNode($vaultSlug, $sourceDiskPath);
+        $recordName = basename($sourceDiskPath);
+        if (is_array($diskNode) && isset($diskNode['properties']) && is_array($diskNode['properties'])) {
+            $fromProps = $this->acmsManifestPropertyBridge->stringProperty($diskNode['properties'], 'acms-name');
+            if ($fromProps !== '') {
+                $recordName = $fromProps;
+            }
+        }
+
+        $materialsName = $recordName . ' — материалы';
+        $properties = [
+            'acms-type' => $this->typeSchemaRegistry->publicTypeId('content/materials'),
+            'acms-name' => $materialsName,
+        ];
+        $this->acmsManifestPropertyBridge->stampNewEntity($properties);
+        $this->acmsIdIncrementService->applyNextIdToProperties($properties);
+
+        $this->vaultService->writeFileAtomicPublic(
+            $manifestPath,
+            $this->manifestReader->buildFileContent($properties, "\n")
+        );
+
+        $materialsDiskPath = $this->vaultRecordMaterialsStorage->resolveMaterialsFolderDiskPath($vaultSlug, $sourceDiskPath);
+
+        $parentListingPath = dirname($sourceDiskPath);
+        if ($parentListingPath === '.' || $parentListingPath === '') {
+            $parentListingPath = '';
+        }
+        $this->vaultNodeScanner->forgetDiskDirectoryListing($vaultSlug, $parentListingPath);
+        $this->vaultNodeScanner->forgetDiskNodeRead($vaultSlug, $sourceDiskPath);
+        $this->vaultNodeScanner->forgetDiskNodeRead($vaultSlug, $materialsDiskPath);
+
+        return [
+            'disk_path' => $materialsDiskPath,
         ];
     }
 

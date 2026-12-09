@@ -1548,6 +1548,25 @@ class TypeSchemaRegistry
         return false;
     }
 
+    public function typeSupportsRecordMaterials(string $typeId, string $vaultSlug = ''): bool
+    {
+        $typeId = trim($typeId);
+        if ($typeId === '') {
+            return false;
+        }
+
+        if (!$this->typeHasMixin($typeId, 'mixins/record-envelope', $vaultSlug)) {
+            return false;
+        }
+
+        $canonical = $this->normalizeTypeId($typeId);
+        if ($canonical === '') {
+            $canonical = $this->normalizeTypeId($this->publicTypeId($typeId));
+        }
+
+        return $canonical === 'content/document-md' || $canonical === 'content/document-md-lite';
+    }
+
     public function typeSupportsRecordSidecar(string $typeId, string $vaultSlug = ''): bool
     {
         $typeId = trim($typeId);

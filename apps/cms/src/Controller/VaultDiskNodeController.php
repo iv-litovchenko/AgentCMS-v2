@@ -18,6 +18,7 @@ use App\Service\VaultService;
 use App\Service\SlugGenerator;
 use App\Service\VaultRecordEnvelopeCommentService;
 use App\Service\VaultRecordAttachmentStorage;
+use App\Service\VaultRecordMaterialsStorage;
 use App\Service\VaultRecordPreviewStorage;
 use App\Service\VaultRecordSidecarPaths;
 use App\Service\VaultSlotFolderWriter;
@@ -64,6 +65,8 @@ class VaultDiskNodeController extends AbstractController
 
     private VaultRecordAttachmentStorage $vaultRecordAttachmentStorage;
 
+    private VaultRecordMaterialsStorage $vaultRecordMaterialsStorage;
+
     private ContentFileViewResolver $contentFileViewResolver;
 
     private VaultDiskNeighborNavService $vaultDiskNeighborNavService;
@@ -87,6 +90,7 @@ class VaultDiskNodeController extends AbstractController
         VaultRecordEnvelopeCommentService $vaultRecordEnvelopeCommentService,
         VaultRecordPreviewStorage $vaultRecordPreviewStorage,
         VaultRecordAttachmentStorage $vaultRecordAttachmentStorage,
+        VaultRecordMaterialsStorage $vaultRecordMaterialsStorage,
         ContentFileViewResolver $contentFileViewResolver,
         VaultDiskNeighborNavService $vaultDiskNeighborNavService,
         VaultCategoriesCsvReader $vaultCategoriesCsvReader
@@ -107,6 +111,7 @@ class VaultDiskNodeController extends AbstractController
         $this->vaultRecordEnvelopeCommentService = $vaultRecordEnvelopeCommentService;
         $this->vaultRecordPreviewStorage = $vaultRecordPreviewStorage;
         $this->vaultRecordAttachmentStorage = $vaultRecordAttachmentStorage;
+        $this->vaultRecordMaterialsStorage = $vaultRecordMaterialsStorage;
         $this->contentFileViewResolver = $contentFileViewResolver;
         $this->vaultDiskNeighborNavService = $vaultDiskNeighborNavService;
         $this->vaultCategoriesCsvReader = $vaultCategoriesCsvReader;
@@ -870,6 +875,68 @@ class VaultDiskNodeController extends AbstractController
         ]);
     }
 
+    #[Route('/{slug}/{nodePath}', name: 'vault_disk_file_create_materials', requirements: ['slug' => '[a-z0-9]+(?:-[a-z0-9]+)*', 'nodePath' => '.+~create-materials'], methods: ['POST'], priority: 4)]
+    public function createFileRecordMaterials(string $slug, string $nodePath, Request $request): Response
+    {
+        $vault = $this->vaultService->findBySlug($slug);
+        if ($vault === null) {
+            throw $this->createNotFoundException('Хранилище не найдено.');
+        }
+
+        $diskPath = $this->stripActionSuffix($nodePath, '~create-materials');
+        $this->assertDiskPathAllowed($diskPath);
+
+        $csrfId = $this->fileRecordMaterialsCsrfId($diskPath);
+        $token = $request->request->getString('_token');
+        if (!$this->isCsrfTokenValid($csrfId, $token)) {
+            throw $this->createAccessDeniedException('Неверный CSRF-токен.');
+        }
+
+        $absolutePath = $this->vaultNodeScanner->resolveDiskNodeAbsolutePath($vault['slug'], $diskPath);
+        if ($absolutePath === null || !is_file($absolutePath)) {
+            throw $this->createNotFoundException('Запись не найдена.');
+        }
+
+        $diskNode = $this->vaultNodeScanner->readDiskNode($vault['slug'], $diskPath);
+        if ($diskNode === null) {
+            throw $this->createNotFoundException('Запись не найдена.');
+        }
+
+        $contentTypeId = $this->resolveDiskNodeContentTypeId($diskNode);
+        $resultDiskPath = $diskPath;
+        try {
+            $result = $this->vaultSlotFolderWriter->bootstrapRecordMaterials(
+                $vault['slug'],
+                $diskPath,
+                $contentTypeId
+            );
+            if (isset($result['disk_path']) && is_string($result['disk_path']) && $result['disk_path'] !== '') {
+                $resultDiskPath = $result['disk_path'];
+            }
+        } catch (\InvalidArgumentException $exception) {
+            $this->addFlash('error', $exception->getMessage());
+
+            return $this->redirectToRoute('vault_disk_node_show', [
+                'slug' => $slug,
+                'nodePath' => $diskPath,
+            ]);
+        } catch (\RuntimeException $exception) {
+            $this->addFlash('error', $exception->getMessage());
+
+            return $this->redirectToRoute('vault_disk_node_show', [
+                'slug' => $slug,
+                'nodePath' => $diskPath,
+            ]);
+        }
+
+        $this->addFlash('success', 'Папка материалов создана.');
+
+        return $this->redirectToRoute('vault_disk_node_show', [
+            'slug' => $slug,
+            'nodePath' => $resultDiskPath,
+        ]);
+    }
+
     #[Route('/{slug}/{nodePath}', name: 'vault_disk_node_add_comment', requirements: ['slug' => '[a-z0-9]+(?:-[a-z0-9]+)*', 'nodePath' => '.+~add-comment'], methods: ['POST'], priority: 4)]
     public function addRecordEnvelopeComment(string $slug, string $nodePath, Request $request): Response
     {
@@ -1118,6 +1185,9 @@ class VaultDiskNodeController extends AbstractController
         if (str_ends_with($nodePath, '~create-sidecar')) {
             throw $this->createNotFoundException('Узел не найден.');
         }
+        if (str_ends_with($nodePath, '~create-materials')) {
+            throw $this->createNotFoundException('Узел не найден.');
+        }
         $this->assertDiskPathAllowed($nodePath);
         $diskNode = $this->vaultNodeScanner->readDiskNode($vault['slug'], $nodePath);
         if ($diskNode === null) {
@@ -1250,6 +1320,7 @@ class VaultDiskNodeController extends AbstractController
             if ($absolutePath !== null) {
                 $context = $this->appendDiskFileViewContext($context, $vault['slug'], $nodePath, $diskNode, $absolutePath);
                 $context = $this->appendDiskFileSidecarViewContext($context, $vault['slug'], $nodePath, $absolutePath);
+                $context = $this->mergeDiskRecordMaterialsViewFields($context, $vault['slug'], $nodePath, $diskNode);
                 if (isset($context['disk_file_sidecar_enabled']) && $context['disk_file_sidecar_enabled'] === true
                     && isset($context['disk_file_sidecar_exists']) && $context['disk_file_sidecar_exists'] === false) {
                     $context = array_merge($context, $this->acmsIdIncrementService->formAcmsIdContext(0));
@@ -1890,6 +1961,11 @@ class VaultDiskNodeController extends AbstractController
         return 'disk_file_record_sidecar_' . md5($fileDiskPath);
     }
 
+    private function fileRecordMaterialsCsrfId(string $fileDiskPath): string
+    {
+        return 'disk_file_record_materials_' . md5($fileDiskPath);
+    }
+
     /**
      * @param list<array<string, mixed>> $folderSlots
      *
@@ -2233,7 +2309,80 @@ class VaultDiskNodeController extends AbstractController
         $fields = $this->diskNodePreviewViewFields($vaultSlug, $diskPath, $diskNode, $nodeLabel);
         $fields['record_envelope_attachments'] = $this->listRecordEnvelopeAttachments($vaultSlug, $diskPath, $diskNode);
 
-        return $fields;
+        return array_merge($fields, $this->buildDiskRecordMaterialsViewFields($vaultSlug, $diskPath, $diskNode));
+    }
+
+    /**
+     * @param array<string, mixed> $diskNode
+     *
+     * @return array<string, mixed>
+     */
+    private function buildDiskRecordMaterialsViewFields(string $vaultSlug, string $diskPath, array $diskNode): array
+    {
+        $defaults = [
+            'disk_record_materials_enabled' => false,
+            'disk_record_materials_exists' => false,
+            'disk_record_materials_disk_path' => '',
+            'disk_record_materials_create_csrf_id' => '',
+        ];
+
+        $contentTypeId = $this->resolveDiskNodeContentTypeId($diskNode);
+        if (!$this->typeSchemaRegistry->typeSupportsRecordMaterials($contentTypeId, $vaultSlug)) {
+            return $defaults;
+        }
+
+        $diskPath = trim(str_replace('\\', '/', $diskPath), '/');
+        if ($diskPath === '' || strtolower(pathinfo(basename($diskPath), PATHINFO_EXTENSION)) !== 'md') {
+            return $defaults;
+        }
+
+        $materialsDiskPath = $this->vaultRecordMaterialsStorage->resolveMaterialsFolderDiskPath($vaultSlug, $diskPath);
+        if ($materialsDiskPath === '') {
+            return $defaults;
+        }
+
+        $exists = $this->vaultRecordMaterialsStorage->materialsFolderExists($vaultSlug, $diskPath);
+        $defaults['disk_record_materials_enabled'] = true;
+        $defaults['disk_record_materials_exists'] = $exists;
+        $defaults['disk_record_materials_disk_path'] = $materialsDiskPath;
+        if (!$exists) {
+            $defaults['disk_record_materials_create_csrf_id'] = $this->fileRecordMaterialsCsrfId($diskPath);
+        }
+
+        return $defaults;
+    }
+
+    /**
+     * @param array<string, mixed> $context
+     * @param array<string, mixed> $diskNode
+     *
+     * @return array<string, mixed>
+     */
+    private function mergeDiskRecordMaterialsViewFields(
+        array $context,
+        string $vaultSlug,
+        string $diskPath,
+        array $diskNode
+    ): array {
+        return array_merge($context, $this->buildDiskRecordMaterialsViewFields($vaultSlug, $diskPath, $diskNode));
+    }
+
+    /**
+     * @param array<string, mixed> $diskNode
+     */
+    private function resolveDiskNodeContentTypeId(array $diskNode): string
+    {
+        $properties = [];
+        if (isset($diskNode['properties']) && is_array($diskNode['properties'])) {
+            $properties = $diskNode['properties'];
+        }
+
+        $fromProps = $this->acmsManifestPropertyBridge->stringProperty($properties, 'acms-type');
+        if ($fromProps !== '') {
+            return $fromProps;
+        }
+
+        return '';
     }
 
     /**

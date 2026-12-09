@@ -56,6 +56,10 @@
             hide_acms_type: disk_file_content_type_id|default('') != '',
             hide_acms_name: true,
         } %}
+        {% include 'vault/_record_envelope_materials_action.html.twig' with {
+            vault: vault,
+            disk_node_path: disk_node_path,
+        } %}
         {% include 'vault/_record_envelope_attachments.html.twig' with {
             vault: vault,
             disk_node_path: disk_node_path,

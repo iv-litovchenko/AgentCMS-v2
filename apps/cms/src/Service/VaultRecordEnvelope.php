@@ -18,6 +18,8 @@ class VaultRecordEnvelope
 
     public const SUBDIR_FILES = 'files';
 
+    public const SUBDIR_MATERIALS = 'materials';
+
     /**
      * @return list<string>
      */
@@ -28,6 +30,7 @@ class VaultRecordEnvelope
             self::SUBDIR_HISTORY,
             self::SUBDIR_PREVIEW,
             self::SUBDIR_ATTACHMENTS,
+            self::SUBDIR_MATERIALS,
             self::SUBDIR_FILES,
         ];
     }

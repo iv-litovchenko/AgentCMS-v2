@@ -1,0 +1,32 @@
+{# Превью: {% import %} + macro materials_svg (include в цикле в Symfony давал пустые квадраты). #}
+{% import 'vault/_record_materials_section_icon.html.twig' as materials_icon %}
+
+{% set labels = {
+    1: 'Файл + стопка папок',
+    2: 'Стопка слоёв',
+    3: 'Папка с плюсом',
+    4: 'Архивная коробка',
+    5: 'Скрепка',
+    6: 'Документ + фото',
+    7: 'Секция (линии)',
+    8: 'Коллекция / блок',
+    9: 'Портфель',
+    10: 'Закладка + папка',
+} %}
+
+<div class="mb-3 rounded-md border border-dashed border-blue-200 bg-blue-50/50 p-3">
+    <p class="text-[11px] font-medium text-blue-900">Выбор иконки (напиши номер 1–10)</p>
+    <ul class="mt-2 grid grid-cols-1 gap-1.5 sm:grid-cols-2">
+        {% for n in 1..10 %}
+            <li class="flex items-center gap-2 rounded-md border border-blue-100 bg-white px-2 py-1.5">
+                <span class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-blue-600 text-white">
+                    {{ materials_icon.materials_svg(n, 'h-4 w-4', '#ffffff') }}
+                </span>
+                <span class="min-w-0 text-[11px] leading-snug text-zinc-800">
+                    <span class="font-mono font-semibold text-blue-800">{{ n }}.</span>
+                    {{ labels[n] }}
+                </span>
+            </li>
+        {% endfor %}
+    </ul>
+</div>
