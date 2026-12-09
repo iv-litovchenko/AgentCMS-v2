@@ -16,7 +16,6 @@ disk-default-open-slot-listings:
 storage-slots:
   - flexible
   - main-md
-  - main-csv
   - inbox
   - todo
   - state

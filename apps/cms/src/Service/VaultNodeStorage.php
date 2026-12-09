@@ -230,6 +230,40 @@ class VaultNodeStorage
         return self::shouldOmitLegacyStorageContainerDirInSubtreeScan($dirName, $parentDiskPath, $scanRootInsideLegacy);
     }
 
+    /**
+     * Слоты (slot--*, legacy flex/main.md и т.д.) — в UI слотов, не в disk-folder-listing.
+     */
+    public static function omitSlotStorageEntryFromDiskListing(string $name, string $parentDiskPath, bool $isDir): bool
+    {
+        return self::isSlotStorageEntryName($name, $isDir);
+    }
+
+    public static function isSlotStorageEntryName(string $name, bool $isDir): bool
+    {
+        $name = trim($name);
+        if ($name === '') {
+            return false;
+        }
+        if ($isDir) {
+            if (self::isFlatSlotStorageDirName($name)) {
+                return true;
+            }
+            if (str_starts_with($name, self::SLOT_PATH_PREFIX)) {
+                return true;
+            }
+
+            return false;
+        }
+        if (self::isFlatSlotStorageFileName($name)) {
+            return true;
+        }
+        if (str_starts_with($name, self::SLOT_PATH_PREFIX)) {
+            return true;
+        }
+
+        return false;
+    }
+
     public static function shouldOmitLegacyStorageContainerDirInSubtreeScan(
         string $dirName,
         string $parentRelativePath,

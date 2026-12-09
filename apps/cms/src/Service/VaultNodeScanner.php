@@ -1244,8 +1244,10 @@ class VaultNodeScanner implements ResetInterface
             if ($isDir && VaultNodeStorage::omitLegacyStorageContainerFromDiskListing($name, $diskPath)) {
                 continue;
             }
+            if (VaultNodeStorage::omitSlotStorageEntryFromDiskListing($name, $diskPath, $isDir)) {
+                continue;
+            }
             if (!$isDir) {
-                $lowerName = strtolower($name);
                 if ($this->nodeDiskManifestRegistry->isContentFolderManifestFilename($name)
                     || $this->nodeDiskManifestRegistry->isHubSectionManifestFilename($name)) {
                     continue;
@@ -1313,8 +1315,10 @@ class VaultNodeScanner implements ResetInterface
             if ($isDir && VaultNodeStorage::omitLegacyStorageContainerFromDiskListing($name, $diskPath)) {
                 continue;
             }
+            if (VaultNodeStorage::omitSlotStorageEntryFromDiskListing($name, $diskPath, $isDir)) {
+                continue;
+            }
             if (!$isDir) {
-                $lowerName = strtolower($name);
                 if ($this->nodeDiskManifestRegistry->isContentFolderManifestFilename($name)
                     || $this->nodeDiskManifestRegistry->isHubSectionManifestFilename($name)) {
                     continue;
