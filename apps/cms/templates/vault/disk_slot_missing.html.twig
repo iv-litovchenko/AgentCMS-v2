@@ -18,7 +18,7 @@
                     <div class="min-w-0 flex-1">
                         <h1 class="text-sm font-medium text-zinc-900">{{ disk_slot_name }}</h1>
                         <p class="mt-1 font-mono text-[11px] text-zinc-500">{{ disk_slot_path|vault_disk_path(vault.slug) }}</p>
-                        <p class="mt-2 text-sm text-zinc-600">Папка слота на диске ещё не создана.</p>
+                        <p class="mt-2 text-sm text-zinc-600">Создаётся папка слота и <span class="font-mono">manifest.md</span> (<span class="font-mono">acms.content.folder.slot</span>).</p>
                     </div>
                 </div>
                 <form class="mt-4" method="post" action="{{ path('vault_disk_slot_create', {slug: vault.slug, nodePath: disk_slot_path ~ '~create-slot'}) }}">

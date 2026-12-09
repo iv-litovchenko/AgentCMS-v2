@@ -40,6 +40,7 @@ class VaultNodeCreator
         }
 
         $slotRelativeDir = '';
+        $slotDisplayName = $slotFolder;
         $slots = $this->typeSchemaRegistry->listStorageSlotsForNodeType($typeId, $vaultSlug);
         foreach ($slots as $slot) {
             if (!isset($slot['folder']) || !is_string($slot['folder'])) {
@@ -53,6 +54,9 @@ class VaultNodeCreator
             }
             if (isset($slot['relative_path']) && is_string($slot['relative_path']) && $slot['relative_path'] !== '') {
                 $slotRelativeDir = trim($slot['relative_path'], '/');
+            }
+            if (isset($slot['name']) && is_string($slot['name']) && trim($slot['name']) !== '') {
+                $slotDisplayName = trim($slot['name']);
             }
             break;
         }
@@ -77,6 +81,24 @@ class VaultNodeCreator
                 throw new \RuntimeException('Не удалось создать папку слота.');
             }
         }
+
+        $manifestPath = $slotDir . '/' . NodeDiskManifestRegistry::CATEGORY_MANIFEST;
+        if (!is_file($manifestPath)) {
+            $properties = [
+                'acms-type' => $this->typeSchemaRegistry->publicTypeId('content/folder/slot'),
+                'acms-name' => $slotDisplayName,
+            ];
+            $this->acmsManifestPropertyBridge->stampNewEntity($properties);
+            $this->acmsIdIncrementService->applyNextIdToProperties($properties);
+            $this->vaultService->writeFileAtomicPublic(
+                $manifestPath,
+                $this->manifestReader->buildFileContent($properties, "\n")
+            );
+        }
+
+        $slotDiskPath = $nodeDiskPath . '/' . $slotRelativeDir;
+        $this->vaultNodeScanner->forgetDiskDirectoryListing($vaultSlug, $nodeDiskPath);
+        $this->vaultNodeScanner->forgetDiskNodeRead($vaultSlug, $slotDiskPath);
     }
 
     public function bootstrapSingleFileSlot(string $vaultSlug, string $nodeDiskPath, string $relativeFilePath, string $typeId): void

@@ -1,0 +1,10 @@
+name: Слот
+status: active
+extends: content/folder/_base
+description: 'Корень многофайлового слота (например 0-storage/slot--notes/) — manifest.md при создании слота'
+kind-ui:
+  for: slot
+  label: Слот
+mixins:
+  - mixins/runtime
+  - mixins/indexing-record

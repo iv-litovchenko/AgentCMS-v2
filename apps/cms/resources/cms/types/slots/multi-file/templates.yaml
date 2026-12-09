@@ -7,7 +7,7 @@ description: 'Шаблоны записей и manifest'
 path: slot--templates/
 allowed-content:
   - content/document-md
-  - content/category
+  - content/folder/category
   - content/sidecar
 accept-files:
   - '*'

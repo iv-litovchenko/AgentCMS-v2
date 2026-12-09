@@ -1,0 +1,11 @@
+name: Категория
+status: active
+extends: content/folder/_base
+description: 'Папка-категория для группировки контента в слоте'
+kind-ui:
+  for: category
+  label: Категория
+mixins:
+  - mixins/runtime
+  - mixins/indexing-record
+  - mixins/record-envelope

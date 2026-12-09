@@ -39,7 +39,7 @@
                     <form method="post" action="{{ path('vault_disk_slot_create', {slug: vault.slug, nodePath: slot_disk_path ~ '~create-slot'}) }}">
                         <input type="hidden" name="_token" value="{{ csrf_token(slot.create_csrf_id) }}">
                         <button type="submit" class="w-full rounded-md border border-dashed border-zinc-300 bg-white px-2 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-50">
-                            Создать слот
+                            {% if slot.slot_dir_without_manifest|default(false) %}Дописать manifest.md{% else %}Создать слот{% endif %}
                         </button>
                     </form>
                 {% endif %}

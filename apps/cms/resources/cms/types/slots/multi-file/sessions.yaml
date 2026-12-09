@@ -8,6 +8,6 @@ description: |
 path: 0-sessions/
 allowed-content:
   - content/document-md
-  - content/category
+  - content/folder/category
 accept-files:
   - .md

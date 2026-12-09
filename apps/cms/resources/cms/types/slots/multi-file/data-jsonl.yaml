@@ -7,7 +7,7 @@ description: 'Поток jsonl-записей — data-jsonl/, только .jso
 path: slot--data-jsonl/
 allowed-content:
   - content/document-md
-  - content/category
+  - content/folder/category
   - content/sidecar
 accept-files:
   - .jsonl

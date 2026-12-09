@@ -883,6 +883,9 @@ class TypeSchemaRegistry
         if ($kindFor === 'materials') {
             return 22;
         }
+        if ($kindFor === 'slot') {
+            return 21;
+        }
         if ($kindFor === 'group') {
             return 30;
         }
@@ -899,6 +902,9 @@ class TypeSchemaRegistry
         if (str_ends_with($typeId, '/materials')) {
             return 22;
         }
+        if (str_ends_with($typeId, '/slot')) {
+            return 21;
+        }
         if (str_ends_with($typeId, '/group')) {
             return 30;
         }
@@ -906,11 +912,15 @@ class TypeSchemaRegistry
             return 25;
         }
 
-        if ($typeId === 'content/category') {
+        $canonicalRank = $this->normalizeTypeId($typeId);
+        if ($canonicalRank === 'content/folder/category' || $canonicalRank === 'content/category') {
             return 20;
         }
-        if ($typeId === 'content/materials') {
+        if ($canonicalRank === 'content/folder/materials' || $canonicalRank === 'content/materials') {
             return 22;
+        }
+        if ($canonicalRank === 'content/folder/slot') {
+            return 21;
         }
 
         if ($this->sectionAllowsSectionChildren($typeId, $vaultSlug)) {

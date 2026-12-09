@@ -8,7 +8,7 @@ path: slot--data-md/
 allowed-content:
   - content/document-md
   - content/document-md-lite
-  - content/category
+  - content/folder/category
   - content/sidecar
 accept-files:
   - .md

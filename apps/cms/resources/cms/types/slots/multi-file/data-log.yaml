@@ -7,7 +7,7 @@ description: 'Текстовый лог — data-log/, только .log'
 path: slot--data-log/
 allowed-content:
   - content/document-md
-  - content/category
+  - content/folder/category
   - content/sidecar
 accept-files:
   - .log

@@ -7,7 +7,7 @@ description: 'Поток json-записей — data-json/, только .json'
 path: slot--data-json/
 allowed-content:
   - content/document-md
-  - content/category
+  - content/folder/category
   - content/sidecar
 accept-files:
   - .json

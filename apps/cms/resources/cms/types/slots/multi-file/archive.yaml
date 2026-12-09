@@ -7,7 +7,7 @@ description: 'Архив секции — папка archive/'
 path: slot--archive/
 allowed-content:
   - content/document-md
-  - content/category
+  - content/folder/category
   - content/sidecar
 accept-files:
   - '*'

@@ -7,7 +7,7 @@ description: 'Структурированные данные — строки �
 path: slot--base/
 allowed-content:
   - content/document-md
-  - content/category
+  - content/folder/category
   - content/sidecar
 accept-files:
   - '*'

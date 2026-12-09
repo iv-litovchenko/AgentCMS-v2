@@ -619,7 +619,7 @@ class VaultDiskNodeController extends AbstractController
             ]);
         }
 
-        $this->addFlash('success', 'Папка слота создана.');
+        $this->addFlash('success', 'Слот создан: папка и manifest.md (acms.content.folder.slot).');
 
         return $this->redirectToRoute('vault_disk_node_show', [
             'slug' => $slug,
@@ -1636,7 +1636,9 @@ class VaultDiskNodeController extends AbstractController
                 } else {
                     $slotDiskPath = $relativeDir;
                 }
-                $slot['exists_on_disk'] = $this->vaultNodeScanner->resolveAbsoluteDiskPath($vaultSlug, $slotDiskPath) !== null;
+                $slotAbsolute = $this->vaultNodeScanner->resolveAbsoluteDiskPath($vaultSlug, $slotDiskPath);
+                $slot['exists_on_disk'] = $this->vaultNodeScanner->storageSlotManifestExists($vaultSlug, $slotDiskPath);
+                $slot['slot_dir_without_manifest'] = $slotAbsolute !== null && !$slot['exists_on_disk'];
                 $slot['slot_disk_path'] = $slotDiskPath;
                 $slot['create_csrf_id'] = 'disk_slot_create_' . md5($slotDiskPath);
                 $slotNorm = trim(str_replace('\\', '/', $slotDiskPath), '/');

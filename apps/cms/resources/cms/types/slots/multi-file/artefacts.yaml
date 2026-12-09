@@ -7,7 +7,7 @@ description: 'Артефакты и экспорты'
 path: slot--artefacts/
 allowed-content:
   - content/document-md
-  - content/category
+  - content/folder/category
   - content/sidecar
 accept-files:
   - '*'

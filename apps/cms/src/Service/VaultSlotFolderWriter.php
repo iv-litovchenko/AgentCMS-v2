@@ -112,7 +112,7 @@ class VaultSlotFolderWriter
         }
 
         $properties = [
-            'acms-type' => $this->typeSchemaRegistry->publicTypeId('content/category'),
+            'acms-type' => $this->typeSchemaRegistry->publicTypeId('content/folder/category'),
             'acms-name' => $name,
         ];
         if ($description !== '') {
@@ -140,7 +140,7 @@ class VaultSlotFolderWriter
     }
 
     /**
-     * manifest.md (content/category) в существующей папке без manifest.
+     * manifest.md (content/folder/category) в существующей папке без manifest.
      *
      * @return array{disk_path: string}
      */
@@ -207,7 +207,7 @@ class VaultSlotFolderWriter
         }
 
         $properties = [
-            'acms-type' => $this->typeSchemaRegistry->publicTypeId('content/category'),
+            'acms-type' => $this->typeSchemaRegistry->publicTypeId('content/folder/category'),
             'acms-name' => $name,
         ];
         if ($description !== '') {
@@ -397,7 +397,7 @@ class VaultSlotFolderWriter
     }
 
     /**
-     * content/materials в 0-storage/{file.md}/materials/manifest.materials.md
+     * content/folder/materials в 0-storage/{file.md}/materials/manifest.materials.md
      *
      * @return array{disk_path: string}
      */
@@ -447,7 +447,7 @@ class VaultSlotFolderWriter
 
         $materialsName = $recordName . ' — материалы';
         $properties = [
-            'acms-type' => $this->typeSchemaRegistry->publicTypeId('content/materials'),
+            'acms-type' => $this->typeSchemaRegistry->publicTypeId('content/folder/materials'),
             'acms-name' => $materialsName,
         ];
         $this->acmsManifestPropertyBridge->stampNewEntity($properties);

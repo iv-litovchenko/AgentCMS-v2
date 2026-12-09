@@ -7,7 +7,7 @@ description: 'Коллекция csv-файлов — data-csv/, только .c
 path: slot--data-csv/
 allowed-content:
   - content/document-csv
-  - content/category
+  - content/folder/category
   - content/sidecar
 accept-files:
   - .csv

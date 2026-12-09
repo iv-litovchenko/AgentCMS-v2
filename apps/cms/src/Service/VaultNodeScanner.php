@@ -1574,8 +1574,15 @@ class VaultNodeScanner implements ResetInterface
             return null;
         }
 
-        if ($this->resolveAbsoluteDiskPath($vaultSlug, $diskPath) !== null) {
-            return null;
+        $slotAbsolute = $this->resolveAbsoluteDiskPath($vaultSlug, $diskPath);
+        if ($slotAbsolute !== null) {
+            if (!is_dir($slotAbsolute)) {
+                return null;
+            }
+            $slotManifest = $slotAbsolute . '/' . NodeDiskManifestRegistry::CATEGORY_MANIFEST;
+            if (is_file($slotManifest)) {
+                return null;
+            }
         }
 
         $split = VaultNodeStorage::splitFolderDiskPath($diskPath);
@@ -1628,6 +1635,21 @@ class VaultNodeScanner implements ResetInterface
             'slot_folder' => $slotFolder,
             'slot' => $slotMeta,
         ];
+    }
+
+    public function storageSlotManifestExists(string $vaultSlug, string $slotDiskPath): bool
+    {
+        $slotDiskPath = trim(str_replace('\\', '/', $slotDiskPath), '/');
+        if ($slotDiskPath === '' || str_contains($slotDiskPath, '..')) {
+            return false;
+        }
+
+        $absolute = $this->resolveAbsoluteDiskPath($vaultSlug, $slotDiskPath);
+        if ($absolute === null || !is_dir($absolute)) {
+            return false;
+        }
+
+        return is_file($absolute . '/' . NodeDiskManifestRegistry::CATEGORY_MANIFEST);
     }
 
     /**

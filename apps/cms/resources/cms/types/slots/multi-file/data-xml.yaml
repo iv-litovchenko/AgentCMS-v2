@@ -7,7 +7,7 @@ description: 'Поток xml-записей — data-xml/, только .xml'
 path: slot--data-xml/
 allowed-content:
   - content/document-md
-  - content/category
+  - content/folder/category
   - content/sidecar
 accept-files:
   - .xml
