@@ -29,8 +29,9 @@
                         <h2 class="truncate text-sm font-medium text-zinc-900">{{ slot.name }}</h2>
                         <p class="mt-0.5 truncate font-mono text-[11px] text-zinc-500">{{ slot.display_path|default(slot.folder ~ '/') }}</p>
                     </div>
-                    <span class="shrink-0 rounded px-1.5 py-0.5 font-mono text-[10px] font-semibold leading-tight tabular-nums {% if slot_active %}bg-white text-zinc-700 ring-1 ring-emerald-200{% else %}bg-zinc-100 text-zinc-600{% endif %}"
-                          title="Файлов в папке (рекурсивно)">{{ slot.entry_count|default(0) }}</span>
+                    {% set _slot_entry_count = slot.entry_count|default(0) %}
+                    <span class="shrink-0 rounded px-1.5 py-0.5 font-mono text-[10px] font-semibold leading-tight tabular-nums {% if _slot_entry_count > 0 %}bg-red-50 text-red-700 ring-1 ring-red-200{% elseif slot_active %}bg-white text-zinc-700 ring-1 ring-emerald-200{% else %}bg-zinc-100 text-zinc-600{% endif %}"
+                          title="Файлов в папке (рекурсивно)">{{ _slot_entry_count }}</span>
                 </a>
                 {% if slot.accept_files_label|default('') != '' %}
                     <p class="rounded border border-amber-200 bg-amber-50 px-2 py-1 text-[10px] leading-snug text-amber-900" role="alert">Допустимо: {{ slot.accept_files_label }}</p>
