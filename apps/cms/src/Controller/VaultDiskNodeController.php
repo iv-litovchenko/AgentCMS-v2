@@ -127,7 +127,7 @@ class VaultDiskNodeController extends AbstractController
         'disk-node',
     ];
 
-    #[Route('/{slug}/disk-node/{nodePath}', name: 'vault_disk_node_legacy', requirements: ['slug' => '[a-z0-9]+(?:-[a-z0-9]+)*', 'nodePath' => '.*'], methods: ['GET'], priority: 12)]
+    #[Route('/{slug}/disk-node/{nodePath}', name: 'vault_disk_node_legacy', requirements: ['slug' => '[a-z0-9](?:[a-z0-9-]*[a-z0-9])?', 'nodePath' => '.*'], methods: ['GET'], priority: 12)]
     public function legacyRedirect(string $slug, string $nodePath): Response
     {
         return $this->redirectToRoute('vault_disk_node_show', [
@@ -136,7 +136,7 @@ class VaultDiskNodeController extends AbstractController
         ], Response::HTTP_MOVED_PERMANENTLY);
     }
 
-    #[Route('/{slug}/{nodePath}', name: 'vault_disk_file_view', requirements: ['slug' => '[a-z0-9]+(?:-[a-z0-9]+)*', 'nodePath' => '.+~view'], methods: ['GET'], priority: 4)]
+    #[Route('/{slug}/{nodePath}', name: 'vault_disk_file_view', requirements: ['slug' => '[a-z0-9](?:[a-z0-9-]*[a-z0-9])?', 'nodePath' => '.+~view'], methods: ['GET'], priority: 4)]
     public function viewFile(string $slug, string $nodePath): Response
     {
         $vault = $this->vaultService->findBySlug($slug);
@@ -263,7 +263,7 @@ class VaultDiskNodeController extends AbstractController
         ));
     }
 
-    #[Route('/{slug}/{nodePath}', name: 'vault_disk_node_edit', requirements: ['slug' => '[a-z0-9]+(?:-[a-z0-9]+)*', 'nodePath' => '.+~edit'], methods: ['GET', 'POST'], priority: 4)]
+    #[Route('/{slug}/{nodePath}', name: 'vault_disk_node_edit', requirements: ['slug' => '[a-z0-9](?:[a-z0-9-]*[a-z0-9])?', 'nodePath' => '.+~edit'], methods: ['GET', 'POST'], priority: 4)]
     public function edit(string $slug, string $nodePath, Request $request): Response
     {
         $vault = $this->vaultService->findBySlug($slug);
@@ -459,7 +459,7 @@ class VaultDiskNodeController extends AbstractController
         ));
     }
 
-    #[Route('/{slug}/{nodePath}', name: 'vault_disk_single_file_create', requirements: ['slug' => '[a-z0-9]+(?:-[a-z0-9]+)*', 'nodePath' => '.+~create-single-file'], methods: ['POST'], priority: 4)]
+    #[Route('/{slug}/{nodePath}', name: 'vault_disk_single_file_create', requirements: ['slug' => '[a-z0-9](?:[a-z0-9-]*[a-z0-9])?', 'nodePath' => '.+~create-single-file'], methods: ['POST'], priority: 4)]
     public function createSingleFileSlot(string $slug, string $nodePath, Request $request): Response
     {
         $vault = $this->vaultService->findBySlug($slug);
@@ -522,7 +522,7 @@ class VaultDiskNodeController extends AbstractController
         ]);
     }
 
-    #[Route('/{slug}/{nodePath}', name: 'vault_disk_build_slot_index', requirements: ['slug' => '[a-z0-9]+(?:-[a-z0-9]+)*', 'nodePath' => '.+~build-slot-index'], methods: ['POST'], priority: 4)]
+    #[Route('/{slug}/{nodePath}', name: 'vault_disk_build_slot_index', requirements: ['slug' => '[a-z0-9](?:[a-z0-9-]*[a-z0-9])?', 'nodePath' => '.+~build-slot-index'], methods: ['POST'], priority: 4)]
     public function buildSlotIndex(string $slug, string $nodePath, Request $request): Response
     {
         $vault = $this->vaultService->findBySlug($slug);
@@ -565,7 +565,7 @@ class VaultDiskNodeController extends AbstractController
         ]);
     }
 
-    #[Route('/{slug}/{nodePath}', name: 'vault_disk_slot_create', requirements: ['slug' => '[a-z0-9]+(?:-[a-z0-9]+)*', 'nodePath' => '.+~create-slot'], methods: ['POST'], priority: 4)]
+    #[Route('/{slug}/{nodePath}', name: 'vault_disk_slot_create', requirements: ['slug' => '[a-z0-9](?:[a-z0-9-]*[a-z0-9])?', 'nodePath' => '.+~create-slot'], methods: ['POST'], priority: 4)]
     public function createStorageSlot(string $slug, string $nodePath, Request $request): Response
     {
         $vault = $this->vaultService->findBySlug($slug);
@@ -627,7 +627,7 @@ class VaultDiskNodeController extends AbstractController
         ]);
     }
 
-    #[Route('/{slug}/{nodePath}', name: 'vault_disk_slot_create_category', requirements: ['slug' => '[a-z0-9]+(?:-[a-z0-9]+)*', 'nodePath' => '.+~slot-create-category'], methods: ['POST'], priority: 4)]
+    #[Route('/{slug}/{nodePath}', name: 'vault_disk_slot_create_category', requirements: ['slug' => '[a-z0-9](?:[a-z0-9-]*[a-z0-9])?', 'nodePath' => '.+~slot-create-category'], methods: ['POST'], priority: 4)]
     public function createSlotCategory(string $slug, string $nodePath, Request $request): Response
     {
         return $this->handleSlotFolderMutation($slug, $nodePath, $request, '~slot-create-category', function (
@@ -658,7 +658,7 @@ class VaultDiskNodeController extends AbstractController
         }, 'Раздел создан.');
     }
 
-    #[Route('/{slug}/{nodePath}', name: 'vault_disk_slot_create_record', requirements: ['slug' => '[a-z0-9]+(?:-[a-z0-9]+)*', 'nodePath' => '.+~slot-create-record'], methods: ['POST'], priority: 4)]
+    #[Route('/{slug}/{nodePath}', name: 'vault_disk_slot_create_record', requirements: ['slug' => '[a-z0-9](?:[a-z0-9-]*[a-z0-9])?', 'nodePath' => '.+~slot-create-record'], methods: ['POST'], priority: 4)]
     public function createSlotRecord(string $slug, string $nodePath, Request $request): Response
     {
         return $this->handleSlotFolderMutation($slug, $nodePath, $request, '~slot-create-record', function (
@@ -693,7 +693,7 @@ class VaultDiskNodeController extends AbstractController
         }, 'Запись создана.');
     }
 
-    #[Route('/{slug}/{nodePath}', name: 'vault_disk_slot_upload', requirements: ['slug' => '[a-z0-9]+(?:-[a-z0-9]+)*', 'nodePath' => '.+~slot-upload'], methods: ['POST'], priority: 4)]
+    #[Route('/{slug}/{nodePath}', name: 'vault_disk_slot_upload', requirements: ['slug' => '[a-z0-9](?:[a-z0-9-]*[a-z0-9])?', 'nodePath' => '.+~slot-upload'], methods: ['POST'], priority: 4)]
     public function uploadSlotFiles(string $slug, string $nodePath, Request $request): Response
     {
         $vault = $this->vaultService->findBySlug($slug);
@@ -746,7 +746,7 @@ class VaultDiskNodeController extends AbstractController
         ]);
     }
 
-    #[Route('/{slug}/{nodePath}', name: 'vault_disk_folder_create_category_manifest', requirements: ['slug' => '[a-z0-9]+(?:-[a-z0-9]+)*', 'nodePath' => '.+~create-category-manifest'], methods: ['POST'], priority: 4)]
+    #[Route('/{slug}/{nodePath}', name: 'vault_disk_folder_create_category_manifest', requirements: ['slug' => '[a-z0-9](?:[a-z0-9-]*[a-z0-9])?', 'nodePath' => '.+~create-category-manifest'], methods: ['POST'], priority: 4)]
     public function createFolderCategoryManifest(string $slug, string $nodePath, Request $request): Response
     {
         $vault = $this->vaultService->findBySlug($slug);
@@ -802,7 +802,7 @@ class VaultDiskNodeController extends AbstractController
         ]);
     }
 
-    #[Route('/{slug}/{nodePath}', name: 'vault_disk_file_create_sidecar', requirements: ['slug' => '[a-z0-9]+(?:-[a-z0-9]+)*', 'nodePath' => '.+~create-sidecar'], methods: ['POST'], priority: 4)]
+    #[Route('/{slug}/{nodePath}', name: 'vault_disk_file_create_sidecar', requirements: ['slug' => '[a-z0-9](?:[a-z0-9-]*[a-z0-9])?', 'nodePath' => '.+~create-sidecar'], methods: ['POST'], priority: 4)]
     public function createFileRecordSidecar(string $slug, string $nodePath, Request $request): Response
     {
         $vault = $this->vaultService->findBySlug($slug);
@@ -875,7 +875,7 @@ class VaultDiskNodeController extends AbstractController
         ]);
     }
 
-    #[Route('/{slug}/{nodePath}', name: 'vault_disk_file_create_materials', requirements: ['slug' => '[a-z0-9]+(?:-[a-z0-9]+)*', 'nodePath' => '.+~create-materials'], methods: ['POST'], priority: 4)]
+    #[Route('/{slug}/{nodePath}', name: 'vault_disk_file_create_materials', requirements: ['slug' => '[a-z0-9](?:[a-z0-9-]*[a-z0-9])?', 'nodePath' => '.+~create-materials'], methods: ['POST'], priority: 4)]
     public function createFileRecordMaterials(string $slug, string $nodePath, Request $request): Response
     {
         $vault = $this->vaultService->findBySlug($slug);
@@ -937,7 +937,7 @@ class VaultDiskNodeController extends AbstractController
         ]);
     }
 
-    #[Route('/{slug}/{nodePath}', name: 'vault_disk_node_add_comment', requirements: ['slug' => '[a-z0-9]+(?:-[a-z0-9]+)*', 'nodePath' => '.+~add-comment'], methods: ['POST'], priority: 4)]
+    #[Route('/{slug}/{nodePath}', name: 'vault_disk_node_add_comment', requirements: ['slug' => '[a-z0-9](?:[a-z0-9-]*[a-z0-9])?', 'nodePath' => '.+~add-comment'], methods: ['POST'], priority: 4)]
     public function addRecordEnvelopeComment(string $slug, string $nodePath, Request $request): Response
     {
         $vault = $this->vaultService->findBySlug($slug);
@@ -1002,7 +1002,7 @@ class VaultDiskNodeController extends AbstractController
         ]);
     }
 
-    #[Route('/{slug}/{nodePath}', name: 'vault_disk_node_delete_comment', requirements: ['slug' => '[a-z0-9]+(?:-[a-z0-9]+)*', 'nodePath' => '.+~delete-comment'], methods: ['POST'], priority: 4)]
+    #[Route('/{slug}/{nodePath}', name: 'vault_disk_node_delete_comment', requirements: ['slug' => '[a-z0-9](?:[a-z0-9-]*[a-z0-9])?', 'nodePath' => '.+~delete-comment'], methods: ['POST'], priority: 4)]
     public function deleteRecordEnvelopeComment(string $slug, string $nodePath, Request $request): Response
     {
         $vault = $this->vaultService->findBySlug($slug);
@@ -1052,7 +1052,7 @@ class VaultDiskNodeController extends AbstractController
         ]);
     }
 
-    #[Route('/{slug}/{nodePath}/preview/{filename}', name: 'vault_disk_node_preview', requirements: ['slug' => '[a-z0-9]+(?:-[a-z0-9]+)*', 'nodePath' => '.+', 'filename' => '[a-zA-Z0-9._-]+'], methods: ['GET'], priority: 11)]
+    #[Route('/{slug}/{nodePath}/preview/{filename}', name: 'vault_disk_node_preview', requirements: ['slug' => '[a-z0-9](?:[a-z0-9-]*[a-z0-9])?', 'nodePath' => '.+', 'filename' => '[a-zA-Z0-9._-]+'], methods: ['GET'], priority: 11)]
     public function diskNodePreview(string $slug, string $nodePath, string $filename): Response
     {
         $vault = $this->vaultService->findBySlug($slug);
@@ -1093,7 +1093,7 @@ class VaultDiskNodeController extends AbstractController
         return $response;
     }
 
-    #[Route('/{slug}/{nodePath}/media', name: 'vault_disk_file_media', requirements: ['slug' => '[a-z0-9]+(?:-[a-z0-9]+)*', 'nodePath' => '.+'], methods: ['GET'], priority: 5)]
+    #[Route('/{slug}/{nodePath}/media', name: 'vault_disk_file_media', requirements: ['slug' => '[a-z0-9](?:[a-z0-9-]*[a-z0-9])?', 'nodePath' => '.+'], methods: ['GET'], priority: 5)]
     public function diskFileMedia(string $slug, string $nodePath): Response
     {
         $vault = $this->vaultService->findBySlug($slug);
@@ -1116,7 +1116,7 @@ class VaultDiskNodeController extends AbstractController
         return $response;
     }
 
-    #[Route('/{slug}/{nodePath}/attachment/{filename}', name: 'vault_disk_node_attachment', requirements: ['slug' => '[a-z0-9]+(?:-[a-z0-9]+)*', 'nodePath' => '.+', 'filename' => '[a-zA-Z0-9._-]+'], methods: ['GET'], priority: 11)]
+    #[Route('/{slug}/{nodePath}/attachment/{filename}', name: 'vault_disk_node_attachment', requirements: ['slug' => '[a-z0-9](?:[a-z0-9-]*[a-z0-9])?', 'nodePath' => '.+', 'filename' => '[a-zA-Z0-9._-]+'], methods: ['GET'], priority: 11)]
     public function diskNodeAttachment(string $slug, string $nodePath, string $filename): Response
     {
         $vault = $this->vaultService->findBySlug($slug);
@@ -1157,7 +1157,7 @@ class VaultDiskNodeController extends AbstractController
         return $response;
     }
 
-    #[Route('/{slug}/{nodePath}', name: 'vault_disk_node_show', requirements: ['slug' => '[a-z0-9]+(?:-[a-z0-9]+)*', 'nodePath' => '.*'], methods: ['GET'], priority: 3)]
+    #[Route('/{slug}/{nodePath}', name: 'vault_disk_node_show', requirements: ['slug' => '[a-z0-9](?:[a-z0-9-]*[a-z0-9])?', 'nodePath' => '.*'], methods: ['GET'], priority: 3)]
     public function show(string $slug, string $nodePath): Response
     {
         $vault = $this->vaultService->findBySlug($slug);

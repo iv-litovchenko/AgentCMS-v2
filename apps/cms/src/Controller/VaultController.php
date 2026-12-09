@@ -126,7 +126,7 @@ class VaultController extends AbstractController
         ]);
     }
 
-    #[Route('/{slug}/build-vault-toc-index', name: 'vault_build_vault_toc_index', requirements: ['slug' => '[a-z0-9]+(?:-[a-z0-9]+)*'], methods: ['POST'], priority: 5)]
+    #[Route('/{slug}/build-vault-toc-index', name: 'vault_build_vault_toc_index', requirements: ['slug' => '[a-z0-9](?:[a-z0-9-]*[a-z0-9])?'], methods: ['POST'], priority: 5)]
     public function buildVaultTocIndex(string $slug, Request $request): Response
     {
         $vault = $this->vaultService->findBySlug($slug);
@@ -181,7 +181,7 @@ class VaultController extends AbstractController
         return $response;
     }
 
-    #[Route('/{slug}/preview/{filename}', name: 'vault_storage_preview', requirements: ['slug' => '[a-z0-9]+(?:-[a-z0-9]+)*', 'filename' => '[a-zA-Z0-9._-]+'], methods: ['GET'], priority: 12)]
+    #[Route('/{slug}/preview/{filename}', name: 'vault_storage_preview', requirements: ['slug' => '[a-z0-9](?:[a-z0-9-]*[a-z0-9])?', 'filename' => '[a-zA-Z0-9._-]+'], methods: ['GET'], priority: 12)]
     public function storagePreview(string $slug, string $filename): Response
     {
         $path = $this->vaultService->resolveVaultPreviewPath($slug, $filename);
@@ -263,7 +263,7 @@ class VaultController extends AbstractController
         ], $this->acmsIdIncrementService->formAcmsIdContext(0)));
     }
 
-    #[Route('/storages/{id}/edit', name: 'vault_edit', requirements: ['id' => '[a-z0-9]+(?:-[a-z0-9]+)*'], methods: ['GET', 'POST'], priority: 15)]
+    #[Route('/storages/{id}/edit', name: 'vault_edit', requirements: ['id' => '[a-z0-9](?:[a-z0-9-]*[a-z0-9])?'], methods: ['GET', 'POST'], priority: 15)]
     public function edit(string $id, Request $request): Response
     {
         $vault = $this->vaultService->findById($id);
@@ -324,8 +324,8 @@ class VaultController extends AbstractController
         ], $this->acmsIdIncrementService->formAcmsIdContext($vault['acms_id'])));
     }
 
-    #[Route('/storages/{id}/delete', name: 'vault_delete', requirements: ['id' => '[a-z0-9]+(?:-[a-z0-9]+)*'], methods: ['POST'], priority: 15)]
-    #[Route('/vaults/{id}/delete', name: 'vault_delete_legacy', requirements: ['id' => '[a-z0-9]+(?:-[a-z0-9]+)*'], methods: ['POST'], priority: 25)]
+    #[Route('/storages/{id}/delete', name: 'vault_delete', requirements: ['id' => '[a-z0-9](?:[a-z0-9-]*[a-z0-9])?'], methods: ['POST'], priority: 15)]
+    #[Route('/vaults/{id}/delete', name: 'vault_delete_legacy', requirements: ['id' => '[a-z0-9](?:[a-z0-9-]*[a-z0-9])?'], methods: ['POST'], priority: 25)]
     public function delete(string $id, Request $request): Response
     {
         $token = $request->request->getString('_token');
@@ -343,8 +343,8 @@ class VaultController extends AbstractController
         return $this->redirectToRoute('vault_index');
     }
 
-    #[Route('/{slug}/root/create-root-file', name: 'vault_hub_create_root_file', requirements: ['slug' => '[a-z0-9]+(?:-[a-z0-9]+)*'], methods: ['POST'], priority: 9)]
-    #[Route('/{slug}/hubs/root/create-root-file', name: 'vault_hub_create_root_file_legacy', requirements: ['slug' => '[a-z0-9]+(?:-[a-z0-9]+)*'], methods: ['POST'], priority: 10)]
+    #[Route('/{slug}/root/create-root-file', name: 'vault_hub_create_root_file', requirements: ['slug' => '[a-z0-9](?:[a-z0-9-]*[a-z0-9])?'], methods: ['POST'], priority: 9)]
+    #[Route('/{slug}/hubs/root/create-root-file', name: 'vault_hub_create_root_file_legacy', requirements: ['slug' => '[a-z0-9](?:[a-z0-9-]*[a-z0-9])?'], methods: ['POST'], priority: 10)]
     public function hubCreateRootFile(string $slug, Request $request): Response
     {
         $vault = $this->vaultService->findBySlug($slug);
@@ -380,13 +380,13 @@ class VaultController extends AbstractController
         ]);
     }
 
-    #[Route('/{slug}/hubs/{family}/create-node', name: 'vault_hub_create_node_legacy', requirements: ['slug' => '[a-z0-9]+(?:-[a-z0-9]+)*', 'family' => '[a-z][a-z0-9]*'], methods: ['POST'], priority: 10)]
+    #[Route('/{slug}/hubs/{family}/create-node', name: 'vault_hub_create_node_legacy', requirements: ['slug' => '[a-z0-9](?:[a-z0-9-]*[a-z0-9])?', 'family' => '[a-z][a-z0-9]*'], methods: ['POST'], priority: 10)]
     public function hubCreateNodeLegacy(string $slug, string $family, Request $request): Response
     {
         return $this->hubCreateNode($slug, $request);
     }
 
-    #[Route('/{slug}/module/create-node', name: 'vault_module_create_node', requirements: ['slug' => '[a-z0-9]+(?:-[a-z0-9]+)*'], methods: ['POST'], priority: 9)]
+    #[Route('/{slug}/module/create-node', name: 'vault_module_create_node', requirements: ['slug' => '[a-z0-9](?:[a-z0-9-]*[a-z0-9])?'], methods: ['POST'], priority: 9)]
     public function moduleCreateNode(string $slug, Request $request): Response
     {
         $vault = $this->vaultService->findBySlug($slug);
@@ -413,7 +413,7 @@ class VaultController extends AbstractController
         return $this->submitHubCreateNode($slug, $vault, $hubFamily, $request);
     }
 
-    #[Route('/{slug}/{zone}/create-node', name: 'vault_hub_create_node', requirements: ['slug' => '[a-z0-9]+(?:-[a-z0-9]+)*', 'zone' => '[a-z0-9]+(?:-[a-z0-9]+)*'], methods: ['POST'], priority: 8)]
+    #[Route('/{slug}/{zone}/create-node', name: 'vault_hub_create_node', requirements: ['slug' => '[a-z0-9](?:[a-z0-9-]*[a-z0-9])?', 'zone' => '[a-z0-9](?:[a-z0-9-]*[a-z0-9])?'], methods: ['POST'], priority: 8)]
     public function hubCreateNode(string $slug, Request $request): Response
     {
         $vault = $this->vaultService->findBySlug($slug);
@@ -502,7 +502,7 @@ class VaultController extends AbstractController
         ]);
     }
 
-    #[Route('/{slug}/hubs/{family}', name: 'vault_hub_family_legacy', requirements: ['slug' => '[a-z0-9]+(?:-[a-z0-9]+)*', 'family' => '[a-z][a-z0-9]*'], methods: ['GET'], priority: 12)]
+    #[Route('/{slug}/hubs/{family}', name: 'vault_hub_family_legacy', requirements: ['slug' => '[a-z0-9](?:[a-z0-9-]*[a-z0-9])?', 'family' => '[a-z][a-z0-9]*'], methods: ['GET'], priority: 12)]
     public function hubFamilyLegacyRedirect(string $slug, string $family): Response
     {
         $family = trim($family);
@@ -514,7 +514,7 @@ class VaultController extends AbstractController
         ], Response::HTTP_MOVED_PERMANENTLY);
     }
 
-    #[Route('/{slug}/{zone}', name: 'vault_hub_build_toc_index', requirements: ['slug' => '[a-z0-9]+(?:-[a-z0-9]+)*', 'zone' => '.+~build-hub-toc-index'], methods: ['POST'], priority: 3)]
+    #[Route('/{slug}/{zone}', name: 'vault_hub_build_toc_index', requirements: ['slug' => '[a-z0-9](?:[a-z0-9-]*[a-z0-9])?', 'zone' => '.+~build-hub-toc-index'], methods: ['POST'], priority: 3)]
     public function buildHubTocIndex(string $slug, Request $request): Response
     {
         $vault = $this->vaultService->findBySlug($slug);
@@ -577,7 +577,7 @@ class VaultController extends AbstractController
         ]);
     }
 
-    #[Route('/{slug}/{zone}', name: 'vault_hub_family_show', requirements: ['slug' => '[a-z0-9]+(?:-[a-z0-9]+)*', 'zone' => '[a-z0-9]+(?:-[a-z0-9]+)*'], methods: ['GET'], priority: 4)]
+    #[Route('/{slug}/{zone}', name: 'vault_hub_family_show', requirements: ['slug' => '[a-z0-9](?:[a-z0-9-]*[a-z0-9])?', 'zone' => '[a-z0-9](?:[a-z0-9-]*[a-z0-9])?'], methods: ['GET'], priority: 4)]
     public function hubFamilyShow(string $slug, Request $request): Response
     {
         $vault = $this->vaultService->findBySlug($slug);
@@ -685,7 +685,7 @@ class VaultController extends AbstractController
         ));
     }
 
-    #[Route('/{slug}/reveal-path', name: 'vault_reveal_path', requirements: ['slug' => '[a-z0-9]+(?:-[a-z0-9]+)*'], methods: ['POST'], priority: 9)]
+    #[Route('/{slug}/reveal-path', name: 'vault_reveal_path', requirements: ['slug' => '[a-z0-9](?:[a-z0-9-]*[a-z0-9])?'], methods: ['POST'], priority: 9)]
     public function revealPath(string $slug, Request $request): Response
     {
         $vault = $this->vaultService->findBySlug($slug);
@@ -728,7 +728,7 @@ class VaultController extends AbstractController
         return $this->redirectToRoute('vault_index');
     }
 
-    #[Route('/{slug}/hub/{hub}', name: 'vault_hub_show', requirements: ['slug' => '[a-z0-9]+(?:-[a-z0-9]+)*', 'hub' => '[a-z0-9]+(?:-[a-z0-9]+)*(?:/[a-z0-9]+(?:-[a-z0-9]+)*)*'], methods: ['GET'], priority: 6)]
+    #[Route('/{slug}/hub/{hub}', name: 'vault_hub_show', requirements: ['slug' => '[a-z0-9](?:[a-z0-9-]*[a-z0-9])?', 'hub' => '[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:/[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)*'], methods: ['GET'], priority: 6)]
     public function hubShow(string $slug, string $hub): Response
     {
         return $this->redirectToRoute('vault_node_show', [
@@ -737,7 +737,7 @@ class VaultController extends AbstractController
         ], Response::HTTP_MOVED_PERMANENTLY);
     }
 
-    #[Route('/{slug}/node/{node}', name: 'vault_node_show', requirements: ['slug' => '[a-z0-9]+(?:-[a-z0-9]+)*', 'node' => '[a-z0-9]+(?:-[a-z0-9]+)*(?:/[a-z0-9]+(?:-[a-z0-9]+)*)*'], methods: ['GET'], priority: 6)]
+    #[Route('/{slug}/node/{node}', name: 'vault_node_show', requirements: ['slug' => '[a-z0-9](?:[a-z0-9-]*[a-z0-9])?', 'node' => '[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:/[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)*'], methods: ['GET'], priority: 6)]
     public function nodeShow(string $slug, string $node): Response
     {
         $vault = $this->vaultService->findBySlug($slug);
@@ -796,7 +796,7 @@ class VaultController extends AbstractController
         ));
     }
 
-    #[Route('/{slug}/module/create/new', name: 'vault_module_create_form', requirements: ['slug' => '[a-z0-9]+(?:-[a-z0-9]+)*'], methods: ['GET'], priority: 6)]
+    #[Route('/{slug}/module/create/new', name: 'vault_module_create_form', requirements: ['slug' => '[a-z0-9](?:[a-z0-9-]*[a-z0-9])?'], methods: ['GET'], priority: 6)]
     public function moduleCreateForm(string $slug, Request $request): Response
     {
         $vault = $this->vaultService->findBySlug($slug);
@@ -833,7 +833,7 @@ class VaultController extends AbstractController
         ));
     }
 
-    #[Route('/{slug}/module/{module}', name: 'vault_module_show', requirements: ['slug' => '[a-z0-9]+(?:-[a-z0-9]+)*', 'module' => '[a-z][a-z0-9-]*'], methods: ['GET'], priority: 5)]
+    #[Route('/{slug}/module/{module}', name: 'vault_module_show', requirements: ['slug' => '[a-z0-9](?:[a-z0-9-]*[a-z0-9])?', 'module' => '[a-z][a-z0-9-]*'], methods: ['GET'], priority: 5)]
     public function moduleShow(string $slug, string $module, Request $request): Response
     {
         $vault = $this->vaultService->findBySlug($slug);
@@ -888,7 +888,7 @@ class VaultController extends AbstractController
         ));
     }
 
-    #[Route('/{slug}', name: 'vault_show', requirements: ['slug' => '[a-z0-9]+(?:-[a-z0-9]+)*'], methods: ['GET'], priority: -10)]
+    #[Route('/{slug}', name: 'vault_show', requirements: ['slug' => '[a-z0-9](?:[a-z0-9-]*[a-z0-9])?'], methods: ['GET'], priority: -10)]
     public function show(string $slug): Response
     {
         $vault = $this->vaultService->findBySlug($slug);
@@ -932,7 +932,7 @@ class VaultController extends AbstractController
     #[Route('/vaults/{path}', name: 'vault_legacy_path', requirements: ['path' => '.+'], priority: 25)]
     public function legacyVaultsPath(string $path): Response
     {
-        if (preg_match('#^[a-z0-9]+(?:-[a-z0-9]+)*/edit$#', $path)) {
+        if (preg_match('#^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?/edit$#', $path)) {
             $id = preg_replace('#/edit$#', '', $path);
             return $this->redirectToRoute('vault_edit', ['id' => $id], Response::HTTP_MOVED_PERMANENTLY);
         }

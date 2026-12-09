@@ -14,10 +14,16 @@ class VaultRecordPreviewStorage
 
     private NodeDiskManifestRegistry $nodeDiskManifestRegistry;
 
-    public function __construct(string $vaultsDir, NodeDiskManifestRegistry $nodeDiskManifestRegistry)
-    {
+    private SlugGenerator $slugGenerator;
+
+    public function __construct(
+        string $vaultsDir,
+        NodeDiskManifestRegistry $nodeDiskManifestRegistry,
+        SlugGenerator $slugGenerator
+    ) {
         $this->vaultsDir = rtrim($vaultsDir, '/');
         $this->nodeDiskManifestRegistry = $nodeDiskManifestRegistry;
+        $this->slugGenerator = $slugGenerator;
     }
 
     public function storeUploaded(
@@ -26,7 +32,7 @@ class VaultRecordPreviewStorage
         string $manifestFile,
         UploadedFile $file
     ): string {
-        if (!preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/', $vaultSlug)) {
+        if (!$this->slugGenerator->isValidSlug($vaultSlug)) {
             throw new \InvalidArgumentException('Некорректный ключ хранилища.');
         }
 
@@ -486,7 +492,7 @@ class VaultRecordPreviewStorage
 
     private function vaultDir(string $slug): ?string
     {
-        if (!preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/', $slug)) {
+        if (!$this->slugGenerator->isValidSlug($slug)) {
             return null;
         }
 

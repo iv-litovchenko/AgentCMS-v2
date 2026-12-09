@@ -4,6 +4,12 @@ namespace App\Service;
 
 class SlugGenerator
 {
+    /** Symfony route requirement: один сегмент slug (допускает ws--prefix). */
+    public const ROUTE_SEGMENT_PATTERN = '[a-z0-9](?:[a-z0-9-]*[a-z0-9])?';
+
+    /** Symfony route requirement: путь из slug-сегментов через /. */
+    public const ROUTE_PATH_PATTERN = '[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:/[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)*';
+
   /**
    * @var array<string, string>
    */

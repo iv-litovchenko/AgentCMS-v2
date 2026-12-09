@@ -11,9 +11,12 @@ class VaultRecordAttachmentStorage
 {
     private string $vaultsDir;
 
-    public function __construct(string $vaultsDir)
+    private SlugGenerator $slugGenerator;
+
+    public function __construct(string $vaultsDir, SlugGenerator $slugGenerator)
     {
         $this->vaultsDir = rtrim($vaultsDir, '/');
+        $this->slugGenerator = $slugGenerator;
     }
 
     /**
@@ -67,7 +70,7 @@ class VaultRecordAttachmentStorage
         string $manifestFile,
         UploadedFile $file
     ): string {
-        if (!preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/', $vaultSlug)) {
+        if (!$this->slugGenerator->isValidSlug($vaultSlug)) {
             throw new \InvalidArgumentException('Некорректный ключ хранилища.');
         }
 
@@ -241,7 +244,7 @@ class VaultRecordAttachmentStorage
 
     private function vaultDir(string $slug): ?string
     {
-        if (!preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/', $slug)) {
+        if (!$this->slugGenerator->isValidSlug($slug)) {
             return null;
         }
 

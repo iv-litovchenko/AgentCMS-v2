@@ -666,7 +666,7 @@ class VaultSlotFolderWriter
 
     private function isValidSlug(string $slug): bool
     {
-        return (bool) preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/', $slug);
+        return (bool) preg_match('/^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/', $slug);
     }
 
     private function sanitizeUploadFilename(string $name): string
