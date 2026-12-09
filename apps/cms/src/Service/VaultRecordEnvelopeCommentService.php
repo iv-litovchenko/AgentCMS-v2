@@ -18,13 +18,16 @@ class VaultRecordEnvelopeCommentService
 
     private VaultNodeScanner $vaultNodeScanner;
 
+    private UiMenuService $uiMenuService;
+
     public function __construct(
         VaultService $vaultService,
         VaultManifestReader $manifestReader,
         TypeSchemaRegistry $typeSchemaRegistry,
         AcmsManifestPropertyBridge $acmsManifestPropertyBridge,
         AcmsIdIncrementService $acmsIdIncrementService,
-        VaultNodeScanner $vaultNodeScanner
+        VaultNodeScanner $vaultNodeScanner,
+        UiMenuService $uiMenuService
     ) {
         $this->vaultService = $vaultService;
         $this->manifestReader = $manifestReader;
@@ -32,6 +35,7 @@ class VaultRecordEnvelopeCommentService
         $this->acmsManifestPropertyBridge = $acmsManifestPropertyBridge;
         $this->acmsIdIncrementService = $acmsIdIncrementService;
         $this->vaultNodeScanner = $vaultNodeScanner;
+        $this->uiMenuService = $uiMenuService;
     }
 
     /**
@@ -141,15 +145,22 @@ class VaultRecordEnvelopeCommentService
             }
         }
 
-        $title = $this->commentTitleFromBody($body);
         $filename = gmdate('Y-m-d_H-i-s') . '.md';
         $filePath = $vaultDir . '/' . $commentsRelative . '/' . $filename;
 
+        $profile = $this->uiMenuService->getProfile();
+        $authorName = '';
+        if (isset($profile['display_name']) && is_string($profile['display_name'])) {
+            $authorName = trim($profile['display_name']);
+        }
+
         $commentProperties = [
             'acms-type' => $this->typeSchemaRegistry->publicTypeId('content/comment'),
-            'acms-name' => $title,
             'awn-target' => $targetDiskPath,
         ];
+        if ($authorName !== '') {
+            $commentProperties['acms-author'] = $authorName;
+        }
         $this->acmsManifestPropertyBridge->stampNewEntity($commentProperties);
         $this->acmsIdIncrementService->applyNextIdToProperties($commentProperties);
 
@@ -245,6 +256,7 @@ class VaultRecordEnvelopeCommentService
             $created = 0;
             $acmsId = 0;
             $acmsStatus = '';
+            $authorName = '';
             if ($parsed !== null) {
                 $body = trim($parsed['body']);
                 $props = $parsed['properties'];
@@ -252,7 +264,11 @@ class VaultRecordEnvelopeCommentService
                     $created = $this->acmsManifestPropertyBridge->timestampProperty($props, 'acms-create');
                     $acmsId = $this->acmsManifestPropertyBridge->intProperty($props, 'acms-id');
                     $acmsStatus = $this->acmsManifestPropertyBridge->stringProperty($props, 'acms-status');
+                    $authorName = $this->acmsManifestPropertyBridge->stringProperty($props, 'acms-author');
                 }
+            }
+            if ($authorName === '') {
+                $authorName = 'Пользователь';
             }
             if ($created <= 0) {
                 $fromName = $this->parseTimestampFromCommentFilename($entry);
@@ -262,9 +278,25 @@ class VaultRecordEnvelopeCommentService
             }
 
             $diskPath = $commentsRelative . '/' . $entry;
+            $authorInitials = $this->vaultService->initialsFromName($authorName);
+            $profile = $this->uiMenuService->getProfile();
+            if (isset($profile['display_name']) && is_string($profile['display_name'])) {
+                if (trim($profile['display_name']) === $authorName) {
+                    if (isset($profile['initials']) && is_string($profile['initials'])) {
+                        $fromProfile = trim($profile['initials']);
+                        if ($fromProfile !== '') {
+                            $authorInitials = mb_strtoupper($fromProfile);
+                        }
+                    }
+                }
+            }
+
             $items[] = [
                 'filename' => $entry,
                 'disk_path' => $diskPath,
+                'author_name' => $authorName,
+                'author_initials' => $authorInitials,
+                'preview' => '',
                 'body' => $body,
                 'created_at' => $created,
                 'acms_id' => $acmsId,
@@ -295,35 +327,6 @@ class VaultRecordEnvelopeCommentService
         return $items;
     }
 
-    private function commentTitleFromBody(string $body): string
-    {
-        $line = trim($body);
-        $line = preg_replace('/\s+/u', ' ', $line);
-        if (!is_string($line)) {
-            $line = '';
-        }
-        if ($line === '') {
-            return 'Комментарий';
-        }
-        if (mb_strlen($line) > 80) {
-            return mb_substr($line, 0, 77) . '...';
-        }
-
-        return $line;
-    }
-
-    /**
-     * @param array<string, mixed> $diskNode
-     *
-     * @return array{
-     *     vault_dir: string,
-     *     owner_node_disk_path: string,
-     *     envelope_node_disk_path: string,
-     *     node_dir_absolute: string,
-     *     manifest_file: string,
-     *     record_disk_path: string
-     * }|null
-     */
     /**
      * @param array<string, mixed> $diskNode
      */
