@@ -29,6 +29,7 @@ class VaultFormType extends AbstractType
             ])
             ->add('name', TextType::class, [
                 'label' => 'Название',
+                'empty_data' => '',
                 'constraints' => [new NotBlank()],
             ])
             ->add('slug', TextType::class, [
@@ -37,13 +38,14 @@ class VaultFormType extends AbstractType
                 'empty_data' => '',
                 'constraints' => [
                     new Regex([
-                        'pattern' => '/^[a-z0-9]+(?:-[a-z0-9]+)*$/',
-                        'message' => 'Только a-z, 0-9 и дефис (например demo-main).',
+                        'pattern' => '/^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/',
+                        'message' => 'Только a-z, 0-9 и дефис (например demo-main или ws--my-vault).',
                     ]),
                 ],
             ])
             ->add('location', ChoiceType::class, [
                 'label' => 'Размещение',
+                'empty_data' => 'local',
                 'choices' => [
                     'Локально' => 'local',
                     'Сервер' => 'server',

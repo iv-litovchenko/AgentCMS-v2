@@ -9,9 +9,10 @@
 
             {% set slug_locked = vault_slug_locked|default(false) %}
             {% set slug_folder_prefix = vault_slug_folder_prefix|default('') %}
+            {% include 'vault/_flash_messages.html.twig' %}
+
             {{ form_start(form, {attr: {
                 class: 'acms-slug-form mt-6 space-y-4',
-                enctype: 'multipart/form-data',
                 novalidate: 'novalidate',
                 'data-acms-slug-locked': slug_locked ? '1' : '0',
                 'data-acms-slug-prefix': slug_folder_prefix,

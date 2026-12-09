@@ -211,6 +211,17 @@ class VaultController extends AbstractController
             $data->slug = $this->slugGenerator->resolveFromRequest($data->slug, $data->name, 'vault');
         }
 
+        if ($form->isSubmitted() && !$form->isValid()) {
+            foreach ($form->getErrors(true, true) as $error) {
+                $origin = $error->getOrigin();
+                $fieldName = 'форма';
+                if ($origin !== null) {
+                    $fieldName = $origin->getName();
+                }
+                $this->addFlash('error', $fieldName . ': ' . $error->getMessage());
+            }
+        }
+
         if ($form->isSubmitted() && $form->isValid()) {
             try {
                 $this->vaultService->create([
@@ -221,6 +232,15 @@ class VaultController extends AbstractController
                 ], $data->previewUpload);
             } catch (\InvalidArgumentException $exception) {
                 $this->addFlash('error', $exception->getMessage());
+
+                return $this->render('vault/form.html.twig', array_merge([
+                    'form' => $form->createView(),
+                    'page_title' => 'Новое хранилище',
+                    'vault_slug_locked' => false,
+                    'vault_slug_folder_prefix' => $this->vaultFormSlugFolderPrefix(),
+                ], $this->acmsIdIncrementService->formAcmsIdContext(0)));
+            } catch (\RuntimeException $exception) {
+                $this->addFlash('error', 'Не удалось создать хранилище: ' . $exception->getMessage());
 
                 return $this->render('vault/form.html.twig', array_merge([
                     'form' => $form->createView(),

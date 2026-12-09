@@ -71,7 +71,11 @@ class SlugGenerator
 
     public function isValidSlug(string $slug): bool
     {
-        return (bool) preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/', $slug);
+        if ($slug === '') {
+            return false;
+        }
+
+        return (bool) preg_match('/^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/', $slug);
     }
 
     public function resolveFromRequest(string $postedSlug, string $label, string $fallbackPrefix = 'item'): string
