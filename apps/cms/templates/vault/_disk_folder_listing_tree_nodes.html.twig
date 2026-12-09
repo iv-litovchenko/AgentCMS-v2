@@ -75,7 +75,7 @@
     </span>
 {% endmacro %}
 
-{# branch: toggle — раскрытие у папок-категорий (content/folder/category) с детьми #}
+{# branch: toggle — раскрытие у папок с детьми #}
 {% macro render_listing_row(entry, vault, depth, branch, link_stop_propagation) %}
     <div class="flex w-full items-center gap-2 rounded-md px-1 py-1 hover:bg-zinc-50">
         <span class="flex w-3.5 shrink-0 items-center justify-center">
@@ -99,7 +99,6 @@
     {% for entry in items %}
         {% set kids = entry.children|default([]) %}
         {% set hasChildren = kids|length > 0 %}
-        {% set isCategory = entry.is_dir and entry.is_listing_category|default(false) %}
         {% set filterText = (entry.label|default(entry.name) ~ ' ' ~ entry.name ~ ' ' ~ entry.disk_path|default('') ~ ' ' ~ entry.acms_id|default(0))|lower %}
         <li class="text-sm"
             data-disk-listing-node
@@ -107,7 +106,7 @@
             data-sort-name="{{ entry.name|lower|e('html_attr') }}"
             data-sort-id="{{ entry.acms_id|default(0) }}"
             data-sort-dir="{% if entry.is_dir %}1{% else %}0{% endif %}">
-            {% if isCategory and hasChildren %}
+            {% if entry.is_dir and hasChildren %}
                 <details class="group/node" open>
                     <summary class="cursor-pointer list-none rounded-md hover:bg-zinc-50 [&::-webkit-details-marker]:hidden">
                         {{ _self.render_listing_row(entry, vault, depth, 'toggle', true) }}
@@ -116,11 +115,6 @@
                         {{ _self.render_nodes(kids, vault, depth + 1) }}
                     </ul>
                 </details>
-            {% elseif hasChildren %}
-                {{ _self.render_listing_row(entry, vault, depth, 'spacer', false) }}
-                <ul class="disk-listing-sort-group mt-0.5 space-y-0.5 ml-3 border-l border-zinc-200 pl-2" role="group">
-                    {{ _self.render_nodes(kids, vault, depth + 1) }}
-                </ul>
             {% else %}
                 {{ _self.render_listing_row(entry, vault, depth, 'spacer', false) }}
             {% endif %}
