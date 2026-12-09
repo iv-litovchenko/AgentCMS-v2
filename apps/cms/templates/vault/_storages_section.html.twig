@@ -1,15 +1,25 @@
 {% set is_compact = is_compact|default(false) %}
-{% set storage_header_btn = 'inline-flex shrink-0 items-center justify-center rounded-md border border-zinc-300 bg-white px-2 py-1 text-xs font-medium text-zinc-700 hover:bg-zinc-50' %}
-<section class="w-full rounded-lg border border-zinc-200 bg-white shadow-sm" aria-labelledby="storages-heading">
-    <div class="flex items-center justify-between border-b border-zinc-100 {{ is_compact ? 'px-3 py-2' : 'px-4 py-3' }}">
-        <h2 id="storages-heading" class="{{ is_compact ? 'text-xs' : 'text-sm' }} font-semibold text-zinc-900">
+{% set storage_header_btn = 'inline-flex h-8 shrink-0 items-center justify-center rounded-md border border-zinc-200 bg-white text-xs font-medium text-zinc-700 hover:border-zinc-300 hover:bg-zinc-50' %}
+<section class="w-full rounded-lg border border-zinc-200 bg-white shadow-sm" aria-labelledby="storages-heading" data-storages-panel>
+    <div class="flex items-center justify-between gap-2 border-b border-zinc-100 {{ is_compact ? 'px-3 py-2' : 'px-4 py-3' }}">
+        <h2 id="storages-heading" class="{{ is_compact ? 'text-xs' : 'text-sm' }} min-w-0 shrink font-semibold text-zinc-900">
             <span class="font-normal text-zinc-500">2 уровень |</span> Хранилище
         </h2>
-        <div class="flex shrink-0 items-center gap-1 overflow-visible">
+        <div class="flex shrink-0 flex-wrap items-center justify-end gap-1 overflow-visible">
+            <div class="w-[11rem] min-w-0 sm:w-48">
+                <label class="sr-only" for="storages-list-filter">Фильтр хранилищ</label>
+                {% include 'partials/_search_input_with_icon.html.twig' with {
+                    input_id: 'storages-list-filter',
+                    placeholder: 'Фильтр…',
+                    icon_size: 'sm',
+                    wrapper_class: 'h-8',
+                    input_class: 'text-xs text-zinc-900 placeholder:text-zinc-400',
+                } %}
+            </div>
             <form method="post" action="{{ path('vault_build_vaults_toc_index') }}" class="shrink-0">
                 <input type="hidden" name="_token" value="{{ csrf_token(vaults_toc_index_build_csrf_id|default('vaults_toc_index_build')) }}">
                 <button type="submit"
-                        class="{{ storage_header_btn }}"
+                        class="{{ storage_header_btn }} w-8 px-0"
                         title="Собрать INDEX каталога"
                         aria-label="Собрать INDEX каталога">
                     {% include 'vault/_build_toc_index_icon.html.twig' %}
@@ -17,13 +27,13 @@
             </form>
             {% if vaults_catalog_index_exists|default(false) %}
                 <a href="{{ path('vault_storages_catalog_index_view') }}"
-                   class="{{ storage_header_btn }}"
+                   class="{{ storage_header_btn }} px-2.5"
                    title="Открыть INDEX.md">
                     INDEX
                 </a>
             {% endif %}
             <details class="group/storage-create relative shrink-0 overflow-visible">
-                <summary class="{{ storage_header_btn }} cursor-pointer list-none gap-1 pr-1.5 [&::-webkit-details-marker]:hidden">
+                <summary class="{{ storage_header_btn }} cursor-pointer list-none gap-1 px-2.5 [&::-webkit-details-marker]:hidden">
                     <span>+ Создать</span>
                     <svg class="h-3.5 w-3.5 shrink-0 text-zinc-400 transition group-open/storage-create:rotate-180" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5"/>
@@ -45,9 +55,12 @@
             </details>
         </div>
     </div>
-    <ul class="divide-y divide-zinc-100">
+    <ul class="divide-y divide-zinc-100" data-storages-list>
         {% for storage in storages %}
-            <li class="flex flex-col {{ is_compact ? 'gap-2 px-3 py-2' : 'gap-3 px-4 py-3' }} sm:flex-row sm:items-center sm:justify-between hover:bg-zinc-50">
+            {% set storage_filter = (storage.name ~ ' ' ~ storage.description|default('') ~ ' ' ~ storage.id ~ ' ' ~ storage.path ~ ' ' ~ storage.slug)|lower %}
+            <li class="flex flex-col {{ is_compact ? 'gap-2 px-3 py-2' : 'gap-3 px-4 py-3' }} sm:flex-row sm:items-center sm:justify-between hover:bg-zinc-50"
+                data-storage-item
+                data-filter-text="{{ storage_filter|e('html_attr') }}">
                 <a href="{{ path('vault_show', {slug: storage.slug}) }}"
                    class="flex min-w-0 flex-1 items-center gap-2 {{ is_compact ? 'text-xs' : 'gap-3 text-sm' }} text-inherit">
                     {% include 'vault/_avatar.html.twig' with {
@@ -81,9 +94,56 @@
                 </div>
             </li>
         {% else %}
-            <li class="px-4 py-6 text-center text-sm text-zinc-500">
+            <li class="px-4 py-6 text-center text-sm text-zinc-500" data-storages-empty-static>
                 Пока нет хранилищ{% if show_empty_create_link|default(true) %} · <a href="{{ path('vault_new') }}" class="text-blue-600 hover:underline">Создать</a>{% endif %}
             </li>
         {% endfor %}
+        <li class="hidden px-4 py-6 text-center text-sm text-zinc-500" data-storages-filter-empty>
+            Ничего не найдено
+        </li>
     </ul>
+    <script>
+    document.addEventListener('DOMContentLoaded', function () {
+        var panel = document.querySelector('[data-storages-panel]');
+        if (panel === null) {
+            return;
+        }
+        var input = panel.querySelector('#storages-list-filter');
+        var items = panel.querySelectorAll('[data-storage-item]');
+        var filterEmpty = panel.querySelector('[data-storages-filter-empty]');
+        if (input === null || items.length === 0) {
+            return;
+        }
+        function normalize(value) {
+            if (typeof value !== 'string') {
+                return '';
+            }
+            return value.trim().toLowerCase();
+        }
+        function applyStoragesFilter() {
+            var query = normalize(input.value);
+            var visible = 0;
+            var i = 0;
+            for (i = 0; i < items.length; i = i + 1) {
+                var item = items[i];
+                var text = normalize(item.getAttribute('data-filter-text'));
+                var match = query === '' || text.indexOf(query) !== -1;
+                if (match) {
+                    item.classList.remove('hidden');
+                    visible = visible + 1;
+                } else {
+                    item.classList.add('hidden');
+                }
+            }
+            if (filterEmpty !== null) {
+                if (query !== '' && visible === 0) {
+                    filterEmpty.classList.remove('hidden');
+                } else {
+                    filterEmpty.classList.add('hidden');
+                }
+            }
+        }
+        input.addEventListener('input', applyStoragesFilter);
+    });
+    </script>
 </section>
