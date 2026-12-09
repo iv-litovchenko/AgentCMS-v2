@@ -22,7 +22,8 @@ class NotFoundExceptionSubscriber implements EventSubscriberInterface
     public static function getSubscribedEvents(): array
     {
         return [
-            KernelEvents::EXCEPTION => ['onKernelException', 10],
+            // После FrameworkBundle ErrorListener (-128), иначе в dev остаётся Symfony Exception.
+            KernelEvents::EXCEPTION => ['onKernelException', -512],
         ];
     }
 
@@ -45,15 +46,25 @@ class NotFoundExceptionSubscriber implements EventSubscriberInterface
         if ($throwable instanceof NotFoundHttpException) {
             $exceptionMessage = $throwable->getMessage();
             if ($exceptionMessage !== '' && $exceptionMessage !== 'Not Found') {
-                $message = $exceptionMessage;
+                if (str_starts_with($exceptionMessage, 'No route found')) {
+                    $message = 'Страница не найдена.';
+                } else {
+                    $message = $exceptionMessage;
+                }
             }
         } elseif ($throwable->getMessage() !== '') {
             $message = $throwable->getMessage();
         }
 
-        $html = $this->twig->render('errors/not_found.html.twig', [
-            'message' => $message,
-        ]);
+        try {
+            $html = $this->twig->render('errors/not_found.html.twig', [
+                'message' => $message,
+            ]);
+        } catch (\Throwable $renderException) {
+            $safe = htmlspecialchars($message, \ENT_QUOTES | \ENT_SUBSTITUTE, 'UTF-8');
+            $html = '<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><title>404</title></head><body>'
+                . '<h1>404</h1><p>' . $safe . '</p></body></html>';
+        }
 
         $event->setResponse(new Response($html, 404));
     }

@@ -1,5 +1,6 @@
 framework:
     secret: '%env(APP_SECRET)%'
+    error_controller: App\Http\CmsErrorController::__invoke
     http_method_override: false
     handle_all_throwables: true
     php_errors:

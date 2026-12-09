@@ -50,6 +50,11 @@ services:
     App\:
         resource: '../src/'
 
+    App\Http\CmsErrorController:
+        public: true
+        arguments:
+            $symfonyErrorController: '@error_controller'
+
     App\EventSubscriber\MaintenanceModeSubscriber:
         arguments:
             $maintenanceModeFile: '%app.maintenance_mode_file%'
