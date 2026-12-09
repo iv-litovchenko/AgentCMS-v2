@@ -9,6 +9,7 @@ file-view:
   show-frontmatter: true
   show-body: true
 record-history: true
+record-materials: true
 mixins:
   - mixins/indexing-record
   - mixins/record-envelope

@@ -8,6 +8,7 @@ file-view:
   show-frontmatter: true
   show-body: true
 record-history: true
+record-materials: true
 mixins:
   - mixins/runtime
   - mixins/indexing-record

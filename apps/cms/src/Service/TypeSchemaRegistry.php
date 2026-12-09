@@ -1686,12 +1686,16 @@ class TypeSchemaRegistry
             return false;
         }
 
-        $canonical = $this->normalizeTypeId($typeId);
-        if ($canonical === '') {
-            $canonical = $this->normalizeTypeId($this->publicTypeId($typeId));
+        $def = $this->resolveType($typeId, $vaultSlug);
+        if (!is_array($def)) {
+            return false;
         }
 
-        return $canonical === 'content/document-md' || $canonical === 'content/document-md-lite';
+        if (isset($def['record-materials']) && $def['record-materials'] === true) {
+            return true;
+        }
+
+        return false;
     }
 
     public function typeSupportsRecordSidecar(string $typeId, string $vaultSlug = ''): bool
