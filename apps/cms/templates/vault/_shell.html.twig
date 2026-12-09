@@ -75,6 +75,14 @@
                 <li><span style="color:rgba(255,255,255,0.75);">[ ]</span> content_upload</li>
                 <li><span style="color:rgba(255,255,255,0.75);">[ ]</span> content_download</li>
                 <li><span style="color:rgba(255,255,255,0.75);">[ ]</span> content_exists</li>
+                <li class="mt-1.5 pt-1.5" style="border-top:1px solid rgba(255,255,255,0.2);"><span style="color:rgba(255,255,255,0.75);">[ ]</span> sidecars_list</li>
+                <li><span style="color:rgba(255,255,255,0.75);">[ ]</span> sidecar_create</li>
+                <li><span style="color:rgba(255,255,255,0.75);">[ ]</span> sidecar_read</li>
+                <li><span style="color:rgba(255,255,255,0.75);">[ ]</span> sidecar_update</li>
+                <li><span style="color:rgba(255,255,255,0.75);">[ ]</span> sidecar_delete</li>
+                <li><span style="color:rgba(255,255,255,0.75);">[ ]</span> attachs_list</li>
+                <li><span style="color:rgba(255,255,255,0.75);">[ ]</span> pasted_list</li>
+                <li><span style="color:rgba(255,255,255,0.75);">[ ]</span> preview_list</li>
                 <li class="mt-1.5 pt-1.5" style="border-top:1px solid rgba(255,255,255,0.2);"><span style="color:rgba(255,255,255,0.75);">[ ]</span> comments_list</li>
                 <li><span style="color:rgba(255,255,255,0.75);">[ ]</span> comment_create</li>
                 <li><span style="color:rgba(255,255,255,0.75);">[ ]</span> comment_read</li>
@@ -98,6 +106,11 @@ vault_*     vault_slug
 section_*   vault_slug, disk_path (узел: папка + manifest.*)
 content_*   vault_slug, disk_path (файл в vault)
             + body | properties на write; upload/download — bytes, без YAML
+
+sidecar_*   vault_slug, record_disk_path (запись/конверт), sidecar_id? (имя файла sidecar)
+            list → record_disk_path; create/update — body или properties
+attachs_list / pasted_list / preview_list
+            vault_slug, record_disk_path — вложения, paste-буфер, превью записи (без YAML в ответе лишнего)
 
 comment_*   vault_slug, target_disk_path (manifest узла или файл записи)
             + body на create/update; comment_id (имя файла) на read/update/delete
