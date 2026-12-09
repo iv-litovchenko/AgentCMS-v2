@@ -1,5 +1,5 @@
 {# input_id, placeholder, wrapper_class, input_class, icon_size: sm|md, input_name?, input_value?, disabled?, title? #}
-<div class="flex w-full min-w-0 items-center gap-1.5 rounded-md border border-zinc-200 bg-zinc-50 px-2 focus-within:border-blue-500 focus-within:bg-white focus-within:ring-1 focus-within:ring-blue-500 {{ wrapper_class|default('') }}">
+<div class="flex w-full min-w-0 items-center gap-1.5 rounded-md border border-zinc-200 bg-white px-2 hover:border-zinc-300 focus-within:border-blue-500 focus-within:ring-1 focus-within:ring-blue-500 {{ wrapper_class|default('') }}">
     <span class="shrink-0 text-zinc-400" aria-hidden="true">
         {% include 'partials/_icon_search.html.twig' with { size: icon_size|default('md') } %}
     </span>
