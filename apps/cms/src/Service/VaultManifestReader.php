@@ -16,11 +16,25 @@ class VaultManifestReader
     }
 
     /**
-     * @return array{properties: array, body: string}|null
+     * @return array{properties: array, body: string, had_yaml_frontmatter: bool}|null
      */
     public function parseFile(string $manifestPath): ?array
     {
         if (!is_file($manifestPath)) {
+            return null;
+        }
+
+        if (VaultDiskPlainMediaPaths::isMediaDiskPath($manifestPath)) {
+            return null;
+        }
+
+        $head = $this->readFileHead($manifestPath, 8192);
+        if ($head === null) {
+            return null;
+        }
+
+        $hasYamlFrontmatter = $this->contentHasYamlFrontmatter($head);
+        if (!$hasYamlFrontmatter && !$this->isMarkdownDiskPath($manifestPath)) {
             return null;
         }
 
@@ -29,7 +43,14 @@ class VaultManifestReader
             return null;
         }
 
-        return $this->parseMarkdownWithFrontmatter($content);
+        $parsed = $this->parseMarkdownWithFrontmatter($content);
+        if ($parsed === null) {
+            return null;
+        }
+
+        $parsed['had_yaml_frontmatter'] = $hasYamlFrontmatter;
+
+        return $parsed;
     }
 
     public function contentHasYamlFrontmatter(string $content): bool
@@ -231,5 +252,32 @@ class VaultManifestReader
         }
 
         return $line;
+    }
+
+    private function readFileHead(string $path, int $maxBytes): ?string
+    {
+        if ($maxBytes < 1) {
+            return null;
+        }
+
+        $handle = fopen($path, 'rb');
+        if ($handle === false) {
+            return null;
+        }
+
+        $chunk = fread($handle, $maxBytes);
+        fclose($handle);
+        if ($chunk === false) {
+            return null;
+        }
+
+        return $chunk;
+    }
+
+    private function isMarkdownDiskPath(string $path): bool
+    {
+        $lower = strtolower($path);
+
+        return str_ends_with($lower, '.md');
     }
 }

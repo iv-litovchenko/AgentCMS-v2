@@ -891,9 +891,8 @@ class VaultNodeScanner implements ResetInterface
             $parsed = $this->manifestReader->parseFile($path);
             if ($parsed !== null) {
                 $hadYamlFrontmatter = false;
-                $raw = file_get_contents($path);
-                if (is_string($raw)) {
-                    $hadYamlFrontmatter = $this->manifestReader->contentHasYamlFrontmatter($raw);
+                if (isset($parsed['had_yaml_frontmatter']) && $parsed['had_yaml_frontmatter'] === true) {
+                    $hadYamlFrontmatter = true;
                 }
                 $node = [
                     'properties' => $parsed['properties'],
@@ -911,6 +910,58 @@ class VaultNodeScanner implements ResetInterface
         $this->diskNodeReadCache[$cacheKey] = null;
 
         return null;
+    }
+
+    /**
+     * Медиафайл в слоте без собственного manifest (jpg, mov, …) — метаданные из sidecar при наличии.
+     *
+     * @return array{properties: array<string, mixed>, body: string, manifest_file: string, disk_path: string, had_yaml_frontmatter: bool, is_plain_disk_media: bool}|null
+     */
+    public function resolvePlainDiskMediaFileNode(string $vaultSlug, string $diskPath): ?array
+    {
+        $diskPath = trim(str_replace('\\', '/', $diskPath), '/');
+        if ($diskPath === '' || str_contains($diskPath, '..')) {
+            return null;
+        }
+
+        if ($this->readDiskNode($vaultSlug, $diskPath) !== null) {
+            return null;
+        }
+
+        if (!VaultDiskPlainMediaPaths::isMediaDiskPath($diskPath)) {
+            return null;
+        }
+
+        $absolute = $this->resolveAbsoluteDiskPath($vaultSlug, $diskPath);
+        if ($absolute === null || !is_file($absolute)) {
+            return null;
+        }
+
+        $properties = [];
+
+        $sidecarAbsolute = VaultRecordSidecarPaths::findSidecarAbsoluteForSource($absolute);
+        if ($sidecarAbsolute !== null) {
+            $sidecarFilename = basename($sidecarAbsolute);
+            $sidecarDiskPath = VaultRecordSidecarPaths::sidecarDiskPathFromSourceAndSidecarBasename(
+                $diskPath,
+                $sidecarFilename
+            );
+            if ($sidecarDiskPath !== '') {
+                $sidecarNode = $this->readDiskNode($vaultSlug, $sidecarDiskPath);
+                if ($sidecarNode !== null && isset($sidecarNode['properties']) && is_array($sidecarNode['properties'])) {
+                    $properties = $sidecarNode['properties'];
+                }
+            }
+        }
+
+        return [
+            'properties' => $properties,
+            'body' => '',
+            'manifest_file' => basename($diskPath),
+            'disk_path' => $diskPath,
+            'had_yaml_frontmatter' => false,
+            'is_plain_disk_media' => true,
+        ];
     }
 
     public function isPlainDirectoryWithoutManifest(string $vaultSlug, string $diskPath): bool
@@ -2051,27 +2102,7 @@ class VaultNodeScanner implements ResetInterface
 
     private function isListingImageExtension(string $extension): bool
     {
-        $extension = strtolower(trim($extension));
-        if ($extension === '') {
-            return false;
-        }
-        if ($extension === 'jpg') {
-            return true;
-        }
-        if ($extension === 'jpeg') {
-            return true;
-        }
-        if ($extension === 'png') {
-            return true;
-        }
-        if ($extension === 'gif') {
-            return true;
-        }
-        if ($extension === 'webp') {
-            return true;
-        }
-
-        return false;
+        return VaultDiskPlainMediaPaths::isMediaExtension($extension);
     }
 
     /**

@@ -154,6 +154,9 @@ class VaultDiskNodeController extends AbstractController
 
         $diskNode = $this->vaultNodeScanner->readDiskNode($vault['slug'], $fileDiskPath);
         if ($diskNode === null) {
+            $diskNode = $this->vaultNodeScanner->resolvePlainDiskMediaFileNode($vault['slug'], $fileDiskPath);
+        }
+        if ($diskNode === null) {
             throw $this->createNotFoundException('Файл не найден.');
         }
 
@@ -1191,6 +1194,9 @@ class VaultDiskNodeController extends AbstractController
         $this->assertDiskPathAllowed($nodePath);
         $diskNode = $this->vaultNodeScanner->readDiskNode($vault['slug'], $nodePath);
         if ($diskNode === null) {
+            $diskNode = $this->vaultNodeScanner->resolvePlainDiskMediaFileNode($vault['slug'], $nodePath);
+        }
+        if ($diskNode === null) {
             $folderListing = $this->vaultNodeScanner->readDiskDirectoryListingTree($vault['slug'], $nodePath);
             if ($folderListing === null) {
                 $missingSlot = $this->vaultNodeScanner->resolveMissingStorageSlot($vault['slug'], $nodePath);
@@ -1324,9 +1330,13 @@ class VaultDiskNodeController extends AbstractController
         );
 
         $canonicalTypeId = $this->typeSchemaRegistry->normalizeTypeId($typeId);
-        if ($this->typeSchemaRegistry->isVaultRootDiskLeafFileType($canonicalTypeId)) {
+        $isPlainDiskMedia = false;
+        if (isset($diskNode['is_plain_disk_media']) && $diskNode['is_plain_disk_media'] === true) {
+            $isPlainDiskMedia = true;
+        }
+        if ($this->typeSchemaRegistry->isVaultRootDiskLeafFileType($canonicalTypeId) || $isPlainDiskMedia) {
             $absolutePath = $this->vaultNodeScanner->resolveDiskNodeAbsolutePath($vault['slug'], $nodePath);
-            if ($absolutePath !== null) {
+            if ($absolutePath !== null && is_file($absolutePath)) {
                 $context = $this->appendDiskFileViewContext($context, $vault['slug'], $nodePath, $diskNode, $absolutePath);
                 $context = $this->appendDiskFileSidecarViewContext($context, $vault['slug'], $nodePath, $absolutePath);
                 $context = $this->mergeDiskRecordMaterialsViewFields($context, $vault['slug'], $nodePath, $diskNode);
