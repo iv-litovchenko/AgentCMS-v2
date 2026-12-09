@@ -1,5 +1,6 @@
 name: 'Область (верхний уровень)'
 status: active
+sort: 10
 folder-slug-prefix: 0-area--
 extends: sections/_base
 hub: spaces

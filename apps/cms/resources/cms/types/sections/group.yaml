@@ -1,5 +1,6 @@
 name: 'Группа (промежуточный уровень)'
 status: active
+sort: 30
 folder-slug-prefix: 0-grp--
 extends: sections/_base
 hub: spaces

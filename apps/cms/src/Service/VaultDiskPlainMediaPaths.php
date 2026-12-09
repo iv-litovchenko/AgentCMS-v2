@@ -3,10 +3,40 @@
 namespace App\Service;
 
 /**
- * Файлы в слоте без manifest.md — только просмотр/medиа, не parseFile.
+ * Файлы в слоте без собственного YAML-manifest — просмотр по расширению, не parseFile.
  */
 class VaultDiskPlainMediaPaths
 {
+    public static function isPlainViewableExtension(string $extension): bool
+    {
+        if (self::isMediaExtension($extension)) {
+            return true;
+        }
+
+        $extension = strtolower(trim($extension));
+        if ($extension === 'txt') {
+            return true;
+        }
+        if ($extension === 'text') {
+            return true;
+        }
+        if ($extension === 'log') {
+            return true;
+        }
+
+        return false;
+    }
+
+    public static function isPlainViewableDiskPath(string $path): bool
+    {
+        $extension = pathinfo($path, PATHINFO_EXTENSION);
+        if (!is_string($extension)) {
+            return false;
+        }
+
+        return self::isPlainViewableExtension($extension);
+    }
+
     public static function isMediaExtension(string $extension): bool
     {
         $extension = strtolower(trim($extension));
@@ -73,6 +103,6 @@ class VaultDiskPlainMediaPaths
             return false;
         }
 
-        return self::isMediaExtension($extension);
+        return self::isPlainViewableExtension($extension);
     }
 }

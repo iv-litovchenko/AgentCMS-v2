@@ -149,6 +149,16 @@ class VaultDiskNodeController extends AbstractController
 
         $absolutePath = $this->vaultNodeScanner->resolveDiskNodeAbsolutePath($vault['slug'], $fileDiskPath);
         if ($absolutePath === null || !is_file($absolutePath)) {
+            $absolutePath = $this->vaultNodeScanner->resolveAbsoluteDiskPath($vault['slug'], $fileDiskPath);
+        }
+        if ($absolutePath === null || !is_file($absolutePath)) {
+            $mainAnchorRedirect = $this->vaultNodeScanner->resolveMissingMainAnchorRedirectDiskPath($vault['slug'], $fileDiskPath);
+            if ($mainAnchorRedirect !== null) {
+                return $this->redirectToRoute('vault_disk_node_show', [
+                    'slug' => $slug,
+                    'nodePath' => $mainAnchorRedirect,
+                ]);
+            }
             throw $this->createNotFoundException('Файл не найден.');
         }
 
@@ -1195,6 +1205,15 @@ class VaultDiskNodeController extends AbstractController
         $diskNode = $this->vaultNodeScanner->readDiskNode($vault['slug'], $nodePath);
         if ($diskNode === null) {
             $diskNode = $this->vaultNodeScanner->resolvePlainDiskMediaFileNode($vault['slug'], $nodePath);
+        }
+        if ($diskNode === null) {
+            $mainAnchorRedirect = $this->vaultNodeScanner->resolveMissingMainAnchorRedirectDiskPath($vault['slug'], $nodePath);
+            if ($mainAnchorRedirect !== null) {
+                return $this->redirectToRoute('vault_disk_node_show', [
+                    'slug' => $slug,
+                    'nodePath' => $mainAnchorRedirect,
+                ]);
+            }
         }
         if ($diskNode === null) {
             $folderListing = $this->vaultNodeScanner->readDiskDirectoryListingTree($vault['slug'], $nodePath);

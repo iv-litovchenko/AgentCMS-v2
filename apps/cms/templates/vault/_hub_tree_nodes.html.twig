@@ -32,6 +32,9 @@
             data-sort-id="{{ treeAcmsId }}"
             data-sort-name="{{ treeSortName|e('html_attr') }}"
             data-sort-type="{{ treeSortType|e('html_attr') }}"
+            data-sort-type-rank="{{ item.hub_display_rank|default(100) }}"
+            data-sort-hub-zone-rank="{{ item.hub_zone_tree_sort|default(100) }}"
+            data-sort-container="{% if item.allows_section_children|default(false) %}1{% else %}0{% endif %}"
             data-sort-category="{{ treeSortCategory|e('html_attr') }}">
             {% if hasChildren %}
                 <details class="group/node" open>

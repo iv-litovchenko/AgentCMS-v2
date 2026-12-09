@@ -1,5 +1,6 @@
 name: Категория
 status: active
+sort: 20
 extends: content/folder/_base
 description: 'Папка-категория для группировки контента в слоте'
 kind-ui:

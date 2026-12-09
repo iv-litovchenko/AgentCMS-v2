@@ -1,5 +1,6 @@
 name: Проект
 status: active
+sort: 10
 folder-slug-prefix: proj--
 default: true
 hub: timed

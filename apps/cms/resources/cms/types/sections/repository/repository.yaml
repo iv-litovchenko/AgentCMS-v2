@@ -1,5 +1,6 @@
 name: Репозиторий
 status: active
+sort: 50
 folder-slug-prefix: repo--
 hub: repository
 extends: sections/_base

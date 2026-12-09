@@ -270,10 +270,7 @@ class TypeSchemaRegistry
                 }
             }
 
-            $sort = 100;
-            if (is_array($def) && isset($def['sort'])) {
-                $sort = (int) $def['sort'];
-            }
+            $sort = $this->hubDiskItemDisplayRank($id, $vaultSlug);
 
             foreach ($hubFamilies as $hubKey) {
                 if ($hubKey === '') {
@@ -314,44 +311,7 @@ class TypeSchemaRegistry
             if (isset($group['type_items']) && is_array($group['type_items'])) {
                 $typeItems = $group['type_items'];
                 usort($typeItems, function (array $a, array $b) use ($vaultSlug): int {
-                    $idA = '';
-                    $idB = '';
-                    if (isset($a['id']) && is_string($a['id'])) {
-                        $idA = $a['id'];
-                    }
-                    if (isset($b['id']) && is_string($b['id'])) {
-                        $idB = $b['id'];
-                    }
-
-                    $containerA = $this->sectionAllowsSectionChildren($idA, $vaultSlug);
-                    $containerB = $this->sectionAllowsSectionChildren($idB, $vaultSlug);
-                    if ($containerA !== $containerB) {
-                        if ($containerA) {
-                            return -1;
-                        }
-
-                        return 1;
-                    }
-
-                    $sortA = $a['sort'] ?? 100;
-                    $sortB = $b['sort'] ?? 100;
-                    if ($sortA === $sortB) {
-                        $pathA = '';
-                        $pathB = '';
-                        if (isset($a['hub_path']) && is_string($a['hub_path'])) {
-                            $pathA = $a['hub_path'];
-                        }
-                        if (isset($b['hub_path']) && is_string($b['hub_path'])) {
-                            $pathB = $b['hub_path'];
-                        }
-
-                        return strcmp($pathA, $pathB);
-                    }
-                    if ($sortA < $sortB) {
-                        return -1;
-                    }
-
-                    return 1;
+                    return $this->compareHubTreeCatalogTypeItems($a, $b, $vaultSlug);
                 });
                 $result[$index]['type_items'] = $typeItems;
             }
@@ -859,7 +819,79 @@ class TypeSchemaRegistry
     }
 
     /**
-     * Порядок в дереве hub: сначала контейнеры (область → категория → группа), затем листовые разделы.
+     * Сортировка как в мастере «Создать»: контейнеры → sort типа → tie-break.
+     *
+     * @param array<string, mixed> $a
+     * @param array<string, mixed> $b
+     */
+    public function compareHubTreeCatalogTypeItems(array $a, array $b, string $vaultSlug = ''): int
+    {
+        $idA = '';
+        $idB = '';
+        if (isset($a['id']) && is_string($a['id'])) {
+            $idA = $a['id'];
+        }
+        if (isset($b['id']) && is_string($b['id'])) {
+            $idB = $b['id'];
+        }
+
+        $containerA = $this->sectionAllowsSectionChildren($idA, $vaultSlug);
+        $containerB = $this->sectionAllowsSectionChildren($idB, $vaultSlug);
+
+        $sortA = 100;
+        if (isset($a['sort']) && is_int($a['sort'])) {
+            $sortA = $a['sort'];
+        } elseif (isset($a['sort'])) {
+            $sortA = (int) $a['sort'];
+        }
+        $sortB = 100;
+        if (isset($b['sort']) && is_int($b['sort'])) {
+            $sortB = $b['sort'];
+        } elseif (isset($b['sort'])) {
+            $sortB = (int) $b['sort'];
+        }
+
+        $pathA = '';
+        $pathB = '';
+        if (isset($a['hub_path']) && is_string($a['hub_path'])) {
+            $pathA = $a['hub_path'];
+        }
+        if (isset($b['hub_path']) && is_string($b['hub_path'])) {
+            $pathB = $b['hub_path'];
+        }
+
+        return $this->compareHubTreeSiblingOrder($containerA, $containerB, $sortA, $sortB, $pathA, $pathB);
+    }
+
+    public function compareHubTreeSiblingOrder(
+        bool $containerA,
+        bool $containerB,
+        int $sortA,
+        int $sortB,
+        string $tieBreakA,
+        string $tieBreakB
+    ): int {
+        if ($containerA !== $containerB) {
+            if ($containerA) {
+                return -1;
+            }
+
+            return 1;
+        }
+
+        if ($sortA !== $sortB) {
+            if ($sortA < $sortB) {
+                return -1;
+            }
+
+            return 1;
+        }
+
+        return strcasecmp($tieBreakA, $tieBreakB);
+    }
+
+    /**
+     * Порядок узла в дереве: поле sort в YAML типа, иначе ранг по kind (область → категория → …).
      */
     public function hubDiskItemDisplayRank(string $typeId, string $vaultSlug = ''): int
     {
@@ -869,6 +901,10 @@ class TypeSchemaRegistry
         }
 
         $def = $this->resolveType($typeId, $vaultSlug);
+        if (is_array($def) && isset($def['sort'])) {
+            return (int) $def['sort'];
+        }
+
         $kindFor = '';
         if (is_array($def)) {
             $kindFor = $this->typeKindUiFor($def);
@@ -1026,6 +1062,87 @@ class TypeSchemaRegistry
         }
 
         return $families[0];
+    }
+
+    public function hubZoneTreeSortForSectionType(string $typeId, string $vaultSlug = ''): int
+    {
+        $family = $this->resolvePrimaryHubFamilyForSectionType($typeId, $vaultSlug);
+        if ($family === '') {
+            return 100;
+        }
+
+        $group = $this->findHubTreeGroupByFamily($family, $vaultSlug);
+        if ($group === null) {
+            return 100;
+        }
+        if (isset($group['tree_sort']) && is_int($group['tree_sort'])) {
+            return $group['tree_sort'];
+        }
+        if (isset($group['tree_sort'])) {
+            return (int) $group['tree_sort'];
+        }
+
+        return 100;
+    }
+
+    /**
+     * @param array<string, mixed> $a
+     * @param array<string, mixed> $b
+     */
+    public function compareHubTreeDiskInstanceItems(array $a, array $b): int
+    {
+        $zoneA = 100;
+        if (isset($a['hub_zone_tree_sort']) && is_int($a['hub_zone_tree_sort'])) {
+            $zoneA = $a['hub_zone_tree_sort'];
+        } elseif (isset($a['hub_zone_tree_sort'])) {
+            $zoneA = (int) $a['hub_zone_tree_sort'];
+        }
+        $zoneB = 100;
+        if (isset($b['hub_zone_tree_sort']) && is_int($b['hub_zone_tree_sort'])) {
+            $zoneB = $b['hub_zone_tree_sort'];
+        } elseif (isset($b['hub_zone_tree_sort'])) {
+            $zoneB = (int) $b['hub_zone_tree_sort'];
+        }
+        if ($zoneA !== $zoneB) {
+            if ($zoneA < $zoneB) {
+                return -1;
+            }
+
+            return 1;
+        }
+
+        $containerA = false;
+        if (isset($a['allows_section_children']) && $a['allows_section_children'] === true) {
+            $containerA = true;
+        }
+        $containerB = false;
+        if (isset($b['allows_section_children']) && $b['allows_section_children'] === true) {
+            $containerB = true;
+        }
+
+        $sortA = 100;
+        if (isset($a['hub_display_rank']) && is_int($a['hub_display_rank'])) {
+            $sortA = $a['hub_display_rank'];
+        } elseif (isset($a['hub_display_rank'])) {
+            $sortA = (int) $a['hub_display_rank'];
+        }
+        $sortB = 100;
+        if (isset($b['hub_display_rank']) && is_int($b['hub_display_rank'])) {
+            $sortB = $b['hub_display_rank'];
+        } elseif (isset($b['hub_display_rank'])) {
+            $sortB = (int) $b['hub_display_rank'];
+        }
+
+        $nameA = '';
+        $nameB = '';
+        if (isset($a['name']) && is_string($a['name'])) {
+            $nameA = $a['name'];
+        }
+        if (isset($b['name']) && is_string($b['name'])) {
+            $nameB = $b['name'];
+        }
+
+        return $this->compareHubTreeSiblingOrder($containerA, $containerB, $sortA, $sortB, $nameA, $nameB);
     }
 
     /**

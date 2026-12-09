@@ -209,6 +209,89 @@ document.addEventListener('DOMContentLoaded', function () {
         return node.getAttribute(attr) || '';
     }
 
+    function hubTreeSortTypeRank(node) {
+        var rank = parseInt(hubTreeSortValue(node, 'type-rank'), 10);
+        if (isNaN(rank)) {
+            return 100;
+        }
+        return rank;
+    }
+
+    function hubTreeSortHubZoneRank(node) {
+        var rank = parseInt(hubTreeSortValue(node, 'hub-zone-rank'), 10);
+        if (isNaN(rank)) {
+            return 100;
+        }
+        return rank;
+    }
+
+    function compareHubTreeByHubZone(a, b, zoneDesc) {
+        var zoneA = hubTreeSortHubZoneRank(a);
+        var zoneB = hubTreeSortHubZoneRank(b);
+        if (zoneA === zoneB) {
+            return 0;
+        }
+        if (zoneDesc) {
+            return zoneB - zoneA;
+        }
+        return zoneA - zoneB;
+    }
+
+    function compareHubTreeByContainer(a, b) {
+        var aContainer = 0;
+        var bContainer = 0;
+        if (a.getAttribute('data-sort-container') === '1') {
+            aContainer = 1;
+        }
+        if (b.getAttribute('data-sort-container') === '1') {
+            bContainer = 1;
+        }
+        if (aContainer === bContainer) {
+            return 0;
+        }
+        if (aContainer > bContainer) {
+            return -1;
+        }
+        return 1;
+    }
+
+    function compareHubTreeByTypeRank(a, b, rankDesc) {
+        var rankA = hubTreeSortTypeRank(a);
+        var rankB = hubTreeSortTypeRank(b);
+        if (rankA === rankB) {
+            return 0;
+        }
+        if (rankDesc) {
+            return rankB - rankA;
+        }
+        return rankA - rankB;
+    }
+
+    function compareHubTreeByName(a, b, nameDesc) {
+        var aName = hubTreeSortValue(a, 'name');
+        var bName = hubTreeSortValue(b, 'name');
+        if (nameDesc) {
+            return bName.localeCompare(aName);
+        }
+        return aName.localeCompare(bName);
+    }
+
+    function compareHubTreeTypeThenName(a, b, rankDesc, nameDesc) {
+        var zoneCmp = compareHubTreeByHubZone(a, b, false);
+        if (zoneCmp !== 0) {
+            return zoneCmp;
+        }
+        var containerCmp = compareHubTreeByContainer(a, b);
+        if (containerCmp !== 0) {
+            return containerCmp;
+        }
+        var rankCmp = compareHubTreeByTypeRank(a, b, rankDesc);
+        if (rankCmp !== 0) {
+            return rankCmp;
+        }
+        return compareHubTreeByName(a, b, nameDesc);
+    }
+
     function compareHubTreeNodes(a, b, mode) {
         if (mode === 'id-asc' || mode === 'id-desc') {
             var aId = parseInt(hubTreeSortValue(a, 'id'), 10);
@@ -225,25 +308,19 @@ document.addEventListener('DOMContentLoaded', function () {
                 }
                 return aId - bId;
             }
-            return hubTreeSortValue(a, 'name').localeCompare(hubTreeSortValue(b, 'name'));
+            return compareHubTreeByName(a, b, false);
         }
-        if (mode === 'type-asc' || mode === 'type-desc') {
-            var aType = hubTreeSortValue(a, 'type');
-            var bType = hubTreeSortValue(b, 'type');
-            if (aType === '' && bType !== '') {
-                return 1;
-            }
-            if (aType !== '' && bType === '') {
-                return -1;
-            }
-            var typeCmp = aType.localeCompare(bType);
-            if (typeCmp !== 0) {
-                if (mode === 'type-desc') {
-                    return -typeCmp;
-                }
-                return typeCmp;
-            }
-            return hubTreeSortValue(a, 'name').localeCompare(hubTreeSortValue(b, 'name'));
+        if (mode === 'type-asc') {
+            return compareHubTreeTypeThenName(a, b, false, false);
+        }
+        if (mode === 'type-desc') {
+            return compareHubTreeTypeThenName(a, b, true, false);
+        }
+        if (mode === 'name-asc') {
+            return compareHubTreeTypeThenName(a, b, false, false);
+        }
+        if (mode === 'name-desc') {
+            return compareHubTreeTypeThenName(a, b, false, true);
         }
         if (mode === 'category-asc' || mode === 'category-desc') {
             var aCat = hubTreeSortValue(a, 'category');
@@ -261,14 +338,9 @@ document.addEventListener('DOMContentLoaded', function () {
                 }
                 return catCmp;
             }
-            return hubTreeSortValue(a, 'name').localeCompare(hubTreeSortValue(b, 'name'));
+            return compareHubTreeByName(a, b, false);
         }
-        var aName = hubTreeSortValue(a, 'name');
-        var bName = hubTreeSortValue(b, 'name');
-        if (mode === 'name-desc') {
-            return bName.localeCompare(aName);
-        }
-        return aName.localeCompare(bName);
+        return compareHubTreeTypeThenName(a, b, false, false);
     }
 
     function sortHubTreeGroup(ul, mode) {

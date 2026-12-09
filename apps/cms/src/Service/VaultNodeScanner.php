@@ -731,6 +731,7 @@ class VaultNodeScanner implements ResetInterface
             'tree_icon_class' => $treeUi['icon_class'],
             'allows_section_children' => $allowsChildren,
             'hub_display_rank' => $this->typeSchemaRegistry->hubDiskItemDisplayRank($typeId, $vaultSlug),
+            'hub_zone_tree_sort' => $this->typeSchemaRegistry->hubZoneTreeSortForSectionType($typeId, $vaultSlug),
         ], $previewFields);
     }
 
@@ -838,33 +839,7 @@ class VaultNodeScanner implements ResetInterface
      */
     public function compareHubTreeDiskItems(array $a, array $b): int
     {
-        $rankA = 100;
-        if (isset($a['hub_display_rank']) && is_int($a['hub_display_rank'])) {
-            $rankA = $a['hub_display_rank'];
-        }
-        $rankB = 100;
-        if (isset($b['hub_display_rank']) && is_int($b['hub_display_rank'])) {
-            $rankB = $b['hub_display_rank'];
-        }
-
-        if ($rankA !== $rankB) {
-            if ($rankA < $rankB) {
-                return -1;
-            }
-
-            return 1;
-        }
-
-        $nameA = '';
-        $nameB = '';
-        if (isset($a['name']) && is_string($a['name'])) {
-            $nameA = $a['name'];
-        }
-        if (isset($b['name']) && is_string($b['name'])) {
-            $nameB = $b['name'];
-        }
-
-        return strcmp($nameA, $nameB);
+        return $this->typeSchemaRegistry->compareHubTreeDiskInstanceItems($a, $b);
     }
 
     /**
@@ -928,7 +903,7 @@ class VaultNodeScanner implements ResetInterface
             return null;
         }
 
-        if (!VaultDiskPlainMediaPaths::isMediaDiskPath($diskPath)) {
+        if (!VaultDiskPlainMediaPaths::isPlainViewableDiskPath($diskPath)) {
             return null;
         }
 
@@ -984,6 +959,42 @@ class VaultNodeScanner implements ResetInterface
         }
 
         return true;
+    }
+
+    /**
+     * main.md / main.txt отсутствует на диске — открыть родительскую папку с manifest (категория/запись).
+     */
+    public function resolveMissingMainAnchorRedirectDiskPath(string $vaultSlug, string $diskPath): ?string
+    {
+        $diskPath = trim(str_replace('\\', '/', $diskPath), '/');
+        if ($diskPath === '' || str_contains($diskPath, '..')) {
+            return null;
+        }
+
+        $basename = strtolower(basename($diskPath));
+        if ($basename !== 'main.txt' && $basename !== 'main.md') {
+            return null;
+        }
+
+        $absolute = $this->resolveAbsoluteDiskPath($vaultSlug, $diskPath);
+        if ($absolute !== null && is_file($absolute)) {
+            return null;
+        }
+
+        $parentPath = dirname($diskPath);
+        if ($parentPath === '.' || $parentPath === '') {
+            return null;
+        }
+        $parentPath = trim(str_replace('\\', '/', $parentPath), '/');
+        if ($parentPath === '') {
+            return null;
+        }
+
+        if ($this->readDiskNode($vaultSlug, $parentPath) === null) {
+            return null;
+        }
+
+        return $parentPath;
     }
 
     public function resolveDiskNodeAbsolutePath(string $vaultSlug, string $diskPath): ?string
@@ -1150,6 +1161,9 @@ class VaultNodeScanner implements ResetInterface
                 )) {
                     continue;
                 }
+                if ($this->shouldOmitDirectoryFromStorageSlotFileCount($name)) {
+                    continue;
+                }
                 $count += $this->countVisibleFilesInStorageSlotDirectoryRecursive(
                     $childAbsolute,
                     $childRelative,
@@ -1159,12 +1173,47 @@ class VaultNodeScanner implements ResetInterface
             }
 
             if (is_file($childAbsolute)) {
+                if ($this->shouldOmitFileFromStorageSlotFileCount($name)) {
+                    continue;
+                }
                 $count++;
             }
         }
         closedir($handle);
 
         return $count;
+    }
+
+    private function shouldOmitFileFromStorageSlotFileCount(string $filename): bool
+    {
+        $filename = trim($filename);
+        if ($filename === '') {
+            return true;
+        }
+        if ($this->nodeDiskManifestRegistry->isManifestGlobFilename($filename)) {
+            return true;
+        }
+        if ($this->nodeDiskManifestRegistry->isHubSectionManifestFilename($filename)) {
+            return true;
+        }
+        if (VaultRecordSidecarPaths::isSidecarFilename($filename)) {
+            return true;
+        }
+
+        return false;
+    }
+
+    private function shouldOmitDirectoryFromStorageSlotFileCount(string $dirName): bool
+    {
+        $dirName = trim($dirName);
+        if ($dirName === '') {
+            return true;
+        }
+        if ($dirName === VaultRecordEnvelope::SUBDIR_MATERIALS) {
+            return true;
+        }
+
+        return false;
     }
 
     private function normalizeAbsolutePathForCompare(string $path): string
