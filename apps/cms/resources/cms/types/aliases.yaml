@@ -175,6 +175,7 @@ awn.hub.topic: sections/topic/default
 awn.hub.spaces: hubs/spaces
 awn.hub.spaces.area: sections/area
 awn.hub.spaces.group: sections/group
+awn.hub.spaces.separator: sections/separator
 awn.hub.topic.area: sections/area
 sections/channel/group: sections/group
 sections/database/group: sections/group
@@ -185,6 +186,7 @@ sections/script/group: sections/group
 sections/topic/area: sections/area
 acms.section.group: sections/group
 acms.section.area: sections/area
+acms.section.separator: sections/separator
 acms.section.topic.area: sections/area
 acms.section.channel.group: sections/group
 acms.section.database.group: sections/group
@@ -194,6 +196,7 @@ acms.section.command.group: sections/group
 acms.section.script.group: sections/group
 acms.section.spaces.area: sections/area
 acms.section.spaces.group: sections/group
+acms.section.spaces.separator: sections/separator
 awn.hub.topic.vault: sections/root/vault
 hubs/topic/vault: sections/root/vault
 hubs/topic/topic: sections/topic/default

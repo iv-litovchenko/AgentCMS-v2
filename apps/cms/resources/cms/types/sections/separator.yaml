@@ -1,0 +1,15 @@
+name: 'Сепаратор (разделитель) — заглушка'
+status: active
+folder-slug-prefix: 0-sep--
+extends: sections/_base
+hub: spaces
+description: 'manifest.sec.md — визуальный разделитель в корне vault (0-sep-); заглушка, без дочерних секций и слотов'
+sort: 45
+tree-ui:
+  icon: section
+  icon-class: text-zinc-400
+allows-section-children: false
+storage-slots: []
+kind-ui:
+  for: separator
+  label: Разделитель

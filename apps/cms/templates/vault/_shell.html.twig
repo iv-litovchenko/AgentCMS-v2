@@ -50,6 +50,8 @@
                 <li><span style="color:rgba(255,255,255,0.75);">[ ]</span> vault_exists</li>
                 <li><span style="color:rgba(255,255,255,0.75);">[ ]</span> vault_indexmap_read</li>
                 <li><span style="color:rgba(255,255,255,0.75);">[ ]</span> vault_indexmap_rebuild</li>
+                <li><span style="color:rgba(255,255,255,0.75);">[ ]</span> categories_read</li>
+                <li><span style="color:rgba(255,255,255,0.75);">[ ]</span> categories_update</li>
                 <li class="mt-1.5 pt-1.5" style="border-top:1px solid rgba(255,255,255,0.2);"><span style="color:rgba(255,255,255,0.75);">[ ]</span> section_indexmap_read</li>
                 <li><span style="color:rgba(255,255,255,0.75);">[ ]</span> section_indexmap_rebuild</li>
                 <li><span style="color:rgba(255,255,255,0.75);">[ ]</span> sections_list</li>
@@ -109,6 +111,8 @@ vault_indexmap_read     vault_slug → тело {vault_slug}/INDEX.md
 vault_indexmap_rebuild  vault_slug → пересборка INDEX.md хранилища
 vaults_indexmap_read    (без vault_slug) → vaults/INDEX.md
 vaults_indexmap_rebuild (без vault_slug)
+categories_read         vault_slug → CATEGORIES.csv (emoji, slug, name)
+categories_update       vault_slug + rows CSV — атомарная запись корневого реестра
 section_indexmap_read     vault_slug, index_disk_path (…/index.md зоны hub или узла)
 section_indexmap_rebuild  те же параметры
 

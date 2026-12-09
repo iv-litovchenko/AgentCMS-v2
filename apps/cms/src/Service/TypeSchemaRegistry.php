@@ -886,6 +886,9 @@ class TypeSchemaRegistry
         if ($kindFor === 'group') {
             return 30;
         }
+        if ($kindFor === 'separator') {
+            return 25;
+        }
 
         if (str_ends_with($typeId, '/area')) {
             return 10;
@@ -898,6 +901,9 @@ class TypeSchemaRegistry
         }
         if (str_ends_with($typeId, '/group')) {
             return 30;
+        }
+        if (str_ends_with($typeId, '/separator')) {
+            return 25;
         }
 
         if ($typeId === 'content/category') {

@@ -7,4 +7,4 @@ tree-ui:
   icon: map
   icon-class: text-emerald-600
 extends: hubs/_base
-description: 'Области и группы в корне vault — префиксы 0-area-, 0-grp-'
+description: 'Области, группы и разделители в корне vault — префиксы 0-area-, 0-grp-, 0-sep-'
