@@ -65,6 +65,26 @@ class AcmsIdIncrementService
     }
 
     /**
+     * Для UI: последний выданный id и следующий по acms-id.increment.json.
+     *
+     * @return array{current: int, next: int}
+     */
+    public function displayCounterForSidebar(): array
+    {
+        $state = $this->readState();
+        $next = $state['next_id'];
+        $current = 0;
+        if ($next > 1) {
+            $current = $next - 1;
+        }
+
+        return [
+            'current' => $current,
+            'next' => $next,
+        ];
+    }
+
+    /**
      * @return array{preview_acms_id: int, preview_acms_id_pending: bool}
      */
     public function formAcmsIdContext(int $existingAcmsId): array

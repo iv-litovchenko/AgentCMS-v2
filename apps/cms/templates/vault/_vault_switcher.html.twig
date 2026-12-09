@@ -15,7 +15,7 @@
                 <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5"/>
             </svg>
         </summary>
-        <div class="absolute left-0 right-0 z-50 mt-1 max-h-64 overflow-y-auto rounded-lg border border-zinc-200 bg-white py-1 text-sm shadow-lg" role="menu" aria-label="Хранилища">
+        <div class="absolute left-0 right-0 z-50 mt-1 rounded-lg border border-zinc-200 bg-white py-1 text-sm shadow-lg" role="menu" aria-label="Хранилища">
             {% for item in vaults %}
                 <a href="{{ path('vault_show', {slug: item.slug}) }}"
                    role="menuitem"
@@ -71,6 +71,4 @@
         active_module_slug: active_module_slug|default(''),
         active_hub_path: active_hub_path|default(''),
     } %}
-
-    {% include 'vault/_journal_quick_entry.html.twig' %}
 </div>
