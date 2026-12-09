@@ -291,86 +291,18 @@ class VaultNodeScanner implements ResetInterface
             return [];
         }
 
-        $finder = new Finder();
-        $finder->files()->in($scanRoot)->sortByName();
-        if ($isVaultRoot) {
-            $finder->depth('== 0');
-            $finder->ignoreDotFiles(false);
+        if (!$isVaultRoot) {
+            $items = $this->collectHubSectionDiskItemsByWaves($vaultSlug, $hubFolder);
+            usort($items, function (array $a, array $b): int {
+                return $this->compareHubTreeDiskItems($a, $b);
+            });
+
+            return $items;
         }
 
-        $items = [];
-        foreach ($finder as $file) {
-            $filename = $file->getFilename();
-            if ($isVaultRoot) {
-                if (!$this->nodeDiskManifestRegistry->isNodeManifestFilename($filename)) {
-                    continue;
-                }
-            } else {
-                if (!$this->nodeDiskManifestRegistry->isHubSectionManifestFilename($filename)) {
-                    continue;
-                }
-            }
-
-            $fullPath = $file->getRealPath();
-            if ($fullPath === false) {
-                continue;
-            }
-
-            $relativeToVault = $this->relativePath($base, $fullPath);
-            if ($relativeToVault === null) {
-                continue;
-            }
-
-            $diskPath = $this->nodeDiskManifestRegistry->diskPathForRelativeFile($relativeToVault, $filename);
-            $parsed = $this->manifestReader->parseFile($fullPath);
-            $name = $this->resolveInstanceName($parsed, $diskPath, $filename);
-
-            $typeId = '';
-            if (is_array($parsed) && isset($parsed['properties']) && is_array($parsed['properties'])) {
-                $rawTypeId = $this->acmsManifestPropertyBridge->stringProperty($parsed['properties'], 'acms-type');
-                if ($rawTypeId !== '') {
-                    $canonicalTypeId = $this->typeSchemaRegistry->normalizeTypeId($rawTypeId);
-                    if ($canonicalTypeId !== '') {
-                        $typeId = $canonicalTypeId;
-                    } else {
-                        $typeId = $rawTypeId;
-                    }
-                }
-            }
-            if ($typeId === '' && $isVaultRoot) {
-                $typeId = $this->resolveRootMarkdownFileTypeId($filename, $vaultSlug);
-            }
-
-            if ($isVaultRoot && $name === $filename && $typeId !== '') {
-                $typeDef = $this->typeSchemaRegistry->resolveType($typeId, $vaultSlug);
-                if (is_array($typeDef) && isset($typeDef['name']) && is_string($typeDef['name']) && trim($typeDef['name']) !== '') {
-                    $name = trim($typeDef['name']);
-                }
-            }
-
-            if ($isVaultRoot && $typeId === 'sections/root/vault') {
-                continue;
-            }
-
-            $treeUi = $this->typeSchemaRegistry->resolveTreeUiForTypeId($typeId, $vaultSlug);
-            $allowsChildren = $this->typeSchemaRegistry->sectionAllowsSectionChildren($typeId, $vaultSlug);
-
-            $previewFields = $this->resolveHubItemPreviewFields($vaultSlug, $diskPath, $filename, $parsed, $name);
-
-            $items[] = array_merge([
-                'disk_path' => $diskPath,
-                'hub_path' => $diskPath,
-                'name' => $name,
-                'manifest_file' => $filename,
-                'type_id' => $typeId,
-                'acms_id' => $this->resolveAcmsIdFromParsed($parsed),
-                'acms_status' => $this->resolveAcmsStatusFromParsed($parsed),
-                'acms_category' => $this->resolveAcmsCategoryFromParsed($parsed),
-                'tree_icon' => $treeUi['icon'],
-                'tree_icon_class' => $treeUi['icon_class'],
-                'allows_section_children' => $allowsChildren,
-                'hub_display_rank' => $this->typeSchemaRegistry->hubDiskItemDisplayRank($typeId, $vaultSlug),
-            ], $previewFields);
+        $items = $this->listVaultRootHubManifestFileItems($vaultSlug);
+        foreach ($this->collectHubSectionDiskItemsByWaves($vaultSlug, '') as $waveItem) {
+            $items[] = $waveItem;
         }
 
         usort($items, function (array $a, array $b): int {
@@ -381,17 +313,12 @@ class VaultNodeScanner implements ResetInterface
     }
 
     /**
-     * Файлы manifest.* в зоне hub рекурсивно, без вложенных зон hub.
-     *
-     * @return list<array<string, mixed>>
-     */
-    /**
      * @return list<array<string, mixed>>
      */
     public function buildVaultSidebarSectionTree(string $vaultSlug): array
     {
         $items = $this->listHubZoneDiskSections($vaultSlug, '', false);
-        $rootItems = $this->listNodeFilesInHubFolder($vaultSlug, '.');
+        $rootItems = $this->listVaultRootHubManifestFileItems($vaultSlug);
         $byPath = [];
         foreach ($items as $item) {
             if (!is_array($item)) {
@@ -432,84 +359,10 @@ class VaultNodeScanner implements ResetInterface
     public function listHubZoneDiskSections(string $vaultSlug, string $hubFolder, bool $excludeNestedHubZones = true): array
     {
         $hubFolder = trim(str_replace('\\', '/', $hubFolder), '/');
-        $base = $this->vaultService->getVaultDirectory($vaultSlug);
-        if ($base === null) {
-            return [];
-        }
-
-        $scanRoot = $base;
-        if ($hubFolder !== '' && $hubFolder !== '.') {
-            $scanRoot = $base . '/' . $hubFolder;
-        }
-
-        if (!is_dir($scanRoot)) {
-            return [];
-        }
-
-        $finder = new Finder();
-        $finder->files()->in($scanRoot)->sortByName();
-
-        $items = [];
-        foreach ($finder as $file) {
-            $filename = $file->getFilename();
-            if (!$this->nodeDiskManifestRegistry->isHubSectionManifestFilename($filename)) {
-                continue;
-            }
-            if (strtolower($filename) === 'index.md') {
-                continue;
-            }
-
-            $fullPath = $file->getRealPath();
-            if ($fullPath === false) {
-                continue;
-            }
-
-            $relativeToVault = $this->relativePath($base, $fullPath);
-            if ($relativeToVault === null) {
-                continue;
-            }
-
-            $diskPath = $this->nodeDiskManifestRegistry->diskPathForRelativeFile($relativeToVault, $filename);
-            $parsed = $this->manifestReader->parseFile($fullPath);
-            $name = $this->resolveInstanceName($parsed, $diskPath, $filename);
-
-            $typeId = '';
-            if (is_array($parsed) && isset($parsed['properties']) && is_array($parsed['properties'])) {
-                $rawTypeId = $this->acmsManifestPropertyBridge->stringProperty($parsed['properties'], 'acms-type');
-                if ($rawTypeId !== '') {
-                    $canonicalTypeId = $this->typeSchemaRegistry->normalizeTypeId($rawTypeId);
-                    if ($canonicalTypeId !== '') {
-                        $typeId = $canonicalTypeId;
-                    } else {
-                        $typeId = $rawTypeId;
-                    }
-                }
-            }
-
-            if ($typeId === 'sections/root/vault') {
-                continue;
-            }
-
-            $treeUi = $this->typeSchemaRegistry->resolveTreeUiForTypeId($typeId, $vaultSlug);
-            $allowsChildren = $this->typeSchemaRegistry->sectionAllowsSectionChildren($typeId, $vaultSlug);
-
-            $previewFields = $this->resolveHubItemPreviewFields($vaultSlug, $diskPath, $filename, $parsed, $name);
-
-            $items[] = array_merge([
-                'disk_path' => $diskPath,
-                'hub_path' => $diskPath,
-                'manifest_vault_path' => $relativeToVault,
-                'name' => $name,
-                'manifest_file' => $filename,
-                'type_id' => $typeId,
-                'acms_id' => $this->resolveAcmsIdFromParsed($parsed),
-                'acms_status' => $this->resolveAcmsStatusFromParsed($parsed),
-                'acms_category' => $this->resolveAcmsCategoryFromParsed($parsed),
-                'tree_icon' => $treeUi['icon'],
-                'tree_icon_class' => $treeUi['icon_class'],
-                'allows_section_children' => $allowsChildren,
-                'hub_display_rank' => $this->typeSchemaRegistry->hubDiskItemDisplayRank($typeId, $vaultSlug),
-            ], $previewFields);
+        if ($hubFolder === '') {
+            $items = $this->collectAllHubZoneSectionItemsByWaves($vaultSlug);
+        } else {
+            $items = $this->collectHubSectionDiskItemsByWaves($vaultSlug, $hubFolder);
         }
 
         if ($excludeNestedHubZones) {
@@ -522,6 +375,316 @@ class VaultNodeScanner implements ResetInterface
         });
 
         return $items;
+    }
+
+    /**
+     * Секции hub по волнам: прямые потомки контейнеров (allows-section-children), без обхода слотов.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function collectAllHubZoneSectionItemsByWaves(string $vaultSlug): array
+    {
+        /** @var array<string, array<string, mixed>> $byPath */
+        $byPath = [];
+        /** @var array<string, true> $seenZoneFolders */
+        $seenZoneFolders = [];
+        foreach ($this->typeSchemaRegistry->listHubTreeGroups($vaultSlug) as $group) {
+            if (!is_array($group)) {
+                continue;
+            }
+            $folder = '';
+            if (isset($group['folder']) && is_string($group['folder'])) {
+                $folder = trim(str_replace('\\', '/', $group['folder']), '/');
+            }
+            $zoneKey = $folder;
+            if ($zoneKey === '' || $zoneKey === '.') {
+                $zoneKey = '.';
+            }
+            if (isset($seenZoneFolders[$zoneKey])) {
+                continue;
+            }
+            $seenZoneFolders[$zoneKey] = true;
+
+            foreach ($this->collectHubSectionDiskItemsByWaves($vaultSlug, $folder) as $item) {
+                if (!is_array($item)) {
+                    continue;
+                }
+                $diskPath = '';
+                if (isset($item['disk_path']) && is_string($item['disk_path'])) {
+                    $diskPath = trim(str_replace('\\', '/', $item['disk_path']), '/');
+                }
+                if ($diskPath === '') {
+                    continue;
+                }
+                $byPath[$diskPath] = $item;
+            }
+        }
+
+        return array_values($byPath);
+    }
+
+    /**
+     * @return list<array<string, mixed>>
+     */
+    private function collectHubSectionDiskItemsByWaves(string $vaultSlug, string $hubFolder): array
+    {
+        $hubFolder = trim(str_replace('\\', '/', $hubFolder), '/');
+        $base = $this->vaultService->getVaultDirectory($vaultSlug);
+        if ($base === null) {
+            return [];
+        }
+
+        $scanDiskPath = $hubFolder;
+        $scanAbsolute = $base;
+        if ($hubFolder !== '' && $hubFolder !== '.') {
+            $scanAbsolute = $base . '/' . $hubFolder;
+        } else {
+            $scanDiskPath = '';
+        }
+
+        if (!is_dir($scanAbsolute)) {
+            return [];
+        }
+
+        /** @var list<array<string, mixed>> $items */
+        $items = [];
+        $frontier = $this->listDirectChildDirectoryDiskPaths($vaultSlug, $scanDiskPath);
+
+        while (count($frontier) > 0) {
+            $foundThisWave = 0;
+            /** @var list<string> $nextFrontier */
+            $nextFrontier = [];
+
+            foreach ($frontier as $childDiskPath) {
+                $childDiskPath = trim(str_replace('\\', '/', $childDiskPath), '/');
+                if ($childDiskPath === '') {
+                    continue;
+                }
+
+                $manifest = $this->findHubSectionManifestInDirectory($vaultSlug, $childDiskPath);
+                if ($manifest === null) {
+                    continue;
+                }
+
+                $item = $this->buildHubTreeDiskItemFromManifestFile(
+                    $vaultSlug,
+                    $base,
+                    $manifest['absolute_path'],
+                    $manifest['filename'],
+                    false
+                );
+                if ($item === null) {
+                    continue;
+                }
+
+                $items[] = $item;
+                $foundThisWave = $foundThisWave + 1;
+
+                $allowsChildren = false;
+                if (isset($item['allows_section_children']) && $item['allows_section_children'] === true) {
+                    $allowsChildren = true;
+                }
+                if (!$allowsChildren) {
+                    continue;
+                }
+
+                foreach ($this->listDirectChildDirectoryDiskPaths($vaultSlug, $childDiskPath) as $grandchildDiskPath) {
+                    $nextFrontier[] = $grandchildDiskPath;
+                }
+            }
+
+            if ($foundThisWave === 0) {
+                break;
+            }
+
+            $frontier = $nextFrontier;
+        }
+
+        return $items;
+    }
+
+    /**
+     * Служебные manifest в корне vault (AGENTS.md и т.д.) — только depth 0, без папок-секций.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function listVaultRootHubManifestFileItems(string $vaultSlug): array
+    {
+        $base = $this->vaultService->getVaultDirectory($vaultSlug);
+        if ($base === null || !is_dir($base)) {
+            return [];
+        }
+
+        $finder = new Finder();
+        $finder->files()->in($base)->sortByName();
+        $finder->depth('== 0');
+        $finder->ignoreDotFiles(false);
+
+        $items = [];
+        foreach ($finder as $file) {
+            $filename = $file->getFilename();
+            if (!$this->nodeDiskManifestRegistry->isNodeManifestFilename($filename)) {
+                continue;
+            }
+
+            $fullPath = $file->getRealPath();
+            if ($fullPath === false) {
+                continue;
+            }
+
+            $item = $this->buildHubTreeDiskItemFromManifestFile($vaultSlug, $base, $fullPath, $filename, true);
+            if ($item === null) {
+                continue;
+            }
+
+            $items[] = $item;
+        }
+
+        return $items;
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function listDirectChildDirectoryDiskPaths(string $vaultSlug, string $parentDiskPath): array
+    {
+        $parentDiskPath = trim(str_replace('\\', '/', $parentDiskPath), '/');
+        $listing = $this->readDiskDirectoryListing($vaultSlug, $parentDiskPath);
+        if ($listing === null) {
+            return [];
+        }
+
+        $entries = [];
+        if (isset($listing['entries']) && is_array($listing['entries'])) {
+            $entries = $listing['entries'];
+        }
+
+        $paths = [];
+        foreach ($entries as $entry) {
+            if (!is_array($entry)) {
+                continue;
+            }
+            $isDir = false;
+            if (isset($entry['is_dir']) && $entry['is_dir'] === true) {
+                $isDir = true;
+            }
+            if (!$isDir) {
+                continue;
+            }
+            $diskPath = '';
+            if (isset($entry['disk_path']) && is_string($entry['disk_path'])) {
+                $diskPath = trim(str_replace('\\', '/', $entry['disk_path']), '/');
+            }
+            if ($diskPath === '') {
+                continue;
+            }
+            $paths[] = $diskPath;
+        }
+
+        sort($paths);
+
+        return $paths;
+    }
+
+    /**
+     * @return array{absolute_path: string, filename: string}|null
+     */
+    private function findHubSectionManifestInDirectory(string $vaultSlug, string $directoryDiskPath): ?array
+    {
+        $directoryDiskPath = trim(str_replace('\\', '/', $directoryDiskPath), '/');
+        if ($directoryDiskPath === '' || str_contains($directoryDiskPath, '..')) {
+            return null;
+        }
+
+        $directoryAbsolute = $this->resolveAbsoluteDiskPath($vaultSlug, $directoryDiskPath);
+        if ($directoryAbsolute === null || !is_dir($directoryAbsolute)) {
+            return null;
+        }
+
+        foreach ($this->nodeDiskManifestRegistry->hubSectionManifestFilenames() as $filename) {
+            $candidate = $directoryAbsolute . '/' . $filename;
+            if (!is_file($candidate)) {
+                continue;
+            }
+
+            return [
+                'absolute_path' => $candidate,
+                'filename' => $filename,
+            ];
+        }
+
+        return null;
+    }
+
+    /**
+     * @return array<string, mixed>|null
+     */
+    private function buildHubTreeDiskItemFromManifestFile(
+        string $vaultSlug,
+        string $vaultBaseAbsolute,
+        string $manifestAbsolutePath,
+        string $filename,
+        bool $isVaultRootFile
+    ): ?array {
+        if (strtolower($filename) === 'index.md') {
+            return null;
+        }
+
+        $relativeToVault = $this->relativePath($vaultBaseAbsolute, $manifestAbsolutePath);
+        if ($relativeToVault === null) {
+            return null;
+        }
+
+        $diskPath = $this->nodeDiskManifestRegistry->diskPathForRelativeFile($relativeToVault, $filename);
+        $parsed = $this->manifestReader->parseFile($manifestAbsolutePath);
+        $name = $this->resolveInstanceName($parsed, $diskPath, $filename);
+
+        $typeId = '';
+        if (is_array($parsed) && isset($parsed['properties']) && is_array($parsed['properties'])) {
+            $rawTypeId = $this->acmsManifestPropertyBridge->stringProperty($parsed['properties'], 'acms-type');
+            if ($rawTypeId !== '') {
+                $canonicalTypeId = $this->typeSchemaRegistry->normalizeTypeId($rawTypeId);
+                if ($canonicalTypeId !== '') {
+                    $typeId = $canonicalTypeId;
+                } else {
+                    $typeId = $rawTypeId;
+                }
+            }
+        }
+        if ($typeId === '' && $isVaultRootFile) {
+            $typeId = $this->resolveRootMarkdownFileTypeId($filename, $vaultSlug);
+        }
+
+        if ($isVaultRootFile && $name === $filename && $typeId !== '') {
+            $typeDef = $this->typeSchemaRegistry->resolveType($typeId, $vaultSlug);
+            if (is_array($typeDef) && isset($typeDef['name']) && is_string($typeDef['name']) && trim($typeDef['name']) !== '') {
+                $name = trim($typeDef['name']);
+            }
+        }
+
+        if ($typeId === 'sections/root/vault') {
+            return null;
+        }
+
+        $treeUi = $this->typeSchemaRegistry->resolveTreeUiForTypeId($typeId, $vaultSlug);
+        $allowsChildren = $this->typeSchemaRegistry->sectionAllowsSectionChildren($typeId, $vaultSlug);
+        $previewFields = $this->resolveHubItemPreviewFields($vaultSlug, $diskPath, $filename, $parsed, $name);
+
+        return array_merge([
+            'disk_path' => $diskPath,
+            'hub_path' => $diskPath,
+            'manifest_vault_path' => $relativeToVault,
+            'name' => $name,
+            'manifest_file' => $filename,
+            'type_id' => $typeId,
+            'acms_id' => $this->resolveAcmsIdFromParsed($parsed),
+            'acms_status' => $this->resolveAcmsStatusFromParsed($parsed),
+            'acms_category' => $this->resolveAcmsCategoryFromParsed($parsed),
+            'tree_icon' => $treeUi['icon'],
+            'tree_icon_class' => $treeUi['icon_class'],
+            'allows_section_children' => $allowsChildren,
+            'hub_display_rank' => $this->typeSchemaRegistry->hubDiskItemDisplayRank($typeId, $vaultSlug),
+        ], $previewFields);
     }
 
     public function filterItemsToHubZoneRoots(array $items, string $hubFolder): array
