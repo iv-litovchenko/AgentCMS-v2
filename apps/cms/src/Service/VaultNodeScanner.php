@@ -958,6 +958,11 @@ class VaultNodeScanner implements ResetInterface
             return false;
         }
 
+        $baseName = basename($diskPath);
+        if (str_starts_with($baseName, VaultRecordMaterialsStorage::SIBLING_DIR_PREFIX)) {
+            return false;
+        }
+
         return true;
     }
 
@@ -1210,6 +1215,12 @@ class VaultNodeScanner implements ResetInterface
             return true;
         }
         if ($dirName === VaultRecordEnvelope::SUBDIR_MATERIALS) {
+            return true;
+        }
+        if (str_starts_with($dirName, VaultRecordMaterialsStorage::SIBLING_DIR_PREFIX)) {
+            return true;
+        }
+        if (str_starts_with($dirName, '--')) {
             return true;
         }
 
@@ -1779,10 +1790,20 @@ class VaultNodeScanner implements ResetInterface
             $candidates[] = $directFile;
         }
 
-        foreach ($this->nodeDiskManifestRegistry->hubSectionManifestFilenames() as $hubManifest) {
-            $candidates[] = $base . '/' . $diskPath . '/' . $hubManifest;
+        $directoryPath = $base . '/' . $diskPath;
+        if (is_dir($directoryPath)) {
+            foreach ($this->nodeDiskManifestRegistry->hubSectionManifestFilenames() as $hubManifest) {
+                $candidates[] = $directoryPath . '/' . $hubManifest;
+            }
+            $candidates[] = $directoryPath . '/' . NodeDiskManifestRegistry::CATEGORY_MANIFEST;
+            $candidates[] = $directoryPath . '/' . NodeDiskManifestRegistry::MATERIALS_MANIFEST;
+        } else {
+            foreach ($this->nodeDiskManifestRegistry->hubSectionManifestFilenames() as $hubManifest) {
+                $candidates[] = $base . '/' . $diskPath . '/' . $hubManifest;
+            }
+            $candidates[] = $base . '/' . $diskPath . '/' . NodeDiskManifestRegistry::CATEGORY_MANIFEST;
+            $candidates[] = $base . '/' . $diskPath . '/' . NodeDiskManifestRegistry::MATERIALS_MANIFEST;
         }
-        $candidates[] = $base . '/' . $diskPath . '/' . NodeDiskManifestRegistry::CATEGORY_MANIFEST;
         $candidates[] = $base . '/' . $diskPath . '.section.md';
 
         $basename = basename($diskPath);

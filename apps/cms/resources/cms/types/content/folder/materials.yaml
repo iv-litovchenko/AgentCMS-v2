@@ -2,7 +2,7 @@ name: Материалы
 status: active
 sort: 22
 extends: content/folder/_base
-description: 'Папка материалов к md-записи — дерево файлов; manifest.materials.md (обычно 0-storage/{файл}/materials/)'
+description: 'Папка материалов к md-записи — {родитель}/0m-{slug}/manifest.materials.md; legacy --{slug} и 0-storage/{файл}/materials/'
 kind-ui:
   for: materials
   label: Материалы

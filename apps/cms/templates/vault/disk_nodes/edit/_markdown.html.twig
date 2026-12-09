@@ -43,7 +43,7 @@
         {% endif %}
         <div>
             <label class="block text-xs font-medium text-zinc-700" for="disk-node-body-md">{% if hasFm %}Тело{% else %}Содержимое{% endif %}</label>
-            <textarea id="disk-node-body-md" name="disk_node_body" rows="12" required
+            <textarea id="disk-node-body-md" name="disk_node_body" rows="12"
                       class="mt-1 w-full font-mono text-xs rounded-md border border-zinc-200 px-2 py-1.5">{% if hasFm %}{{ disk_node_form_body }}{% else %}{{ disk_node_form_body != '' ? disk_node_form_body : disk_node_form_raw }}{% endif %}</textarea>
         </div>
         <button type="submit" class="rounded-md bg-zinc-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-zinc-800">Сохранить</button>

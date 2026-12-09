@@ -4,7 +4,7 @@ description: |
   Подпапки у manifest/файла записи узла (не слот vault): 0-storage/{manifest-or-file}/comments, preview, attachments, files.
   Папки создаются при первой записи. Комментарии — content/comment; preview — производные; attachments и files — материалы.
   Каталог history/ (файлы {Y-m-d-H-i-s}.vhist по порядку) — не этот миксин: только record-history: true на типе content (VaultRecordHistoryService).
-  Подпапка materials/ с manifest.materials.md — только record-materials: true на типе content (нужен record-envelope).
+  Материалы записи (record-materials: true) — сосед {parent}/0m-{slug}/, не в 0-storage; legacy --{slug} и materials/ в конверте — чтение.
 envelope-subdirs:
   comments:
     accept-files:

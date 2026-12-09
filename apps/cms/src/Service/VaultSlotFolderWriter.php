@@ -397,7 +397,7 @@ class VaultSlotFolderWriter
     }
 
     /**
-     * content/folder/materials в 0-storage/{file.md}/materials/manifest.materials.md
+     * content/folder/materials в {parent}/0m-{stem}/manifest.materials.md
      *
      * @return array{disk_path: string}
      */

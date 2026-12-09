@@ -3,10 +3,13 @@
 namespace App\Service;
 
 /**
- * Папка материалов записи: {owner}/0-storage/{file.md}/materials/manifest.materials.md
+ * Папка материалов записи: {parent}/0m-{stem}/manifest.materials.md (stem = имя md без расширения).
+ * Legacy: {parent}/--{stem}/; {owner}/0-storage/{file.md}/materials/ — только чтение.
  */
 class VaultRecordMaterialsStorage
 {
+    public const SIBLING_DIR_PREFIX = '0m-';
+
     private VaultService $vaultService;
 
     private VaultNodeScanner $vaultNodeScanner;
@@ -18,11 +21,14 @@ class VaultRecordMaterialsStorage
     }
 
     /**
-     * Относительный путь каталога materials/ от корня vault.
+     * Относительный путь каталога материалов от корня vault (где лежит manifest).
      */
     public function resolveMaterialsFolderDiskPath(string $vaultSlug, string $sourceDiskPath): string
     {
-        $absolute = $this->resolveMaterialsFolderAbsolutePath($vaultSlug, $sourceDiskPath);
+        $absolute = $this->resolveExistingMaterialsFolderAbsolutePath($vaultSlug, $sourceDiskPath);
+        if ($absolute === null) {
+            $absolute = $this->resolveSiblingMaterialsFolderAbsolutePath($vaultSlug, $sourceDiskPath);
+        }
         if ($absolute === null) {
             return '';
         }
@@ -45,7 +51,7 @@ class VaultRecordMaterialsStorage
 
     public function resolveMaterialsManifestAbsolutePath(string $vaultSlug, string $sourceDiskPath): ?string
     {
-        $folder = $this->resolveMaterialsFolderAbsolutePath($vaultSlug, $sourceDiskPath);
+        $folder = $this->resolveExistingMaterialsFolderAbsolutePath($vaultSlug, $sourceDiskPath);
         if ($folder === null) {
             return null;
         }
@@ -58,15 +64,33 @@ class VaultRecordMaterialsStorage
         return $manifest;
     }
 
+    /**
+     * Каталог для создания новых материалов ({parent}/0m-{stem}).
+     */
     public function resolveMaterialsFolderAbsolutePath(string $vaultSlug, string $sourceDiskPath): ?string
     {
-        $sourceDiskPath = trim(str_replace('\\', '/', $sourceDiskPath), '/');
-        if ($sourceDiskPath === '' || str_contains($sourceDiskPath, '..')) {
-            return null;
+        return $this->resolveSiblingMaterialsFolderAbsolutePath($vaultSlug, $sourceDiskPath);
+    }
+
+    public function recordMaterialsSiblingDirName(string $sourceDiskPath): string
+    {
+        $stem = $this->recordFileStem($sourceDiskPath);
+        if ($stem === '') {
+            return '';
         }
 
-        $basename = basename($sourceDiskPath);
-        if (strtolower(pathinfo($basename, PATHINFO_EXTENSION)) !== 'md') {
+        return self::SIBLING_DIR_PREFIX . $stem;
+    }
+
+    private function resolveExistingMaterialsFolderAbsolutePath(string $vaultSlug, string $sourceDiskPath): ?string
+    {
+        $fromSibling = $this->resolveExistingSiblingMaterialsFolderAbsolutePath($vaultSlug, $sourceDiskPath);
+        if ($fromSibling !== null) {
+            return $fromSibling;
+        }
+
+        $legacyRelative = $this->resolveLegacyEnvelopeMaterialsFolderDiskRelative($vaultSlug, $sourceDiskPath);
+        if ($legacyRelative === '') {
             return null;
         }
 
@@ -75,9 +99,142 @@ class VaultRecordMaterialsStorage
             return null;
         }
 
-        $sourceAbsolute = $this->vaultNodeScanner->resolveDiskNodeAbsolutePath($vaultSlug, $sourceDiskPath);
-        if ($sourceAbsolute === null || !is_file($sourceAbsolute)) {
+        $legacyAbsolute = $vaultDir . '/' . $legacyRelative;
+        $manifest = $legacyAbsolute . '/' . NodeDiskManifestRegistry::MATERIALS_MANIFEST;
+        if (!is_file($manifest)) {
             return null;
+        }
+
+        return $legacyAbsolute;
+    }
+
+    private function resolveExistingSiblingMaterialsFolderAbsolutePath(string $vaultSlug, string $sourceDiskPath): ?string
+    {
+        $candidates = $this->resolveSiblingMaterialsFolderDiskRelativeCandidates($sourceDiskPath);
+        $vaultDir = $this->vaultDir($vaultSlug);
+        if ($vaultDir === null) {
+            return null;
+        }
+
+        if (!$this->isValidSourceRecordDiskPath($vaultSlug, $sourceDiskPath)) {
+            return null;
+        }
+
+        $i = 0;
+        for ($i = 0; $i < count($candidates); $i = $i + 1) {
+            $relative = $candidates[$i];
+            if ($relative === '') {
+                continue;
+            }
+            $absolute = $vaultDir . '/' . $relative;
+            $manifest = $absolute . '/' . NodeDiskManifestRegistry::MATERIALS_MANIFEST;
+            if (is_file($manifest)) {
+                return $absolute;
+            }
+        }
+
+        return null;
+    }
+
+    private function resolveSiblingMaterialsFolderAbsolutePath(string $vaultSlug, string $sourceDiskPath): ?string
+    {
+        $relative = $this->resolveSiblingMaterialsFolderDiskRelative($sourceDiskPath);
+        if ($relative === '') {
+            return null;
+        }
+
+        if (!$this->isValidSourceRecordDiskPath($vaultSlug, $sourceDiskPath)) {
+            return null;
+        }
+
+        $vaultDir = $this->vaultDir($vaultSlug);
+        if ($vaultDir === null) {
+            return null;
+        }
+
+        return $vaultDir . '/' . $relative;
+    }
+
+    private function resolveSiblingMaterialsFolderDiskRelative(string $sourceDiskPath): string
+    {
+        $sourceDiskPath = trim(str_replace('\\', '/', $sourceDiskPath), '/');
+        if ($sourceDiskPath === '' || str_contains($sourceDiskPath, '..')) {
+            return '';
+        }
+
+        $stem = $this->recordFileStem($sourceDiskPath);
+        if ($stem === '') {
+            return '';
+        }
+
+        $parent = dirname($sourceDiskPath);
+        $dirName = self::SIBLING_DIR_PREFIX . $stem;
+        if ($parent === '.' || $parent === '') {
+            return $dirName;
+        }
+
+        return trim($parent, '/') . '/' . $dirName;
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function resolveSiblingMaterialsFolderDiskRelativeCandidates(string $sourceDiskPath): array
+    {
+        $primary = $this->resolveSiblingMaterialsFolderDiskRelative($sourceDiskPath);
+        $deprecated = $this->resolveDeprecatedDoubleDashSiblingDiskRelative($sourceDiskPath);
+
+        $out = [];
+        if ($primary !== '') {
+            $out[] = $primary;
+        }
+        if ($deprecated !== '' && $deprecated !== $primary) {
+            $out[] = $deprecated;
+        }
+
+        return $out;
+    }
+
+    private function resolveDeprecatedDoubleDashSiblingDiskRelative(string $sourceDiskPath): string
+    {
+        $sourceDiskPath = trim(str_replace('\\', '/', $sourceDiskPath), '/');
+        if ($sourceDiskPath === '' || str_contains($sourceDiskPath, '..')) {
+            return '';
+        }
+
+        $stem = $this->recordFileStem($sourceDiskPath);
+        if ($stem === '') {
+            return '';
+        }
+
+        $parent = dirname($sourceDiskPath);
+        $dirName = '--' . $stem;
+        if ($parent === '.' || $parent === '') {
+            return $dirName;
+        }
+
+        return trim($parent, '/') . '/' . $dirName;
+    }
+
+    private function resolveLegacyEnvelopeMaterialsFolderDiskRelative(string $vaultSlug, string $sourceDiskPath): string
+    {
+        $sourceDiskPath = trim(str_replace('\\', '/', $sourceDiskPath), '/');
+        if ($sourceDiskPath === '' || str_contains($sourceDiskPath, '..')) {
+            return '';
+        }
+
+        $basename = basename($sourceDiskPath);
+        if (strtolower(pathinfo($basename, PATHINFO_EXTENSION)) !== 'md') {
+            return '';
+        }
+
+        if (!$this->isValidSourceRecordDiskPath($vaultSlug, $sourceDiskPath)) {
+            return '';
+        }
+
+        $vaultDir = $this->vaultDir($vaultSlug);
+        if ($vaultDir === null) {
+            return '';
         }
 
         $ownerDiskPath = VaultRecordEnvelope::resolveOwnerNodeDiskPath($sourceDiskPath, $basename);
@@ -93,10 +250,37 @@ class VaultRecordMaterialsStorage
             VaultRecordEnvelope::SUBDIR_MATERIALS
         );
         if ($relative === '') {
-            return null;
+            return '';
         }
 
-        return $vaultDir . '/' . $relative;
+        return $relative;
+    }
+
+    private function isValidSourceRecordDiskPath(string $vaultSlug, string $sourceDiskPath): bool
+    {
+        $basename = basename($sourceDiskPath);
+        if (strtolower(pathinfo($basename, PATHINFO_EXTENSION)) !== 'md') {
+            return false;
+        }
+
+        $sourceAbsolute = $this->vaultNodeScanner->resolveDiskNodeAbsolutePath($vaultSlug, $sourceDiskPath);
+
+        return $sourceAbsolute !== null && is_file($sourceAbsolute);
+    }
+
+    private function recordFileStem(string $sourceDiskPath): string
+    {
+        $basename = basename(trim(str_replace('\\', '/', $sourceDiskPath), '/'));
+        if ($basename === '') {
+            return '';
+        }
+
+        $stem = pathinfo($basename, PATHINFO_FILENAME);
+        if (!is_string($stem)) {
+            return '';
+        }
+
+        return trim($stem);
     }
 
     private function vaultDir(string $vaultSlug): ?string
