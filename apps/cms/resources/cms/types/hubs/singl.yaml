@@ -1,0 +1,10 @@
+name: 'Зона singl'
+status: active
+folder: .
+tree-ui:
+  label: 'Одиночки (небольшая статическая информация)'
+  sort: 31
+  icon: file
+  icon-class: text-emerald-600
+extends: hubs/_base
+description: 'Одиночные ячейки в корне vault — префикс singl--'

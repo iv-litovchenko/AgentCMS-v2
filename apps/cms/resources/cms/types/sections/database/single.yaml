@@ -1,7 +1,8 @@
 name: Одиночка
 status: active
 sort: 30
-hub: database
+hub: singl
+folder-slug-prefix: singl--
 extends: sections/database/_base
 description: 'manifest + schema в корне; однофайловые main.md, todo.md, state.md (как у темы-одиночки + main)'
 tree-ui:

@@ -141,6 +141,7 @@ awn.hub.zone.root: hubs/root
 awn.hub.zone.channel: hubs/channel
 awn.hub.zone.topic: hubs/topic
 awn.hub.zone.database: hubs/database
+awn.hub.zone.singl: hubs/singl
 awn.hub.zone.media: hubs/media
 awn.hub.zone.repository: hubs/repository
 awn.hub.zone.command: hubs/command
@@ -164,6 +165,8 @@ awn.hub.database.collection-stream-xml: sections/database/collection-stream-xml
 awn.hub.database.collection-stream-jsonl: sections/database/collection-stream-jsonl
 awn.hub.database.collection-stream-log: sections/database/collection-stream-log
 awn.hub.database.group: sections/group
+awn.hub.singl.single: sections/database/single
+awn.hub.singl.single-kv: sections/database/single-kv
 awn.hub.database.single: sections/database/single
 awn.hub.database.single-kv: sections/database/single-kv
 awn.hub.database.stream: sections/database/collection-stream
@@ -232,6 +235,8 @@ hubs/database/collection-stream-json: sections/database/collection-stream-json
 hubs/database/collection-stream-xml: sections/database/collection-stream-xml
 hubs/database/collection-stream-jsonl: sections/database/collection-stream-jsonl
 hubs/database/collection-stream-log: sections/database/collection-stream-log
+hubs/singl/single: sections/database/single
+hubs/singl/single-kv: sections/database/single-kv
 hubs/database/single-kv: sections/database/single-kv
 hubs/database/stream: sections/database/collection-stream
 acms.section.database.collection: sections/database/collection-md
@@ -250,7 +255,10 @@ acms.section.database.stream-json: sections/database/collection-stream-json
 acms.section.database.stream-xml: sections/database/collection-stream-xml
 acms.section.database.stream-jsonl: sections/database/collection-stream-jsonl
 acms.section.database.stream-log: sections/database/collection-stream-log
+acms.section.database.single: sections/database/single
 acms.section.database.single-kv: sections/database/single-kv
+acms.section.singl.single: sections/database/single
+acms.section.singl.single-kv: sections/database/single-kv
 hubs/media/media: sections/media/media
 hubs/repository/repository: sections/repository/repository
 hubs/command/command: sections/command/command
