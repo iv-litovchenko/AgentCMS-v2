@@ -879,7 +879,7 @@ class VaultController extends AbstractController
         $vault['initials'] = $this->vaultService->initialsFromName($vault['name']);
 
         $vaultRootManifest = $this->vaultService->readRootNodeManifest($vault['slug']);
-        $vaultRootSections = $this->vaultNodeScanner->listDirectChildHubSectionItems($vault['slug'], '');
+        $vaultRootSections = $this->vaultNodeScanner->listNodeFilesInHubFolder($vault['slug'], '');
 
         return $this->render('vault/show.html.twig', array_merge(
             $this->vaultViewAssembler->buildViewContext($vault),

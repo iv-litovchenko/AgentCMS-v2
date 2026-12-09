@@ -2248,12 +2248,12 @@ class VaultDiskNodeController extends AbstractController
             return $disabled;
         }
 
-        $listParent = $ownerNorm;
+        $items = [];
         if ($isVaultRootManifest) {
-            $listParent = '';
+            $items = $this->vaultNodeScanner->listNodeFilesInHubFolder($vaultSlug, '');
+        } else {
+            $items = $this->vaultNodeScanner->listDirectChildHubSectionItems($vaultSlug, $ownerNorm);
         }
-
-        $items = $this->vaultNodeScanner->listDirectChildHubSectionItems($vaultSlug, $listParent);
 
         return [
             'disk_node_section_children_enabled' => true,
