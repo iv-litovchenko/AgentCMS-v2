@@ -1,9 +1,7 @@
 name: 'Одиночка (характеристики ключ=значение)'
 status: active
 sort: 31
-hub: singl
-folder-slug-prefix: singl--
-extends: sections/database/_base
+extends: sections/single/_base
 description: 'Один файл main.env (KEY=value) в корне узла'
 storage-slots:
   - main-env
@@ -13,9 +11,6 @@ storage-slots:
   - state
   - sessions
   - archive
-tree-ui:
-  icon: file
-  icon-class: text-emerald-600
 kind-ui:
   for: single-kv
   label: 'Одиночка (характеристики ключ=значение)'
@@ -25,11 +20,35 @@ kind-ui:
     text: '#0e7490'
 fields:
   awn-collection-type:
+    type: fields/choice/one
+    title: '{A2!} Тип хранения'
+    placement: aside-body
+    group: infoblock
+    sort: 1
+    enum:
+      - env
     default: env
     locked: true
   awn-record-storage:
+    type: fields/string
+    title: '{A2!} Формат'
+    description: 'KEY=value, по строке'
+    placement: aside-body
+    group: infoblock
+    sort: 2
     default: 'KEY=value, по строке'
     locked: true
   awn-record-file:
+    type: fields/string
+    title: '{A2!} Файл записи'
+    placement: aside-body
+    group: infoblock
+    sort: 3
     default: main.env
     locked: true
+field-groups:
+  -
+    id: infoblock
+    name: '{A2!} Одиночка'
+    description: 'main.env KEY=value'
+    collapsed: false

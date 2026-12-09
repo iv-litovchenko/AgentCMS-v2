@@ -1,0 +1,11 @@
+name: 'База одиночки'
+status: active
+folder-slug-prefix: singl--
+hub: singl
+extends: sections/_base
+tree-ui:
+  icon: file
+  icon-class: text-emerald-600
+description: 'Одиночная ячейка — небольшая статическая информация в корне vault'
+form:
+  panel-title: '{A2!} Свойства одиночки'
