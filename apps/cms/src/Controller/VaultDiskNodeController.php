@@ -1266,6 +1266,13 @@ class VaultDiskNodeController extends AbstractController
             $slotPartition
         );
 
+        $sectionChildrenContext = $this->buildDiskNodeSectionChildrenContext(
+            $vault,
+            $nodePath,
+            $slotOwner['disk_path'],
+            $slotOwner['type_id']
+        );
+
         $recordEnvelopeCommentsContext = $this->vaultRecordEnvelopeCommentService->buildViewContext(
             $vault['slug'],
             $nodePath,
@@ -1284,6 +1291,7 @@ class VaultDiskNodeController extends AbstractController
             $slotPartition,
             $slotIndexContext,
             $outsideSlotsContext,
+            $sectionChildrenContext,
             $folderListingContext,
             $defaultSlotListingsContext,
             $recordEnvelopeCommentsContext,
@@ -1295,6 +1303,7 @@ class VaultDiskNodeController extends AbstractController
                 'disk_node_acms_id' => $this->acmsManifestPropertyBridge->intProperty($properties, 'acms-id'),
                 'disk_node_acms_status' => $this->acmsManifestPropertyBridge->stringProperty($properties, 'acms-status'),
                 'disk_node_type_id' => $this->typeSchemaRegistry->publicTypeId($typeId),
+                'disk_node_type_label' => $this->resolveDiskNodeTypeLabel($typeId, $vault['slug']),
                 'disk_node_manifest_body_label' => $manifestBodyLabel,
                 'disk_node_view_template' => $view['template'],
                 'disk_node_storage_slots_base_path' => $slotOwner['disk_path'],
@@ -1693,6 +1702,24 @@ class VaultDiskNodeController extends AbstractController
         }
 
         return count($properties) > 0;
+    }
+
+    private function resolveDiskNodeTypeLabel(string $typeId, string $vaultSlug): string
+    {
+        $typeId = trim($typeId);
+        if ($typeId === '') {
+            return '';
+        }
+
+        $def = $this->typeSchemaRegistry->resolveType($typeId, $vaultSlug);
+        if (is_array($def) && isset($def['name']) && is_string($def['name'])) {
+            $name = trim($def['name']);
+            if ($name !== '') {
+                return $name;
+            }
+        }
+
+        return $this->typeSchemaRegistry->publicTypeId($typeId);
     }
 
     private function resolveNodeLabel(string $nodePath, array $properties): string
@@ -2174,6 +2201,64 @@ class VaultDiskNodeController extends AbstractController
         return [
             'parent_disk_path' => $parentDiskPath,
             'entries' => [],
+        ];
+    }
+
+    /**
+     * @param array<string, mixed> $vault
+     *
+     * @return array{disk_node_section_children_enabled: bool, disk_node_section_children: list<array<string, mixed>>}
+     */
+    private function buildDiskNodeSectionChildrenContext(
+        array $vault,
+        string $nodeDiskPath,
+        string $sectionOwnerDiskPath,
+        string $ownerTypeId
+    ): array {
+        $disabled = [
+            'disk_node_section_children_enabled' => false,
+            'disk_node_section_children' => [],
+            'disk_node_section_children_title' => 'Разделы внутри',
+        ];
+
+        $vaultSlug = '';
+        if (isset($vault['slug']) && is_string($vault['slug'])) {
+            $vaultSlug = trim($vault['slug']);
+        }
+        if ($vaultSlug === '') {
+            return $disabled;
+        }
+
+        $ownerCanonical = $this->typeSchemaRegistry->normalizeTypeId($ownerTypeId);
+        if ($ownerCanonical === '') {
+            $ownerCanonical = trim($ownerTypeId);
+        }
+        $isVaultRootManifest = $ownerCanonical === 'sections/root/vault';
+
+        if (!$this->typeSchemaRegistry->sectionAllowsSectionChildren($ownerTypeId, $vaultSlug) && !$isVaultRootManifest) {
+            return $disabled;
+        }
+
+        $nodeNorm = trim(str_replace('\\', '/', $nodeDiskPath), '/');
+        $ownerNorm = trim(str_replace('\\', '/', $sectionOwnerDiskPath), '/');
+        if (!$isVaultRootManifest && $nodeNorm !== $ownerNorm) {
+            return $disabled;
+        }
+        if ($isVaultRootManifest && $nodeNorm !== $ownerNorm) {
+            return $disabled;
+        }
+
+        $listParent = $ownerNorm;
+        if ($isVaultRootManifest) {
+            $listParent = '';
+        }
+
+        $items = $this->vaultNodeScanner->listDirectChildHubSectionItems($vaultSlug, $listParent);
+
+        return [
+            'disk_node_section_children_enabled' => true,
+            'disk_node_section_children' => $items,
+            'disk_node_section_children_title' => $isVaultRootManifest ? 'Секции' : 'Разделы внутри',
         ];
     }
 

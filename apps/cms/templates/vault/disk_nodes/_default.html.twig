@@ -32,10 +32,14 @@
                     } %}
                     <span class="min-w-0 truncate">{{ disk_node_label }}</span>
                 </h1>
-                {% if disk_node_type_id|default('') != '' %}
-                    <span class="rounded-md border border-zinc-200 bg-zinc-50 px-2 py-0.5 font-mono text-[10px] text-zinc-600">{{ disk_node_type_id }}</span>
-                {% endif %}
             </div>
+            {% if disk_node_type_id|default('') != '' %}
+                <p class="mt-2 text-xs text-zinc-600">
+                    Тип:
+                    <span class="font-medium text-zinc-800">{{ disk_node_type_label|default(disk_node_type_id) }}</span>
+                    <span class="font-mono text-zinc-500">({{ disk_node_type_id }})</span>
+                </p>
+            {% endif %}
             {% set _mf = disk_node.manifest_file|default('') %}
             {% set _np = disk_node_path|trim('/') %}
             {% set _loc = _np %}
@@ -86,6 +90,13 @@
         </div>
     {% endif %}
 </section>
+
+{% if disk_node_section_children_enabled|default(false) %}
+    {% include 'vault/_disk_node_section_children.html.twig' with {
+        vault: vault,
+        disk_node_section_children_title: disk_node_section_children_title|default('Разделы внутри'),
+    } %}
+{% endif %}
 
 {% if disk_folder_listing_enabled|default(false) %}
     {% include 'vault/_disk_folder_listing_section.html.twig' %}

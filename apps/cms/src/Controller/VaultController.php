@@ -879,6 +879,7 @@ class VaultController extends AbstractController
         $vault['initials'] = $this->vaultService->initialsFromName($vault['name']);
 
         $vaultRootManifest = $this->vaultService->readRootNodeManifest($vault['slug']);
+        $vaultRootSections = $this->vaultNodeScanner->listDirectChildHubSectionItems($vault['slug'], '');
 
         return $this->render('vault/show.html.twig', array_merge(
             $this->vaultViewAssembler->buildViewContext($vault),
@@ -886,6 +887,9 @@ class VaultController extends AbstractController
                 'active_module_slug' => '',
                 'active_hub_path' => '',
                 'vault_root_manifest' => $vaultRootManifest,
+                'disk_node_section_children_enabled' => true,
+                'disk_node_section_children' => $vaultRootSections,
+                'disk_node_section_children_title' => 'Секции',
                 'vault_readme_body' => $this->vaultService->readRootMarkdownBody($vault['slug'], 'README.md'),
                 'vault_breadcrumbs' => $this->vaultBreadcrumbBuilder->buildForVaultOverview($vault),
                 'vault_toolbar' => ['reveal_enabled' => false, 'reveal_relative_path' => ''],

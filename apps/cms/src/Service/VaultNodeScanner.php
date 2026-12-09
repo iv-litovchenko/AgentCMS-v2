@@ -313,6 +313,52 @@ class VaultNodeScanner implements ResetInterface
     }
 
     /**
+     * Прямые дочерние секции (папка с manifest.sec.md), без обхода вложенных контейнеров.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function listDirectChildHubSectionItems(string $vaultSlug, string $parentDiskPath): array
+    {
+        $parentDiskPath = trim(str_replace('\\', '/', $parentDiskPath), '/');
+        $base = $this->vaultService->getVaultDirectory($vaultSlug);
+        if ($base === null) {
+            return [];
+        }
+
+        $items = [];
+        foreach ($this->listDirectChildDirectoryDiskPaths($vaultSlug, $parentDiskPath) as $childDiskPath) {
+            $childDiskPath = trim(str_replace('\\', '/', $childDiskPath), '/');
+            if ($childDiskPath === '') {
+                continue;
+            }
+
+            $manifest = $this->findHubSectionManifestInDirectory($vaultSlug, $childDiskPath);
+            if ($manifest === null) {
+                continue;
+            }
+
+            $item = $this->buildHubTreeDiskItemFromManifestFile(
+                $vaultSlug,
+                $base,
+                $manifest['absolute_path'],
+                $manifest['filename'],
+                false
+            );
+            if ($item === null) {
+                continue;
+            }
+
+            $items[] = $item;
+        }
+
+        usort($items, function (array $a, array $b): int {
+            return $this->compareHubTreeDiskItems($a, $b);
+        });
+
+        return $items;
+    }
+
+    /**
      * @return list<array<string, mixed>>
      */
     public function buildVaultSidebarSectionTree(string $vaultSlug): array
@@ -680,6 +726,7 @@ class VaultNodeScanner implements ResetInterface
             'acms_id' => $this->resolveAcmsIdFromParsed($parsed),
             'acms_status' => $this->resolveAcmsStatusFromParsed($parsed),
             'acms_category' => $this->resolveAcmsCategoryFromParsed($parsed),
+            'description' => $this->resolveAcmsDescriptionFromParsed($parsed),
             'tree_icon' => $treeUi['icon'],
             'tree_icon_class' => $treeUi['icon_class'],
             'allows_section_children' => $allowsChildren,
@@ -2068,6 +2115,21 @@ class VaultNodeScanner implements ResetInterface
         }
 
         return $this->acmsManifestPropertyBridge->stringProperty($parsed['properties'], 'acms-category');
+    }
+
+    /**
+     * @param array{properties?: array<string, mixed>, body?: string}|null $parsed
+     */
+    private function resolveAcmsDescriptionFromParsed(?array $parsed): string
+    {
+        if ($parsed === null || !isset($parsed['properties']) || !is_array($parsed['properties'])) {
+            return '';
+        }
+
+        $description = $this->acmsManifestPropertyBridge->stringProperty($parsed['properties'], 'acms-description');
+        $description = trim(preg_replace('/\s+/u', ' ', $description) ?? '');
+
+        return $description;
     }
 
     /**
