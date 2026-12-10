@@ -1,6 +1,6 @@
 name: 'Папка с manifest'
 status: active
 extends: content/_base
-description: 'Папка-сущность CMS (manifest.md или manifest.materials.md), не mime-type-folder без manifest'
+description: 'Папка-сущность CMS (manifest.md; тип в frontmatter), не mime-type-folder без manifest'
 allow-children: true
 record-history: true

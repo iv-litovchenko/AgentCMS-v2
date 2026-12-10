@@ -37,6 +37,29 @@ class NodeDiskManifestRegistry
         return strtolower(trim($filename)) === strtolower(self::MATERIALS_MANIFEST);
     }
 
+    /**
+     * Канон: manifest.md в 0m-{stem}/; legacy — manifest.materials.md.
+     */
+    public function resolveExistingMaterialsManifestPath(string $folderAbsolute): ?string
+    {
+        $folderAbsolute = rtrim(str_replace('\\', '/', $folderAbsolute), '/');
+        if ($folderAbsolute === '' || !is_dir($folderAbsolute)) {
+            return null;
+        }
+
+        $canonical = $folderAbsolute . '/' . self::CATEGORY_MANIFEST;
+        if (is_file($canonical)) {
+            return $canonical;
+        }
+
+        $legacy = $folderAbsolute . '/' . self::MATERIALS_MANIFEST;
+        if (is_file($legacy)) {
+            return $legacy;
+        }
+
+        return null;
+    }
+
     public function isContentFolderManifestFilename(string $filename): bool
     {
         $lower = strtolower(trim($filename));

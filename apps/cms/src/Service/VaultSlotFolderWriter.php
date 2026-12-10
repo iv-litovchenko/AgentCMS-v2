@@ -397,7 +397,7 @@ class VaultSlotFolderWriter
     }
 
     /**
-     * content/folder/materials в {parent}/0m-{stem}/manifest.materials.md
+     * content/folder/materials в {parent}/0m-{stem}/manifest.md
      *
      * @return array{disk_path: string}
      */
@@ -431,8 +431,9 @@ class VaultSlotFolderWriter
             throw new \RuntimeException('Не удалось создать каталог материалов.');
         }
 
-        $manifestPath = $materialsAbsolute . '/' . NodeDiskManifestRegistry::MATERIALS_MANIFEST;
-        if (is_file($manifestPath)) {
+        $manifestPath = $materialsAbsolute . '/' . NodeDiskManifestRegistry::CATEGORY_MANIFEST;
+        $legacyManifestPath = $materialsAbsolute . '/' . NodeDiskManifestRegistry::MATERIALS_MANIFEST;
+        if (is_file($manifestPath) || is_file($legacyManifestPath)) {
             throw new \InvalidArgumentException('Manifest материалов уже существует.');
         }
 

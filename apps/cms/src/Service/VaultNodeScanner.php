@@ -2113,14 +2113,7 @@ class VaultNodeScanner implements ResetInterface
             return false;
         }
 
-        $categoryManifest = $absoluteDirPath . '/' . NodeDiskManifestRegistry::CATEGORY_MANIFEST;
-        if (is_file($categoryManifest)) {
-            return true;
-        }
-
-        $materialsManifest = $absoluteDirPath . '/' . NodeDiskManifestRegistry::MATERIALS_MANIFEST;
-
-        return is_file($materialsManifest);
+        return $this->nodeDiskManifestRegistry->resolveExistingMaterialsManifestPath($absoluteDirPath) !== null;
     }
 
     /**
@@ -2258,11 +2251,18 @@ class VaultNodeScanner implements ResetInterface
             $typeId = trim($meta['type_id']);
         }
         if ($typeId === '' && $isListingCategory && $isDir) {
-            $categoryManifest = $absolutePath . '/' . NodeDiskManifestRegistry::CATEGORY_MANIFEST;
-            if (is_file($categoryManifest)) {
-                $typeId = 'content/folder/category';
-            } else {
+            $dirName = basename($absolutePath);
+            $legacyOnly = is_file($absolutePath . '/' . NodeDiskManifestRegistry::MATERIALS_MANIFEST)
+                && !is_file($absolutePath . '/' . NodeDiskManifestRegistry::CATEGORY_MANIFEST);
+            $normalized = str_replace('\\', '/', $absolutePath);
+            $isEnvelopeMaterials = str_contains($normalized, '/0-storage/')
+                && str_ends_with(rtrim($normalized, '/'), '/materials');
+            if (str_starts_with($dirName, VaultRecordMaterialsStorage::SIBLING_DIR_PREFIX)
+                || $legacyOnly
+                || $isEnvelopeMaterials) {
                 $typeId = 'content/folder/materials';
+            } else {
+                $typeId = 'content/folder/category';
             }
         }
 

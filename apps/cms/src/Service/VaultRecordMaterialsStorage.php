@@ -3,7 +3,7 @@
 namespace App\Service;
 
 /**
- * Папка материалов записи: {parent}/0m-{stem}/manifest.materials.md (stem = имя md без расширения).
+ * Папка материалов записи: {parent}/0m-{stem}/manifest.md (stem = имя md без расширения); legacy manifest.materials.md.
  * Legacy: {parent}/--{stem}/; {owner}/0-storage/{file.md}/materials/ — только чтение.
  */
 class VaultRecordMaterialsStorage
@@ -14,10 +14,16 @@ class VaultRecordMaterialsStorage
 
     private VaultNodeScanner $vaultNodeScanner;
 
-    public function __construct(VaultService $vaultService, VaultNodeScanner $vaultNodeScanner)
-    {
+    private NodeDiskManifestRegistry $nodeDiskManifestRegistry;
+
+    public function __construct(
+        VaultService $vaultService,
+        VaultNodeScanner $vaultNodeScanner,
+        NodeDiskManifestRegistry $nodeDiskManifestRegistry
+    ) {
         $this->vaultService = $vaultService;
         $this->vaultNodeScanner = $vaultNodeScanner;
+        $this->nodeDiskManifestRegistry = $nodeDiskManifestRegistry;
     }
 
     /**
@@ -56,12 +62,7 @@ class VaultRecordMaterialsStorage
             return null;
         }
 
-        $manifest = $folder . '/' . NodeDiskManifestRegistry::MATERIALS_MANIFEST;
-        if (!is_file($manifest)) {
-            return null;
-        }
-
-        return $manifest;
+        return $this->nodeDiskManifestRegistry->resolveExistingMaterialsManifestPath($folder);
     }
 
     /**
@@ -100,8 +101,7 @@ class VaultRecordMaterialsStorage
         }
 
         $legacyAbsolute = $vaultDir . '/' . $legacyRelative;
-        $manifest = $legacyAbsolute . '/' . NodeDiskManifestRegistry::MATERIALS_MANIFEST;
-        if (!is_file($manifest)) {
+        if ($this->nodeDiskManifestRegistry->resolveExistingMaterialsManifestPath($legacyAbsolute) === null) {
             return null;
         }
 
@@ -127,8 +127,7 @@ class VaultRecordMaterialsStorage
                 continue;
             }
             $absolute = $vaultDir . '/' . $relative;
-            $manifest = $absolute . '/' . NodeDiskManifestRegistry::MATERIALS_MANIFEST;
-            if (is_file($manifest)) {
+            if ($this->nodeDiskManifestRegistry->resolveExistingMaterialsManifestPath($absolute) !== null) {
                 return $absolute;
             }
         }
