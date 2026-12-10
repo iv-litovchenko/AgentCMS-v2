@@ -56,7 +56,11 @@
            onclick="event.stopPropagation()">
 {% endmacro %}
 
-{% macro render_nodes(items, vault, acms_id_pad_width) %}
+{% macro render_chevron_spacer() %}
+    <span class="inline-flex h-[18px] w-[18px] shrink-0" aria-hidden="true"></span>
+{% endmacro %}
+
+{% macro render_nodes(items, vault, acms_id_pad_width, listing_depth) %}
     {% for entry in items %}
         {% set kids = entry.children|default([]) %}
         {% set hasChildren = kids|length > 0 %}
@@ -66,6 +70,7 @@
             {% set listingSortStatus = 'none' %}
         {% endif %}
         {% set filterText = (listingSortLabel ~ ' ' ~ entry.name ~ ' ' ~ entry.disk_path|default('') ~ ' ' ~ entry.acms_id|default(0))|lower %}
+        {% set isRootListingLevel = listing_depth|default(0) == 0 %}
         <li class="text-sm disk-listing-tree-node"
             data-disk-listing-node
             data-filter-text="{{ filterText|e('html_attr') }}"
@@ -78,6 +83,9 @@
             {% if entry.is_dir and hasChildren %}
                 <details class="group/node" open>
                     <summary class="flex cursor-pointer list-none items-center gap-0.5 rounded bg-amber-50 px-0.5 py-0.5 hover:bg-amber-100 [&::-webkit-details-marker]:hidden">
+                        {% if isRootListingLevel %}
+                            {{ _self.render_select_checkbox(entry) }}
+                        {% endif %}
                         <button type="button"
                                 class="inline-flex shrink-0 rounded p-0.5 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-600"
                                 aria-label="Развернуть или свернуть {{ listingSortLabel }}"
@@ -87,11 +95,15 @@
                         {{ _self.render_listing_link(entry, vault, true, acms_id_pad_width|default(0)) }}
                     </summary>
                     <ul class="disk-listing-sort-group ml-3 mt-0.5 space-y-0.5 border-l border-zinc-200 pl-2" role="group">
-                        {{ _self.render_nodes(kids, vault, acms_id_pad_width|default(0)) }}
+                        {{ _self.render_nodes(kids, vault, acms_id_pad_width|default(0), listing_depth|default(0) + 1) }}
                     </ul>
                 </details>
             {% else %}
                 <div class="flex items-center gap-0.5 rounded px-0.5 py-0.5{% if entry.is_dir|default(false) %} bg-amber-50 hover:bg-amber-100{% else %} hover:bg-zinc-50{% endif %}">
+                    {% if isRootListingLevel %}
+                        {{ _self.render_select_checkbox(entry) }}
+                        {{ _self.render_chevron_spacer() }}
+                    {% endif %}
                     {{ _self.render_listing_link(entry, vault, false, acms_id_pad_width|default(0)) }}
                 </div>
             {% endif %}
@@ -111,7 +123,7 @@
             </a>
         </li>
     {% endif %}
-    {{ tree.render_nodes(items, vault, disk_folder_listing_acms_id_pad_width|default(0)) }}
+    {{ tree.render_nodes(items, vault, disk_folder_listing_acms_id_pad_width|default(0), 0) }}
     {% if items|length == 0 %}
         <li class="text-sm" data-disk-listing-empty>
             <span class="flex w-full items-center gap-2 rounded-md px-1 py-2 text-zinc-500">
