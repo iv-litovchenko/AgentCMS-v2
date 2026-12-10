@@ -1484,6 +1484,10 @@ class VaultNodeScanner implements ResetInterface
             }
         }
 
+        if ($treeMaxDepth === 0) {
+            return $base;
+        }
+
         $flat = [];
         $this->collectDiskListingEntriesRecursive($vaultSlug, $diskPath, $flat, 0, $treeMaxDepth, $base);
 
@@ -1659,6 +1663,18 @@ class VaultNodeScanner implements ResetInterface
         if (isset($b['is_dir']) && $b['is_dir'] === true) {
             $bDir = true;
         }
+        if ($aDir !== $bDir) {
+            if ($aDir) {
+                return -1;
+            }
+
+            return 1;
+        }
+
+        if ($aDir && $bDir) {
+            return strcasecmp($this->diskListingSortLabel($a), $this->diskListingSortLabel($b));
+        }
+
         $aRank = $this->diskListingTypeSortRank($a);
         $bRank = $this->diskListingTypeSortRank($b);
         if ($aRank !== $bRank) {
@@ -1669,12 +1685,57 @@ class VaultNodeScanner implements ResetInterface
             return 1;
         }
 
+        $extCmp = $this->compareDiskListingFileExtensions($a, $b);
+        if ($extCmp !== 0) {
+            return $extCmp;
+        }
+
         $idCmp = $this->compareDiskListingEntryIds($a, $b, false);
         if ($idCmp !== 0) {
             return $idCmp;
         }
 
         return strcasecmp($this->diskListingSortLabel($a), $this->diskListingSortLabel($b));
+    }
+
+    /**
+     * @param array<string, mixed> $entry
+     */
+    private function diskListingFileExtensionKey(array $entry): string
+    {
+        $ext = '';
+        if (isset($entry['file_extension']) && is_string($entry['file_extension'])) {
+            $ext = strtolower(trim($entry['file_extension']));
+        }
+        if ($ext === '' && isset($entry['name']) && is_string($entry['name'])) {
+            $pathExt = pathinfo($entry['name'], PATHINFO_EXTENSION);
+            if (is_string($pathExt) && $pathExt !== '') {
+                $ext = strtolower($pathExt);
+            }
+        }
+
+        return $ext;
+    }
+
+    /**
+     * @param array<string, mixed> $a
+     * @param array<string, mixed> $b
+     */
+    private function compareDiskListingFileExtensions(array $a, array $b): int
+    {
+        $aExt = $this->diskListingFileExtensionKey($a);
+        $bExt = $this->diskListingFileExtensionKey($b);
+        if ($aExt === $bExt) {
+            return 0;
+        }
+        if ($aExt === '') {
+            return 1;
+        }
+        if ($bExt === '') {
+            return -1;
+        }
+
+        return strcasecmp($aExt, $bExt);
     }
 
     /**
@@ -2453,7 +2514,7 @@ class VaultNodeScanner implements ResetInterface
         }
 
         $finder = new Finder();
-        $finder->in($nodeDir)->ignoreDotFiles(true);
+        $finder->in($nodeDir)->depth('== 0')->ignoreDotFiles(true);
 
         $outside = [];
         foreach ($finder as $item) {
@@ -2490,6 +2551,93 @@ class VaultNodeScanner implements ResetInterface
         });
 
         return $outside;
+    }
+
+    /**
+     * Убрать из «вне слотов» дочерние секции hub (repo--*, темы внутри area/group).
+     *
+     * @param list<array{relative_path: string, name: string, is_dir: bool}> $entries
+     *
+     * @return list<array{relative_path: string, name: string, is_dir: bool}>
+     */
+    public function filterOutsideSlotEntriesExcludingHubSectionChildren(
+        string $vaultSlug,
+        string $nodeDiskPath,
+        array $entries
+    ): array {
+        if (count($entries) === 0) {
+            return [];
+        }
+
+        $nodeDiskPath = trim(str_replace('\\', '/', $nodeDiskPath), '/');
+        $children = $this->listDirectChildHubSectionItems($vaultSlug, $nodeDiskPath);
+        if (count($children) === 0) {
+            return $entries;
+        }
+
+        $allowedRelative = [];
+        foreach ($children as $child) {
+            if (!is_array($child)) {
+                continue;
+            }
+            $childPath = '';
+            if (isset($child['disk_path']) && is_string($child['disk_path'])) {
+                $childPath = trim(str_replace('\\', '/', $child['disk_path']), '/');
+            }
+            if ($childPath === '') {
+                continue;
+            }
+            if ($nodeDiskPath !== '' && str_starts_with($childPath, $nodeDiskPath . '/')) {
+                $rel = substr($childPath, strlen($nodeDiskPath) + 1);
+                if ($rel !== '' && !str_contains($rel, '/')) {
+                    $allowedRelative[$rel] = true;
+                }
+            } elseif ($nodeDiskPath === '') {
+                $allowedRelative[$childPath] = true;
+            }
+            $basename = basename($childPath);
+            if ($basename !== '') {
+                $allowedRelative[$basename] = true;
+            }
+        }
+
+        if (count($allowedRelative) === 0) {
+            return $entries;
+        }
+
+        $filtered = [];
+        foreach ($entries as $entry) {
+            if (!is_array($entry)) {
+                continue;
+            }
+            $isDir = false;
+            if (isset($entry['is_dir']) && $entry['is_dir'] === true) {
+                $isDir = true;
+            }
+            if (!$isDir) {
+                $filtered[] = $entry;
+                continue;
+            }
+
+            $relative = '';
+            if (isset($entry['relative_path']) && is_string($entry['relative_path'])) {
+                $relative = trim(str_replace('\\', '/', $entry['relative_path']), '/');
+            }
+            if ($relative === '') {
+                $name = '';
+                if (isset($entry['name']) && is_string($entry['name'])) {
+                    $name = trim($entry['name']);
+                }
+                $relative = $name;
+            }
+            if ($relative !== '' && isset($allowedRelative[$relative])) {
+                continue;
+            }
+
+            $filtered[] = $entry;
+        }
+
+        return $filtered;
     }
 
     /**

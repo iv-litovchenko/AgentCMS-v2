@@ -1907,6 +1907,13 @@ class VaultDiskNodeController extends AbstractController
                     $folderSlots,
                     $singleSlots
                 );
+                if ($this->typeSchemaRegistry->sectionAllowsSectionChildren($ownerTypeId, $vaultSlug)) {
+                    $entries = $this->vaultNodeScanner->filterOutsideSlotEntriesExcludingHubSectionChildren(
+                        $vaultSlug,
+                        $nodeDiskPath,
+                        $entries
+                    );
+                }
             }
         }
 

@@ -30,6 +30,7 @@
                     use_file_media_preview: entry.use_file_media_preview|default(false),
                     initials: entry.initials|default('?'),
                     size: 'h-7 w-7',
+                    thumb_bg_class: 'bg-orange-50',
                 } only %}
             {% endif %}
             <span class="flex min-w-0 flex-1 items-center gap-1.5">
@@ -77,6 +78,7 @@
             data-sort-name="{{ listingSortLabel|lower|e('html_attr') }}"
             data-sort-id="{{ entry.acms_id|default(0) }}"
             data-sort-dir="{% if entry.is_dir %}1{% else %}0{% endif %}"
+            data-sort-extension="{{ entry.file_extension|default('')|lower|e('html_attr') }}"
             data-sort-category="{% if entry.is_listing_category|default(false) %}1{% else %}0{% endif %}"
             data-sort-type-rank="{{ entry.type_sort_rank|default(100) }}"
             data-sort-status="{{ listingSortStatus|e('html_attr') }}">

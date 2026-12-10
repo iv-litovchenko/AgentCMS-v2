@@ -17,15 +17,31 @@
     {% endif %}
 {% else %}
     {% set boxClass = size|default('h-10 w-10') %}
+    {% set thumbBgClass = thumb_bg_class|default('') %}
+    {% set thumbRingClass = 'ring-zinc-200' %}
+    {% set thumbImgFitClass = 'object-cover' %}
+    {% if thumbBgClass != '' %}
+        {% set thumbRingClass = 'ring-orange-300/90' %}
+        {% set thumbImgFitClass = 'object-contain' %}
+    {% endif %}
     {% if avatar or use_file_media_preview|default(false) %}
+        {% set thumbSrc = '' %}
         {% if use_file_media_preview|default(false) and disk_node_path|default('') != '' and vault_slug|default('') != '' %}
-            <img src="{{ path('vault_disk_file_media', {slug: vault_slug, nodePath: disk_node_path}) }}" alt="" class="{{ boxClass }} shrink-0 {{ roundClass }} object-cover ring-1 ring-zinc-200">
+            {% set thumbSrc = path('vault_disk_file_media', {slug: vault_slug, nodePath: disk_node_path}) %}
         {% elseif use_node_preview|default(false) and disk_node_path|default('') != '' and vault_slug|default('') != '' %}
-            <img src="{{ path('vault_disk_node_preview', {slug: vault_slug, nodePath: disk_node_path, filename: avatar}) }}" alt="" class="{{ boxClass }} shrink-0 {{ roundClass }} object-cover ring-1 ring-zinc-200">
+            {% set thumbSrc = path('vault_disk_node_preview', {slug: vault_slug, nodePath: disk_node_path, filename: avatar}) %}
         {% elseif vault_slug|default('') != '' %}
-            <img src="{{ path('vault_storage_preview', {slug: vault_slug, filename: avatar}) }}" alt="" class="{{ boxClass }} shrink-0 {{ roundClass }} object-cover ring-1 ring-zinc-200">
+            {% set thumbSrc = path('vault_storage_preview', {slug: vault_slug, filename: avatar}) %}
         {% else %}
-            <img src="{{ path('vault_avatar', {filename: avatar}) }}" alt="" class="{{ boxClass }} shrink-0 {{ roundClass }} object-cover ring-1 ring-zinc-200">
+            {% set thumbSrc = path('vault_avatar', {filename: avatar}) %}
+        {% endif %}
+        {% if thumbBgClass != '' %}
+            <span class="inline-flex shrink-0 items-center justify-center {{ boxClass }} {{ roundClass }} p-0.5 ring-1 {{ thumbRingClass }} overflow-hidden"
+                  style="background-color:#fdba74;">
+                <img src="{{ thumbSrc }}" alt="" class="h-full w-full min-h-0 min-w-0 {{ roundClass }} {{ thumbImgFitClass }}">
+            </span>
+        {% else %}
+            <img src="{{ thumbSrc }}" alt="" class="{{ boxClass }} shrink-0 {{ roundClass }} object-cover ring-1 {{ thumbRingClass }}">
         {% endif %}
     {% else %}
         <span class="{{ boxClass }} flex shrink-0 items-center justify-center {{ roundClass }} bg-zinc-100 text-xs font-medium text-zinc-600">{{ initials }}</span>

@@ -228,6 +228,42 @@ function initDiskListingPanel(panel) {
         return 10000;
     }
 
+    function listingFileExtensionKey(node) {
+        if (node.hasAttribute('data-sort-extension')) {
+            var fromAttr = node.getAttribute('data-sort-extension');
+            if (fromAttr !== null && fromAttr !== '') {
+                return fromAttr.toLowerCase();
+            }
+        }
+        var sortName = '';
+        if (node.hasAttribute('data-sort-name')) {
+            sortName = node.getAttribute('data-sort-name');
+        }
+        if (sortName === null) {
+            sortName = '';
+        }
+        var dot = sortName.lastIndexOf('.');
+        if (dot === -1 || dot === sortName.length - 1) {
+            return '';
+        }
+        return sortName.substring(dot + 1).toLowerCase();
+    }
+
+    function compareListingFileExtensions(a, b) {
+        var aExt = listingFileExtensionKey(a);
+        var bExt = listingFileExtensionKey(b);
+        if (aExt === bExt) {
+            return 0;
+        }
+        if (aExt === '') {
+            return 1;
+        }
+        if (bExt === '') {
+            return -1;
+        }
+        return aExt.localeCompare(bExt);
+    }
+
     function compareListingNodes(a, b, mode) {
         var aCategory = listingCategoryRank(a);
         var bCategory = listingCategoryRank(b);
@@ -249,11 +285,29 @@ function initDiskListingPanel(panel) {
                 bDir = 0;
             }
         }
+
+        if (aDir !== bDir) {
+            return bDir - aDir;
+        }
+
+        if (aDir === 1) {
+            var aDirName = a.getAttribute('data-sort-name') || '';
+            var bDirName = b.getAttribute('data-sort-name') || '';
+            if (mode === 'name-desc') {
+                return bDirName.localeCompare(aDirName);
+            }
+            return aDirName.localeCompare(bDirName);
+        }
+
         if (mode === 'type-asc') {
             var aRank = listingTypeSortRank(a);
             var bRank = listingTypeSortRank(b);
             if (aRank !== bRank) {
                 return aRank - bRank;
+            }
+            var extCmp = compareListingFileExtensions(a, b);
+            if (extCmp !== 0) {
+                return extCmp;
             }
             var idCmpDefault = compareListingIds(a, b, false);
             if (idCmpDefault !== 0) {
@@ -262,10 +316,6 @@ function initDiskListingPanel(panel) {
             var aNameDefault = a.getAttribute('data-sort-name') || '';
             var bNameDefault = b.getAttribute('data-sort-name') || '';
             return aNameDefault.localeCompare(bNameDefault);
-        }
-
-        if (aDir !== bDir) {
-            return bDir - aDir;
         }
 
         if (mode === 'id-asc' || mode === 'id-desc') {
@@ -291,6 +341,11 @@ function initDiskListingPanel(panel) {
             var aNameStatus = a.getAttribute('data-sort-name') || '';
             var bNameStatus = b.getAttribute('data-sort-name') || '';
             return aNameStatus.localeCompare(bNameStatus);
+        }
+
+        var extCmpName = compareListingFileExtensions(a, b);
+        if (extCmpName !== 0) {
+            return extCmpName;
         }
 
         var aName = a.getAttribute('data-sort-name');
