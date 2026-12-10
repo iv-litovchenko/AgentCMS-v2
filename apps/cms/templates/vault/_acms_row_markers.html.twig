@@ -56,6 +56,8 @@
             <span class="shrink-0 rounded bg-violet-50 px-1.5 py-0.5 font-mono text-xs font-semibold tabular-nums text-violet-800"
                   title="acms-id сайдкара">sidecar-{{ sidecarId }}</span>
         {% endif %}
+    {% else %}
+        {{ _self.id_chip(0, compact, variant) }}
     {% endif %}
 {% endmacro %}
 
@@ -72,17 +74,27 @@
 {% endmacro %}
 
 {% macro id_chip(acms_id, compact, variant) %}
-    {% if acms_id|default(0) > 0 %}
+    {% set _id = acms_id|default(0) %}
+    {% if _id > 0 %}
         {% if compact|default(false) %}
             <span class="inline-flex h-[18px] shrink-0 items-center rounded bg-blue-50 px-1 font-mono text-[10px] font-semibold leading-none tabular-nums text-blue-700"
-                  title="acms-id">{{ acms_id }}</span>
+                  title="acms-id">{{ _id }}</span>
         {% elseif variant|default('') == 'title' %}
             <span class="shrink-0 rounded bg-blue-50 px-1.5 py-0.5 font-mono text-sm font-semibold leading-none tabular-nums text-blue-700"
-                  title="acms-id">{{ acms_id }}</span>
+                  title="acms-id">{{ _id }}</span>
         {% else %}
             <span class="shrink-0 rounded bg-blue-50 px-1.5 py-0.5 font-mono text-xs font-semibold tabular-nums text-blue-700"
-                  title="acms-id">{{ acms_id }}</span>
+                  title="acms-id">{{ _id }}</span>
         {% endif %}
+    {% elseif compact|default(false) %}
+        <span class="inline-flex h-[18px] shrink-0 items-center rounded bg-blue-50 px-1 font-mono text-[10px] font-semibold leading-none tabular-nums text-blue-700"
+              title="acms-id не задан">—</span>
+    {% elseif variant|default('') == 'title' %}
+        <span class="shrink-0 rounded bg-blue-50 px-1.5 py-0.5 font-mono text-sm font-semibold leading-none tabular-nums text-blue-700"
+              title="acms-id не задан">—</span>
+    {% else %}
+        <span class="shrink-0 rounded bg-blue-50 px-1.5 py-0.5 font-mono text-xs font-semibold tabular-nums text-blue-700"
+              title="acms-id не задан">—</span>
     {% endif %}
 {% endmacro %}
 
