@@ -1,12 +1,12 @@
 {# items, vault #}
 {% import _self as tree %}
-{% import 'vault/_acms_row_markers.html.twig' as acms_markers %}
 
 {% macro render_label(entry, vault) %}
+    {% import 'vault/_acms_row_markers.html.twig' as row_markers %}
     {% set listingAcmsId = entry.acms_id|default(0) %}
     {% set listingAcmsStatus = entry.acms_status|default('') %}
-    <span class="flex min-w-0 flex-1 items-center gap-2 text-xs leading-none text-zinc-900">
-        {{ acms_markers.status_emoji(listingAcmsStatus, vault.slug, vault, true) }}
+    <span class="flex min-w-0 flex-1 items-center gap-1 text-xs leading-none text-zinc-900">
+        {{ row_markers.status_emoji(listingAcmsStatus, vault.slug, vault, true) }}
         <span class="inline-flex shrink-0 items-center" aria-hidden="true">
             {% if entry.is_dir %}
                 {% include 'vault/_hub_tree_icon.html.twig' with { icon: 'folder', icon_class: 'text-amber-500' } %}
@@ -26,7 +26,7 @@
             } only %}
         {% endif %}
         <span class="flex min-w-0 flex-1 items-center gap-1.5">
-        {{ acms_markers.listing_record_id_chip(entry, vault, true) }}
+        {{ row_markers.listing_record_id_chip(entry, vault, true) }}
         <span class="min-w-0 truncate leading-[18px]">{{ entry.label|default(entry.name) }}{% if entry.is_dir %}/{% endif %}</span>
         {% if not entry.is_dir and entry.file_extension|default('') != '' %}
             <span class="inline-flex h-[18px] shrink-0 items-center rounded bg-zinc-100 px-1 font-mono text-[10px] font-medium leading-none text-zinc-600">.{{ entry.file_extension }}</span>
@@ -51,6 +51,16 @@
            onclick="event.stopPropagation()">
 {% endmacro %}
 
+{% macro render_select_checkbox_disabled() %}
+    <input type="checkbox"
+           disabled
+           class="h-3.5 w-3.5 shrink-0 cursor-not-allowed rounded border-zinc-200 text-zinc-300 opacity-60"
+           title="Выбор только для элементов верхнего уровня"
+           aria-label="Выбор недоступен"
+           tabindex="-1"
+           onclick="event.stopPropagation()">
+{% endmacro %}
+
 {% macro branch_gutter_toggle() %}
     <span class="inline-flex shrink-0 rounded p-0.5 text-zinc-400" aria-hidden="true">
         <svg class="h-3.5 w-3.5 shrink-0 transition-transform duration-150 group-open/node:rotate-90" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5"/></svg>
@@ -60,18 +70,19 @@
 {# branch: toggle — раскрытие у папок с детьми #}
 {% macro render_listing_row(entry, vault, depth, branch, link_stop_propagation) %}
     <div class="flex w-full items-center gap-2 rounded-md px-1 py-1 hover:bg-zinc-50">
-        {% if depth == 0 %}
-            <span class="flex w-3.5 shrink-0 items-center justify-center">
+        <span class="flex w-3.5 shrink-0 items-center justify-center">
+            {% if depth == 0 %}
                 {{ _self.render_select_checkbox(entry) }}
-            </span>
-        {% endif %}
-        <div class="flex min-w-0 flex-1 items-center gap-0.5{% if depth > 0 %} ml-3 border-l border-zinc-200 pl-2{% endif %}"
-             {% if depth > 1 %}style="margin-left: {{ (depth - 1) * 12 }}px"{% endif %}>
+            {% else %}
+                {{ _self.render_select_checkbox_disabled() }}
+            {% endif %}
+        </span>
+        <div class="flex min-w-0 flex-1 items-center gap-0.5{% if depth > 0 %} border-l border-zinc-200 pl-1.5{% endif %}">
             {% if branch == 'toggle' %}
                 {{ _self.branch_gutter_toggle() }}
             {% endif %}
             <a href="{{ path('vault_disk_node_show', {slug: vault.slug, nodePath: entry.disk_path}) }}"
-               class="flex min-w-0 flex-1 items-center gap-2 hover:opacity-90"
+               class="flex min-w-0 flex-1 items-center gap-1 hover:opacity-90"
                {% if link_stop_propagation %}onclick="event.stopPropagation()"{% endif %}>
                 {{ _self.render_label(entry, vault) }}
             </a>
@@ -103,7 +114,7 @@
                     <summary class="cursor-pointer list-none rounded-md hover:bg-zinc-50 [&::-webkit-details-marker]:hidden">
                         {{ _self.render_listing_row(entry, vault, depth, 'toggle', true) }}
                     </summary>
-                    <ul class="disk-listing-sort-group mt-0.5 space-y-0.5 border-l border-zinc-200 pl-2 ml-3" role="group">
+                    <ul class="disk-listing-sort-group mt-0.5 space-y-0.5" role="group">
                         {{ _self.render_nodes(kids, vault, depth + 1) }}
                     </ul>
                 </details>
