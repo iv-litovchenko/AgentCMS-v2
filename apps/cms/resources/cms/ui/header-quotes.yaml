@@ -4,6 +4,8 @@ items:
     hold_ms: 9000
   - text: My Graph ORM
     hold_ms: 9000
+  - text: My Finder
+    hold_ms: 6500
   - text: My Planet
     hold_ms: 6500
   - text: My Radar
