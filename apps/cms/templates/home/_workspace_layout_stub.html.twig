@@ -1,0 +1,114 @@
+{% set is_compact = is_compact|default(false) %}
+{% set pad_header = is_compact ? 'px-3 py-2' : 'px-4 py-3' %}
+{% set pad_body = is_compact ? 'p-3' : 'p-4' %}
+{% set heading_class = is_compact ? 'text-xs' : 'text-sm' %}
+
+<section class="w-full rounded-lg border border-zinc-200 bg-white shadow-sm" aria-labelledby="workspace-layout-heading">
+    <div class="border-b border-zinc-100 {{ pad_header }}">
+        <div class="flex flex-wrap items-center gap-2">
+            <h2 id="workspace-layout-heading" class="{{ heading_class }} font-semibold text-zinc-900">Рабочая область</h2>
+            {% include 'home/_section_todo_badge.html.twig' %}
+        </div>
+        <p class="mt-0.5 text-xs text-zinc-500">Окна, панель инструментов и сайдбар — статическая заготовка UI.</p>
+    </div>
+
+    <div class="{{ pad_body }} space-y-6">
+        {# Группа 1 — Окна #}
+        <div>
+            <h3 class="mb-2 text-xs font-semibold uppercase tracking-wide text-zinc-500">Группа 1 · Окна</h3>
+            <div class="grid gap-3 sm:grid-cols-3">
+                {% for win in [
+                    { title: 'Статические данные' },
+                    { title: 'Внутренние данные' },
+                    { title: 'Внешние данные' },
+                ] %}
+                    <div class="overflow-hidden rounded-lg border border-zinc-300 bg-zinc-100 shadow-sm">
+                        <div class="flex items-center gap-1.5 border-b border-zinc-300 bg-zinc-200 px-2 py-1.5">
+                            <span class="h-2 w-2 shrink-0 rounded-full bg-red-400/90 ring-1 ring-red-500/20" aria-hidden="true"></span>
+                            <span class="h-2 w-2 shrink-0 rounded-full bg-amber-400/90 ring-1 ring-amber-500/20" aria-hidden="true"></span>
+                            <span class="h-2 w-2 shrink-0 rounded-full bg-emerald-400/90 ring-1 ring-emerald-500/20" aria-hidden="true"></span>
+                            <span class="min-w-0 flex-1 truncate text-center text-[10px] font-semibold text-zinc-600">{{ win.title }}</span>
+                        </div>
+                        <div class="flex min-h-[7rem] items-center justify-center bg-white px-3 py-4 text-center text-xs text-zinc-400">
+                            {{ win.title }}
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        {# Группа 2 — Toolbar #}
+        <div>
+            <h3 class="mb-2 text-xs font-semibold uppercase tracking-wide text-zinc-500">Группа 2 · Toolbar</h3>
+            <div class="flex flex-wrap items-center gap-2 rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-2 shadow-inner">
+                <button type="button"
+                        disabled
+                        class="rounded-md border border-zinc-300 bg-white px-3 py-1.5 text-xs font-medium text-zinc-700 shadow-sm"
+                        title="Заготовка">
+                    Захват
+                </button>
+                <button type="button"
+                        disabled
+                        class="rounded-md border border-zinc-300 bg-white px-3 py-1.5 text-xs font-medium text-zinc-700 shadow-sm"
+                        title="Заготовка">
+                    Скриншот
+                </button>
+            </div>
+        </div>
+
+        {# Группа 3 — SideBarPanel #}
+        <div>
+            <h3 class="mb-2 text-xs font-semibold uppercase tracking-wide text-zinc-500">Группа 3 · SideBarPanel</h3>
+            <div class="flex min-h-[14rem] flex-col overflow-hidden rounded-lg border border-zinc-300 bg-zinc-100 shadow-sm lg:flex-row">
+                <div class="flex min-h-[10rem] w-full flex-col border-b border-zinc-300 lg:w-[70%] lg:border-b-0 lg:border-r">
+                    <div class="flex items-center gap-2 border-b border-zinc-300 bg-zinc-200/80 px-2 py-1.5">
+                        <span class="h-2 w-2 rounded-full bg-zinc-400" aria-hidden="true"></span>
+                        <span class="h-2 w-2 rounded-full bg-zinc-400" aria-hidden="true"></span>
+                        <span class="flex-1 truncate rounded bg-white px-2 py-0.5 font-mono text-[10px] text-zinc-500">https://example.local/</span>
+                    </div>
+                    <div class="flex flex-1 items-center justify-center bg-white p-4 text-xs text-zinc-400">
+                        Окно сайта (70%)
+                    </div>
+                </div>
+                <aside class="flex w-full flex-col gap-0 bg-zinc-50 lg:w-[30%]">
+                    <div class="border-b border-zinc-200 p-3">
+                        <p class="mb-2 text-[10px] font-semibold uppercase tracking-wide text-zinc-500">Поиск</p>
+                        <form class="mb-2 flex gap-1.5" action="#" method="get" onsubmit="return false;" aria-label="Поиск">
+                            <label class="sr-only" for="workspace-search-query">Запрос</label>
+                            <input id="workspace-search-query"
+                                   type="search"
+                                   name="q"
+                                   placeholder="Запрос…"
+                                   autocomplete="off"
+                                   class="min-w-0 flex-1 rounded-md border border-zinc-300 bg-white px-2 py-1.5 text-xs text-zinc-900 placeholder:text-zinc-400 focus:border-zinc-400 focus:outline-none focus:ring-1 focus:ring-zinc-300">
+                            <button type="submit"
+                                    disabled
+                                    class="shrink-0 rounded-md border border-zinc-300 bg-zinc-800 px-2.5 py-1.5 text-xs font-medium text-white shadow-sm"
+                                    title="Заготовка">
+                                Найти
+                            </button>
+                        </form>
+                        <div class="flex flex-wrap gap-1.5">
+                            {% for label in ['Google', 'Wiki', 'Youtube'] %}
+                                <span class="rounded-md border border-zinc-200 bg-white px-2 py-1 text-[11px] font-medium text-zinc-700">{{ label }}</span>
+                            {% endfor %}
+                            <span class="rounded-md border border-dashed border-zinc-200 px-2 py-1 text-[11px] text-zinc-400">…</span>
+                        </div>
+                    </div>
+                    <div class="border-b border-zinc-200 p-3">
+                        <p class="mb-2 text-[10px] font-semibold uppercase tracking-wide text-zinc-500">Принять файлы</p>
+                        <div class="rounded-md border border-dashed border-zinc-300 bg-white px-2 py-6 text-center text-[11px] text-zinc-400">
+                            Drop zone
+                        </div>
+                    </div>
+                    <div class="flex flex-1 flex-col p-3">
+                        <p class="mb-2 text-[10px] font-semibold uppercase tracking-wide text-zinc-500">Отдать файлы</p>
+                        <div class="flex flex-1 flex-col gap-1 rounded-md border border-zinc-200 bg-white p-2">
+                            <span class="text-[11px] text-zinc-400">Список для выдачи — заготовка</span>
+                        </div>
+                    </div>
+                </aside>
+            </div>
+        </div>
+    </div>
+</section>

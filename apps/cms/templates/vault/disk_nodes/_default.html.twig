@@ -66,6 +66,7 @@
         hide_acms_type: disk_node_type_id|default('') != '',
         hide_acms_name: true,
     } %}
+    {% include 'vault/_record_relations_stub.html.twig' with { vault: vault } %}
     {% include 'vault/_record_envelope_materials_action.html.twig' with {
         vault: vault,
         disk_node_path: disk_node_path,

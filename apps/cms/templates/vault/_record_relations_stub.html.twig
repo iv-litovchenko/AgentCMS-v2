@@ -1,0 +1,104 @@
+{# Заготовка UI: ассоциации записи с другими карточками (позже — из frontmatter / индекса) #}
+{% macro relation_chip(vault, acms_id, title, node_path) %}
+    {% if node_path|default('') != '' %}
+        <a href="{{ path('vault_disk_node_show', {slug: vault.slug, nodePath: node_path}) }}"
+           class="inline-flex max-w-full items-center gap-1.5 rounded-md border border-violet-200 bg-violet-50/90 px-2 py-1 text-xs font-medium text-violet-950 hover:border-violet-300 hover:bg-violet-100">
+            <span class="shrink-0 font-mono text-[10px] tabular-nums text-violet-600">#{{ acms_id }}</span>
+            <span class="min-w-0 truncate">{{ title }}</span>
+        </a>
+    {% else %}
+        <span class="inline-flex max-w-full items-center gap-1.5 rounded-md border border-dashed border-violet-200 bg-white px-2 py-1 text-xs text-violet-900">
+            <span class="shrink-0 font-mono text-[10px] tabular-nums text-violet-500">#{{ acms_id }}</span>
+            <span class="min-w-0 truncate">{{ title }}</span>
+        </span>
+    {% endif %}
+{% endmacro %}
+
+{% import _self as relations %}
+
+{% set relation_groups = relation_groups|default([
+    {
+        label: 'Автор',
+        cardinality: 'одна',
+        items: [
+            { id: 12, title: 'Иванов Иван', path: '' },
+        ],
+    },
+    {
+        label: 'Услуга',
+        cardinality: 'одна',
+        items: [
+            { id: 204, title: 'Консультация терапевта', path: '' },
+        ],
+    },
+    {
+        label: 'Клиент',
+        cardinality: 'одна',
+        items: [
+            { id: 87, title: 'Петрова А.С.', path: '' },
+        ],
+    },
+    {
+        label: 'Заказ',
+        cardinality: 'много',
+        items: [
+            { id: 901, title: 'Заказ #901 от 03.12', path: '' },
+            { id: 902, title: 'Заказ #902 от 05.12', path: '' },
+        ],
+    },
+    {
+        label: 'Книга',
+        cardinality: 'много',
+        items: [
+            { id: 41, title: 'Справочник клинициста', path: '' },
+            { id: 18, title: 'Методические рекомендации', path: '' },
+        ],
+    },
+]) %}
+
+{% set relation_link_count = 0 %}
+{% for group in relation_groups %}
+    {% for item in group.items|default([]) %}
+        {% set relation_link_count = relation_link_count + 1 %}
+    {% endfor %}
+{% endfor %}
+
+<div class="{{ wrapper_class|default('mt-3 border-t border-zinc-100 pt-3') }}">
+    <details class="group/relations rounded-md border-2 border-violet-300 bg-violet-50 shadow-sm">
+        <summary class="flex cursor-pointer list-none items-center justify-between gap-3 px-3 py-2.5 text-xs font-semibold text-violet-950 hover:bg-violet-100/80 [&::-webkit-details-marker]:hidden">
+            <span class="min-w-0 flex-1 truncate">Связи</span>
+            <span class="flex shrink-0 items-center gap-1.5">
+                <span class="rounded bg-violet-200/80 px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wide text-violet-900 ring-1 ring-violet-300"
+                      title="Заготовка">mock</span>
+                <span class="rounded px-1.5 py-0.5 font-mono text-[10px] font-bold leading-tight tabular-nums bg-white text-violet-800 ring-1 ring-violet-300"
+                      title="Число связей">{{ relation_link_count }}</span>
+                <svg class="h-3.5 w-3.5 shrink-0 text-violet-600 transition group-open/relations:rotate-180" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5"/>
+                </svg>
+            </span>
+        </summary>
+        <div class="space-y-0 border-t-2 border-violet-200 bg-white px-3 py-3">
+            <p class="mb-3 text-[11px] leading-snug text-zinc-500">
+                С чем связана эта запись — ссылки на другие карточки vault. Тип связи задаётся в схеме (одна / много); данные появятся из YAML и индекса позже.
+            </p>
+            <dl class="divide-y divide-zinc-100">
+                {% for group in relation_groups %}
+                    <div class="flex flex-col gap-2 py-2.5 first:pt-0 last:pb-0 sm:flex-row sm:items-start sm:gap-3">
+                        <dt class="flex w-full shrink-0 items-center gap-2 sm:w-36">
+                            <span class="text-xs font-medium text-zinc-700">{{ group.label }}</span>
+                            <span class="rounded bg-zinc-100 px-1 py-px font-mono text-[9px] uppercase text-zinc-500"
+                                  title="Кратность">{{ group.cardinality|default('одна') }}</span>
+                        </dt>
+                        <dd class="flex min-w-0 flex-1 flex-wrap gap-1.5">
+                            {% for item in group.items|default([]) %}
+                                {{ relations.relation_chip(vault, item.id, item.title, item.path|default('')) }}
+                            {% else %}
+                                <span class="text-xs italic text-zinc-400">— не задано —</span>
+                            {% endfor %}
+                        </dd>
+                    </div>
+                {% endfor %}
+            </dl>
+        </div>
+    </details>
+</div>
