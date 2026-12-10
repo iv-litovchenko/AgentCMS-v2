@@ -1216,7 +1216,7 @@ class VaultDiskNodeController extends AbstractController
             }
         }
         if ($diskNode === null) {
-            $folderListing = $this->vaultNodeScanner->readDiskDirectoryListingTree($vault['slug'], $nodePath);
+            $folderListing = $this->readDiskDirectoryListingTreeForFolderPath($vault, $nodePath);
             if ($folderListing === null) {
                 $missingSlot = $this->vaultNodeScanner->resolveMissingStorageSlot($vault['slug'], $nodePath);
                 if ($missingSlot === null) {
@@ -1671,7 +1671,15 @@ class VaultDiskNodeController extends AbstractController
                 $slot['slot_disk_path'] = $slotDiskPath;
                 $slot['create_csrf_id'] = 'disk_slot_create_' . md5($slotDiskPath);
                 $slotNorm = trim(str_replace('\\', '/', $slotDiskPath), '/');
-                $folderSlotDiskPaths[] = $slotNorm;
+                $scanSubtreeForCount = true;
+                if (isset($slot['disk_listing_max_depth']) && is_int($slot['disk_listing_max_depth'])) {
+                    if ($slot['disk_listing_max_depth'] === 0) {
+                        $scanSubtreeForCount = false;
+                    }
+                }
+                if ($scanSubtreeForCount && $slotNorm !== '') {
+                    $folderSlotDiskPaths[] = $slotNorm;
+                }
                 $folderSlots[] = $slot;
             }
         }
@@ -1691,7 +1699,18 @@ class VaultDiskNodeController extends AbstractController
                 $slotNorm = trim(str_replace('\\', '/', $slot['slot_disk_path']), '/');
             }
             $entryCount = 0;
-            if ($slotNorm !== '' && isset($slotFileCounts[$slotNorm])) {
+            $shallowListing = false;
+            if (isset($slot['disk_listing_max_depth']) && is_int($slot['disk_listing_max_depth'])) {
+                if ($slot['disk_listing_max_depth'] === 0) {
+                    $shallowListing = true;
+                }
+            }
+            if ($shallowListing && $slotNorm !== '') {
+                $directListing = $this->vaultNodeScanner->readDiskDirectoryListing($vaultSlug, $slotNorm);
+                if ($directListing !== null && isset($directListing['entries']) && is_array($directListing['entries'])) {
+                    $entryCount = count($directListing['entries']);
+                }
+            } elseif ($slotNorm !== '' && isset($slotFileCounts[$slotNorm])) {
                 $entryCount = $slotFileCounts[$slotNorm];
             }
             $folderSlots[$index]['entry_count'] = $entryCount;
@@ -2178,7 +2197,12 @@ class VaultDiskNodeController extends AbstractController
             return null;
         }
 
-        $tree = $this->vaultNodeScanner->readDiskDirectoryListingTree($vaultSlug, $slotDiskPath);
+        $maxDepth = VaultNodeScanner::DISK_LISTING_TREE_MAX_DEPTH_DEFAULT;
+        if (isset($slot['disk_listing_max_depth']) && is_int($slot['disk_listing_max_depth'])) {
+            $maxDepth = $slot['disk_listing_max_depth'];
+        }
+
+        $tree = $this->vaultNodeScanner->readDiskDirectoryListingTree($vaultSlug, $slotDiskPath, $maxDepth);
         if ($tree !== null) {
             return [
                 'slot_disk_path' => $slotDiskPath,
@@ -2202,7 +2226,7 @@ class VaultDiskNodeController extends AbstractController
             $c = 0;
             for ($c = 0; $c < count($legacyCandidates); $c = $c + 1) {
                 $legacyPath = $legacyCandidates[$c];
-                $legacyTree = $this->vaultNodeScanner->readDiskDirectoryListingTree($vaultSlug, $legacyPath);
+                $legacyTree = $this->vaultNodeScanner->readDiskDirectoryListingTree($vaultSlug, $legacyPath, $maxDepth);
                 if ($legacyTree !== null) {
                     return [
                         'slot_disk_path' => $legacyPath,
@@ -2216,6 +2240,47 @@ class VaultDiskNodeController extends AbstractController
             'slot_disk_path' => $slotDiskPath,
             'tree' => $this->buildEmptyFolderListingStub($slotDiskPath),
         ];
+    }
+
+    /**
+     * @return array{parent_disk_path: string, entries: list<array<string, mixed>>}
+     */
+    /**
+     * @param array<string, mixed> $vault
+     *
+     * @return array<string, mixed>|null
+     */
+    private function readDiskDirectoryListingTreeForFolderPath(array $vault, string $folderDiskPath): ?array
+    {
+        $vaultSlug = '';
+        if (isset($vault['slug']) && is_string($vault['slug'])) {
+            $vaultSlug = trim($vault['slug']);
+        }
+        if ($vaultSlug === '') {
+            return null;
+        }
+
+        $folderDiskPath = trim(str_replace('\\', '/', $folderDiskPath), '/');
+        $maxDepth = VaultNodeScanner::DISK_LISTING_TREE_MAX_DEPTH_DEFAULT;
+
+        $split = VaultNodeStorage::splitFolderDiskPath($folderDiskPath);
+        $folderSuffix = $split['folder_suffix'];
+        $nodeDiskPath = $split['node_disk_path'];
+        if ($folderSuffix !== '' && $nodeDiskPath !== '') {
+            $ownerNode = $this->vaultNodeScanner->readDiskNode($vaultSlug, $nodeDiskPath);
+            if ($ownerNode !== null) {
+                $typeId = $this->acmsManifestPropertyBridge->stringProperty($ownerNode['properties'], 'acms-type');
+                if ($typeId !== '') {
+                    $maxDepth = $this->typeSchemaRegistry->resolveDiskListingMaxDepthForFolderSuffix(
+                        $typeId,
+                        $vaultSlug,
+                        $folderSuffix
+                    );
+                }
+            }
+        }
+
+        return $this->vaultNodeScanner->readDiskDirectoryListingTree($vaultSlug, $folderDiskPath, $maxDepth);
     }
 
     /**
@@ -2302,7 +2367,7 @@ class VaultDiskNodeController extends AbstractController
             ];
         }
 
-        $listing = $this->vaultNodeScanner->readDiskDirectoryListingTree($vault['slug'], $diskPath);
+        $listing = $this->readDiskDirectoryListingTreeForFolderPath($vault, $diskPath);
         if ($listing === null) {
             return [
                 'disk_folder_listing_enabled' => false,

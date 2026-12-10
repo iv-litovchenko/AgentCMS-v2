@@ -71,3 +71,8 @@ properties:
     enum:
       - user
       - system
+  disk-listing-max-depth:
+    title: 'Глубина листинга'
+    description: |
+      Сколько уровней вложенности показывать в дереве папки слота: 0 — только прямые дети (без рекурсии; для git clone / vendor); не задано — полное дерево.
+    type: integer

@@ -7,6 +7,7 @@ use Symfony\Contracts\Service\ResetInterface;
 
 class VaultNodeScanner implements ResetInterface
 {
+    public const DISK_LISTING_TREE_MAX_DEPTH_DEFAULT = 48;
     /** @var array<string, array{properties: array<string, mixed>, body: string, manifest_file: string, disk_path: string}|null> */
     private array $diskNodeReadCache = [];
 
@@ -1461,16 +1462,30 @@ class VaultNodeScanner implements ResetInterface
      *
      * @return array{disk_path: string, parent_disk_path: string, label: string, entries: list<array<string, mixed>>}|null
      */
-    public function readDiskDirectoryListingTree(string $vaultSlug, string $diskPath): ?array
-    {
+    public function readDiskDirectoryListingTree(
+        string $vaultSlug,
+        string $diskPath,
+        ?int $maxDepth = null
+    ): ?array {
         $diskPath = trim(str_replace('\\', '/', $diskPath), '/');
         $base = $this->readDiskDirectoryListing($vaultSlug, $diskPath);
         if ($base === null) {
             return null;
         }
 
+        $treeMaxDepth = self::DISK_LISTING_TREE_MAX_DEPTH_DEFAULT;
+        if ($maxDepth !== null) {
+            $treeMaxDepth = $maxDepth;
+            if ($treeMaxDepth < 0) {
+                $treeMaxDepth = 0;
+            }
+            if ($treeMaxDepth > self::DISK_LISTING_TREE_MAX_DEPTH_DEFAULT) {
+                $treeMaxDepth = self::DISK_LISTING_TREE_MAX_DEPTH_DEFAULT;
+            }
+        }
+
         $flat = [];
-        $this->collectDiskListingEntriesRecursive($vaultSlug, $diskPath, $flat, 0, 48, $base);
+        $this->collectDiskListingEntriesRecursive($vaultSlug, $diskPath, $flat, 0, $treeMaxDepth, $base);
 
         $treeEntries = $this->nestDiskListingEntries($flat, $diskPath);
         $base['entries'] = $treeEntries;

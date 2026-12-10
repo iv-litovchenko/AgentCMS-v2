@@ -1438,6 +1438,7 @@ class TypeSchemaRegistry
                 'single_file' => $diskPath['single_file'],
                 'relative_path' => $diskPath['relative_path'],
                 'display_path' => $diskPath['display_path'],
+                'disk_listing_max_depth' => $this->resolveDiskListingMaxDepthFromSlotDefinition($slotDef),
                 'accept_files' => $acceptFiles,
                 'accept_files_label' => $this->formatSlotAcceptFilesLabel($acceptFiles),
                 'allowed_content' => $allowedContent,
@@ -1517,6 +1518,104 @@ class TypeSchemaRegistry
         });
 
         return $items;
+    }
+
+    /**
+     * Глубина дерева листинга для multi-file слота (0 — только прямые дети папки).
+     *
+     * @param array<string, mixed>|null $slotDef
+     */
+    public function resolveDiskListingMaxDepthFromSlotDefinition(?array $slotDef): int
+    {
+        if ($slotDef === null) {
+            return VaultNodeScanner::DISK_LISTING_TREE_MAX_DEPTH_DEFAULT;
+        }
+
+        if (!isset($slotDef['disk-listing-max-depth'])) {
+            return VaultNodeScanner::DISK_LISTING_TREE_MAX_DEPTH_DEFAULT;
+        }
+
+        $raw = $slotDef['disk-listing-max-depth'];
+        $depth = 0;
+        if (is_int($raw)) {
+            $depth = $raw;
+        } elseif (is_string($raw) && trim($raw) !== '' && is_numeric(trim($raw))) {
+            $depth = (int) trim($raw);
+        } else {
+            return VaultNodeScanner::DISK_LISTING_TREE_MAX_DEPTH_DEFAULT;
+        }
+
+        if ($depth < 0) {
+            $depth = 0;
+        }
+        if ($depth > VaultNodeScanner::DISK_LISTING_TREE_MAX_DEPTH_DEFAULT) {
+            $depth = VaultNodeScanner::DISK_LISTING_TREE_MAX_DEPTH_DEFAULT;
+        }
+
+        return $depth;
+    }
+
+    /**
+     * По суффиксу папки относительно узла (slot--code/…) — лимит листинга из типа слота.
+     */
+    public function resolveDiskListingMaxDepthForFolderSuffix(
+        string $typeId,
+        string $vaultSlug,
+        string $folderSuffix
+    ): int {
+        $folderSuffix = trim(str_replace('\\', '/', $folderSuffix), '/');
+        if ($folderSuffix === '' || trim($typeId) === '') {
+            return VaultNodeScanner::DISK_LISTING_TREE_MAX_DEPTH_DEFAULT;
+        }
+
+        $slots = $this->listStorageSlotsForNodeType($typeId, $vaultSlug);
+        $matchedDepth = null;
+        $matchedPrefixLen = -1;
+
+        foreach ($slots as $slot) {
+            $isSingle = false;
+            if (isset($slot['single_file']) && $slot['single_file'] === true) {
+                $isSingle = true;
+            }
+            if ($isSingle) {
+                continue;
+            }
+
+            $relative = '';
+            if (isset($slot['relative_path']) && is_string($slot['relative_path'])) {
+                $relative = trim(str_replace('\\', '/', $slot['relative_path']), '/');
+            }
+            if ($relative === '') {
+                continue;
+            }
+
+            $matches = false;
+            if ($folderSuffix === $relative) {
+                $matches = true;
+            } elseif (str_starts_with($folderSuffix . '/', $relative . '/')) {
+                $matches = true;
+            }
+            if (!$matches) {
+                continue;
+            }
+
+            $prefixLen = strlen($relative);
+            if ($prefixLen <= $matchedPrefixLen) {
+                continue;
+            }
+
+            $matchedPrefixLen = $prefixLen;
+            $matchedDepth = VaultNodeScanner::DISK_LISTING_TREE_MAX_DEPTH_DEFAULT;
+            if (isset($slot['disk_listing_max_depth']) && is_int($slot['disk_listing_max_depth'])) {
+                $matchedDepth = $slot['disk_listing_max_depth'];
+            }
+        }
+
+        if ($matchedDepth === null) {
+            return VaultNodeScanner::DISK_LISTING_TREE_MAX_DEPTH_DEFAULT;
+        }
+
+        return $matchedDepth;
     }
 
     /**
