@@ -6,11 +6,12 @@
     {% set listingAcmsStatus = entry.acms_status|default('') %}
     {% set listingLabel = entry.label|default(entry.name) %}
     {% set rowLabel = listingLabel %}
+    {% set isDirRow = entry.is_dir|default(false) %}
     {% set showDiskName = entry.has_manifest_label|default(false) or rowLabel != entry.name %}
     <a href="{{ path('vault_disk_node_show', {slug: vault.slug, nodePath: entry.disk_path}) }}"
-       class="flex min-w-0 flex-1 items-center gap-1 hover:opacity-90"
+       class="flex min-w-0 flex-1 items-center gap-1"
        {% if stop_propagation %}onclick="event.stopPropagation()"{% endif %}>
-        <span class="flex min-w-0 flex-1 items-center gap-1 text-xs leading-none text-zinc-900">
+        <span class="flex min-w-0 flex-1 items-center gap-1 text-xs leading-none {% if isDirRow %}text-amber-950{% else %}text-zinc-900{% endif %}">
             {{ row_markers.status_emoji(listingAcmsStatus, vault.slug, vault, true) }}
             <span class="inline-flex shrink-0 items-center" aria-hidden="true">
                 {% if entry.is_dir|default(false) %}
@@ -32,14 +33,14 @@
             {% endif %}
             <span class="flex min-w-0 flex-1 items-center gap-1.5">
                 {{ row_markers.listing_record_id_chip(entry, vault, true, acms_id_pad_width|default(0), true) }}
-                <span class="min-w-0 truncate leading-[18px]{% if entry.is_dir|default(false) %} font-semibold text-zinc-900{% endif %}">{{ listingLabel }}{% if entry.is_dir|default(false) %}/{% endif %}</span>
+                <span class="min-w-0 truncate leading-[18px]{% if isDirRow %} font-semibold{% endif %}">{{ listingLabel }}{% if isDirRow %}/{% endif %}</span>
                 {% if not entry.is_dir|default(false) and entry.file_extension|default('') != '' %}
                     <span class="inline-flex h-[18px] shrink-0 items-center rounded bg-zinc-100 px-1 font-mono text-[10px] font-medium leading-none text-zinc-600">.{{ entry.file_extension }}</span>
                 {% endif %}
             </span>
         </span>
         {% if showDiskName %}
-            <span class="ml-auto shrink-0 max-w-[45%] truncate text-right font-mono text-[10px] text-zinc-400" title="{{ entry.name }}">{{ entry.name }}{% if entry.is_dir|default(false) %}/{% endif %}</span>
+            <span class="ml-auto shrink-0 max-w-[45%] truncate text-right font-mono text-[10px] {% if isDirRow %}text-amber-700/80{% else %}text-zinc-400{% endif %}" title="{{ entry.name }}">{{ entry.name }}{% if isDirRow %}/{% endif %}</span>
         {% endif %}
     </a>
 {% endmacro %}
@@ -76,12 +77,12 @@
             data-sort-status="{{ listingSortStatus|e('html_attr') }}">
             {% if entry.is_dir and hasChildren %}
                 <details class="group/node" open>
-                    <summary class="flex cursor-pointer list-none items-center gap-0.5 rounded px-0.5 py-0.5 hover:bg-zinc-50 [&::-webkit-details-marker]:hidden">
+                    <summary class="flex cursor-pointer list-none items-center gap-0.5 rounded bg-amber-50 px-0.5 py-0.5 hover:bg-amber-100 [&::-webkit-details-marker]:hidden">
                         <button type="button"
                                 class="inline-flex shrink-0 rounded p-0.5 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-600"
                                 aria-label="Развернуть или свернуть {{ listingSortLabel }}"
                                 onclick="event.preventDefault(); event.stopPropagation(); var det = this.closest('details'); if (det !== null) { det.open = !det.open; }">
-                            <svg class="h-3.5 w-3.5 shrink-0 text-zinc-400 transition-transform duration-150 group-open/node:rotate-90" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5"/></svg>
+                            <svg class="h-3.5 w-3.5 shrink-0 text-zinc-400 group-open/node:rotate-90" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5"/></svg>
                         </button>
                         {{ _self.render_listing_link(entry, vault, true, acms_id_pad_width|default(0)) }}
                     </summary>
@@ -90,7 +91,7 @@
                     </ul>
                 </details>
             {% else %}
-                <div class="flex items-center gap-0.5 rounded px-0.5 py-0.5">
+                <div class="flex items-center gap-0.5 rounded px-0.5 py-0.5{% if entry.is_dir|default(false) %} bg-amber-50 hover:bg-amber-100{% else %} hover:bg-zinc-50{% endif %}">
                     {{ _self.render_listing_link(entry, vault, false, acms_id_pad_width|default(0)) }}
                 </div>
             {% endif %}
