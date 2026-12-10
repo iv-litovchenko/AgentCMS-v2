@@ -19,6 +19,7 @@
 
         {% include 'vault/_storages_section.html.twig' with {
             storages: storages,
+            storages_acms_id_pad_width: storages_acms_id_pad_width|default(0),
             is_compact: false,
             vaults_toc_index_build_csrf_id: vaults_toc_index_build_csrf_id|default('vaults_toc_index_build'),
             vaults_catalog_index_exists: vaults_catalog_index_exists|default(false),

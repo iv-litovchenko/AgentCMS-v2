@@ -36,6 +36,13 @@
                 {{ form_errors(form.name) }}
             </div>
 
+            <div>
+                {{ form_label(form.sort_order, null, {label_attr: {class: 'mb-1 block text-sm font-medium text-zinc-700'}}) }}
+                {{ form_widget(form.sort_order, {attr: {class: 'block w-full max-w-[8rem] rounded-lg border border-zinc-300 bg-zinc-50 px-3 py-2 text-sm tabular-nums text-zinc-900 focus:border-blue-500 focus:ring-blue-500'}}) }}
+                {{ form_errors(form.sort_order) }}
+                <p class="mt-1 text-xs text-zinc-500">Порядок в списке хранилищ (<span class="font-mono">acms-sort</span>), меньше — выше.</p>
+            </div>
+
             <input type="hidden" name="{{ form.slug.vars.full_name }}" class="acms-slug-value" value="{{ form.slug.vars.value }}">
             {% do form.slug.setRendered %}
             {{ form_errors(form.slug) }}

@@ -70,7 +70,30 @@ class TypeSchemaExtension extends AbstractExtension
             new TwigFilter('acms_status_emoji', [$this, 'formatAcmsStatusEmoji']),
             new TwigFilter('acms_status_markers', [$this, 'formatAcmsStatusMarkers']),
             new TwigFilter('acms_category_markers', [$this, 'formatAcmsCategoryMarkers']),
+            new TwigFilter('acms_id_padded', [$this, 'formatAcmsIdPadded']),
         ];
+    }
+
+    public function formatAcmsIdPadded(mixed $value, int $padWidth = 0, bool $missingAsZeroPad = false): string
+    {
+        $id = 0;
+        if (is_int($value)) {
+            $id = $value;
+        } elseif (is_string($value)) {
+            $id = (int) $value;
+        }
+        if ($id <= 0) {
+            if ($missingAsZeroPad && $padWidth > 0) {
+                return str_repeat('0', $padWidth);
+            }
+
+            return '';
+        }
+        if ($padWidth < 1) {
+            return (string) $id;
+        }
+
+        return str_pad((string) $id, $padWidth, '0', STR_PAD_LEFT);
     }
 
     public function formatPublicTypeId(mixed $value): string

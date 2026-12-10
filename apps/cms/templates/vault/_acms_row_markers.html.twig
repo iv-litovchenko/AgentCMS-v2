@@ -40,7 +40,7 @@
     {% endif %}
 {% endmacro %}
 
-{% macro sidecar_id_chip(entry, compact, variant) %}
+{% macro sidecar_id_chip(entry, compact, variant, id_pad_width, missing_id_as_zeros) %}
     {% set sidecarId = entry.sidecar_acms_id|default(0) %}
     {% if sidecarId <= 0 %}
         {% set sidecarId = entry.acms_id|default(0) %}
@@ -57,34 +57,44 @@
                   title="acms-id сайдкара">sidecar-{{ sidecarId }}</span>
         {% endif %}
     {% else %}
-        {{ _self.id_chip(0, compact, variant) }}
+        {{ _self.id_chip(0, compact, variant, id_pad_width|default(0), missing_id_as_zeros|default(false)) }}
     {% endif %}
 {% endmacro %}
 
-{% macro listing_record_id_chip(entry, vault, compact) %}
+{% macro listing_record_id_chip(entry, vault, compact, id_pad_width, missing_id_as_zeros) %}
     <span class="inline-flex shrink-0 items-center gap-1">
         {{ _self.category_emoji(entry.acms_category|default(''), vault.slug|default(''), vault, compact) }}
         {% set hasSidecar = not entry.is_dir|default(false) and entry.sidecar_disk_path|default('') != '' %}
         {% if hasSidecar %}
-            {{ _self.sidecar_id_chip(entry, compact) }}
+            {{ _self.sidecar_id_chip(entry, compact, '', id_pad_width|default(0), missing_id_as_zeros|default(false)) }}
         {% else %}
-            {{ _self.id_chip(entry.acms_id|default(0), compact) }}
+            {{ _self.id_chip(entry.acms_id|default(0), compact, '', id_pad_width|default(0), missing_id_as_zeros|default(false)) }}
         {% endif %}
     </span>
 {% endmacro %}
 
-{% macro id_chip(acms_id, compact, variant) %}
+{% macro id_chip(acms_id, compact, variant, id_pad_width, missing_id_as_zeros) %}
     {% set _id = acms_id|default(0) %}
+    {% set _pad = id_pad_width|default(0) %}
+    {% set _id_text = '' %}
+    {% set _show_value = false %}
     {% if _id > 0 %}
+        {% set _id_text = _id|acms_id_padded(_pad) %}
+        {% set _show_value = true %}
+    {% elseif missing_id_as_zeros|default(false) and _pad > 0 %}
+        {% set _id_text = 0|acms_id_padded(_pad, true) %}
+        {% set _show_value = true %}
+    {% endif %}
+    {% if _show_value %}
         {% if compact|default(false) %}
             <span class="inline-flex h-[18px] shrink-0 items-center rounded bg-blue-50 px-1 font-mono text-[10px] font-semibold leading-none tabular-nums text-blue-700"
-                  title="acms-id">{{ _id }}</span>
+                  title="{% if _id > 0 %}acms-id{% else %}acms-id не задан{% endif %}">{{ _id_text }}</span>
         {% elseif variant|default('') == 'title' %}
             <span class="shrink-0 rounded bg-blue-50 px-1.5 py-0.5 font-mono text-sm font-semibold leading-none tabular-nums text-blue-700"
-                  title="acms-id">{{ _id }}</span>
+                  title="{% if _id > 0 %}acms-id{% else %}acms-id не задан{% endif %}">{{ _id_text }}</span>
         {% else %}
             <span class="shrink-0 rounded bg-blue-50 px-1.5 py-0.5 font-mono text-xs font-semibold tabular-nums text-blue-700"
-                  title="acms-id">{{ _id }}</span>
+                  title="{% if _id > 0 %}acms-id{% else %}acms-id не задан{% endif %}">{{ _id_text }}</span>
         {% endif %}
     {% elseif compact|default(false) %}
         <span class="inline-flex h-[18px] shrink-0 items-center rounded bg-blue-50 px-1 font-mono text-[10px] font-semibold leading-none tabular-nums text-blue-700"
@@ -98,9 +108,9 @@
     {% endif %}
 {% endmacro %}
 
-{% macro inline_group(acms_id, acms_status, vault_slug, vault, compact, variant, align_row) %}
+{% macro inline_group(acms_id, acms_status, vault_slug, vault, compact, variant, align_row, id_pad_width) %}
     <span class="inline-flex shrink-0 items-center {% if compact|default(false) %}gap-1{% if align_row|default(false) %} self-center{% endif %}{% else %}gap-1.5{% endif %}">
         {{ _self.status_emoji(acms_status, vault_slug, vault, compact, variant) }}
-        {{ _self.id_chip(acms_id, compact, variant) }}
+        {{ _self.id_chip(acms_id, compact, variant, id_pad_width|default(0)) }}
     </span>
 {% endmacro %}

@@ -1,7 +1,7 @@
 {# items, vault — разметка как в _hub_tree_nodes.html.twig #}
 {% import _self as tree %}
 
-{% macro render_listing_link(entry, vault, stop_propagation) %}
+{% macro render_listing_link(entry, vault, stop_propagation, acms_id_pad_width) %}
     {% import 'vault/_acms_row_markers.html.twig' as row_markers %}
     {% set listingAcmsStatus = entry.acms_status|default('') %}
     {% set listingLabel = entry.label|default(entry.name) %}
@@ -31,7 +31,7 @@
                 } only %}
             {% endif %}
             <span class="flex min-w-0 flex-1 items-center gap-1.5">
-                {{ row_markers.listing_record_id_chip(entry, vault, true) }}
+                {{ row_markers.listing_record_id_chip(entry, vault, true, acms_id_pad_width|default(0), true) }}
                 <span class="min-w-0 truncate leading-[18px]{% if entry.is_dir|default(false) %} font-semibold text-zinc-900{% endif %}">{{ listingLabel }}{% if entry.is_dir|default(false) %}/{% endif %}</span>
                 {% if not entry.is_dir|default(false) and entry.file_extension|default('') != '' %}
                     <span class="inline-flex h-[18px] shrink-0 items-center rounded bg-zinc-100 px-1 font-mono text-[10px] font-medium leading-none text-zinc-600">.{{ entry.file_extension }}</span>
@@ -55,7 +55,7 @@
            onclick="event.stopPropagation()">
 {% endmacro %}
 
-{% macro render_nodes(items, vault) %}
+{% macro render_nodes(items, vault, acms_id_pad_width) %}
     {% for entry in items %}
         {% set kids = entry.children|default([]) %}
         {% set hasChildren = kids|length > 0 %}
@@ -83,15 +83,15 @@
                                 onclick="event.preventDefault(); event.stopPropagation(); var det = this.closest('details'); if (det !== null) { det.open = !det.open; }">
                             <svg class="h-3.5 w-3.5 shrink-0 text-zinc-400 transition-transform duration-150 group-open/node:rotate-90" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5"/></svg>
                         </button>
-                        {{ _self.render_listing_link(entry, vault, true) }}
+                        {{ _self.render_listing_link(entry, vault, true, acms_id_pad_width|default(0)) }}
                     </summary>
                     <ul class="disk-listing-sort-group ml-3 mt-0.5 space-y-0.5 border-l border-zinc-200 pl-2" role="group">
-                        {{ _self.render_nodes(kids, vault) }}
+                        {{ _self.render_nodes(kids, vault, acms_id_pad_width|default(0)) }}
                     </ul>
                 </details>
             {% else %}
                 <div class="flex items-center gap-0.5 rounded px-0.5 py-0.5">
-                    {{ _self.render_listing_link(entry, vault, false) }}
+                    {{ _self.render_listing_link(entry, vault, false, acms_id_pad_width|default(0)) }}
                 </div>
             {% endif %}
         </li>
@@ -110,7 +110,7 @@
             </a>
         </li>
     {% endif %}
-    {{ tree.render_nodes(items, vault) }}
+    {{ tree.render_nodes(items, vault, disk_folder_listing_acms_id_pad_width|default(0)) }}
     {% if items|length == 0 %}
         <li class="text-sm" data-disk-listing-empty>
             <span class="flex w-full items-center gap-2 rounded-md px-1 py-2 text-zinc-500">

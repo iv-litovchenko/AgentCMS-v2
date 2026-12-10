@@ -16,5 +16,7 @@ class VaultData
 
     public string $status = 'open';
 
+    public int $sort_order = 0;
+
     public ?UploadedFile $previewUpload = null;
 }

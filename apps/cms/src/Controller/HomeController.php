@@ -51,10 +51,13 @@ class HomeController extends AbstractController
             $demoBlock = $this->demoBlockService->getBlockData();
         }
 
+        $storages = $this->vaultService->listForDisplay();
+
         return $this->render('home/index.html.twig', [
             'compact' => $compact,
             'demo_block' => $demoBlock,
-            'storages' => $this->vaultService->listForDisplay(),
+            'storages' => $storages,
+            'storages_acms_id_pad_width' => $this->vaultService->acmsIdPadWidthForRows($storages),
             'vaults_toc_index_build_csrf_id' => VaultsCatalogTocIndexBuilder::CSRF_TOKEN_ID,
             'vaults_catalog_index_exists' => $this->vaultsCatalogTocIndexBuilder->indexExists(),
         ]);

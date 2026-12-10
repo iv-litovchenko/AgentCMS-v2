@@ -159,8 +159,11 @@ class VaultController extends AbstractController
     #[Route('/storages', name: 'vault_index', methods: ['GET'], priority: 15)]
     public function index(): Response
     {
+        $storages = $this->vaultService->listForDisplay();
+
         return $this->render('vault/index.html.twig', [
-            'storages' => $this->vaultService->listForDisplay(),
+            'storages' => $storages,
+            'storages_acms_id_pad_width' => $this->vaultService->acmsIdPadWidthForRows($storages),
             'vaults_toc_index_build_csrf_id' => VaultsCatalogTocIndexBuilder::CSRF_TOKEN_ID,
             'vaults_catalog_index_exists' => $this->vaultsCatalogTocIndexBuilder->indexExists(),
         ]);
@@ -230,6 +233,7 @@ class VaultController extends AbstractController
                     'location' => $data->location,
                     'access' => $data->access,
                     'status' => $data->status,
+                    'sort_order' => $data->sort_order,
                 ], $data->previewUpload);
             } catch (\InvalidArgumentException $exception) {
                 $this->addFlash('error', $exception->getMessage());
@@ -278,6 +282,7 @@ class VaultController extends AbstractController
         $data->location = $vault['location'];
         $data->access = $vault['access'];
         $data->status = $this->vaultService->readRootManifestStatus($vault['slug']);
+        $data->sort_order = $vault['sort_order'];
 
         $form = $this->createForm(VaultFormType::class, $data, [
             'submit_label' => 'Сохранить',
@@ -294,6 +299,7 @@ class VaultController extends AbstractController
                     'location' => $data->location,
                     'access' => $data->access,
                     'status' => $data->status,
+                    'sort_order' => $data->sort_order,
                 ], $data->previewUpload, $removePreview);
             } catch (\InvalidArgumentException $exception) {
                 $this->addFlash('error', $exception->getMessage());

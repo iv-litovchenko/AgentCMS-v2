@@ -49,17 +49,21 @@ class VaultViewAssembler
 
         $slug = $vault['slug'];
         $sidebarSections = $this->partitionSidebarSectionTree($slug);
+        $hubTreeAcmsIdPadWidth = $this->resolveHubTreeAcmsIdPadWidth($sidebarSections);
 
         $createParent = $this->buildSectionCreateParentContext($slug, $activeDiskNodePath, $queryCreateParentDiskPath);
+        $vaultsForDisplay = $this->vaultService->listForDisplay();
 
         return array_merge([
             'vault' => $vault,
-            'vaults' => $this->vaultService->listForDisplay(),
+            'vaults' => $vaultsForDisplay,
+            'vaults_acms_id_pad_width' => $this->vaultService->acmsIdPadWidthForRows($vaultsForDisplay),
             'vault_modules' => $this->vaultModuleRegistry->listSidebarModules($slug),
             'hub_tree' => [],
             'hub_tree_root' => $this->typeSchemaRegistry->findHubTreeGroupByFamily('root', $slug),
             'hub_tree_root_sections' => $sidebarSections['root'],
             'hub_tree_sections' => $sidebarSections['rest'],
+            'hub_tree_acms_id_pad_width' => $hubTreeAcmsIdPadWidth,
             'type_label' => $typeLabel,
             'type_kind' => $typeKind,
             'active_hub_path' => '',
@@ -332,5 +336,61 @@ class VaultViewAssembler
             'disk_path' => '',
             'label' => '',
         ];
+    }
+
+    /**
+     * @param array{root: list<array<string, mixed>>, rest: list<array<string, mixed>>} $sidebarSections
+     */
+    private function resolveHubTreeAcmsIdPadWidth(array $sidebarSections): int
+    {
+        $nodes = [];
+        if (isset($sidebarSections['root']) && is_array($sidebarSections['root'])) {
+            foreach ($sidebarSections['root'] as $item) {
+                if (is_array($item)) {
+                    $nodes[] = $item;
+                }
+            }
+        }
+        if (isset($sidebarSections['rest']) && is_array($sidebarSections['rest'])) {
+            foreach ($sidebarSections['rest'] as $item) {
+                if (is_array($item)) {
+                    $nodes[] = $item;
+                }
+            }
+        }
+
+        $maxId = $this->maxAcmsIdInHubTreeNodes($nodes);
+        if ($maxId <= 0) {
+            return 0;
+        }
+
+        return strlen((string) $maxId);
+    }
+
+    /**
+     * @param list<array<string, mixed>> $nodes
+     */
+    private function maxAcmsIdInHubTreeNodes(array $nodes): int
+    {
+        $maxId = 0;
+        foreach ($nodes as $node) {
+            if (!is_array($node)) {
+                continue;
+            }
+            if (isset($node['acms_id'])) {
+                $id = (int) $node['acms_id'];
+                if ($id > $maxId) {
+                    $maxId = $id;
+                }
+            }
+            if (isset($node['children']) && is_array($node['children'])) {
+                $childMax = $this->maxAcmsIdInHubTreeNodes($node['children']);
+                if ($childMax > $maxId) {
+                    $maxId = $childMax;
+                }
+            }
+        }
+
+        return $maxId;
     }
 }

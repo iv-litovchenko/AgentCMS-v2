@@ -63,6 +63,22 @@ class VaultService
         }
 
         usort($items, function (array $a, array $b): int {
+            $aSort = 0;
+            if (isset($a['sort_order'])) {
+                $aSort = (int) $a['sort_order'];
+            }
+            $bSort = 0;
+            if (isset($b['sort_order'])) {
+                $bSort = (int) $b['sort_order'];
+            }
+            if ($aSort !== $bSort) {
+                if ($aSort < $bSort) {
+                    return -1;
+                }
+
+                return 1;
+            }
+
             return strcmp($a['name'], $b['name']);
         });
 
@@ -95,6 +111,98 @@ class VaultService
         }
 
         return $storages;
+    }
+
+    /**
+     * @param list<array<string, mixed>> $rows
+     */
+    public function acmsIdPadWidthForRows(array $rows): int
+    {
+        $maxId = 0;
+        foreach ($rows as $row) {
+            if (!is_array($row)) {
+                continue;
+            }
+            if (isset($row['acms_id'])) {
+                $id = (int) $row['acms_id'];
+                if ($id > $maxId) {
+                    $maxId = $id;
+                }
+            }
+        }
+        if ($maxId <= 0) {
+            return 0;
+        }
+
+        return strlen((string) $maxId);
+    }
+
+    /**
+     * @param list<array<string, mixed>> $nodes
+     */
+    public function acmsIdPadWidthForListingTree(array $nodes): int
+    {
+        $maxId = $this->maxEffectiveAcmsIdInListingTreeNodes($nodes);
+        if ($maxId <= 0) {
+            return 0;
+        }
+
+        return strlen((string) $maxId);
+    }
+
+    /**
+     * @param list<array<string, mixed>> $nodes
+     */
+    private function maxEffectiveAcmsIdInListingTreeNodes(array $nodes): int
+    {
+        $maxId = 0;
+        foreach ($nodes as $node) {
+            if (!is_array($node)) {
+                continue;
+            }
+            $effectiveId = $this->effectiveListingTreeAcmsId($node);
+            if ($effectiveId > $maxId) {
+                $maxId = $effectiveId;
+            }
+            if (isset($node['children']) && is_array($node['children'])) {
+                $childMax = $this->maxEffectiveAcmsIdInListingTreeNodes($node['children']);
+                if ($childMax > $maxId) {
+                    $maxId = $childMax;
+                }
+            }
+        }
+
+        return $maxId;
+    }
+
+    /**
+     * @param array<string, mixed> $node
+     */
+    private function effectiveListingTreeAcmsId(array $node): int
+    {
+        $isDir = false;
+        if (isset($node['is_dir']) && $node['is_dir']) {
+            $isDir = true;
+        }
+        $sidecarDiskPath = '';
+        if (isset($node['sidecar_disk_path']) && is_string($node['sidecar_disk_path'])) {
+            $sidecarDiskPath = $node['sidecar_disk_path'];
+        }
+        $hasSidecar = !$isDir && $sidecarDiskPath !== '';
+        if ($hasSidecar) {
+            $sidecarId = 0;
+            if (isset($node['sidecar_acms_id'])) {
+                $sidecarId = (int) $node['sidecar_acms_id'];
+            }
+            if ($sidecarId > 0) {
+                return $sidecarId;
+            }
+        }
+        if (isset($node['acms_id'])) {
+            return (int) $node['acms_id'];
+        }
+
+        return 0;
     }
 
     /**

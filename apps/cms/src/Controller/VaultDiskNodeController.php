@@ -2352,6 +2352,7 @@ class VaultDiskNodeController extends AbstractController
             'disk_folder_path' => $folderDiskPath,
             'disk_folder_parent_path' => $parentDiskPath,
             'disk_folder_entries' => $entries,
+            'disk_folder_listing_acms_id_pad_width' => $this->vaultService->acmsIdPadWidthForListingTree($entries),
             'disk_folder_slot_actions' => $slotActionsEnabled,
             'disk_folder_slot_csrf_id' => $slotFolderCsrfId,
             'disk_folder_record_extensions' => $recordExtensions,

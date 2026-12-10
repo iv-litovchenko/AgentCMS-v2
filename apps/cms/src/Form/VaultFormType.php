@@ -5,6 +5,7 @@ namespace App\Form;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\FileType;
+use Symfony\Component\Form\Extension\Core\Type\IntegerType;
 use Symfony\Component\Form\Extension\Core\Type\SubmitType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
@@ -31,6 +32,10 @@ class VaultFormType extends AbstractType
                 'label' => 'Название',
                 'empty_data' => '',
                 'constraints' => [new NotBlank()],
+            ])
+            ->add('sort_order', IntegerType::class, [
+                'label' => 'Сортировка',
+                'empty_data' => '0',
             ])
             ->add('slug', TextType::class, [
                 'label' => 'Ключ',

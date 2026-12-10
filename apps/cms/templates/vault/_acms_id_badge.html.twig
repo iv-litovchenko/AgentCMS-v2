@@ -1,4 +1,4 @@
-{# acms_id, acms_status, compact, variant, align_row, vault_slug #}
+{# acms_id, acms_status, compact, variant, align_row, vault_slug, id_pad_width #}
 {% import 'vault/_acms_row_markers.html.twig' as acms_markers %}
 {{ acms_markers.inline_group(
     acms_id|default(0),
@@ -7,5 +7,6 @@
     vault|default(null),
     compact|default(false),
     variant|default(''),
-    align_row|default(false)
+    align_row|default(false),
+    id_pad_width|default(0)
 ) }}

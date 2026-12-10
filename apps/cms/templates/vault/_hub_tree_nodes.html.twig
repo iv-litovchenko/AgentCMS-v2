@@ -2,7 +2,7 @@
 {% import _self as tree %}
 {% import 'vault/_acms_row_markers.html.twig' as acms_markers %}
 
-{% macro render_nodes(items, vault, active_disk_node_path) %}
+{% macro render_nodes(items, vault, active_disk_node_path, acms_id_pad_width) %}
     {% for item in items %}
         {% set diskPath = item.disk_path|default(item.hub_path|default('')) %}
         {% set activeNorm = active_disk_node_path|default('')|trim('/') %}
@@ -58,7 +58,7 @@
                                 } %}
                                 <span class="flex min-w-0 items-center gap-1">
                                     {{ acms_markers.category_emoji(treeAcmsCategory, vault.slug, vault, true) }}
-                                    {{ acms_markers.id_chip(treeAcmsId, true) }}
+                                    {{ acms_markers.id_chip(treeAcmsId, true, '', acms_id_pad_width|default(0)) }}
                                     <span class="truncate">{{ item.name }}</span>
                                 </span>
                             </a>
@@ -74,14 +74,14 @@
                                 } %}
                                 <span class="flex min-w-0 items-center gap-1">
                                     {{ acms_markers.category_emoji(treeAcmsCategory, vault.slug, vault, true) }}
-                                    {{ acms_markers.id_chip(treeAcmsId, true) }}
+                                    {{ acms_markers.id_chip(treeAcmsId, true, '', acms_id_pad_width|default(0)) }}
                                     <span class="truncate">{{ item.name }}</span>
                                 </span>
                             </a>
                         {% endif %}
                     </summary>
                     <ul class="hub-tree-sort-group ml-3 mt-0.5 space-y-0.5 border-l border-zinc-200 pl-2" role="group">
-                        {{ _self.render_nodes(item.children, vault, active_disk_node_path) }}
+                        {{ _self.render_nodes(item.children, vault, active_disk_node_path, acms_id_pad_width|default(0)) }}
                     </ul>
                 </details>
             {% else %}
@@ -98,7 +98,7 @@
                         } %}
                         <span class="flex min-w-0 items-center gap-1">
                             {{ acms_markers.category_emoji(treeAcmsCategory, vault.slug, vault, true) }}
-                            {{ acms_markers.id_chip(treeAcmsId, true) }}
+                            {{ acms_markers.id_chip(treeAcmsId, true, '', acms_id_pad_width|default(0)) }}
                             <span class="truncate">{{ item.name }}</span>
                         </span>
                     </a>
@@ -113,7 +113,7 @@
                         } %}
                         <span class="flex min-w-0 items-center gap-1">
                             {{ acms_markers.category_emoji(treeAcmsCategory, vault.slug, vault, true) }}
-                            {{ acms_markers.id_chip(treeAcmsId, true) }}
+                            {{ acms_markers.id_chip(treeAcmsId, true, '', acms_id_pad_width|default(0)) }}
                             <span class="truncate">{{ item.name }}</span>
                         </span>
                     </a>
@@ -124,4 +124,4 @@
     {% endfor %}
 {% endmacro %}
 
-{{ tree.render_nodes(items, vault, active_disk_node_path|default('')) }}
+{{ tree.render_nodes(items, vault, active_disk_node_path|default(''), acms_id_pad_width|default(0)) }}

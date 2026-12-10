@@ -75,6 +75,7 @@
                                 acms_id: storage.acms_id|default(0),
                                 acms_status: storage.acms_status|default(''),
                                 vault_slug: storage.slug,
+                                id_pad_width: storages_acms_id_pad_width|default(0),
                             } %}
                             <span class="min-w-0 truncate hover:text-blue-600 hover:underline">{{ storage.name }}</span>
                         </p>

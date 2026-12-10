@@ -51,12 +51,14 @@
                     items: disk_folder_entries|default([]),
                     vault: vault,
                     disk_folder_parent_path: disk_folder_parent_path|default(''),
+                    disk_folder_listing_acms_id_pad_width: disk_folder_listing_acms_id_pad_width|default(0),
                 } %}
             {% else %}
                 {% include 'vault/_disk_folder_listing_tree_nodes.html.twig' with {
                     items: [],
                     vault: vault,
                     disk_folder_parent_path: disk_folder_parent_path|default(''),
+                    disk_folder_listing_acms_id_pad_width: disk_folder_listing_acms_id_pad_width|default(0),
                 } %}
             {% endif %}
             {% include 'vault/_disk_folder_listing_bulk_tools.html.twig' %}
