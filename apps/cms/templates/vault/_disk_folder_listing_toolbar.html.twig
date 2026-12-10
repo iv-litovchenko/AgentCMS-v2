@@ -13,9 +13,9 @@
     <div class="flex shrink-0 items-center gap-1" role="group" aria-label="Сортировка и архив">
         {% include 'vault/_archive_filter_stub.html.twig' %}
         <button type="button"
-                class="disk-folder-listing-sort-btn inline-flex h-8 items-center justify-center rounded-md border border-zinc-300 bg-zinc-100 px-2.5 text-xs font-medium text-zinc-900 hover:bg-zinc-50"
+                class="disk-folder-listing-sort-btn inline-flex h-8 items-center justify-center rounded-md border border-zinc-200 px-2.5 text-xs font-medium text-zinc-600 hover:bg-zinc-50"
                 data-disk-listing-sort="name-asc"
-                title="По подписи А–Я (label, иначе имя файла)">
+                title="По подписи А–Я">
             А–Я
         </button>
         <button type="button"
@@ -26,8 +26,14 @@
         </button>
         <button type="button"
                 class="disk-folder-listing-sort-btn inline-flex h-8 items-center justify-center rounded-md border border-zinc-200 px-2.5 text-xs font-medium text-zinc-600 hover:bg-zinc-50"
+                data-disk-listing-sort="status-asc"
+                title="По статусу (порядок каталога)">
+            Статус
+        </button>
+        <button type="button"
+                class="disk-folder-listing-sort-btn inline-flex h-8 items-center justify-center rounded-md border border-zinc-200 px-2.5 text-xs font-medium text-zinc-600 hover:bg-zinc-50"
                 data-disk-listing-sort="id-asc"
-                title="По acms-id по возрастанию">
+                title="Только по acms-id (по возрастанию)">
             ID ↑
         </button>
         <button type="button"
@@ -125,7 +131,22 @@ function initDiskListingPanel(panel) {
     }
 
     var sortButtons = panel.querySelectorAll('.disk-folder-listing-sort-btn');
-    var sortMode = 'name-asc';
+    var sortMode = 'type-asc';
+    var statusSortOrder = [];
+    var statusSortRankMap = {};
+    var statusOrderRaw = panel.getAttribute('data-disk-listing-status-order');
+    if (statusOrderRaw !== null && statusOrderRaw !== '') {
+        var statusParts = statusOrderRaw.split(',');
+        var si = 0;
+        for (si = 0; si < statusParts.length; si = si + 1) {
+            var statusKey = statusParts[si].trim();
+            if (statusKey === '') {
+                continue;
+            }
+            statusSortOrder.push(statusKey);
+            statusSortRankMap[statusKey] = statusSortOrder.length - 1;
+        }
+    }
 
     function normalize(value) {
         if (typeof value !== 'string') {
@@ -138,7 +159,10 @@ function initDiskListingPanel(panel) {
         var i = 0;
         for (i = 0; i < sortButtons.length; i = i + 1) {
             var btn = sortButtons[i];
-            var active = btn.getAttribute('data-disk-listing-sort') === mode;
+            var active = false;
+            if (mode !== 'type-asc') {
+                active = btn.getAttribute('data-disk-listing-sort') === mode;
+            }
             btn.classList.remove('border-zinc-300', 'bg-zinc-100', 'text-zinc-900');
             btn.classList.remove('border-zinc-200', 'text-zinc-600');
             if (active) {
@@ -149,7 +173,68 @@ function initDiskListingPanel(panel) {
         }
     }
 
+    function listingTypeSortRank(node) {
+        if (node.hasAttribute('data-sort-type-rank')) {
+            var rank = parseInt(node.getAttribute('data-sort-type-rank'), 10);
+            if (!isNaN(rank)) {
+                return rank;
+            }
+        }
+        return 100;
+    }
+
+    function compareListingIds(a, b, idDesc) {
+        var aId = 0;
+        var bId = 0;
+        if (a.hasAttribute('data-sort-id')) {
+            aId = parseInt(a.getAttribute('data-sort-id'), 10);
+            if (isNaN(aId)) {
+                aId = 0;
+            }
+        }
+        if (b.hasAttribute('data-sort-id')) {
+            bId = parseInt(b.getAttribute('data-sort-id'), 10);
+            if (isNaN(bId)) {
+                bId = 0;
+            }
+        }
+        if (aId === bId) {
+            return 0;
+        }
+        if (idDesc) {
+            return bId - aId;
+        }
+        return aId - bId;
+    }
+
+    function listingCategoryRank(node) {
+        if (node.hasAttribute('data-sort-category') && node.getAttribute('data-sort-category') === '1') {
+            return 1;
+        }
+        return 0;
+    }
+
+    function listingStatusSortRank(node) {
+        var key = 'none';
+        if (node.hasAttribute('data-sort-status')) {
+            var raw = node.getAttribute('data-sort-status');
+            if (raw !== null && raw !== '') {
+                key = raw;
+            }
+        }
+        if (statusSortRankMap.hasOwnProperty(key)) {
+            return statusSortRankMap[key];
+        }
+        return 10000;
+    }
+
     function compareListingNodes(a, b, mode) {
+        var aCategory = listingCategoryRank(a);
+        var bCategory = listingCategoryRank(b);
+        if (aCategory !== bCategory) {
+            return bCategory - aCategory;
+        }
+
         var aDir = 0;
         var bDir = 0;
         if (a.hasAttribute('data-sort-dir')) {
@@ -164,34 +249,48 @@ function initDiskListingPanel(panel) {
                 bDir = 0;
             }
         }
+        if (mode === 'type-asc') {
+            var aRank = listingTypeSortRank(a);
+            var bRank = listingTypeSortRank(b);
+            if (aRank !== bRank) {
+                return aRank - bRank;
+            }
+            var idCmpDefault = compareListingIds(a, b, false);
+            if (idCmpDefault !== 0) {
+                return idCmpDefault;
+            }
+            var aNameDefault = a.getAttribute('data-sort-name') || '';
+            var bNameDefault = b.getAttribute('data-sort-name') || '';
+            return aNameDefault.localeCompare(bNameDefault);
+        }
+
         if (aDir !== bDir) {
             return bDir - aDir;
         }
 
         if (mode === 'id-asc' || mode === 'id-desc') {
-            var aId = 0;
-            var bId = 0;
-            if (a.hasAttribute('data-sort-id')) {
-                aId = parseInt(a.getAttribute('data-sort-id'), 10);
-                if (isNaN(aId)) {
-                    aId = 0;
-                }
-            }
-            if (b.hasAttribute('data-sort-id')) {
-                bId = parseInt(b.getAttribute('data-sort-id'), 10);
-                if (isNaN(bId)) {
-                    bId = 0;
-                }
-            }
-            if (aId !== bId) {
-                if (mode === 'id-desc') {
-                    return bId - aId;
-                }
-                return aId - bId;
+            var idCmp = compareListingIds(a, b, mode === 'id-desc');
+            if (idCmp !== 0) {
+                return idCmp;
             }
             var aNameTie = a.getAttribute('data-sort-name') || '';
             var bNameTie = b.getAttribute('data-sort-name') || '';
             return aNameTie.localeCompare(bNameTie);
+        }
+
+        if (mode === 'status-asc') {
+            var aStatusRank = listingStatusSortRank(a);
+            var bStatusRank = listingStatusSortRank(b);
+            if (aStatusRank !== bStatusRank) {
+                return aStatusRank - bStatusRank;
+            }
+            var idCmpStatus = compareListingIds(a, b, false);
+            if (idCmpStatus !== 0) {
+                return idCmpStatus;
+            }
+            var aNameStatus = a.getAttribute('data-sort-name') || '';
+            var bNameStatus = b.getAttribute('data-sort-name') || '';
+            return aNameStatus.localeCompare(bNameStatus);
         }
 
         var aName = a.getAttribute('data-sort-name');

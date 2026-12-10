@@ -7,6 +7,7 @@ use App\Service\TypeSchemaRegistry;
 use App\Service\VaultCategoriesCsvReader;
 use Twig\Extension\AbstractExtension;
 use Twig\TwigFilter;
+use Twig\TwigFunction;
 
 class TypeSchemaExtension extends AbstractExtension
 {
@@ -24,6 +25,37 @@ class TypeSchemaExtension extends AbstractExtension
         $this->typeSchemaRegistry = $typeSchemaRegistry;
         $this->acmsManifestPropertyBridge = $acmsManifestPropertyBridge;
         $this->vaultCategoriesCsvReader = $vaultCategoriesCsvReader;
+    }
+
+    /**
+     * @return list<TwigFunction>
+     */
+    public function getFunctions(): array
+    {
+        return [
+            new TwigFunction('acms_status_sort_keys', [$this, 'listAcmsStatusSortKeys']),
+        ];
+    }
+
+    /**
+     * @return list<string>
+     */
+    public function listAcmsStatusSortKeys(string $vaultSlug = ''): array
+    {
+        $choices = $this->typeSchemaRegistry->listAcmsStatusChoices($vaultSlug);
+        $keys = [];
+        foreach ($choices as $choice) {
+            if (!isset($choice['key']) || !is_string($choice['key'])) {
+                continue;
+            }
+            $key = trim($choice['key']);
+            if ($key === '') {
+                continue;
+            }
+            $keys[] = $key;
+        }
+
+        return $keys;
     }
 
     /**

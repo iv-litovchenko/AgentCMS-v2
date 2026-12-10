@@ -51,24 +51,6 @@
            onclick="event.stopPropagation()">
 {% endmacro %}
 
-{% macro render_select_checkbox_disabled() %}
-    <input type="checkbox"
-           disabled
-           class="h-3.5 w-3.5 shrink-0 cursor-not-allowed rounded border-zinc-200 text-zinc-300 opacity-60"
-           title="Выбор только для элементов верхнего уровня"
-           aria-label="Выбор недоступен"
-           tabindex="-1"
-           onclick="event.stopPropagation()">
-{% endmacro %}
-
-{% macro render_select_checkbox_cell(entry, depth) %}
-    {% if depth == 0 %}
-        {{ _self.render_select_checkbox(entry) }}
-    {% else %}
-        {{ _self.render_select_checkbox_disabled() }}
-    {% endif %}
-{% endmacro %}
-
 {% macro branch_gutter_toggle() %}
     <span class="inline-flex shrink-0 rounded p-0.5 text-zinc-400" aria-hidden="true">
         <svg class="h-3.5 w-3.5 shrink-0 transition-transform duration-150 group-open/node:rotate-90" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5"/></svg>
@@ -78,9 +60,11 @@
 {# branch: toggle — раскрытие у папок с детьми #}
 {% macro render_listing_row(entry, vault, depth, branch, link_stop_propagation) %}
     <div class="flex w-full items-center gap-2 rounded-md px-1 py-1 hover:bg-zinc-50">
-        <span class="flex w-3.5 shrink-0 items-center justify-center">
-            {{ _self.render_select_checkbox_cell(entry, depth) }}
-        </span>
+        {% if depth == 0 %}
+            <span class="flex w-3.5 shrink-0 items-center justify-center">
+                {{ _self.render_select_checkbox(entry) }}
+            </span>
+        {% endif %}
         <div class="flex min-w-0 flex-1 items-center gap-0.5{% if depth > 0 %} ml-3 border-l border-zinc-200 pl-2{% endif %}"
              {% if depth > 1 %}style="margin-left: {{ (depth - 1) * 12 }}px"{% endif %}>
             {% if branch == 'toggle' %}
@@ -100,13 +84,20 @@
         {% set kids = entry.children|default([]) %}
         {% set hasChildren = kids|length > 0 %}
         {% set listingSortLabel = entry.label|default(entry.name) %}
+        {% set listingSortStatus = entry.acms_status|default('') %}
+        {% if listingSortStatus == '' %}
+            {% set listingSortStatus = 'none' %}
+        {% endif %}
         {% set filterText = (listingSortLabel ~ ' ' ~ entry.name ~ ' ' ~ entry.disk_path|default('') ~ ' ' ~ entry.acms_id|default(0))|lower %}
         <li class="text-sm"
             data-disk-listing-node
             data-filter-text="{{ filterText|e('html_attr') }}"
             data-sort-name="{{ listingSortLabel|lower|e('html_attr') }}"
             data-sort-id="{{ entry.acms_id|default(0) }}"
-            data-sort-dir="{% if entry.is_dir %}1{% else %}0{% endif %}">
+            data-sort-dir="{% if entry.is_dir %}1{% else %}0{% endif %}"
+            data-sort-category="{% if entry.is_listing_category|default(false) %}1{% else %}0{% endif %}"
+            data-sort-type-rank="{{ entry.type_sort_rank|default(100) }}"
+            data-sort-status="{{ listingSortStatus|e('html_attr') }}">
             {% if entry.is_dir and hasChildren %}
                 <details class="group/node" open>
                     <summary class="cursor-pointer list-none rounded-md hover:bg-zinc-50 [&::-webkit-details-marker]:hidden">

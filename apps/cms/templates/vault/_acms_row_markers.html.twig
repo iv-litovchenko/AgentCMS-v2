@@ -12,13 +12,35 @@
     {% endif %}
 {% endmacro %}
 
+{% macro status_none_glyph(compact, variant) %}
+    {% if compact|default(false) %}
+        <span class="inline-flex h-[18px] w-[18px] shrink-0 items-center justify-center text-zinc-400" aria-hidden="true">
+            <svg class="h-2.5 w-2.5" viewBox="0 0 8 8" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><circle cx="4" cy="4" r="3"/></svg>
+        </span>
+    {% else %}
+        <span class="inline-flex shrink-0 items-center text-zinc-400 {% if variant|default('') == 'title' %}text-sm{% else %}text-[11px]{% endif %} leading-none" aria-hidden="true">
+            <svg class="h-3 w-3" viewBox="0 0 8 8" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><circle cx="4" cy="4" r="3"/></svg>
+        </span>
+    {% endif %}
+{% endmacro %}
+
 {% macro status_emoji(acms_status, vault_slug, vault, compact, variant) %}
     {% set _vault_slug = vault_slug|default(vault.slug|default('')) %}
-    {% set _status_key = acms_status|default('') %}
+    {% set _status_key = acms_status|default('')|trim %}
+    {% set _status_missing = _status_key == '' %}
+    {% if _status_missing %}
+        {% set _status_key = 'none' %}
+    {% endif %}
     {% set _status_markers = _status_key|acms_status_markers(_vault_slug) %}
-    {% set _status_label = _status_markers.label|default('') %}
+    {% set _status_label = _status_markers.label|default('Без статуса') %}
     {% set _status_emoji = _status_markers.emoji|default('') %}
-    {% if compact|default(false) %}
+    {% set _status_show_gray = _status_missing or _status_key == 'none' or _status_emoji == '' %}
+    {% if _status_show_gray %}
+        <span class="inline-flex shrink-0 items-center"
+              title="{{ _status_label }}">
+            {{ _self.status_none_glyph(compact, variant) }}
+        </span>
+    {% elseif compact|default(false) %}
         <span class="inline-flex h-[18px] shrink-0 items-center text-[11px] leading-none"
               title="{{ _status_label }}">{{ _status_emoji }}</span>
     {% else %}

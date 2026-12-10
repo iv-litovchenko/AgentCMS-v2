@@ -1415,6 +1415,7 @@ class VaultNodeScanner implements ResetInterface
             if (isset($meta['has_manifest_label']) && $meta['has_manifest_label'] === true) {
                 $hasManifestLabel = true;
             }
+            $typeSort = $this->resolveDiskListingTypeSort($vaultSlug, $meta, $isDir, $isListingCategory, $childAbsolute);
             $entries[] = [
                 'name' => $name,
                 'disk_path' => $childDiskPath,
@@ -1422,6 +1423,8 @@ class VaultNodeScanner implements ResetInterface
                 'is_listing_category' => $isListingCategory,
                 'has_manifest_label' => $hasManifestLabel,
                 'label' => $meta['label'],
+                'type_id' => $typeSort['type_id'],
+                'type_sort_rank' => $typeSort['type_sort_rank'],
                 'acms_id' => $meta['acms_id'],
                 'acms_status' => $meta['acms_status'],
                 'acms_category' => $meta['acms_category'],
@@ -1628,6 +1631,11 @@ class VaultNodeScanner implements ResetInterface
      */
     private function compareDiskListingEntries(array $a, array $b): int
     {
+        $categoryCmp = $this->compareDiskListingCategoryRank($a, $b);
+        if ($categoryCmp !== 0) {
+            return $categoryCmp;
+        }
+
         $aDir = false;
         if (isset($a['is_dir']) && $a['is_dir'] === true) {
             $aDir = true;
@@ -1636,15 +1644,96 @@ class VaultNodeScanner implements ResetInterface
         if (isset($b['is_dir']) && $b['is_dir'] === true) {
             $bDir = true;
         }
-        if ($aDir !== $bDir) {
-            if ($aDir) {
+        $aRank = $this->diskListingTypeSortRank($a);
+        $bRank = $this->diskListingTypeSortRank($b);
+        if ($aRank !== $bRank) {
+            if ($aRank < $bRank) {
                 return -1;
             }
 
             return 1;
         }
 
+        $idCmp = $this->compareDiskListingEntryIds($a, $b, false);
+        if ($idCmp !== 0) {
+            return $idCmp;
+        }
+
         return strcasecmp($this->diskListingSortLabel($a), $this->diskListingSortLabel($b));
+    }
+
+    /**
+     * @param array<string, mixed> $entry
+     */
+    private function diskListingTypeSortRank(array $entry): int
+    {
+        if (isset($entry['type_sort_rank']) && is_int($entry['type_sort_rank'])) {
+            return $entry['type_sort_rank'];
+        }
+        if (isset($entry['type_sort_rank'])) {
+            return (int) $entry['type_sort_rank'];
+        }
+
+        return 100;
+    }
+
+    /**
+     * @param array<string, mixed> $a
+     * @param array<string, mixed> $b
+     */
+    private function compareDiskListingEntryIds(array $a, array $b, bool $desc): int
+    {
+        $aId = 0;
+        if (isset($a['acms_id']) && is_int($a['acms_id'])) {
+            $aId = $a['acms_id'];
+        } elseif (isset($a['acms_id'])) {
+            $aId = (int) $a['acms_id'];
+        }
+        $bId = 0;
+        if (isset($b['acms_id']) && is_int($b['acms_id'])) {
+            $bId = $b['acms_id'];
+        } elseif (isset($b['acms_id'])) {
+            $bId = (int) $b['acms_id'];
+        }
+        if ($aId === $bId) {
+            return 0;
+        }
+        if ($desc) {
+            if ($aId > $bId) {
+                return -1;
+            }
+
+            return 1;
+        }
+        if ($aId < $bId) {
+            return -1;
+        }
+
+        return 1;
+    }
+
+    /**
+     * @param array<string, mixed> $a
+     * @param array<string, mixed> $b
+     */
+    private function compareDiskListingCategoryRank(array $a, array $b): int
+    {
+        $aCategory = false;
+        if (isset($a['is_listing_category']) && $a['is_listing_category'] === true) {
+            $aCategory = true;
+        }
+        $bCategory = false;
+        if (isset($b['is_listing_category']) && $b['is_listing_category'] === true) {
+            $bCategory = true;
+        }
+        if ($aCategory === $bCategory) {
+            return 0;
+        }
+        if ($aCategory) {
+            return -1;
+        }
+
+        return 1;
     }
 
     /**
@@ -2013,8 +2102,14 @@ class VaultNodeScanner implements ResetInterface
             $acmsCategory = $sidecarMeta['acms_category'];
         }
 
+        $typeId = $meta['type_id'];
+        if ($typeId === '' && isset($sidecarMeta['type_id']) && is_string($sidecarMeta['type_id'])) {
+            $typeId = trim($sidecarMeta['type_id']);
+        }
+
         $mergedMeta = [
             'label' => $label,
+            'type_id' => $typeId,
             'acms_id' => $acmsId,
             'acms_status' => $acmsStatus,
             'acms_category' => $acmsCategory,
@@ -2054,13 +2149,55 @@ class VaultNodeScanner implements ResetInterface
             $acmsCategory = $this->acmsManifestPropertyBridge->stringProperty($properties, 'acms-category');
         }
 
+        $typeId = '';
+        if ($diskNode !== null && isset($diskNode['properties']) && is_array($diskNode['properties'])) {
+            $typeId = $this->acmsManifestPropertyBridge->stringProperty($diskNode['properties'], 'acms-type');
+        }
+
         return [
             'label' => $label,
+            'type_id' => $typeId,
             'acms_id' => $acmsId,
             'acms_status' => $acmsStatus,
             'acms_category' => $acmsCategory,
             'has_manifest_label' => $hasManifestLabel,
             'initials' => $this->vaultService->initialsFromName($label),
+        ];
+    }
+
+    /**
+     * @param array{label: string, type_id?: string, acms_id: int, acms_status: string, acms_category: string, has_manifest_label: bool, initials: string} $meta
+     *
+     * @return array{type_id: string, type_sort_rank: int}
+     */
+    private function resolveDiskListingTypeSort(
+        string $vaultSlug,
+        array $meta,
+        bool $isDir,
+        bool $isListingCategory,
+        string $absolutePath
+    ): array {
+        $typeId = '';
+        if (isset($meta['type_id']) && is_string($meta['type_id'])) {
+            $typeId = trim($meta['type_id']);
+        }
+        if ($typeId === '' && $isListingCategory && $isDir) {
+            $categoryManifest = $absolutePath . '/' . NodeDiskManifestRegistry::CATEGORY_MANIFEST;
+            if (is_file($categoryManifest)) {
+                $typeId = 'content/folder/category';
+            } else {
+                $typeId = 'content/folder/materials';
+            }
+        }
+
+        $rank = 100;
+        if ($typeId !== '') {
+            $rank = $this->typeSchemaRegistry->hubDiskItemDisplayRank($typeId, $vaultSlug);
+        }
+
+        return [
+            'type_id' => $typeId,
+            'type_sort_rank' => $rank,
         ];
     }
 
