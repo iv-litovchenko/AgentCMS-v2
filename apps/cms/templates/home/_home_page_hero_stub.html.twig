@@ -1,0 +1,38 @@
+{% set is_compact = is_compact|default(false) %}
+<section class="home-page-hero-stub relative w-full overflow-hidden rounded-lg border border-red-200/80 shadow-sm"
+         aria-labelledby="home-page-hero-heading">
+    <div class="home-page-hero-stub__lego pointer-events-none absolute inset-0" aria-hidden="true"></div>
+    <div class="relative border-b border-red-300/30 bg-gradient-to-br from-red-50/95 via-white/90 to-red-100/80 backdrop-blur-[1px] {{ is_compact ? 'px-3 py-4 sm:px-4' : 'px-4 py-8 sm:px-6 sm:py-10' }}">
+        <p class="text-[10px] font-semibold uppercase tracking-[0.2em] text-red-500/90 sm:text-xs">Секция</p>
+        <h1 id="home-page-hero-heading" class="{{ is_compact ? 'mt-1 text-lg' : 'mt-2 text-2xl sm:text-3xl' }} font-bold tracking-tight text-red-950">
+            HOME PAGE
+        </h1>
+        <p class="{{ is_compact ? 'mt-1 text-xs' : 'mt-2 text-sm' }} max-w-xl text-red-900/75">
+            Заглушка · фон «кубики» — позже контент главной
+        </p>
+    </div>
+</section>
+
+<style>
+    .home-page-hero-stub__lego {
+        background-color: #fecaca;
+        background-image:
+            radial-gradient(circle at 50% 22%, rgba(255, 255, 255, 0.55) 0 11%, transparent 12%),
+            radial-gradient(circle at 50% 22%, rgba(127, 29, 29, 0.12) 0 14%, transparent 15%),
+            linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0, transparent 42%),
+            linear-gradient(90deg, #fca5a5 0 50%, #f87171 50% 100%),
+            linear-gradient(180deg, #fca5a5 0 50%, #ef4444 50% 100%);
+        background-size: 36px 36px, 36px 36px, 36px 36px, 36px 36px, 36px 36px;
+        background-position: 0 0, 1px 1px, 0 0, 0 0, 0 0;
+        opacity: 0.55;
+    }
+
+    .home-page-hero-stub__lego::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background-image: linear-gradient(135deg, rgba(254, 242, 242, 0.35) 25%, transparent 25% 50%, rgba(254, 242, 242, 0.2) 50% 75%, transparent 75%);
+        background-size: 18px 18px;
+        mix-blend-mode: soft-light;
+    }
+</style>

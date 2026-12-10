@@ -105,6 +105,11 @@ class VaultManifestReader
             $location = 'local';
         }
 
+        $access = $this->acmsManifestPropertyBridge->stringProperty($properties, 'acms-access');
+        if ($access !== 'public' && $access !== 'private') {
+            $access = 'private';
+        }
+
         $avatar = $this->acmsManifestPropertyBridge->stringProperty($properties, 'acms-preview');
         if ($avatar === '') {
             $avatar = $this->stringProperty($properties, 'cms-avatar');
@@ -130,6 +135,7 @@ class VaultManifestReader
             'name' => $name,
             'description' => $description,
             'location' => $location,
+            'access' => $access,
             'sort_order' => $sortOrder,
             'avatar' => $avatar,
             'type_id' => $typeId,

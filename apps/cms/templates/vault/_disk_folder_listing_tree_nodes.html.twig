@@ -99,11 +99,12 @@
     {% for entry in items %}
         {% set kids = entry.children|default([]) %}
         {% set hasChildren = kids|length > 0 %}
-        {% set filterText = (entry.label|default(entry.name) ~ ' ' ~ entry.name ~ ' ' ~ entry.disk_path|default('') ~ ' ' ~ entry.acms_id|default(0))|lower %}
+        {% set listingSortLabel = entry.label|default(entry.name) %}
+        {% set filterText = (listingSortLabel ~ ' ' ~ entry.name ~ ' ' ~ entry.disk_path|default('') ~ ' ' ~ entry.acms_id|default(0))|lower %}
         <li class="text-sm"
             data-disk-listing-node
             data-filter-text="{{ filterText|e('html_attr') }}"
-            data-sort-name="{{ entry.name|lower|e('html_attr') }}"
+            data-sort-name="{{ listingSortLabel|lower|e('html_attr') }}"
             data-sort-id="{{ entry.acms_id|default(0) }}"
             data-sort-dir="{% if entry.is_dir %}1{% else %}0{% endif %}">
             {% if entry.is_dir and hasChildren %}

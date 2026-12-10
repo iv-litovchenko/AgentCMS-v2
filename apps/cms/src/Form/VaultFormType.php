@@ -51,6 +51,17 @@ class VaultFormType extends AbstractType
                     'Сервер' => 'server',
                 ],
             ])
+            ->add('access', ChoiceType::class, [
+                'label' => 'Тип доступа',
+                'empty_data' => 'private',
+                'choices' => [
+                    'Публичное хранилище' => 'public',
+                    'Приватное хранилище' => 'private',
+                ],
+                'expanded' => true,
+                'multiple' => false,
+                'disabled' => true,
+            ])
             ->add('previewUpload', FileType::class, [
                 'label' => 'Превью',
                 'required' => false,

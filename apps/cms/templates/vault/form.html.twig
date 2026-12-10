@@ -57,6 +57,32 @@
             </div>
 
             <div>
+                {{ form_label(form.access, null, {label_attr: {class: 'mb-1 block text-sm font-medium text-zinc-700'}}) }}
+                <div class="mt-2 flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:gap-4" role="radiogroup" aria-label="Тип доступа" aria-disabled="true">
+                    {% for accessChoice in form.access %}
+                        <label class="group inline-flex cursor-not-allowed items-center gap-2.5 rounded-lg border border-zinc-200 bg-zinc-100 px-3 py-2 text-sm text-zinc-500 has-[:checked]:border-zinc-300 has-[:checked]:bg-zinc-50 has-[:checked]:text-zinc-700">
+                            {{ form_widget(accessChoice, {attr: {class: 'h-4 w-4 shrink-0 border-zinc-300 text-zinc-400 focus:ring-zinc-400', disabled: 'disabled'}}) }}
+                            <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-zinc-400{% if accessChoice.vars.value == 'public' %} group-has-[:checked]:bg-sky-50 group-has-[:checked]:text-sky-600{% else %} group-has-[:checked]:bg-emerald-50 group-has-[:checked]:text-emerald-700{% endif %}" aria-hidden="true">
+                                {% if accessChoice.vars.value == 'public' %}
+                                    <svg class="h-4 w-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 21a9.004 9.004 0 0 0 8.716-6.747M12 21a9.004 9.004 0 0 1-8.716-6.747M12 21c2.485 0 4.5-4.03 4.5-9S14.485 3 12 3m0 18c-2.485 0-4.5-4.03-4.5-9S9.515 3 12 3m0 0a8.997 8.997 0 0 1 7.843 4.582M12 3a8.997 8.997 0 0 0-7.843 4.582m15.686 0A11.953 11.953 0 0 1 12 10.5c-2.998 0-5.74-1.1-7.843-2.918m15.686 0A8.959 8.959 0 0 1 21 12c0 .778-.099 1.533-.284 2.253m0 0A17.919 17.919 0 0 1 12 16.5a3.324 3.324 0 0 0-.813.15m8.341-4.016a9.01 9.01 0 0 0-18.682 0m0 0A9.01 9.01 0 0 0 12 21m-8.341-4.016"/>
+                                    </svg>
+                                {% else %}
+                                    <svg class="h-4 w-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 1 0-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 0 0 2.25-2.25v-6.75a2.25 2.25 0 0 0-2.25-2.25H6.75a2.25 2.25 0 0 0-2.25 2.25v6.75a2.25 2.25 0 0 0 2.25 2.25Z"/>
+                                    </svg>
+                                {% endif %}
+                            </span>
+                            <span class="min-w-0">{{ accessChoice.vars.label }}</span>
+                        </label>
+                    {% endfor %}
+                </div>
+                {% do form.access.setRendered %}
+                {{ form_errors(form.access) }}
+                <p class="mt-1 text-xs text-zinc-500">Заготовка — переключение отключено; по умолчанию приватное, в manifest пишется <span class="font-mono">acms-access</span>.</p>
+            </div>
+
+            <div>
                 {{ form_label(form.previewUpload, 'Превью', {label_attr: {class: 'mb-1 block text-sm font-medium text-zinc-700'}}) }}
                 {% if current_preview|default('') != '' and preview_vault_slug|default('') != '' %}
                     <div class="mb-2 flex items-center gap-3">

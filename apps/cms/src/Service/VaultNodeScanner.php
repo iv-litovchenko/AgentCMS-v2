@@ -1644,16 +1644,26 @@ class VaultNodeScanner implements ResetInterface
             return 1;
         }
 
-        $aName = '';
-        if (isset($a['name']) && is_string($a['name'])) {
-            $aName = $a['name'];
-        }
-        $bName = '';
-        if (isset($b['name']) && is_string($b['name'])) {
-            $bName = $b['name'];
+        return strcasecmp($this->diskListingSortLabel($a), $this->diskListingSortLabel($b));
+    }
+
+    /**
+     * @param array<string, mixed> $entry
+     */
+    private function diskListingSortLabel(array $entry): string
+    {
+        if (isset($entry['label']) && is_string($entry['label'])) {
+            $label = trim($entry['label']);
+            if ($label !== '') {
+                return $label;
+            }
         }
 
-        return strcasecmp($aName, $bName);
+        if (isset($entry['name']) && is_string($entry['name'])) {
+            return $entry['name'];
+        }
+
+        return '';
     }
 
     private function mapCanonicalStoragePathToDisk(string $vaultSlug, string $diskPath): ?string

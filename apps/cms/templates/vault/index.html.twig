@@ -15,6 +15,8 @@
             </div>
         {% endfor %}
 
+        {% include 'home/_home_page_hero_stub.html.twig' %}
+
         {% include 'vault/_storages_section.html.twig' with {
             storages: storages,
             is_compact: false,

@@ -228,6 +228,7 @@ class VaultController extends AbstractController
                     'name' => $data->name,
                     'slug' => $data->slug,
                     'location' => $data->location,
+                    'access' => $data->access,
                     'status' => $data->status,
                 ], $data->previewUpload);
             } catch (\InvalidArgumentException $exception) {
@@ -275,6 +276,7 @@ class VaultController extends AbstractController
         $data->name = $vault['name'];
         $data->slug = $vault['slug'];
         $data->location = $vault['location'];
+        $data->access = $vault['access'];
         $data->status = $this->vaultService->readRootManifestStatus($vault['slug']);
 
         $form = $this->createForm(VaultFormType::class, $data, [
@@ -290,6 +292,7 @@ class VaultController extends AbstractController
                     'name' => $data->name,
                     'slug' => $data->slug,
                     'location' => $data->location,
+                    'access' => $data->access,
                     'status' => $data->status,
                 ], $data->previewUpload, $removePreview);
             } catch (\InvalidArgumentException $exception) {

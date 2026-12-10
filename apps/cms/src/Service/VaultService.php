@@ -142,6 +142,8 @@ class VaultService
             $location = 'local';
         }
 
+        $access = $this->normalizeVaultAccess($input['access'] ?? '');
+
         $sortOrder = $this->normalizeSortOrder($input['sort_order'] ?? 0);
 
         if (!mkdir($this->vaultPath($slug), 0775, true) && !is_dir($this->vaultPath($slug))) {
@@ -153,6 +155,7 @@ class VaultService
             'acms-name' => $name,
             'acms-description' => '',
             'cms-location' => $location,
+            'acms-access' => $access,
             'acms-sort' => $sortOrder,
         ];
         $status = '';
@@ -205,6 +208,8 @@ class VaultService
             $location = 'local';
         }
 
+        $access = $this->normalizeVaultAccess($input['access'] ?? '');
+
         $sortOrder = $this->normalizeSortOrder($input['sort_order'] ?? $existing['sort_order']);
 
         if ($newSlug !== $existing['slug'] && is_dir($this->vaultPath($newSlug))) {
@@ -220,6 +225,7 @@ class VaultService
         $properties = $parts['properties'];
         $properties['acms-name'] = $name;
         $properties['cms-location'] = $location;
+        $properties['acms-access'] = $access;
         $properties['acms-sort'] = $sortOrder;
         $status = '';
         if (isset($input['status']) && is_string($input['status'])) {
@@ -475,6 +481,7 @@ class VaultService
             'name' => $name,
             'folder' => 'vaults/' . $slug,
             'location' => $meta['location'],
+            'access' => $meta['access'],
             'description' => $meta['description'],
             'avatar' => $meta['avatar'],
             'type_id' => $typeId,
@@ -666,6 +673,15 @@ class VaultService
         }
 
         return $this->typeSchemaRegistry->applyFolderSlugPrefix(self::ROOT_VAULT_TYPE_ID, $slug, '');
+    }
+
+    private function normalizeVaultAccess(mixed $value): string
+    {
+        if (is_string($value) && $value === 'public') {
+            return 'public';
+        }
+
+        return 'private';
     }
 
     private function normalizeSortOrder(mixed $value): int
