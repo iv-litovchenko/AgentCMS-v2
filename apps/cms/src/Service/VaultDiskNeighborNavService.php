@@ -9,9 +9,18 @@ class VaultDiskNeighborNavService
 {
     private VaultNodeScanner $vaultNodeScanner;
 
-    public function __construct(VaultNodeScanner $vaultNodeScanner)
-    {
+    private VaultRecordMaterialsStorage $vaultRecordMaterialsStorage;
+
+    private AcmsManifestPropertyBridge $acmsManifestPropertyBridge;
+
+    public function __construct(
+        VaultNodeScanner $vaultNodeScanner,
+        VaultRecordMaterialsStorage $vaultRecordMaterialsStorage,
+        AcmsManifestPropertyBridge $acmsManifestPropertyBridge
+    ) {
         $this->vaultNodeScanner = $vaultNodeScanner;
+        $this->vaultRecordMaterialsStorage = $vaultRecordMaterialsStorage;
+        $this->acmsManifestPropertyBridge = $acmsManifestPropertyBridge;
     }
 
     /**
@@ -24,7 +33,10 @@ class VaultDiskNeighborNavService
      *     disk_neighbor_nav_prev_enabled: bool,
      *     disk_neighbor_nav_next_path: string,
      *     disk_neighbor_nav_next_label: string,
-     *     disk_neighbor_nav_next_enabled: bool
+     *     disk_neighbor_nav_next_enabled: bool,
+     *     disk_neighbor_nav_record_path: string,
+     *     disk_neighbor_nav_record_label: string,
+     *     disk_neighbor_nav_record_enabled: bool
      * }
      */
     public function buildViewContext(string $vaultSlug, string $currentDiskPath): array
@@ -79,7 +91,26 @@ class VaultDiskNeighborNavService
 
         $prevEnabled = $prevPath !== '';
         $nextEnabled = $nextPath !== '';
-        $enabled = $upEnabled || $prevEnabled || $nextEnabled;
+
+        $recordPath = $this->vaultRecordMaterialsStorage->resolveParentRecordDiskPathFromMaterialsLocation(
+            $vaultSlug,
+            $currentDiskPath
+        );
+        $recordLabel = '';
+        $recordEnabled = false;
+        if ($recordPath !== '') {
+            $recordEnabled = true;
+            $recordLabel = basename($recordPath);
+            $recordNode = $this->vaultNodeScanner->readDiskNode($vaultSlug, $recordPath);
+            if ($recordNode !== null && isset($recordNode['properties']) && is_array($recordNode['properties'])) {
+                $fromName = $this->acmsManifestPropertyBridge->stringProperty($recordNode['properties'], 'acms-name');
+                if ($fromName !== '') {
+                    $recordLabel = $fromName;
+                }
+            }
+        }
+
+        $enabled = $upEnabled || $prevEnabled || $nextEnabled || $recordEnabled;
 
         return [
             'disk_neighbor_nav_enabled' => $enabled,
@@ -91,6 +122,9 @@ class VaultDiskNeighborNavService
             'disk_neighbor_nav_next_path' => $nextPath,
             'disk_neighbor_nav_next_label' => $nextLabel,
             'disk_neighbor_nav_next_enabled' => $nextEnabled,
+            'disk_neighbor_nav_record_path' => $recordPath,
+            'disk_neighbor_nav_record_label' => $recordLabel,
+            'disk_neighbor_nav_record_enabled' => $recordEnabled,
         ];
     }
 

@@ -1,6 +1,15 @@
 {# vault, disk_neighbor_nav_* #}
 {% if disk_neighbor_nav_enabled|default(false) %}
+{% set _record_nav = disk_neighbor_nav_record_enabled|default(false) %}
 <section class="rounded-lg border border-zinc-200 bg-white px-3 py-2 shadow-sm">
+    {% if _record_nav %}
+        <a href="{{ path('vault_disk_node_show', {slug: vault.slug, nodePath: disk_neighbor_nav_record_path}) }}"
+           class="mb-2 flex w-full min-w-0 items-center justify-center gap-1.5 rounded-md border border-amber-200 bg-amber-50 px-2 py-2 text-xs font-medium text-amber-950 hover:bg-amber-100/80"
+           title="{{ disk_neighbor_nav_record_label|default('Запись') }}">
+            <span aria-hidden="true">↩</span>
+            <span class="truncate">Обратно к родительской записи</span>
+        </a>
+    {% endif %}
     <nav class="grid grid-cols-3 gap-2" aria-label="Навигация по соседям">
         {% if disk_neighbor_nav_prev_enabled|default(false) %}
             <a href="{{ path('vault_disk_node_show', {slug: vault.slug, nodePath: disk_neighbor_nav_prev_path}) }}"

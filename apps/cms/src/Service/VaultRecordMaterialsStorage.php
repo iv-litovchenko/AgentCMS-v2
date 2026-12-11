@@ -83,6 +83,50 @@ class VaultRecordMaterialsStorage
         return self::SIBLING_DIR_PREFIX . $stem;
     }
 
+    /**
+     * Путь md-записи, если current лежит в {parent}/0m-{stem}/ или legacy --{stem}/.
+     */
+    public function resolveParentRecordDiskPathFromMaterialsLocation(string $vaultSlug, string $currentDiskPath): string
+    {
+        $currentDiskPath = trim(str_replace('\\', '/', $currentDiskPath), '/');
+        if ($currentDiskPath === '' || str_contains($currentDiskPath, '..')) {
+            return '';
+        }
+
+        $segments = explode('/', $currentDiskPath);
+        $count = count($segments);
+        $i = 0;
+        for ($i = 0; $i < $count; $i = $i + 1) {
+            $segment = $segments[$i];
+            $stem = '';
+            if (str_starts_with($segment, self::SIBLING_DIR_PREFIX)) {
+                $stem = substr($segment, strlen(self::SIBLING_DIR_PREFIX));
+            } elseif (str_starts_with($segment, '--') && strlen($segment) > 2) {
+                $stem = substr($segment, 2);
+            }
+            if ($stem === '') {
+                continue;
+            }
+
+            $parentParts = [];
+            $j = 0;
+            for ($j = 0; $j < $i; $j = $j + 1) {
+                $parentParts[] = $segments[$j];
+            }
+
+            $recordDiskPath = $stem . '.md';
+            if (count($parentParts) > 0) {
+                $recordDiskPath = implode('/', $parentParts) . '/' . $recordDiskPath;
+            }
+
+            if ($this->isValidSourceRecordDiskPath($vaultSlug, $recordDiskPath)) {
+                return $recordDiskPath;
+            }
+        }
+
+        return '';
+    }
+
     private function resolveExistingMaterialsFolderAbsolutePath(string $vaultSlug, string $sourceDiskPath): ?string
     {
         $fromSibling = $this->resolveExistingSiblingMaterialsFolderAbsolutePath($vaultSlug, $sourceDiskPath);
