@@ -1,0 +1,45 @@
+{% extends 'layouts/app.html.twig' %}
+
+{% block title %}{{ disk_file_label }} — {{ vault.name }} — {{ cms_site_title }}{% endblock %}
+
+{% block main %}
+    {% embed 'vault/_shell.html.twig' %}
+        {% block vault_main %}
+            <section class="overflow-hidden rounded-lg border border-zinc-200 bg-white p-0 shadow-sm">
+                {% include 'vault/_disk_node_card_badge.html.twig' %}
+                {% include 'vault/_disk_node_card_body_open.html.twig' %}
+                <div class="flex flex-wrap items-start justify-between gap-3">
+                    <div class="min-w-0 flex-1">
+                        <p class="text-[10px] font-medium uppercase tracking-wide text-zinc-500">Вложение записи</p>
+                        <h1 class="mt-0.5 text-lg font-semibold tracking-tight text-zinc-900">{{ disk_file_label }}</h1>
+                        <p class="mt-1 text-xs text-zinc-600">
+                            Запись:
+                            <a href="{{ path('vault_disk_node_show', {slug: vault.slug, nodePath: disk_record_path}) }}"
+                               class="font-medium text-zinc-800 hover:underline">
+                                {{ disk_record_label }}
+                            </a>
+                        </p>
+                        {% if disk_file_mime|default('') != '' %}
+                            <p class="mt-1 font-mono text-[10px] text-zinc-500">{{ disk_file_mime }}</p>
+                        {% endif %}
+                    </div>
+                    <div class="flex shrink-0 flex-wrap items-center gap-2">
+                        <a href="{{ path('vault_disk_node_show', {slug: vault.slug, nodePath: disk_record_path}) }}"
+                           class="rounded-md border border-zinc-200 px-2.5 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-50">
+                            К записи
+                        </a>
+                        <a href="{{ disk_file_download_url|default(disk_file_media_url) }}"
+                           class="rounded-md border border-zinc-200 px-2.5 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-50">
+                            Скачать
+                        </a>
+                    </div>
+                </div>
+                {% include 'vault/_disk_node_card_body_close.html.twig' %}
+            </section>
+
+            <section class="rounded-lg border border-zinc-200 bg-white px-4 py-3 shadow-sm">
+                {% include disk_file_view_template|default('vault/disk_files/_binary.html.twig') %}
+            </section>
+        {% endblock %}
+    {% endembed %}
+{% endblock %}

@@ -1,10 +1,11 @@
+{% set _media_url = disk_file_media_url|default(path('vault_disk_file_media', {slug: vault.slug, nodePath: disk_file_path|default(disk_node_path)})) %}
+{% set _download_url = disk_file_download_url|default(_media_url) %}
 <div class="flex flex-col items-start gap-3">
-    <img src="{{ path('vault_disk_file_media', {slug: vault.slug, nodePath: disk_file_path|default(disk_node_path)}) }}"
-         alt="{{ disk_file_label|default(disk_node_label) }}"
+    <img src="{{ _media_url }}"
+         alt="{{ disk_file_label|default('') }}"
          class="max-h-[min(70vh,720px)] max-w-full rounded-md border border-zinc-200 bg-zinc-50 object-contain">
-    <a href="{{ path('vault_disk_file_media', {slug: vault.slug, nodePath: disk_file_path|default(disk_node_path)}) }}"
-       class="text-xs font-medium text-zinc-600 hover:text-zinc-900 hover:underline"
-       download>
+    <a href="{{ _download_url }}"
+       class="text-xs font-medium text-zinc-600 hover:text-zinc-900 hover:underline">
         Скачать оригинал
     </a>
 </div>

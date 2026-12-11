@@ -26,6 +26,7 @@ use App\Service\VaultSlotTocIndexBuilder;
 use App\Service\VaultViewAssembler;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
+use Symfony\Component\HttpFoundation\ResponseHeaderBag;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -1133,47 +1134,117 @@ class VaultDiskNodeController extends AbstractController
         return $response;
     }
 
-    #[Route('/{slug}/{nodePath}/attachment/{filename}', name: 'vault_disk_node_attachment', requirements: ['slug' => '[a-z0-9](?:[a-z0-9-]*[a-z0-9])?', 'nodePath' => '.+', 'filename' => '[^/]+'], methods: ['GET'], priority: 11)]
-    public function diskNodeAttachment(string $slug, string $nodePath, string $filename): Response
+    #[Route('/{slug}/{nodePath}', name: 'vault_disk_node_attachment_view', requirements: ['slug' => '[a-z0-9](?:[a-z0-9-]*[a-z0-9])?', 'nodePath' => '.+~attachment-view~.+'], methods: ['GET'], priority: 5)]
+    public function diskNodeAttachmentView(string $slug, string $nodePath): Response
     {
-        if (!$this->vaultRecordAttachmentStorage->isValidBasename($filename)) {
+        $parsed = $this->parseAttachmentViewNodePath($nodePath);
+        if ($parsed === null) {
             throw $this->createNotFoundException('Вложение не найдено.');
         }
 
-        $vault = $this->vaultService->findBySlug($slug);
-        if ($vault === null) {
-            throw $this->createNotFoundException('Хранилище не найдено.');
-        }
-
-        $nodePath = trim(str_replace('\\', '/', $nodePath), '/');
-        $this->assertDiskPathAllowed($nodePath);
-
-        $diskNode = $this->vaultNodeScanner->readDiskNode($vault['slug'], $nodePath);
-        if ($diskNode === null) {
-            throw $this->createNotFoundException('Вложение: узел не найден.');
-        }
-
-        $manifestFile = '';
-        if (isset($diskNode['manifest_file']) && is_string($diskNode['manifest_file'])) {
-            $manifestFile = $diskNode['manifest_file'];
-        }
-        if ($manifestFile === '') {
+        $context = $this->resolveDiskNodeAttachmentContext($slug, $parsed['record_path'], $parsed['filename']);
+        if ($context === null) {
             throw $this->createNotFoundException('Вложение не найдено.');
         }
 
-        $path = $this->vaultRecordAttachmentStorage->resolveAbsolutePath(
-            $vault['slug'],
+        $vault = $context['vault'];
+        $nodePath = $context['node_path'];
+        $diskNode = $context['disk_node'];
+        $filename = $context['filename'];
+        $absolutePath = $context['absolute_path'];
+
+        $vault['initials'] = $this->vaultService->initialsFromName($vault['name']);
+
+        $properties = [];
+        if (isset($diskNode['properties']) && is_array($diskNode['properties'])) {
+            $properties = $diskNode['properties'];
+        }
+        $recordLabel = $this->resolveNodeLabel($nodePath, $properties);
+
+        $hubFamily = $this->vaultViewAssembler->resolveHubFamilyForDiskPath($nodePath, $vault['slug']);
+        $typeId = $this->acmsManifestPropertyBridge->stringProperty($properties, 'acms-type');
+
+        $crumbs = $this->vaultBreadcrumbBuilder->buildForDiskNode(
+            $vault,
             $nodePath,
-            $manifestFile,
-            $filename
+            $recordLabel,
+            $hubFamily,
+            $typeId
         );
-        if ($path === null) {
+        $crumbs[] = [
+            'label' => $filename,
+            'route' => '',
+            'route_params' => [],
+            'current' => true,
+        ];
+
+        $attachmentDiskNode = [
+            'manifest_file' => $filename,
+            'properties' => [],
+            'body' => '',
+        ];
+
+        $fileView = $this->contentFileViewResolver->resolve($vault['slug'], $attachmentDiskNode, $absolutePath);
+        $rawText = $this->readDiskFileRawText($absolutePath, $fileView['mode']);
+
+        $body = '';
+        if ($fileView['show_body'] && !$this->contentFileViewResolver->isBinaryBodyMode($fileView['mode'])) {
+            $body = $rawText;
+        }
+
+        $mediaUrl = $this->generateUrl('vault_disk_node_attachment', [
+            'slug' => $slug,
+            'nodePath' => $nodePath,
+            'filename' => $filename,
+        ]);
+        $downloadUrl = $mediaUrl . '?download=1';
+
+        return $this->render('vault/disk_attachment_view.html.twig', array_merge(
+            $this->vaultViewAssembler->buildViewContext($vault, $nodePath),
+            [
+                'disk_file' => $attachmentDiskNode,
+                'disk_file_path' => $nodePath . '/attachments/' . $filename,
+                'disk_file_label' => $filename,
+                'disk_file_body' => $body,
+                'disk_file_raw' => $rawText,
+                'disk_file_view_template' => $fileView['template'],
+                'disk_file_view_mode' => $fileView['mode'],
+                'disk_file_mime' => $fileView['mime'],
+                'disk_file_content_type_id' => $fileView['content_type_id'],
+                'disk_file_show_frontmatter' => $fileView['show_frontmatter'],
+                'disk_file_media_url' => $mediaUrl,
+                'disk_file_download_url' => $downloadUrl,
+                'disk_record_path' => $nodePath,
+                'disk_record_label' => $recordLabel,
+                'disk_node_path' => $nodePath,
+                'active_disk_node_path' => $nodePath,
+                'active_hub_path' => '',
+                'active_hub_family' => $hubFamily,
+                'active_hub_family_page' => false,
+                'active_module_slug' => '',
+                'vault_breadcrumbs' => $crumbs,
+                'vault_toolbar' => $this->vaultBreadcrumbBuilder->buildToolbarForDiskNode($vault, $nodePath),
+            ]
+        ));
+    }
+
+    #[Route('/{slug}/{nodePath}/attachment/{filename}', name: 'vault_disk_node_attachment', requirements: ['slug' => '[a-z0-9](?:[a-z0-9-]*[a-z0-9])?', 'nodePath' => '.+', 'filename' => '[^/]+'], methods: ['GET'], priority: 11)]
+    public function diskNodeAttachment(string $slug, string $nodePath, string $filename, Request $request): Response
+    {
+        $context = $this->resolveDiskNodeAttachmentContext($slug, $nodePath, $filename);
+        if ($context === null) {
             throw $this->createNotFoundException('Вложение не найдено.');
         }
 
-        $response = new BinaryFileResponse($path);
+        $response = new BinaryFileResponse($context['absolute_path']);
         $response->setPublic();
         $response->setMaxAge(3600);
+
+        $disposition = ResponseHeaderBag::DISPOSITION_INLINE;
+        if ($request->query->getString('download') === '1') {
+            $disposition = ResponseHeaderBag::DISPOSITION_ATTACHMENT;
+        }
+        $response->setContentDisposition($disposition, $context['filename']);
 
         return $response;
     }
@@ -1823,6 +1894,33 @@ class VaultDiskNodeController extends AbstractController
 
         $diskPath = substr($nodePath, 0, -strlen($suffix));
         return trim(str_replace('\\', '/', $diskPath), '/');
+    }
+
+    /**
+     * @return array{record_path: string, filename: string}|null
+     */
+    private function parseAttachmentViewNodePath(string $nodePath): ?array
+    {
+        $nodePath = trim(str_replace('\\', '/', $nodePath), '/');
+        $marker = '~attachment-view~';
+        $markerPos = strrpos($nodePath, $marker);
+        if ($markerPos === false) {
+            return null;
+        }
+
+        $recordPath = trim(substr($nodePath, 0, $markerPos), '/');
+        $filename = substr($nodePath, $markerPos + strlen($marker));
+        if ($recordPath === '' || $filename === '') {
+            return null;
+        }
+        if (!$this->vaultRecordAttachmentStorage->isValidBasename($filename)) {
+            return null;
+        }
+
+        return [
+            'record_path' => $recordPath,
+            'filename' => $filename,
+        ];
     }
 
     private function stripCreateSlotSuffix(string $nodePath): string
@@ -2778,6 +2876,63 @@ class VaultDiskNodeController extends AbstractController
         return [
             'disk_node_preview' => $preview,
             'disk_node_initials' => $this->vaultService->initialsFromName($nodeLabel),
+        ];
+    }
+
+    /**
+     * @return array{
+     *     vault: array<string, mixed>,
+     *     node_path: string,
+     *     disk_node: array<string, mixed>,
+     *     manifest_file: string,
+     *     filename: string,
+     *     absolute_path: string
+     * }|null
+     */
+    private function resolveDiskNodeAttachmentContext(string $slug, string $nodePath, string $filename): ?array
+    {
+        if (!$this->vaultRecordAttachmentStorage->isValidBasename($filename)) {
+            return null;
+        }
+
+        $vault = $this->vaultService->findBySlug($slug);
+        if ($vault === null) {
+            return null;
+        }
+
+        $nodePath = trim(str_replace('\\', '/', $nodePath), '/');
+        $this->assertDiskPathAllowed($nodePath);
+
+        $diskNode = $this->vaultNodeScanner->readDiskNode($vault['slug'], $nodePath);
+        if ($diskNode === null) {
+            return null;
+        }
+
+        $manifestFile = '';
+        if (isset($diskNode['manifest_file']) && is_string($diskNode['manifest_file'])) {
+            $manifestFile = $diskNode['manifest_file'];
+        }
+        if ($manifestFile === '') {
+            return null;
+        }
+
+        $absolutePath = $this->vaultRecordAttachmentStorage->resolveAbsolutePath(
+            $vault['slug'],
+            $nodePath,
+            $manifestFile,
+            $filename
+        );
+        if ($absolutePath === null) {
+            return null;
+        }
+
+        return [
+            'vault' => $vault,
+            'node_path' => $nodePath,
+            'disk_node' => $diskNode,
+            'manifest_file' => $manifestFile,
+            'filename' => $filename,
+            'absolute_path' => $absolutePath,
         ];
     }
 

@@ -1,7 +1,22 @@
-<div class="space-y-2 text-sm text-zinc-600">
-    <p>Бинарный или неподдерживаемый для превью формат.</p>
-    <a href="{{ path('vault_disk_file_media', {slug: vault.slug, nodePath: disk_file_path|default(disk_node_path)}) }}"
-       class="inline-flex rounded-md bg-zinc-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-zinc-800">
+{% set _media_url = disk_file_media_url|default(path('vault_disk_file_media', {slug: vault.slug, nodePath: disk_file_path|default(disk_node_path)})) %}
+{% set _download_url = disk_file_download_url|default(_media_url) %}
+{% set _mime = disk_file_mime|default('')|lower %}
+{% set _label_lower = disk_file_label|default('')|lower %}
+{% set _is_pdf = _mime == 'application/pdf' or _mime == 'application/x-pdf' or (_label_lower ends with '.pdf') %}
+
+{% if _is_pdf %}
+    <iframe src="{{ _media_url }}" title="{{ disk_file_label|default('PDF') }}"
+            class="h-[min(75vh,800px)] w-full rounded-md border border-zinc-200 bg-zinc-50"></iframe>
+    <a href="{{ _download_url }}"
+       class="mt-3 inline-flex text-xs font-medium text-zinc-600 hover:text-zinc-900 hover:underline">
         Скачать файл
     </a>
-</div>
+{% else %}
+    <div class="space-y-2 text-sm text-zinc-600">
+        <p>Бинарный или неподдерживаемый для превью формат.</p>
+        <a href="{{ _download_url }}"
+           class="inline-flex rounded-md bg-zinc-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-zinc-800">
+            Скачать файл
+        </a>
+    </div>
+{% endif %}

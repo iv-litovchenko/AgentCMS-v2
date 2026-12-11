@@ -41,23 +41,26 @@
                             {% elseif _ext in ['pdf'] %}
                                 {% set _icon = 'book' %}
                             {% endif %}
-                            {% set _href = path('vault_disk_node_attachment', {slug: vault.slug, nodePath: disk_node_path, filename: item.basename}) %}
+                            {% set _view_href = path('vault_disk_node_attachment_view', {slug: vault.slug, nodePath: disk_node_path ~ '~attachment-view~' ~ item.basename}) %}
+                            {% set _media_href = path('vault_disk_node_attachment', {slug: vault.slug, nodePath: disk_node_path, filename: item.basename}) %}
                             <tr class="align-middle hover:bg-zinc-50/80">
                                 <td class="px-2 py-2">
                                     {% if _is_image %}
-                                        <a href="{{ _href }}" class="block h-10 w-10 shrink-0 overflow-hidden rounded-md ring-1 ring-zinc-200" title="{{ item.basename }}">
-                                            <img src="{{ _href }}" alt="" class="h-full w-full object-cover" loading="lazy" decoding="async">
+                                        <a href="{{ _view_href }}" class="block h-10 w-10 shrink-0 overflow-hidden rounded-md ring-1 ring-zinc-200" title="{{ item.basename }}">
+                                            <img src="{{ _media_href }}" alt="" class="h-full w-full object-cover" loading="lazy" decoding="async">
                                         </a>
                                     {% else %}
-                                        <span class="flex h-10 w-10 items-center justify-center rounded-md bg-zinc-50 ring-1 ring-zinc-200">
+                                        <a href="{{ _view_href }}"
+                                           class="flex h-10 w-10 items-center justify-center rounded-md bg-zinc-50 ring-1 ring-zinc-200 hover:bg-zinc-100"
+                                           title="Открыть {{ item.basename }}">
                                             {% include 'vault/_hub_tree_icon.html.twig' with { icon: _icon, icon_class: 'text-zinc-500' } %}
-                                        </span>
+                                        </a>
                                     {% endif %}
                                 </td>
                                 <td class="min-w-0 px-2 py-2">
-                                    <a href="{{ _href }}" download
+                                    <a href="{{ _view_href }}"
                                        class="block min-w-0 font-medium text-zinc-900 hover:underline"
-                                       title="Скачать {{ item.basename }}">
+                                       title="Открыть {{ item.basename }}">
                                         <span class="block truncate text-sm leading-snug">{{ item.basename }}</span>
                                         {% if _ext != '' %}
                                             <span class="mt-0.5 inline-block rounded border border-zinc-200 bg-zinc-50 px-1 py-px font-mono text-[9px] uppercase text-zinc-500">{{ _ext }}</span>
