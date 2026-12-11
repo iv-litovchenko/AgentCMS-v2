@@ -89,6 +89,12 @@
                 </svg>
             </summary>
             <div class="absolute right-0 z-50 mt-1 min-w-[14rem] rounded-lg border border-zinc-200 bg-white py-1 text-sm shadow-lg" role="menu" aria-label="Действия со слотом">
+                <button type="button" role="menuitem" disabled
+                        class="flex w-full cursor-not-allowed items-center gap-2 px-3 py-2 text-left text-xs text-zinc-400"
+                        title="Заготовка">
+                    {% include 'vault/_hub_tree_icon.html.twig' with { icon: 'folder', icon_class: 'text-green-500' } %}
+                    <span>Создать раздел (слот)</span>
+                </button>
                 <button type="button" role="menuitem" data-disk-slot-open="section"
                         class="flex w-full items-center gap-2 px-3 py-2 text-left text-xs text-zinc-700 hover:bg-zinc-50">
                     {% include 'vault/_hub_tree_icon.html.twig' with { icon: 'folder', icon_class: 'text-amber-500' } %}
