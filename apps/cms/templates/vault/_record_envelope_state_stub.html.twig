@@ -6,22 +6,12 @@
 {% set _state_rel = _base_path != '' ? _base_path ~ '/state' : '' %}
 
 <section class="rounded-lg border border-emerald-200 bg-emerald-50/40 px-4 py-3 shadow-sm">
-    <div class="flex flex-wrap items-baseline justify-between gap-2">
-        <div class="flex min-w-0 flex-wrap items-center gap-2">
-            <span class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-emerald-200 bg-white text-emerald-600" aria-hidden="true">
-                <svg class="h-4 w-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 3v11.25A2.25 2.25 0 0 0 6 16.5h2.25M3.75 3h-1.5m1.5 0h16.5m0 0h1.5m-1.5 0v11.25A2.25 2.25 0 0 1 18 16.5h-2.25m-7.5 0h7.5m-7.5 0-1 3m8.5-3 1 3m0 0 .5 1.5m-.5-1.5h-9.5m0 0-.5 1.5m.75-9 3 3 3-3m-3 3v2.25"/>
-                </svg>
-            </span>
-            <h2 class="text-sm font-medium text-emerald-950">Состояние</h2>
-            <span class="rounded bg-emerald-200/80 px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wide text-emerald-900 ring-1 ring-emerald-300"
-                  title="Заготовка">mock</span>
-        </div>
-        {% if _state_rel != '' %}
-            {% set _state_display = _state_rel|vault_disk_path(vault.slug) %}
-            <p class="font-mono text-[10px] text-emerald-800/60" title="{{ _state_display }}">{{ _state_display }}/</p>
-        {% endif %}
-    </div>
+    {% set _state_display = _state_rel != '' ? _state_rel|vault_disk_path(vault.slug) : '' %}
+    {% include 'vault/_record_envelope_section_header.html.twig' with {
+        title: 'Состояние',
+        badge_label: 'mock',
+        path_display: _state_display,
+    } %}
 
     <p class="mt-2 text-[11px] leading-snug text-emerald-950/70">
         Снимок процесса, этап и флаги записи — подключим к слоту <span class="font-mono">state</span> или YAML позже.

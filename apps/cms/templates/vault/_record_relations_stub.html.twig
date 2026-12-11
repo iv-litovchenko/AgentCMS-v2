@@ -1,14 +1,15 @@
 {# Заготовка UI: ассоциации записи с другими карточками (позже — из frontmatter / индекса) #}
 {% macro relation_chip(vault, acms_id, title, node_path) %}
+    {% import 'vault/_acms_row_markers.html.twig' as acms_markers %}
     {% if node_path|default('') != '' %}
         <a href="{{ path('vault_disk_node_show', {slug: vault.slug, nodePath: node_path}) }}"
            class="inline-flex max-w-full items-center gap-1.5 rounded-md border border-violet-200 bg-violet-50/90 px-2 py-1 text-xs font-medium text-violet-950 hover:border-violet-300 hover:bg-violet-100">
-            <span class="shrink-0 font-mono text-[10px] tabular-nums text-violet-600">#{{ acms_id }}</span>
+            {{ acms_markers.id_chip(acms_id, true, '', 0, false, true) }}
             <span class="min-w-0 truncate">{{ title }}</span>
         </a>
     {% else %}
         <span class="inline-flex max-w-full items-center gap-1.5 rounded-md border border-dashed border-violet-200 bg-white px-2 py-1 text-xs text-violet-900">
-            <span class="shrink-0 font-mono text-[10px] tabular-nums text-violet-500">#{{ acms_id }}</span>
+            {{ acms_markers.id_chip(acms_id, true, '', 0, false, true) }}
             <span class="min-w-0 truncate">{{ title }}</span>
         </span>
     {% endif %}

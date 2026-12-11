@@ -73,7 +73,7 @@
     </span>
 {% endmacro %}
 
-{% macro id_chip(acms_id, compact, variant, id_pad_width, missing_id_as_zeros) %}
+{% macro id_chip(acms_id, compact, variant, id_pad_width, missing_id_as_zeros, with_hash) %}
     {% set _id = acms_id|default(0) %}
     {% set _pad = id_pad_width|default(0) %}
     {% set _id_text = '' %}
@@ -84,6 +84,9 @@
     {% elseif missing_id_as_zeros|default(false) and _pad > 0 %}
         {% set _id_text = 0|acms_id_padded(_pad, true) %}
         {% set _show_value = true %}
+    {% endif %}
+    {% if with_hash|default(false) and _show_value %}
+        {% set _id_text = '#' ~ _id_text %}
     {% endif %}
     {% if _show_value %}
         {% if compact|default(false) %}

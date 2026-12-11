@@ -2,13 +2,16 @@
 <div class="flex flex-col gap-4">
 {% include 'vault/_record_envelope_state_stub.html.twig' %}
 <section class="rounded-lg border border-zinc-200 bg-white px-4 py-3 shadow-sm">
-    <div class="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 class="text-sm font-medium text-zinc-900">Комментарии</h2>
-        {% if record_envelope_comments_storage_path|default('') != '' %}
-            {% set _comments_path = record_envelope_comments_storage_path|vault_disk_path(vault.slug) %}
-            <p class="font-mono text-[10px] text-zinc-400" title="{{ _comments_path }}">{{ _comments_path }}/</p>
-        {% endif %}
-    </div>
+    {% set _comments_path = '' %}
+    {% if record_envelope_comments_storage_path|default('') != '' %}
+        {% set _comments_path = record_envelope_comments_storage_path|vault_disk_path(vault.slug) %}
+    {% endif %}
+    {% include 'vault/_record_envelope_section_header.html.twig' with {
+        title: 'Комментарии',
+        icon: 'comments',
+        path_display: _comments_path,
+        path_class: 'text-zinc-400',
+    } %}
 
     {% set _comments = record_envelope_comments|default([]) %}
     {% set _redirect_path = disk_node_path %}

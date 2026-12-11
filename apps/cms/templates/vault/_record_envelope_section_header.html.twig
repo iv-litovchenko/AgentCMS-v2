@@ -1,0 +1,26 @@
+{# title, path_display?, badge_label?, icon: state|comments, path_class? (optional) #}
+{% set _path_class = path_class|default('text-emerald-800/60') %}
+
+<div class="flex flex-wrap items-baseline justify-between gap-2">
+    <div class="flex min-w-0 flex-wrap items-center gap-2">
+        <span class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-emerald-200 bg-white text-emerald-600" aria-hidden="true">
+            {% if icon|default('state') == 'comments' %}
+                <svg class="h-4 w-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M7.5 8.25h9m-9 3H12m-9.75 1.51c0 1.6 1.123 2.994 2.707 3.227 1.087.16 2.185.283 3.293.369V21l4.184-4.183a1.14 1.14 0 0 1 .778-.332 48.294 48.294 0 0 0 5.83-.498c1.585-.233 2.708-1.626 2.708-3.228V6.741c0-1.602-1.123-2.995-2.707-3.228A48.394 48.394 0 0 0 12 3c-2.392 0-4.744.175-7.043.513C3.373 3.746 2.25 5.14 2.25 6.741v6.018Z"/>
+                </svg>
+            {% else %}
+                <svg class="h-4 w-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 3v11.25A2.25 2.25 0 0 0 6 16.5h2.25M3.75 3h-1.5m1.5 0h16.5m0 0h1.5m-1.5 0v11.25A2.25 2.25 0 0 1 18 16.5h-2.25m-7.5 0h7.5m-7.5 0-1 3m8.5-3 1 3m0 0 .5 1.5m-.5-1.5h-9.5m0 0-.5 1.5m.75-9 3 3 3-3m-3 3v2.25"/>
+                </svg>
+            {% endif %}
+        </span>
+        <h2 class="text-sm font-medium text-emerald-950">{{ title }}</h2>
+        {% if badge_label|default('') != '' %}
+            <span class="rounded bg-emerald-200/80 px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wide text-emerald-900 ring-1 ring-emerald-300"
+                  title="Заготовка">{{ badge_label }}</span>
+        {% endif %}
+    </div>
+    {% if path_display|default('') != '' %}
+        <p class="font-mono text-[10px] {{ _path_class }}" title="{{ path_display }}">{{ path_display }}/</p>
+    {% endif %}
+</div>
