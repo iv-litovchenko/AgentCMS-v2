@@ -1690,7 +1690,7 @@ class VaultNodeScanner implements ResetInterface
             return $extCmp;
         }
 
-        $idCmp = $this->compareDiskListingEntryIds($a, $b, false);
+        $idCmp = $this->compareDiskListingEntryIds($a, $b, true);
         if ($idCmp !== 0) {
             return $idCmp;
         }
