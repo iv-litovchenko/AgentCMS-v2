@@ -101,6 +101,11 @@
                     </div>
                 {% endfor %}
             </dl>
+            {% if disk_record_materials_enabled|default(false) %}
+                <div class="mt-3 border-t border-zinc-100 pt-3">
+                    {% include 'vault/_record_materials_icon_picker.html.twig' %}
+                </div>
+            {% endif %}
         </div>
     </details>
 </div>

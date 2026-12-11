@@ -1,7 +1,6 @@
 {# vault, disk_node_path, disk_record_materials_* #}
 {% if disk_record_materials_enabled|default(false) %}
     <div class="mt-3 border-t border-zinc-100 pt-3">
-        {% include 'vault/_record_materials_icon_picker.html.twig' %}
         {% if disk_record_materials_exists|default(false) %}
             <a href="{{ path('vault_disk_node_show', {slug: vault.slug, nodePath: disk_record_materials_disk_path}) }}"
                class="inline-flex w-full items-center justify-center gap-2 rounded-md bg-blue-600 px-2.5 py-2 text-xs font-medium text-white hover:bg-blue-700">
