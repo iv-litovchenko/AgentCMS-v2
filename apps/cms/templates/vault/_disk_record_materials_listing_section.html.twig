@@ -1,3 +1,23 @@
 {% if disk_record_materials_listing_enabled|default(false) %}
     {% include 'vault/_disk_folder_listing_section.html.twig' with disk_record_materials_listing_section|default({}) %}
+{% elseif disk_record_materials_enabled|default(false) and not disk_record_materials_exists|default(false) %}
+    <section class="rounded-lg border border-zinc-200 bg-white px-4 py-3 shadow-sm">
+        {% include 'vault/_record_envelope_section_header.html.twig' with {
+            title: 'Доп. материалы',
+            icon: 'materials',
+        } %}
+        <p class="mt-2 text-sm text-zinc-500">
+            Каталог <span class="font-mono text-[11px]">0m--{slug}/</span> рядом с записью, <span class="font-mono text-[11px]">manifest.md</span>.
+        </p>
+        <form method="post"
+              action="{{ path('vault_disk_file_create_materials', {slug: vault.slug, nodePath: disk_node_path ~ '~create-materials'}) }}"
+              class="mt-3 w-full border-t border-zinc-100 pt-3">
+            <input type="hidden" name="_token" value="{{ csrf_token(disk_record_materials_create_csrf_id) }}">
+            <button type="submit"
+                    class="inline-flex w-full items-center justify-center gap-2 rounded-md bg-blue-600 px-2.5 py-2 text-xs font-medium text-white hover:bg-blue-700">
+                {% include 'vault/_record_materials_section_icon.html.twig' with { variant: 3, box: 'h-4 w-4' } %}
+                Создать раздел с дополнительными материалами
+            </button>
+        </form>
+    </section>
 {% endif %}
