@@ -15,7 +15,9 @@
             {% endif %}
         </span>
         {{ acms_markers.listing_record_id_chip(entry, vault, true) }}
-        {% if entry.preview|default('') != '' or entry.use_file_media_preview|default(false) %}
+        {% set isDirRow = entry.is_dir|default(false) %}
+        {% if (not isDirRow and (entry.preview|default('') != '' or entry.use_file_media_preview|default(false)))
+            or (isDirRow and entry.preview|default('') != '' and not entry.use_file_media_preview|default(false)) %}
             {% include 'vault/_avatar.html.twig' with {
                 avatar: entry.preview|default(''),
                 vault_slug: vault.slug,

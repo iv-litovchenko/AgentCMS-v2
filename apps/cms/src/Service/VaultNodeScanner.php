@@ -2315,58 +2315,22 @@ class VaultNodeScanner implements ResetInterface
                 continue;
             }
 
-            $preview = $this->resolveListingPreviewBasenameForDiskPath($vaultSlug, $childDiskPath);
+            $preview = $this->resolveListingPreviewBasenameForDiskPath($vaultSlug, $childDiskPath, true);
             if ($preview !== '') {
                 $entries[$index]['preview'] = $preview;
-                continue;
-            }
-
-            $directImage = $this->resolveDirectChildImagePreview($vaultSlug, $childDiskPath);
-            if ($directImage['basename'] !== '') {
-                $entries[$index]['preview'] = $directImage['basename'];
-                $entries[$index]['use_file_media_preview'] = true;
-                if ($directImage['disk_path'] !== '') {
-                    $entries[$index]['preview_media_disk_path'] = $directImage['disk_path'];
-                }
             }
         }
     }
 
-    /**
-     * @return array{basename: string, disk_path: string}
-     */
-    private function resolveDirectChildImagePreview(string $vaultSlug, string $childDiskPath): array
-    {
-        $empty = [
-            'basename' => '',
-            'disk_path' => '',
-        ];
-        $absolute = $this->resolveAbsoluteDiskPath($vaultSlug, $childDiskPath);
-        if ($absolute === null || !is_dir($absolute)) {
-            return $empty;
-        }
-
-        $basename = $this->vaultRecordPreviewStorage->scanDirectoryForSingleImageBasename($absolute);
-        if ($basename === '') {
-            return $empty;
-        }
-
-        $fileDiskPath = $childDiskPath;
-        if ($fileDiskPath !== '') {
-            $fileDiskPath = $fileDiskPath . '/' . $basename;
-        } else {
-            $fileDiskPath = $basename;
-        }
-
-        return [
-            'basename' => $basename,
-            'disk_path' => $fileDiskPath,
-        ];
-    }
-
-    private function resolveListingPreviewBasenameForDiskPath(string $vaultSlug, string $childDiskPath): string
-    {
+    private function resolveListingPreviewBasenameForDiskPath(
+        string $vaultSlug,
+        string $childDiskPath,
+        bool $folderExplicitPreviewOnly = false
+    ): string {
         $cacheKey = $this->requestCacheKey($vaultSlug, $childDiskPath);
+        if ($folderExplicitPreviewOnly) {
+            $cacheKey = $cacheKey . '|folder-explicit';
+        }
         if (array_key_exists($cacheKey, $this->listingPreviewBasenameCache)) {
             return $this->listingPreviewBasenameCache[$cacheKey];
         }
@@ -2380,15 +2344,26 @@ class VaultNodeScanner implements ResetInterface
                 $manifestFile = $diskNode['manifest_file'];
             }
             if ($manifestFile !== '') {
-                $preview = $this->vaultRecordPreviewStorage->resolveListingPreviewBasename(
-                    $vaultSlug,
-                    $childDiskPath,
-                    $manifestFile,
-                    $fromManifest
-                );
+                if ($folderExplicitPreviewOnly) {
+                    if ($fromManifest !== '') {
+                        $preview = $this->vaultRecordPreviewStorage->resolveListingPreviewBasename(
+                            $vaultSlug,
+                            $childDiskPath,
+                            $manifestFile,
+                            $fromManifest
+                        );
+                    }
+                } else {
+                    $preview = $this->vaultRecordPreviewStorage->resolveListingPreviewBasename(
+                        $vaultSlug,
+                        $childDiskPath,
+                        $manifestFile,
+                        $fromManifest
+                    );
+                }
             }
         }
-        if ($preview === '') {
+        if (!$folderExplicitPreviewOnly && $preview === '') {
             $preview = $this->vaultRecordPreviewStorage->findSingleImageInDiskPreviewSubdir($vaultSlug, $childDiskPath);
         }
 
