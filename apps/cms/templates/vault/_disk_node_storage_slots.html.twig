@@ -2,7 +2,7 @@
 {% set _slots_browse = (active_disk_node_path|default(disk_node_path)|default(''))|trim('/') %}
 {% set _slots_hide_materials = false %}
 {% for _slots_seg in _slots_browse|split('/') %}
-    {% if _slots_seg starts with '0m-' or (_slots_seg starts with '--' and _slots_seg|length > 2) %}
+    {% if _slots_seg starts with '0m--' or (_slots_seg starts with '0m-' and not (_slots_seg starts with '0m--')) or (_slots_seg starts with '--' and _slots_seg|length > 2) %}
         {% set _slots_hide_materials = true %}
     {% endif %}
 {% endfor %}

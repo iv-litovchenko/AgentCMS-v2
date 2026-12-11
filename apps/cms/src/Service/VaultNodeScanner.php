@@ -960,7 +960,7 @@ class VaultNodeScanner implements ResetInterface
         }
 
         $baseName = basename($diskPath);
-        if (str_starts_with($baseName, VaultRecordMaterialsStorage::SIBLING_DIR_PREFIX)) {
+        if (VaultRecordMaterialsStorage::isMaterialsSiblingDirectoryName($baseName)) {
             return false;
         }
 
@@ -1218,10 +1218,7 @@ class VaultNodeScanner implements ResetInterface
         if ($dirName === VaultRecordEnvelope::SUBDIR_MATERIALS) {
             return true;
         }
-        if (str_starts_with($dirName, VaultRecordMaterialsStorage::SIBLING_DIR_PREFIX)) {
-            return true;
-        }
-        if (str_starts_with($dirName, '--')) {
+        if (VaultRecordMaterialsStorage::isMaterialsSiblingDirectoryName($dirName)) {
             return true;
         }
 
@@ -1308,6 +1305,9 @@ class VaultNodeScanner implements ResetInterface
             if (VaultNodeStorage::omitSlotStorageEntryFromDiskListing($name, $diskPath, $isDir)) {
                 continue;
             }
+            if ($isDir && VaultRecordMaterialsStorage::isMaterialsSiblingDirectoryName($name)) {
+                continue;
+            }
             if (!$isDir) {
                 if ($this->nodeDiskManifestRegistry->isContentFolderManifestFilename($name)
                     || $this->nodeDiskManifestRegistry->isHubSectionManifestFilename($name)) {
@@ -1377,6 +1377,9 @@ class VaultNodeScanner implements ResetInterface
                 continue;
             }
             if (VaultNodeStorage::omitSlotStorageEntryFromDiskListing($name, $diskPath, $isDir)) {
+                continue;
+            }
+            if ($isDir && VaultRecordMaterialsStorage::isMaterialsSiblingDirectoryName($name)) {
                 continue;
             }
             if (!$isDir) {
@@ -2281,7 +2284,7 @@ class VaultNodeScanner implements ResetInterface
             $normalized = str_replace('\\', '/', $absolutePath);
             $isEnvelopeMaterials = VaultNodeStorage::diskPathContainsStorageEnvelopeSegment($normalized)
                 && str_ends_with(rtrim($normalized, '/'), '/materials');
-            if (str_starts_with($dirName, VaultRecordMaterialsStorage::SIBLING_DIR_PREFIX)
+            if (VaultRecordMaterialsStorage::isMaterialsSiblingDirectoryName($dirName)
                 || $legacyOnly
                 || $isEnvelopeMaterials) {
                 $typeId = 'content/folder/materials';

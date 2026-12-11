@@ -3,26 +3,27 @@
 {% set show_materials = envelope_materials|default(false) %}
 {% set show_comments = envelope_comments|default(false) %}
 {% if show_attachments or show_materials or show_comments %}
-<span class="inline-flex shrink-0 items-center gap-0.5 rounded-md border border-zinc-200/90 bg-white px-0.5 py-0.5 shadow-sm"
+<span class="inline-flex shrink-0 items-center gap-0.5 rounded-md border border-violet-300 bg-violet-100/90 px-1 py-0.5 shadow-sm ring-1 ring-violet-200"
       onclick="event.stopPropagation()"
       role="group"
-      aria-label="Конверт записи">
+      aria-label="Конверт записи: есть доп. содержимое"
+      title="В записи есть вложения, материалы или комментарии — откройте карточку">
     {% if show_attachments %}
-    <span class="inline-flex h-[18px] w-[18px] items-center justify-center rounded bg-zinc-100 text-zinc-600 ring-1 ring-zinc-200/80" title="Вложения" aria-hidden="true">
+    <span class="inline-flex h-[18px] w-[18px] items-center justify-center rounded bg-white text-violet-700 ring-1 ring-violet-300/90" title="Вложения" aria-hidden="true">
         <svg class="h-3 w-3" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" d="m18.375 12.739-7.693 7.693a4.5 4.5 0 0 1-6.364-6.364l10.94-10.94A3 3 0 1 1 19.5 7.372L8.552 18.32m.009-.01-.01.01m5.699-9.941-7.81 7.81a1.5 1.5 0 0 0 2.122 2.122l7.81-7.81"/>
         </svg>
     </span>
     {% endif %}
     {% if show_materials %}
-    <span class="inline-flex h-[18px] w-[18px] items-center justify-center rounded bg-amber-50 text-amber-700 ring-1 ring-amber-200/90" title="Материалы" aria-hidden="true">
+    <span class="inline-flex h-[18px] w-[18px] items-center justify-center rounded bg-amber-200 text-amber-900 ring-1 ring-amber-400/90" title="Материалы" aria-hidden="true">
         <svg class="h-3 w-3" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" d="M20.25 7.5l-.625 10.632a2.25 2.25 0 0 1-2.247 2.118H6.622a2.25 2.25 0 0 1-2.247-2.118L3.75 7.5M10 11.25h4M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125Z"/>
         </svg>
     </span>
     {% endif %}
     {% if show_comments %}
-    <span class="inline-flex h-[18px] w-[18px] items-center justify-center rounded bg-sky-50 text-sky-700 ring-1 ring-sky-200/90" title="Комментарии" aria-hidden="true">
+    <span class="inline-flex h-[18px] w-[18px] items-center justify-center rounded bg-sky-200 text-sky-900 ring-1 ring-sky-400/90" title="Комментарии" aria-hidden="true">
         <svg class="h-3 w-3" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" d="M7.5 8.25h9m-9 3H12m-9.75 1.51c0 1.6 1.123 2.994 2.707 3.227 1.087.16 2.185.283 3.293.369V21l4.184-4.183a1.14 1.14 0 0 1 .778-.332 48.294 48.294 0 0 0 5.83-.498c1.585-.233 2.708-1.626 2.708-3.228V6.741c0-1.602-1.123-2.995-2.707-3.228A48.394 48.394 0 0 0 12 3c-2.392 0-4.744.175-7.043.513C3.373 3.746 2.25 5.14 2.25 6.741v6.018Z"/>
         </svg>

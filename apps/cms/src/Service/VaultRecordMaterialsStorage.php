@@ -3,12 +3,14 @@
 namespace App\Service;
 
 /**
- * Папка материалов записи: {parent}/0m-{stem}/manifest.md (stem = имя md без расширения); legacy manifest.materials.md.
- * Legacy: {parent}/--{stem}/; {owner}/0--storage/{file.md}/materials/ — только чтение.
+ * Папка материалов записи: {parent}/0m--{stem}/manifest.md (stem = имя md без расширения); legacy manifest.materials.md.
+ * Legacy чтение: {parent}/0m-{stem}/, {parent}/--{stem}/; {owner}/0--storage/{file.md}/materials/.
  */
 class VaultRecordMaterialsStorage
 {
-    public const SIBLING_DIR_PREFIX = '0m-';
+    public const SIBLING_DIR_PREFIX = '0m--';
+
+    private const LEGACY_SIBLING_DIR_PREFIX_SINGLE_DASH = '0m-';
 
     private VaultService $vaultService;
 
@@ -24,6 +26,56 @@ class VaultRecordMaterialsStorage
         $this->vaultService = $vaultService;
         $this->vaultNodeScanner = $vaultNodeScanner;
         $this->nodeDiskManifestRegistry = $nodeDiskManifestRegistry;
+    }
+
+    public static function isMaterialsSiblingDirectoryName(string $dirName): bool
+    {
+        $dirName = trim($dirName);
+        if ($dirName === '') {
+            return false;
+        }
+        if (str_starts_with($dirName, self::SIBLING_DIR_PREFIX)) {
+            return true;
+        }
+        if (self::isLegacySingleDashMaterialsSiblingDirectoryName($dirName)) {
+            return true;
+        }
+        if (str_starts_with($dirName, '--') && strlen($dirName) > 2) {
+            return true;
+        }
+
+        return false;
+    }
+
+    public static function resolveRecordStemFromMaterialsSiblingDirectoryName(string $dirName): string
+    {
+        $dirName = trim($dirName);
+        if ($dirName === '') {
+            return '';
+        }
+        if (str_starts_with($dirName, self::SIBLING_DIR_PREFIX)) {
+            return substr($dirName, strlen(self::SIBLING_DIR_PREFIX));
+        }
+        if (self::isLegacySingleDashMaterialsSiblingDirectoryName($dirName)) {
+            return substr($dirName, strlen(self::LEGACY_SIBLING_DIR_PREFIX_SINGLE_DASH));
+        }
+        if (str_starts_with($dirName, '--') && strlen($dirName) > 2) {
+            return substr($dirName, 2);
+        }
+
+        return '';
+    }
+
+    private static function isLegacySingleDashMaterialsSiblingDirectoryName(string $dirName): bool
+    {
+        if (!str_starts_with($dirName, self::LEGACY_SIBLING_DIR_PREFIX_SINGLE_DASH)) {
+            return false;
+        }
+        if (str_starts_with($dirName, self::SIBLING_DIR_PREFIX)) {
+            return false;
+        }
+
+        return strlen($dirName) > strlen(self::LEGACY_SIBLING_DIR_PREFIX_SINGLE_DASH);
     }
 
     /**
@@ -66,7 +118,7 @@ class VaultRecordMaterialsStorage
     }
 
     /**
-     * Каталог для создания новых материалов ({parent}/0m-{stem}).
+     * Каталог для создания новых материалов ({parent}/0m--{stem}).
      */
     public function resolveMaterialsFolderAbsolutePath(string $vaultSlug, string $sourceDiskPath): ?string
     {
@@ -84,7 +136,7 @@ class VaultRecordMaterialsStorage
     }
 
     /**
-     * Путь md-записи, если current лежит в {parent}/0m-{stem}/ или legacy --{stem}/.
+     * Путь md-записи, если current лежит в каталоге материалов (0m--, legacy 0m-, --).
      */
     public function isDiskPathUnderRecordMaterialsFolder(string $diskPath): bool
     {
@@ -101,11 +153,7 @@ class VaultRecordMaterialsStorage
         $segments = explode('/', $diskPath);
         $i = 0;
         for ($i = 0; $i < count($segments); $i = $i + 1) {
-            $segment = $segments[$i];
-            if (str_starts_with($segment, self::SIBLING_DIR_PREFIX)) {
-                return true;
-            }
-            if (str_starts_with($segment, '--') && strlen($segment) > 2) {
+            if (self::isMaterialsSiblingDirectoryName($segments[$i])) {
                 return true;
             }
         }
@@ -125,12 +173,7 @@ class VaultRecordMaterialsStorage
         $i = 0;
         for ($i = 0; $i < $count; $i = $i + 1) {
             $segment = $segments[$i];
-            $stem = '';
-            if (str_starts_with($segment, self::SIBLING_DIR_PREFIX)) {
-                $stem = substr($segment, strlen(self::SIBLING_DIR_PREFIX));
-            } elseif (str_starts_with($segment, '--') && strlen($segment) > 2) {
-                $stem = substr($segment, 2);
-            }
+            $stem = self::resolveRecordStemFromMaterialsSiblingDirectoryName($segment);
             if ($stem === '') {
                 continue;
             }
@@ -252,17 +295,42 @@ class VaultRecordMaterialsStorage
     private function resolveSiblingMaterialsFolderDiskRelativeCandidates(string $sourceDiskPath): array
     {
         $primary = $this->resolveSiblingMaterialsFolderDiskRelative($sourceDiskPath);
+        $legacySingleDash0m = $this->resolveLegacySingleDash0mSiblingDiskRelative($sourceDiskPath);
         $deprecated = $this->resolveDeprecatedDoubleDashSiblingDiskRelative($sourceDiskPath);
 
         $out = [];
         if ($primary !== '') {
             $out[] = $primary;
         }
-        if ($deprecated !== '' && $deprecated !== $primary) {
+        if ($legacySingleDash0m !== '' && !in_array($legacySingleDash0m, $out, true)) {
+            $out[] = $legacySingleDash0m;
+        }
+        if ($deprecated !== '' && !in_array($deprecated, $out, true)) {
             $out[] = $deprecated;
         }
 
         return $out;
+    }
+
+    private function resolveLegacySingleDash0mSiblingDiskRelative(string $sourceDiskPath): string
+    {
+        $sourceDiskPath = trim(str_replace('\\', '/', $sourceDiskPath), '/');
+        if ($sourceDiskPath === '' || str_contains($sourceDiskPath, '..')) {
+            return '';
+        }
+
+        $stem = $this->recordFileStem($sourceDiskPath);
+        if ($stem === '') {
+            return '';
+        }
+
+        $parent = dirname($sourceDiskPath);
+        $dirName = self::LEGACY_SIBLING_DIR_PREFIX_SINGLE_DASH . $stem;
+        if ($parent === '.' || $parent === '') {
+            return $dirName;
+        }
+
+        return trim($parent, '/') . '/' . $dirName;
     }
 
     private function resolveDeprecatedDoubleDashSiblingDiskRelative(string $sourceDiskPath): string
