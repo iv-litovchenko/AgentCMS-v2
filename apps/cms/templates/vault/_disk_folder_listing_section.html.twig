@@ -6,7 +6,7 @@
                 <span class="mt-0.5 shrink-0">
                     {% include 'vault/_hub_tree_icon.html.twig' with {
                         icon: disk_folder_listing_icon|default('folder'),
-                        icon_class: 'text-zinc-500',
+                        icon_class: disk_folder_listing_icon_class|default('text-zinc-500'),
                     } %}
                 </span>
                 <div class="min-w-0 flex-1">
@@ -26,12 +26,14 @@
     {% if showToolbar %}
         {% set listingStatusSortKeys = acms_status_sort_keys(vault.slug) %}
         <div data-disk-listing-panel{% if listingStatusSortKeys|length > 0 %} data-disk-listing-status-order="{{ listingStatusSortKeys|join(',')|e('html_attr') }}"{% endif %}>
+            {% if disk_folder_listing_show_prefix_idea|default(true) %}
             <div class="mb-2 {% if disk_folder_listing_title|default('') != '' %}mt-3{% endif %}" role="note"
                  style="border:1px solid #991b1b;border-radius:8px;background:#dc2626;padding:8px 10px;font-size:9px;line-height:1.35;color:#fff;box-shadow:0 4px 12px rgba(0,0,0,.15);">
                 <p style="margin:0 0 4px;font-weight:600;">Идея с префиксами для разделов и для записей</p>
                 <p style="margin:0 0 4px;"><span style="font-weight:600;">01-</span> <span style="font-weight:600;">02-</span> <span style="font-weight:600;">03-</span> — префикс из номера.</p>
                 <p style="margin:0;"><span style="font-family:ui-monospace,monospace;font-weight:600;">2026-20-10-</span> — префикс из даты.</p>
             </div>
+            {% endif %}
             {% include 'vault/_disk_folder_listing_toolbar.html.twig' with {
                 disk_folder_slot_actions: disk_folder_slot_actions|default(false),
             } %}

@@ -272,6 +272,7 @@ class VaultDiskNodeController extends AbstractController
                 'active_module_slug' => '',
                 'vault_breadcrumbs' => $crumbs,
                 'vault_toolbar' => $this->vaultBreadcrumbBuilder->buildToolbarForDiskNode($vault, $parentDiskPath),
+                'disk_node_storage_slots_visible' => $this->resolveDiskNodeStorageSlotsVisible($vault['slug'], $fileDiskPath, $diskNode),
             ]
         ));
     }
@@ -1276,6 +1277,8 @@ class VaultDiskNodeController extends AbstractController
         );
         $folderListingContext = $this->resolveCategoryFolderListingContext($vault, $nodePath);
 
+        $recordMaterialsListingContext = $this->buildRecordMaterialsListingViewContext($vault, $nodePath, $diskNode);
+
         $defaultSlotListingsContext = $this->buildDefaultOpenSlotListingsContext(
             $vault,
             $nodePath,
@@ -1318,6 +1321,7 @@ class VaultDiskNodeController extends AbstractController
             $outsideSlotsContext,
             $sectionChildrenContext,
             $folderListingContext,
+            $recordMaterialsListingContext,
             $defaultSlotListingsContext,
             $recordEnvelopeCommentsContext,
             $this->diskNodeEnvelopeViewFields($vault['slug'], $nodePath, $diskNode, $nodeLabel),
@@ -1345,6 +1349,7 @@ class VaultDiskNodeController extends AbstractController
                     $typeId
                 ),
                 'vault_toolbar' => $this->vaultBreadcrumbBuilder->buildToolbarForDiskNode($vault, $nodePath),
+                'disk_node_storage_slots_visible' => $this->resolveDiskNodeStorageSlotsVisible($vault['slug'], $nodePath, $diskNode),
             ]
         );
 
@@ -1374,6 +1379,8 @@ class VaultDiskNodeController extends AbstractController
                 }
             }
         }
+
+        $context = $this->applyMaterialsListingHidesStorageSlots($context);
 
         $action = $view['action'];
         if ($action !== '' && method_exists($this, $action)) {
@@ -1553,6 +1560,7 @@ class VaultDiskNodeController extends AbstractController
                 'disk_folder_can_create_category_manifest' => $canCreateCategoryManifest,
                 'disk_folder_category_manifest_csrf_id' => $categoryManifestCsrfId,
                 'disk_folder_listing_enabled' => true,
+                'disk_node_storage_slots_visible' => $this->resolveDiskNodeStorageSlotsVisible($vault['slug'], $folderDiskPath, $ownerNode),
                 'disk_node_path' => $nodeDiskPath,
                 'active_disk_node_path' => $folderDiskPath,
                 'active_hub_path' => '',
@@ -2584,6 +2592,115 @@ class VaultDiskNodeController extends AbstractController
         }
 
         return $defaults;
+    }
+
+    /**
+     * @param array<string, mixed> $vault
+     * @param array<string, mixed> $diskNode
+     *
+     * @return array<string, mixed>
+     */
+    /**
+     * @param array<string, mixed>|null $diskNode
+     */
+    private function resolveDiskNodeStorageSlotsVisible(string $vaultSlug, string $browseDiskPath, ?array $diskNode): bool
+    {
+        if ($this->vaultRecordMaterialsStorage->isDiskPathUnderRecordMaterialsFolder($browseDiskPath)) {
+            return false;
+        }
+
+        if ($diskNode === null) {
+            return true;
+        }
+
+        $contentTypeId = $this->resolveDiskNodeContentTypeId($diskNode);
+        if (!$this->typeSchemaRegistry->typeSupportsRecordMaterials($contentTypeId, $vaultSlug)) {
+            return true;
+        }
+
+        $browseDiskPath = trim(str_replace('\\', '/', $browseDiskPath), '/');
+        if ($browseDiskPath === '') {
+            return true;
+        }
+
+        $extension = strtolower(pathinfo(basename($browseDiskPath), PATHINFO_EXTENSION));
+        if ($extension !== 'md') {
+            return true;
+        }
+
+        if ($this->vaultRecordMaterialsStorage->materialsFolderExists($vaultSlug, $browseDiskPath)) {
+            return false;
+        }
+
+        return true;
+    }
+
+    /**
+     * @param array<string, mixed> $context
+     *
+     * @return array<string, mixed>
+     */
+    private function applyMaterialsListingHidesStorageSlots(array $context): array
+    {
+        if (isset($context['disk_record_materials_listing_enabled']) && $context['disk_record_materials_listing_enabled'] === true) {
+            $context['disk_node_storage_slots_visible'] = false;
+        }
+
+        return $context;
+    }
+
+    /**
+     * @param array<string, mixed> $diskNode
+     *
+     * @return array<string, mixed>
+     */
+    private function buildRecordMaterialsListingViewContext(array $vault, string $recordDiskPath, array $diskNode): array
+    {
+        $disabled = [
+            'disk_record_materials_listing_enabled' => false,
+        ];
+
+        $materialsMeta = $this->buildDiskRecordMaterialsViewFields($vault['slug'], $recordDiskPath, $diskNode);
+        if (!$materialsMeta['disk_record_materials_exists']) {
+            return $disabled;
+        }
+
+        $materialsPath = $materialsMeta['disk_record_materials_disk_path'];
+        if ($materialsPath === '') {
+            return $disabled;
+        }
+
+        $listing = $this->readDiskDirectoryListingTreeForFolderPath($vault, $materialsPath);
+        if ($listing === null) {
+            $listing = $this->buildEmptyFolderListingStub($materialsPath);
+        }
+
+        $folderView = $this->buildFolderListingViewData($vault, $materialsPath, $listing);
+        $folderView['disk_folder_slot_actions'] = false;
+
+        $title = 'Доп. материалы';
+        $materialsNode = $this->vaultNodeScanner->readDiskNode($vault['slug'], $materialsPath);
+        if ($materialsNode !== null && isset($materialsNode['properties']) && is_array($materialsNode['properties'])) {
+            $fromName = $this->acmsManifestPropertyBridge->stringProperty($materialsNode['properties'], 'acms-name');
+            if ($fromName !== '') {
+                $title = $fromName;
+            }
+        }
+
+        $section = array_merge($folderView, [
+            'disk_folder_listing_title' => $title,
+            'disk_folder_listing_icon' => 'materials',
+            'disk_folder_listing_icon_class' => 'text-emerald-600',
+            'disk_folder_listing_display_path' => $materialsPath,
+            'disk_folder_listing_show_prefix_idea' => false,
+            'disk_folder_slot_actions' => false,
+            'vault' => $vault,
+        ]);
+
+        return [
+            'disk_record_materials_listing_enabled' => true,
+            'disk_record_materials_listing_section' => $section,
+        ];
     }
 
     /**

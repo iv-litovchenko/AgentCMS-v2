@@ -3,7 +3,7 @@
 {% set _slot_base = disk_node_storage_slots_base_path|default(disk_node_path)|trim('/') %}
 {% set _node = disk_node_path|trim('/') %}
 {% set disk_node_is_storage_section_owner = _slot_base == _node %}
-{% if not disk_node_is_storage_section_owner %}
+{% if disk_node_storage_slots_visible|default(true) and not disk_node_is_storage_section_owner %}
     {% include 'vault/_disk_node_storage_slots.html.twig' with {
         disk_node_storage_slots: disk_node_storage_slots|default([]),
         disk_node_path: disk_node_storage_slots_base_path|default(disk_node_path),
@@ -71,6 +71,8 @@
     {% endif %}
     {% include 'vault/_disk_node_card_body_close.html.twig' %}
 </section>
+
+{% include 'vault/_disk_record_materials_listing_section.html.twig' %}
 
 <section class="rounded-lg border border-zinc-200 bg-white px-4 py-3 shadow-sm">
     {% include disk_file_view_template|default('vault/disk_files/_binary.html.twig') %}

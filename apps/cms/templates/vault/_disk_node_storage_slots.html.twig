@@ -1,5 +1,12 @@
 {# disk_node_storage_slots, disk_node_path, vault, active_disk_node_path? #}
-{% if disk_node_storage_slots|default([])|length > 0 %}
+{% set _slots_browse = (active_disk_node_path|default(disk_node_path)|default(''))|trim('/') %}
+{% set _slots_hide_materials = false %}
+{% for _slots_seg in _slots_browse|split('/') %}
+    {% if _slots_seg starts with '0m-' or (_slots_seg starts with '--' and _slots_seg|length > 2) %}
+        {% set _slots_hide_materials = true %}
+    {% endif %}
+{% endfor %}
+{% if disk_node_storage_slots|default([])|length > 0 and disk_node_storage_slots_visible|default(true) and not disk_record_materials_listing_enabled|default(false) and not _slots_hide_materials %}
 <section class="rounded-lg border border-zinc-200 bg-white px-4 py-3 shadow-sm">
     {% set _slots_hub_path = disk_node_path|default('')|trim('/') %}
     <h2 class="text-sm font-medium text-zinc-900">

@@ -86,6 +86,33 @@ class VaultRecordMaterialsStorage
     /**
      * Путь md-записи, если current лежит в {parent}/0m-{stem}/ или legacy --{stem}/.
      */
+    public function isDiskPathUnderRecordMaterialsFolder(string $diskPath): bool
+    {
+        $diskPath = trim(str_replace('\\', '/', $diskPath), '/');
+        if ($diskPath === '' || str_contains($diskPath, '..')) {
+            return false;
+        }
+
+        $padded = '/' . $diskPath . '/';
+        if (preg_match('#/(?:0--storage|0-storage|awn-storage)/[^/]+/materials/#', $padded) === 1) {
+            return true;
+        }
+
+        $segments = explode('/', $diskPath);
+        $i = 0;
+        for ($i = 0; $i < count($segments); $i = $i + 1) {
+            $segment = $segments[$i];
+            if (str_starts_with($segment, self::SIBLING_DIR_PREFIX)) {
+                return true;
+            }
+            if (str_starts_with($segment, '--') && strlen($segment) > 2) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     public function resolveParentRecordDiskPathFromMaterialsLocation(string $vaultSlug, string $currentDiskPath): string
     {
         $currentDiskPath = trim(str_replace('\\', '/', $currentDiskPath), '/');

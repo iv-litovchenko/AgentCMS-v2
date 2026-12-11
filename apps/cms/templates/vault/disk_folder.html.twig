@@ -9,7 +9,7 @@
             {% set _slot_base = disk_node_storage_slots_base_path|default(disk_node_path)|default('')|trim('/') %}
             {% set _folder = disk_folder_path|default('')|trim('/') %}
             {% set disk_node_is_storage_section_owner = _slot_base != '' and _slot_base == _folder %}
-            {% if not disk_node_is_storage_section_owner %}
+            {% if disk_node_storage_slots_visible|default(true) and not disk_node_is_storage_section_owner %}
                 {% include 'vault/_disk_node_storage_slots.html.twig' with {
                     disk_node_storage_slots: disk_node_storage_slots|default([]),
                     disk_node_path: disk_node_path|default(''),

@@ -1,0 +1,3 @@
+{% if disk_record_materials_listing_enabled|default(false) %}
+    {% include 'vault/_disk_folder_listing_section.html.twig' with disk_record_materials_listing_section|default({}) %}
+{% endif %}
