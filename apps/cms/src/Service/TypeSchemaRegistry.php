@@ -1381,7 +1381,7 @@ class TypeSchemaRegistry
     }
 
     /**
-     * Каталоги 0-storage/ по storage-slots в YAML типа (создаются вручную в UI).
+     * Каталоги 0--storage/ по storage-slots в YAML типа (создаются вручную в UI).
      *
      * @return list<array{folder: string, name: string, category: string, icon: string, icon_class: string, single_file: bool, relative_path: string, display_path: string, accept_files: list<string>, accept_files_label: string}>
      */
@@ -1923,7 +1923,7 @@ class TypeSchemaRegistry
     }
 
     /**
-     * Слот (multi-file), внутри которого лежит путь folder_suffix (0-storage/...).
+     * Слот (multi-file), внутри которого лежит путь folder_suffix (0--storage/...).
      *
      * @return array<string, mixed>|null
      */
@@ -2049,8 +2049,7 @@ class TypeSchemaRegistry
             $first = $parts[0];
         }
 
-        if ($first === VaultNodeStorage::DIR_NAME
-            || $first === VaultNodeStorage::LEGACY_DIR_NAME
+        if (VaultNodeStorage::isStorageContainerDirName($first)
             || VaultNodeStorage::isNodeMountDirName($first)
             || VaultNodeStorage::isFlatSlotStorageDirName($first)) {
             return $path;

@@ -5,7 +5,7 @@ namespace App\Service;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 
 /**
- * Превью корневого manifest хранилища: vaults/{slug}/0-storage/manifest.root.md/preview/
+ * Превью корневого manifest хранилища: vaults/{slug}/0--storage/manifest.root.md/preview/
  */
 class VaultVaultRootPreviewStorage
 {

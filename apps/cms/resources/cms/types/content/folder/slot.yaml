@@ -2,7 +2,7 @@ name: Слот
 status: active
 sort: 21
 extends: content/folder/_base
-description: 'Корень многофайлового слота (например 0-storage/slot--notes/) — manifest.md при создании слота'
+description: 'Корень многофайлового слота (например 0--storage/slot--notes/) — manifest.md при создании слота'
 kind-ui:
   for: slot
   label: Слот

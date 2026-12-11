@@ -1,7 +1,7 @@
 name: 'MIME: папка'
 status: active
 extends: content/_base
-description: 'Каталог без manifest (sec.md) — листинг содержимого; комментарии в 0-storage/{имя-папки}/comments/.'
+description: 'Каталог без manifest (sec.md) — листинг содержимого; комментарии в 0--storage/{имя-папки}/comments/.'
 file-view:
   mode: folder
   template: vault/disk_files/_folder.html.twig

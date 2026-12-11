@@ -4,7 +4,7 @@ extends: slots/_base
 slot-category: records
 storage-driver: external
 description: |
-  Записи инфоблока database — 0-storage/data/ (md, csv, файлы по awn-collection-type).
+  Записи инфоблока database — 0--storage/data/ (md, csv, файлы по awn-collection-type).
 path: slot--data/
 allowed-content:
   - content/document-md

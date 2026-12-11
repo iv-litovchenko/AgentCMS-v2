@@ -472,7 +472,9 @@ class VaultBreadcrumbBuilder
             }
         }
 
-        if ($fallback === VaultNodeStorage::DIR_NAME || $fallback === VaultNodeStorage::FLEX_DIR_NAME) {
+        if ($fallback === VaultNodeStorage::DIR_NAME
+            || $fallback === VaultNodeStorage::PREVIOUS_DIR_NAME
+            || $fallback === VaultNodeStorage::FLEX_DIR_NAME) {
             return 'Память';
         }
 

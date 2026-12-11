@@ -2,7 +2,7 @@ name: 'Тема — гибкий слот'
 status: active
 sort: 30
 extends: sections/topic/_base
-description: 'Однофайловые слоты + flexible (произвольное дерево в 0-storage/)'
+description: 'Однофайловые слоты + flexible (произвольное дерево в 0--storage/)'
 disk-default-open-slot-listings:
   - flexible
 storage-slots:

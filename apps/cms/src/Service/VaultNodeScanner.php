@@ -1075,7 +1075,7 @@ class VaultNodeScanner implements ResetInterface
     /**
      * Счётчики файлов в каждом слоте (рекурсивно в каталоге слота на диске).
      *
-     * @param list<string> $slotDiskPaths пути слотов от корня vault (inbox/, 0-storage/inbox/, …)
+     * @param list<string> $slotDiskPaths пути слотов от корня vault (inbox/, 0--storage/inbox/, …)
      *
      * @return array<string, int> ключ — нормализованный disk_path слота
      */
@@ -1853,7 +1853,7 @@ class VaultNodeScanner implements ResetInterface
     }
 
     /**
-     * Путь ведёт на корень многофайлового слота (0-storage/{folder}), папки ещё нет.
+     * Путь ведёт на корень многофайлового слота (0--storage/{folder}), папки ещё нет.
      *
      * @return array{node_disk_path: string, slot_disk_path: string, slot_folder: string, slot: array<string, mixed>}|null
      */
@@ -2255,7 +2255,7 @@ class VaultNodeScanner implements ResetInterface
             $legacyOnly = is_file($absolutePath . '/' . NodeDiskManifestRegistry::MATERIALS_MANIFEST)
                 && !is_file($absolutePath . '/' . NodeDiskManifestRegistry::CATEGORY_MANIFEST);
             $normalized = str_replace('\\', '/', $absolutePath);
-            $isEnvelopeMaterials = str_contains($normalized, '/0-storage/')
+            $isEnvelopeMaterials = VaultNodeStorage::diskPathContainsStorageEnvelopeSegment($normalized)
                 && str_ends_with(rtrim($normalized, '/'), '/materials');
             if (str_starts_with($dirName, VaultRecordMaterialsStorage::SIBLING_DIR_PREFIX)
                 || $legacyOnly
@@ -2755,11 +2755,7 @@ class VaultNodeScanner implements ResetInterface
             return true;
         }
 
-        $envelopeStorageDir = VaultNodeStorage::DIR_NAME;
-        if ($relativePath === $envelopeStorageDir) {
-            return true;
-        }
-        if (str_starts_with($relativePath, $envelopeStorageDir . '/')) {
+        if (VaultNodeStorage::relativePathStartsWithStorageContainer($relativePath)) {
             return true;
         }
 

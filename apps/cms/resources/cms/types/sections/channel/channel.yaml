@@ -24,7 +24,7 @@ form:
     title: 'Новый канал'
     edit-title: Канал
     hint: |
-      Папка awn-channels/{slug}/ с manifest.md; слоты 0-storage/ — по кнопке «Создать слот» в карточке узла.
+      Папка awn-channels/{slug}/ с manifest.md; слоты 0--storage/ — по кнопке «Создать слот» в карточке узла.
     bootstrap:
       slug:
         title: 'Папка (slug)'

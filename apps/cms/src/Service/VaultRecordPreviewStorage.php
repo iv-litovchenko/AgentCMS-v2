@@ -5,7 +5,7 @@ namespace App\Service;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 
 /**
- * Превью узла vault: {host-dir}/0-storage/{manifest-or-record}/preview/
+ * Превью узла vault: {host-dir}/0--storage/{manifest-or-record}/preview/
  * host-dir — каталог, в котором лежит manifest/файл записи (не путь к файлу).
  */
 class VaultRecordPreviewStorage
@@ -416,8 +416,12 @@ class VaultRecordPreviewStorage
         $envelopeKey = VaultRecordEnvelope::resolveEnvelopeKey($nodeDiskPath, $manifestFile);
         if ($ownerDiskPath !== '') {
             $pushRelative($ownerDiskPath . '/' . $envelopeKey . '/' . VaultRecordEnvelope::SUBDIR_PREVIEW);
-            $pushRelative($ownerDiskPath . '/' . VaultNodeStorage::LEGACY_DIR_NAME . '/' . $envelopeKey . '/' . VaultRecordEnvelope::SUBDIR_PREVIEW);
-            $pushRelative($ownerDiskPath . '/' . VaultNodeStorage::DIR_NAME . '/' . $envelopeKey . '/' . VaultRecordEnvelope::SUBDIR_PREVIEW);
+            $storageIndex = 0;
+            $storageNames = VaultNodeStorage::storageContainerDirNamesNewestFirst();
+            for ($storageIndex = 0; $storageIndex < count($storageNames); $storageIndex = $storageIndex + 1) {
+                $storageDirName = $storageNames[$storageIndex];
+                $pushRelative($ownerDiskPath . '/' . $storageDirName . '/' . $envelopeKey . '/' . VaultRecordEnvelope::SUBDIR_PREVIEW);
+            }
         } else {
             $pushRelative($envelopeKey . '/' . VaultRecordEnvelope::SUBDIR_PREVIEW);
         }

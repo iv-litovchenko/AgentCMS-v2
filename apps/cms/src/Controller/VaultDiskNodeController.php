@@ -2225,10 +2225,18 @@ class VaultDiskNodeController extends AbstractController
             $legacyCandidates = [];
             if ($sectionOwnerDiskPath !== '') {
                 $legacyCandidates[] = $sectionOwnerDiskPath . '/' . VaultNodeStorage::LEGACY_FLEX_DIR_NAME;
-                $legacyCandidates[] = $sectionOwnerDiskPath . '/' . VaultNodeStorage::DIR_NAME;
+                $storageIndex = 0;
+                $storageNames = VaultNodeStorage::storageContainerDirNamesNewestFirst();
+                for ($storageIndex = 0; $storageIndex < count($storageNames); $storageIndex = $storageIndex + 1) {
+                    $legacyCandidates[] = $sectionOwnerDiskPath . '/' . $storageNames[$storageIndex];
+                }
             } else {
                 $legacyCandidates[] = VaultNodeStorage::LEGACY_FLEX_DIR_NAME;
-                $legacyCandidates[] = VaultNodeStorage::DIR_NAME;
+                $storageIndex = 0;
+                $storageNames = VaultNodeStorage::storageContainerDirNamesNewestFirst();
+                for ($storageIndex = 0; $storageIndex < count($storageNames); $storageIndex = $storageIndex + 1) {
+                    $legacyCandidates[] = $storageNames[$storageIndex];
+                }
             }
             $c = 0;
             for ($c = 0; $c < count($legacyCandidates); $c = $c + 1) {

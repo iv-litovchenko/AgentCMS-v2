@@ -11,4 +11,4 @@ view:
     template: vault/hubs/topic_topic.html.twig
   disk:
     template: vault/disk_nodes/topic/topic.html.twig
-description: 'Тема vault — общий каркас вариантов слотов 0-storage'
+description: 'Тема vault — общий каркас вариантов слотов 0--storage'

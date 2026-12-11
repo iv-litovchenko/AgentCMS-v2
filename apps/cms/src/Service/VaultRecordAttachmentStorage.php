@@ -5,7 +5,7 @@ namespace App\Service;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 
 /**
- * Вложения записи: {host-dir}/0-storage/{manifest-or-record}/attachments/
+ * Вложения записи: {host-dir}/0--storage/{manifest-or-record}/attachments/
  */
 class VaultRecordAttachmentStorage
 {

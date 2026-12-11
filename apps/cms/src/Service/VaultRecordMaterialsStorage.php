@@ -4,7 +4,7 @@ namespace App\Service;
 
 /**
  * Папка материалов записи: {parent}/0m-{stem}/manifest.md (stem = имя md без расширения); legacy manifest.materials.md.
- * Legacy: {parent}/--{stem}/; {owner}/0-storage/{file.md}/materials/ — только чтение.
+ * Legacy: {parent}/--{stem}/; {owner}/0--storage/{file.md}/materials/ — только чтение.
  */
 class VaultRecordMaterialsStorage
 {

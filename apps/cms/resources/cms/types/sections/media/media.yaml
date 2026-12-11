@@ -23,7 +23,7 @@ form:
     edit-title: Медиатека
     adopt-title: 'Подхватить медиатеку'
     hint: |
-      Папка awn-media/{slug}/ с manifest.md; слоты 0-storage/ — по кнопке «Создать слот» в карточке узла.
+      Папка awn-media/{slug}/ с manifest.md; слоты 0--storage/ — по кнопке «Создать слот» в карточке узла.
     bootstrap:
       slug:
         title: 'Папка (slug)'

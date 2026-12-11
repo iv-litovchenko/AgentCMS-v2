@@ -3,7 +3,7 @@
 namespace App\Service;
 
 /**
- * Конверт у файла записи / manifest узла: {host}/0-storage/{manifest-or-record}/comments|preview|…
+ * Конверт у файла записи / manifest узла: {host}/0--storage/{manifest-or-record}/comments|preview|…
  * host — каталог, в котором лежит manifest или md-запись (не имя файла как «папка»).
  */
 class VaultRecordEnvelope
@@ -91,12 +91,7 @@ class VaultRecordEnvelope
 
     public static function storageSegmentAfterNodeDir(string $nodeDirAbsolute): string
     {
-        if (is_dir($nodeDirAbsolute . '/' . VaultNodeStorage::LEGACY_DIR_NAME)
-            && !is_dir($nodeDirAbsolute . '/' . VaultNodeStorage::DIR_NAME)) {
-            return VaultNodeStorage::LEGACY_DIR_NAME;
-        }
-
-        return VaultNodeStorage::DIR_NAME;
+        return VaultNodeStorage::storageSegmentAfterNodeDir($nodeDirAbsolute);
     }
 
     /**
@@ -128,19 +123,19 @@ class VaultRecordEnvelope
             return $nodeDiskPath;
         }
 
-        $envelopeSuffix = '/' . VaultNodeStorage::DIR_NAME . '/' . $manifestFile;
-        if ($nodeDiskPath === VaultNodeStorage::DIR_NAME . '/' . $manifestFile) {
-            $nodeDiskPath = '';
-        } elseif (str_ends_with($nodeDiskPath, $envelopeSuffix)) {
-            $nodeDiskPath = substr($nodeDiskPath, 0, -strlen($envelopeSuffix));
-            $nodeDiskPath = trim($nodeDiskPath, '/');
-        } else {
-            $legacySuffix = '/' . VaultNodeStorage::LEGACY_DIR_NAME . '/' . $manifestFile;
-            if ($nodeDiskPath === VaultNodeStorage::LEGACY_DIR_NAME . '/' . $manifestFile) {
+        $storageIndex = 0;
+        $storageNames = VaultNodeStorage::storageContainerDirNamesNewestFirst();
+        for ($storageIndex = 0; $storageIndex < count($storageNames); $storageIndex = $storageIndex + 1) {
+            $storageDirName = $storageNames[$storageIndex];
+            $envelopeSuffix = '/' . $storageDirName . '/' . $manifestFile;
+            if ($nodeDiskPath === $storageDirName . '/' . $manifestFile) {
                 $nodeDiskPath = '';
-            } elseif (str_ends_with($nodeDiskPath, $legacySuffix)) {
-                $nodeDiskPath = substr($nodeDiskPath, 0, -strlen($legacySuffix));
+                break;
+            }
+            if (str_ends_with($nodeDiskPath, $envelopeSuffix)) {
+                $nodeDiskPath = substr($nodeDiskPath, 0, -strlen($envelopeSuffix));
                 $nodeDiskPath = trim($nodeDiskPath, '/');
+                break;
             }
         }
 

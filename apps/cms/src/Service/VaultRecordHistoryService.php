@@ -3,7 +3,7 @@
 namespace App\Service;
 
 /**
- * Версии записи: копия файла в 0-storage/…/history/{UTC Y-m-d-H-i-s}.vhist и инкремент acms-version.
+ * Версии записи: копия файла в 0--storage/…/history/{UTC Y-m-d-H-i-s}.vhist и инкремент acms-version.
  * Включается, если у типа content в YAML задано record-history: true (каталог history/ — VaultRecordEnvelope::SUBDIR_HISTORY).
  * Отдельного content-типа для снимков нет — только упорядоченный список файлов.
  */
