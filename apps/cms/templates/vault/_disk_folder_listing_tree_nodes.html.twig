@@ -91,7 +91,7 @@
             data-sort-type-rank="{{ entry.type_sort_rank|default(100) }}"
             data-sort-status="{{ listingSortStatus|e('html_attr') }}">
             {% if entry.is_dir and hasChildren %}
-                <details class="group/node" open>
+                <details class="group/node">
                     <summary class="flex cursor-pointer list-none items-center gap-0.5 rounded bg-amber-50 px-0.5 py-0.5 hover:bg-amber-100 [&::-webkit-details-marker]:hidden">
                         {% if isRootListingLevel %}
                             {{ _self.render_select_checkbox(entry) }}
