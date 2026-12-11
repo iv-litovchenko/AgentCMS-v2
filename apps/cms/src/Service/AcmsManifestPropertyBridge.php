@@ -7,6 +7,12 @@ namespace App\Service;
  */
 class AcmsManifestPropertyBridge
 {
+    public const PROP_ATTACHMENTS_FLAG = 'acms-attachments-flag';
+
+    public const PROP_MATERIALS_FLAG = 'acms-materials-flag';
+
+    public const PROP_COMMENTS_FLAG = 'acms-comments-flag';
+
     /**
      * @param array<string, mixed> $properties
      */
@@ -28,6 +34,58 @@ class AcmsManifestPropertyBridge
         }
 
         return $this->rawString($properties, $legacy);
+    }
+
+    /**
+     * @param array<string, mixed> $properties
+     */
+    /**
+     * @param array<string, mixed> $properties
+     */
+    public function boolProperty(array $properties, string $acmsKey): bool
+    {
+        $acmsKey = trim($acmsKey);
+        if ($acmsKey === '') {
+            return false;
+        }
+
+        if (array_key_exists($acmsKey, $properties)) {
+            return $this->normalizeBool($properties[$acmsKey]);
+        }
+
+        $legacy = $this->legacyKeyForAcms($acmsKey);
+        if ($legacy !== '' && array_key_exists($legacy, $properties)) {
+            return $this->normalizeBool($properties[$legacy]);
+        }
+
+        return false;
+    }
+
+    /**
+     * @param array<string, mixed> $properties
+     */
+    public function applyBoolFlag(array &$properties, string $acmsKey, bool $value): void
+    {
+        $acmsKey = trim($acmsKey);
+        if ($acmsKey === '') {
+            return;
+        }
+
+        $legacy = $this->legacyKeyForAcms($acmsKey);
+
+        if ($value) {
+            $properties[$acmsKey] = true;
+            if ($legacy !== '') {
+                unset($properties[$legacy]);
+            }
+
+            return;
+        }
+
+        unset($properties[$acmsKey]);
+        if ($legacy !== '') {
+            unset($properties[$legacy]);
+        }
     }
 
     /**
@@ -172,6 +230,27 @@ class AcmsManifestPropertyBridge
         }
 
         return trim($properties[$key]);
+    }
+
+    private function normalizeBool(mixed $value): bool
+    {
+        if ($value === true) {
+            return true;
+        }
+        if ($value === false) {
+            return false;
+        }
+        if (is_int($value) && $value === 1) {
+            return true;
+        }
+        if (is_string($value)) {
+            $lower = strtolower(trim($value));
+            if ($lower === 'true' || $lower === '1' || $lower === 'yes') {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private function normalizeInt(mixed $value): int

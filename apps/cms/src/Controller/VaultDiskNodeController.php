@@ -2506,7 +2506,44 @@ class VaultDiskNodeController extends AbstractController
         $fields = $this->diskNodePreviewViewFields($vaultSlug, $diskPath, $diskNode, $nodeLabel);
         $fields['record_envelope_attachments'] = $this->listRecordEnvelopeAttachments($vaultSlug, $diskPath, $diskNode);
 
-        return array_merge($fields, $this->buildDiskRecordMaterialsViewFields($vaultSlug, $diskPath, $diskNode));
+        return array_merge(
+            $fields,
+            $this->buildDiskRecordMaterialsViewFields($vaultSlug, $diskPath, $diskNode),
+            $this->buildDiskNodeEnvelopeFlagsReadonlyViewFields($vaultSlug, $diskPath, $diskNode)
+        );
+    }
+
+    /**
+     * @param array<string, mixed> $diskNode
+     *
+     * @return array<string, mixed>
+     */
+    private function buildDiskNodeEnvelopeFlagsReadonlyViewFields(
+        string $vaultSlug,
+        string $diskPath,
+        array $diskNode
+    ): array {
+        $properties = [];
+        if (isset($diskNode['properties']) && is_array($diskNode['properties'])) {
+            $properties = $diskNode['properties'];
+        }
+
+        return [
+            'disk_node_envelope_flags_visible' => true,
+            'disk_node_flag_preview' => $this->acmsManifestPropertyBridge->stringProperty($properties, 'acms-preview'),
+            'disk_node_flag_attachments' => $this->acmsManifestPropertyBridge->boolProperty(
+                $properties,
+                AcmsManifestPropertyBridge::PROP_ATTACHMENTS_FLAG
+            ),
+            'disk_node_flag_materials' => $this->acmsManifestPropertyBridge->boolProperty(
+                $properties,
+                AcmsManifestPropertyBridge::PROP_MATERIALS_FLAG
+            ),
+            'disk_node_flag_comments' => $this->acmsManifestPropertyBridge->boolProperty(
+                $properties,
+                AcmsManifestPropertyBridge::PROP_COMMENTS_FLAG
+            ),
+        ];
     }
 
     /**

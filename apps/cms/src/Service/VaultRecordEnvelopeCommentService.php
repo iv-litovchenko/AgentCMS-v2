@@ -20,6 +20,8 @@ class VaultRecordEnvelopeCommentService
 
     private UiMenuService $uiMenuService;
 
+    private VaultRecordEnvelopeFlagService $vaultRecordEnvelopeFlagService;
+
     public function __construct(
         VaultService $vaultService,
         VaultManifestReader $manifestReader,
@@ -27,7 +29,8 @@ class VaultRecordEnvelopeCommentService
         AcmsManifestPropertyBridge $acmsManifestPropertyBridge,
         AcmsIdIncrementService $acmsIdIncrementService,
         VaultNodeScanner $vaultNodeScanner,
-        UiMenuService $uiMenuService
+        UiMenuService $uiMenuService,
+        VaultRecordEnvelopeFlagService $vaultRecordEnvelopeFlagService
     ) {
         $this->vaultService = $vaultService;
         $this->manifestReader = $manifestReader;
@@ -36,6 +39,7 @@ class VaultRecordEnvelopeCommentService
         $this->acmsIdIncrementService = $acmsIdIncrementService;
         $this->vaultNodeScanner = $vaultNodeScanner;
         $this->uiMenuService = $uiMenuService;
+        $this->vaultRecordEnvelopeFlagService = $vaultRecordEnvelopeFlagService;
     }
 
     /**
@@ -170,6 +174,10 @@ class VaultRecordEnvelopeCommentService
             $this->manifestReader->buildFileContent($commentProperties, $markdownBody)
         );
 
+        if ($targetDiskPath !== '') {
+            $this->vaultRecordEnvelopeFlagService->setCommentsFlag($vaultSlug, $targetDiskPath, true);
+        }
+
         return $commentsRelative . '/' . $filename;
     }
 
@@ -201,6 +209,7 @@ class VaultRecordEnvelopeCommentService
             throw new \InvalidArgumentException('Некорректный путь.');
         }
 
+        $targetDiskPath = '';
         $parsed = $this->manifestReader->parseFile($realFile);
         if ($parsed !== null) {
             $props = $parsed['properties'];
@@ -210,17 +219,54 @@ class VaultRecordEnvelopeCommentService
                 if ($typeId !== '' && $typeId !== $expected && $typeId !== 'awn.content.comment') {
                     throw new \InvalidArgumentException('Тип файла не является комментарием.');
                 }
+                $targetDiskPath = $this->acmsManifestPropertyBridge->stringProperty($props, 'acms-target');
             }
         }
 
         if (!unlink($realFile)) {
             throw new \RuntimeException('Не удалось удалить комментарий.');
         }
+
+        if ($targetDiskPath !== '') {
+            $commentsRelative = dirname($commentDiskPath);
+            $hasComments = $this->commentMarkdownFilesCount($vaultDir, $commentsRelative) > 0;
+            $this->vaultRecordEnvelopeFlagService->setCommentsFlag($vaultSlug, $targetDiskPath, $hasComments);
+        }
     }
 
     public function deleteCommentCsrfId(string $commentDiskPath): string
     {
         return 'record_envelope_comment_delete_' . md5($commentDiskPath);
+    }
+
+    private function commentMarkdownFilesCount(string $vaultDir, string $commentsRelative): int
+    {
+        $dir = $vaultDir . '/' . $commentsRelative;
+        if (!is_dir($dir)) {
+            return 0;
+        }
+
+        $entries = scandir($dir);
+        if ($entries === false) {
+            return 0;
+        }
+
+        $count = 0;
+        foreach ($entries as $entry) {
+            if ($entry === '.' || $entry === '..') {
+                continue;
+            }
+            if (!str_ends_with($entry, '.md')) {
+                continue;
+            }
+            $absolute = $dir . '/' . $entry;
+            if (!is_file($absolute)) {
+                continue;
+            }
+            $count = $count + 1;
+        }
+
+        return $count;
     }
 
     /**

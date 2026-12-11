@@ -5,6 +5,7 @@ description: |
   Папки создаются при первой записи. Комментарии — content/comment; preview — производные; attachments и files — материалы.
   Каталог history/ (файлы {Y-m-d-H-i-s}.vhist по порядку) — не этот миксин: только record-history: true на типе content (VaultRecordHistoryService).
   Материалы записи (record-materials: true) — сосед {parent}/0m-{slug}/, не в 0--storage; legacy --{slug} и materials/ в конверте — чтение.
+  Флаги в frontmatter записи (листинг): acms-attachments-flag, acms-materials-flag, acms-comments-flag; превью — acms-preview (basename).
 envelope-subdirs:
   comments:
     accept-files:

@@ -1429,6 +1429,9 @@ class VaultNodeScanner implements ResetInterface
                 'acms_id' => $meta['acms_id'],
                 'acms_status' => $meta['acms_status'],
                 'acms_category' => $meta['acms_category'],
+                'envelope_attachments_flag' => $meta['envelope_attachments_flag'],
+                'envelope_materials_flag' => $meta['envelope_materials_flag'],
+                'envelope_comments_flag' => $meta['envelope_comments_flag'],
                 'preview' => '',
                 'use_file_media_preview' => false,
                 'initials' => $meta['initials'],
@@ -2219,8 +2222,26 @@ class VaultNodeScanner implements ResetInterface
         }
 
         $typeId = '';
+        $envelopeAttachmentsFlag = false;
+        $envelopeMaterialsFlag = false;
+        $envelopeCommentsFlag = false;
         if ($diskNode !== null && isset($diskNode['properties']) && is_array($diskNode['properties'])) {
-            $typeId = $this->acmsManifestPropertyBridge->stringProperty($diskNode['properties'], 'acms-type');
+            $properties = $diskNode['properties'];
+            $typeId = $this->acmsManifestPropertyBridge->stringProperty($properties, 'acms-type');
+            if (!$isDir) {
+                $envelopeAttachmentsFlag = $this->acmsManifestPropertyBridge->boolProperty(
+                    $properties,
+                    AcmsManifestPropertyBridge::PROP_ATTACHMENTS_FLAG
+                );
+                $envelopeMaterialsFlag = $this->acmsManifestPropertyBridge->boolProperty(
+                    $properties,
+                    AcmsManifestPropertyBridge::PROP_MATERIALS_FLAG
+                );
+                $envelopeCommentsFlag = $this->acmsManifestPropertyBridge->boolProperty(
+                    $properties,
+                    AcmsManifestPropertyBridge::PROP_COMMENTS_FLAG
+                );
+            }
         }
 
         return [
@@ -2231,6 +2252,9 @@ class VaultNodeScanner implements ResetInterface
             'acms_category' => $acmsCategory,
             'has_manifest_label' => $hasManifestLabel,
             'initials' => $this->vaultService->initialsFromName($label),
+            'envelope_attachments_flag' => $envelopeAttachmentsFlag,
+            'envelope_materials_flag' => $envelopeMaterialsFlag,
+            'envelope_comments_flag' => $envelopeCommentsFlag,
         ];
     }
 
@@ -2641,10 +2665,23 @@ class VaultNodeScanner implements ResetInterface
                 continue;
             }
             $hubFolder = trim(str_replace('\\', '/', $hubFolder), '/');
-            if ($hubFolder === '') {
+            if ($hubFolder === '' || $hubFolder === '.') {
                 continue;
             }
             $folderPrefixes[] = $hubFolder;
+        }
+        foreach ($this->listHubZoneDiskSections($vaultSlug, '', true) as $hubItem) {
+            if (!is_array($hubItem)) {
+                continue;
+            }
+            $diskPath = '';
+            if (isset($hubItem['disk_path']) && is_string($hubItem['disk_path'])) {
+                $diskPath = trim(str_replace('\\', '/', $hubItem['disk_path']), '/');
+            }
+            if ($diskPath === '' || str_contains($diskPath, '/')) {
+                continue;
+            }
+            $folderPrefixes[] = $diskPath;
         }
         $singleFilePaths = $this->collectSingleFileSlotPathsRelativeToNode($singleFileSlots);
 
@@ -2746,7 +2783,7 @@ class VaultNodeScanner implements ResetInterface
             return true;
         }
 
-        if ($this->nodeDiskManifestRegistry->isManifestGlobFilename($basename)) {
+        if ($this->nodeDiskManifestRegistry->isNodeManifestFilename($basename)) {
             return true;
         }
 

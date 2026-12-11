@@ -24,6 +24,8 @@ class VaultSlotFolderWriter
 
     private VaultRecordMaterialsStorage $vaultRecordMaterialsStorage;
 
+    private VaultRecordEnvelopeFlagService $vaultRecordEnvelopeFlagService;
+
     public function __construct(
         VaultService $vaultService,
         VaultNodeScanner $vaultNodeScanner,
@@ -33,7 +35,8 @@ class VaultSlotFolderWriter
         SlugGenerator $slugGenerator,
         AcmsManifestPropertyBridge $acmsManifestPropertyBridge,
         AcmsIdIncrementService $acmsIdIncrementService,
-        VaultRecordMaterialsStorage $vaultRecordMaterialsStorage
+        VaultRecordMaterialsStorage $vaultRecordMaterialsStorage,
+        VaultRecordEnvelopeFlagService $vaultRecordEnvelopeFlagService
     ) {
         $this->vaultService = $vaultService;
         $this->vaultNodeScanner = $vaultNodeScanner;
@@ -44,6 +47,7 @@ class VaultSlotFolderWriter
         $this->acmsManifestPropertyBridge = $acmsManifestPropertyBridge;
         $this->acmsIdIncrementService = $acmsIdIncrementService;
         $this->vaultRecordMaterialsStorage = $vaultRecordMaterialsStorage;
+        $this->vaultRecordEnvelopeFlagService = $vaultRecordEnvelopeFlagService;
     }
 
     public function isStorageFolderDiskPath(string $folderDiskPath): bool
@@ -466,6 +470,8 @@ class VaultSlotFolderWriter
             $parentListingPath = '';
         }
         $this->vaultNodeScanner->forgetDiskDirectoryListing($vaultSlug, $parentListingPath);
+        $this->vaultRecordEnvelopeFlagService->setMaterialsFlag($vaultSlug, $sourceDiskPath, true);
+
         $this->vaultNodeScanner->forgetDiskNodeRead($vaultSlug, $sourceDiskPath);
         $this->vaultNodeScanner->forgetDiskNodeRead($vaultSlug, $materialsDiskPath);
 

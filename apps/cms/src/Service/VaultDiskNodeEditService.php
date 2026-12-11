@@ -125,6 +125,7 @@ class VaultDiskNodeEditService
         }
 
         $this->applyAttachmentChanges($vaultSlug, $diskPath, $diskNode, $attachmentFiles, $removeAttachmentBasenames);
+        $this->syncAttachmentsFlagInDiskNode($vaultSlug, $diskPath, $diskNode);
 
         $previousFileContent = file_get_contents($absolutePath);
         if ($previousFileContent === false) {
@@ -267,6 +268,32 @@ class VaultDiskNodeEditService
             }
             $this->vaultRecordAttachmentStorage->storeUploaded($vaultSlug, $diskPath, $manifestFile, $file);
         }
+    }
+
+    /**
+     * @param array<string, mixed> $diskNode
+     */
+    private function syncAttachmentsFlagInDiskNode(string $vaultSlug, string $diskPath, array &$diskNode): void
+    {
+        $manifestFile = '';
+        if (isset($diskNode['manifest_file']) && is_string($diskNode['manifest_file'])) {
+            $manifestFile = $diskNode['manifest_file'];
+        }
+        if ($manifestFile === '') {
+            return;
+        }
+
+        $items = $this->vaultRecordAttachmentStorage->listItems($vaultSlug, $diskPath, $manifestFile);
+        if (!isset($diskNode['properties']) || !is_array($diskNode['properties'])) {
+            $diskNode['properties'] = [];
+        }
+
+        $hasAttachments = count($items) > 0;
+        $this->acmsManifestPropertyBridge->applyBoolFlag(
+            $diskNode['properties'],
+            AcmsManifestPropertyBridge::PROP_ATTACHMENTS_FLAG,
+            $hasAttachments
+        );
     }
 
     /**
