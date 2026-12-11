@@ -1,0 +1,172 @@
+{% extends 'app/documentation/layout.html.twig' %}
+
+{% block title %}{{ section.label }} — {{ cms_site_title }}{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    {% for href in vite_entry_assets('ui/highlight_github').stylesheets %}
+        <link href="{{ href }}" rel="stylesheet" data-ui-package="js_libraries_demo" />
+    {% endfor %}
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    {% set demo_assets = vite_entry_assets('ui/js_libraries_demo') %}
+    {% for sheet in demo_assets.stylesheets %}
+        <link href="{{ sheet }}" rel="stylesheet" data-ui-package="js_libraries_demo" />
+    {% endfor %}
+    {% for src in demo_assets.scripts %}
+        <script src="{{ src }}" defer data-ui-package="js_libraries_demo"></script>
+    {% endfor %}
+{% endblock %}
+
+{% block doc_content %}
+    <p class="mb-4 text-sm text-zinc-600">
+        Только эта страница: lazy-загрузка через Vite (dynamic import). Иконки — в
+        <code class="text-xs">public/material-file-icons/</code> и <code class="text-xs">public/channel-preset-icons/</code> при сборке.
+    </p>
+
+    <div class="space-y-4">
+        {% set libs = [
+            {
+                id: 'mammoth',
+                title: 'Mammoth',
+                note: 'DOCX → HTML (Document Viewer, lazy)',
+                out_id: 'lib-mammoth-out',
+            },
+            {
+                id: 'xlsx',
+                title: 'SheetJS / xlsx',
+                note: 'разбор таблицы в HTML (Document Viewer, lazy)',
+                out_id: 'lib-xlsx-out',
+            },
+            {
+                id: 'fancybox',
+                title: 'Fancybox (@fancyapps/ui 5.x)',
+                note: 'lightbox для картинок (folder-browse, lazy)',
+                out_id: null,
+            },
+            {
+                id: 'd3',
+                title: 'D3',
+                note: 'визуализация (Agent RMM live brain, lazy)',
+                out_id: 'lib-d3-chart',
+            },
+            {
+                id: 'material',
+                title: 'Material Icon Theme',
+                note: 'иконки файлов по расширению → material-file-icons/',
+                out_id: 'lib-material-grid',
+            },
+            {
+                id: 'channel',
+                title: 'Lucide + Simple Icons',
+                note: 'иконки пресетов каналов → channel-preset-icons/',
+                out_id: 'lib-channel-grid',
+            },
+            {
+                id: 'markdown_render',
+                title: 'markdown-it',
+                note: 'рендер Markdown → HTML (как в vault preview, lazy)',
+                out_id: null,
+            },
+            {
+                id: 'highlight_preview',
+                title: 'highlight.js',
+                note: 'подсветка кода в превью (lazy)',
+                out_id: null,
+            },
+            {
+                id: 'highlight_github',
+                title: 'highlight.js (тема GitHub)',
+                note: 'стили подсветки в head (как в редакторе)',
+                out_id: null,
+            },
+            {
+                id: 'prosemirror',
+                title: 'ProseMirror + prosemirror-markdown',
+                note: 'WYSIWYG, кнопки из resources/cms/ui/prosemirror-toolbar.yaml (lazy)',
+                out_id: 'lib-prosemirror-md-out',
+            },
+        ] %}
+
+        {% for lib in libs %}
+            <section class="rounded-lg border border-zinc-200 bg-white p-4 shadow-sm sm:p-5">
+                <div class="flex flex-wrap items-start justify-between gap-2">
+                    <div>
+                        <h2 class="text-base font-semibold text-zinc-900">{{ lib.title }}</h2>
+                        <p class="mt-1 text-sm text-zinc-600">{{ lib.note }}</p>
+                    </div>
+                    <span data-lib-status="{{ lib.id }}" class="rounded-full px-2.5 py-0.5 text-xs font-medium bg-zinc-100 text-zinc-600">ожидание</span>
+                </div>
+                <div class="mt-3 flex flex-wrap items-center gap-2">
+                    <button type="button" data-lib-run="{{ lib.id }}" class="rounded-md bg-zinc-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-zinc-800">
+                        Запустить тест
+                    </button>
+                </div>
+                {% if lib.out_id %}
+                    <div id="{{ lib.out_id }}" class="mt-4 overflow-x-auto text-sm text-zinc-800{% if lib.id in ['material', 'channel'] %} grid grid-cols-2 gap-2 sm:grid-cols-4{% endif %}{% if lib.id == 'd3' %} min-h-[8rem]{% endif %}"></div>
+                {% endif %}
+                {% if lib.id == 'fancybox' %}
+                    <div id="lib-fancybox-gallery" class="mt-4 hidden flex flex-wrap gap-3">
+                        <a href="/demo-assets/thumb-a.png" data-fancybox="lib-demo" data-caption="Демо A" class="block overflow-hidden rounded-md border border-zinc-200">
+                            <img src="/demo-assets/thumb-a.png" alt="Демо A" width="64" height="64" class="h-16 w-16 object-cover" />
+                        </a>
+                        <a href="/demo-assets/thumb-b.png" data-fancybox="lib-demo" data-caption="Демо B" class="block overflow-hidden rounded-md border border-zinc-200">
+                            <img src="/demo-assets/thumb-b.png" alt="Демо B" width="64" height="64" class="h-16 w-16 object-cover" />
+                        </a>
+                    </div>
+                {% endif %}
+                {% if lib.id == 'markdown_render' %}
+                    <div id="lib-markdown-render-wrap" class="mt-4 hidden rounded-md border border-zinc-200 bg-white p-3">
+                        {% include 'vault/_markdown_body_render.html.twig' with {
+                            markdown_source: "## markdown-it\n\n**Жирный**, *курсив*, ==маркер==, `код`.\n\n> цитата",
+                            markdown_render_lazy: true,
+                        } %}
+                    </div>
+                {% endif %}
+                {% if lib.id == 'highlight_preview' %}
+                    <div id="lib-highlight-preview" class="mt-4 hidden overflow-hidden rounded-md border border-zinc-200" data-acms-highlight-preview data-acms-highlight-lazy>
+                        <pre class="hljs p-3 text-xs"><code data-highlight-lang="javascript">function hello(name) {
+  return 'Hello, ' + name;
+}</code></pre>
+                    </div>
+                {% endif %}
+                {% if lib.id == 'highlight_github' %}
+                    <div id="lib-highlight-github" class="mt-4 hidden overflow-hidden rounded-md border border-zinc-200">
+                        <pre class="hljs p-3 text-xs"><code class="language-php">&lt;?php
+echo 'GitHub theme CSS loaded in page head';</code></pre>
+                    </div>
+                {% endif %}
+                {% if lib.id == 'prosemirror' %}
+                    <textarea id="lib-pm-source" class="hidden" name="ignored">## ProseMirror (демо)
+
+Панель кнопок — профиль **js_libraries_demo** в `prosemirror-toolbar.yaml`.
+
+**Жирный**, *курсив*, `код`, [ссылка](https://example.com).
+
+### Список
+
+- пункт A
+- пункт B
+
+1. один
+2. два
+
+> Цитата
+
+---
+
+Текст после линии.</textarea>
+                    <div id="lib-prosemirror-wrap" class="mt-4 hidden">
+                        {% include 'vault/_disk_node_prosemirror_shell.html.twig' with {
+                            textarea_id: 'lib-pm-source',
+                            prosemirror_toolbar_profile_id: 'js_libraries_demo',
+                        } %}
+                    </div>
+                    <pre id="lib-prosemirror-md-out" class="mt-4 hidden max-h-48 overflow-auto rounded-md border border-zinc-200 bg-zinc-50 p-3 font-mono text-[11px] text-zinc-800"></pre>
+                {% endif %}
+            </section>
+        {% endfor %}
+    </div>
+{% endblock %}

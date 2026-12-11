@@ -1,0 +1,44 @@
+{# record_body_asset_paths: { pasted, attachments, materials } — пути от каталога записи #}
+{% set _paths = record_body_asset_paths|default({}) %}
+{% set _pasted = _paths.pasted|default([]) %}
+{% set _attachments = _paths.attachments|default([]) %}
+{% set _materials = _paths.materials|default([]) %}
+{% set _total = _pasted|length + _attachments|length + _materials|length %}
+{% if _total > 0 %}
+    <div class="mt-2 rounded-md border border-zinc-200 bg-zinc-50/90 px-3 py-2.5">
+        <p class="text-[11px] font-medium uppercase tracking-wide text-zinc-500">Пути на диске (для markdown)</p>
+        <div class="mt-2 space-y-2.5 text-xs text-zinc-700">
+            {% if _pasted|length > 0 %}
+                <div>
+                    <p class="mb-1 font-medium text-zinc-800">pasted</p>
+                    <ul class="space-y-0.5 font-mono text-[11px] leading-relaxed text-zinc-600">
+                        {% for path in _pasted %}
+                            <li class="break-all">{{ path }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            {% endif %}
+            {% if _attachments|length > 0 %}
+                <div>
+                    <p class="mb-1 font-medium text-zinc-800">attachments</p>
+                    <ul class="space-y-0.5 font-mono text-[11px] leading-relaxed text-zinc-600">
+                        {% for path in _attachments %}
+                            <li class="break-all">{{ path }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            {% endif %}
+            {% if _materials|length > 0 %}
+                <div>
+                    <p class="mb-1 font-medium text-zinc-800">materials</p>
+                    <ul class="space-y-0.5 font-mono text-[11px] leading-relaxed text-zinc-600">
+                        {% for path in _materials %}
+                            <li class="break-all">{{ path }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            {% endif %}
+        </div>
+        <p class="mt-2 text-[11px] text-zinc-500">В теле: <span class="font-mono">![подпись](относительный-путь)</span> или ссылка <span class="font-mono">[текст](путь)</span>.</p>
+    </div>
+{% endif %}

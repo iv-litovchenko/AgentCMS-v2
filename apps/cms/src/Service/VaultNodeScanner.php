@@ -2182,6 +2182,19 @@ class VaultNodeScanner implements ResetInterface
             $typeId = trim($sidecarMeta['type_id']);
         }
 
+        $envelopeAttachmentsFlag = false;
+        if (isset($meta['envelope_attachments_flag']) && $meta['envelope_attachments_flag'] === true) {
+            $envelopeAttachmentsFlag = true;
+        }
+        $envelopeMaterialsFlag = false;
+        if (isset($meta['envelope_materials_flag']) && $meta['envelope_materials_flag'] === true) {
+            $envelopeMaterialsFlag = true;
+        }
+        $envelopeCommentsFlag = false;
+        if (isset($meta['envelope_comments_flag']) && $meta['envelope_comments_flag'] === true) {
+            $envelopeCommentsFlag = true;
+        }
+
         $mergedMeta = [
             'label' => $label,
             'type_id' => $typeId,
@@ -2190,6 +2203,9 @@ class VaultNodeScanner implements ResetInterface
             'acms_category' => $acmsCategory,
             'has_manifest_label' => $hasManifestLabel,
             'initials' => $this->vaultService->initialsFromName($label),
+            'envelope_attachments_flag' => $envelopeAttachmentsFlag,
+            'envelope_materials_flag' => $envelopeMaterialsFlag,
+            'envelope_comments_flag' => $envelopeCommentsFlag,
         ];
 
         return [

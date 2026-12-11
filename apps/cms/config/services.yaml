@@ -14,6 +14,8 @@ parameters:
     app.node_disk_manifests_config: '%kernel.project_dir%/resources/cms/ui/node-disk-manifests.yaml'
     app.ui_asset_packages_registry: '%kernel.project_dir%/resources/cms/ui/asset-packages.yaml'
     app.ui_asset_toggles_file: '%kernel.project_dir%/var/ui/asset-toggles.yaml'
+    app.vite_manifest_file: '%kernel.project_dir%/public/build/.vite/manifest.json'
+    app.prosemirror_toolbar_config: '%kernel.project_dir%/resources/cms/ui/prosemirror-toolbar.yaml'
     app.footer_quotes_registry: '%kernel.project_dir%/resources/cms/ui/footer-quotes.yaml'
     app.header_quotes_registry: '%kernel.project_dir%/resources/cms/ui/header-quotes.yaml'
     app.starter_packages_registry: '%kernel.project_dir%/resources/cms/starter/packages.yaml'
@@ -104,6 +106,14 @@ services:
     App\Service\TypeViewResolver:
         arguments:
             $projectDir: '%kernel.project_dir%'
+
+    App\Service\ViteManifestService:
+        arguments:
+            $manifestPath: '%app.vite_manifest_file%'
+
+    App\Service\ProseMirrorToolbarRegistry:
+        arguments:
+            $configPath: '%app.prosemirror_toolbar_config%'
 
     App\Service\UiAssetPackageService:
         arguments:

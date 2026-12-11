@@ -1,0 +1,25 @@
+const path = require('path');
+const { defineConfig } = require('vite');
+
+module.exports = defineConfig({
+  base: '/build/',
+  publicDir: false,
+  build: {
+    manifest: true,
+    outDir: 'public/build',
+    emptyOutDir: false,
+    rollupOptions: {
+      input: {
+        app: path.resolve(__dirname, 'assets/app.js'),
+        'ui/flowbite': path.resolve(__dirname, 'assets/ui/flowbite.js'),
+        'ui/tw_elements': path.resolve(__dirname, 'assets/ui/tw-elements.js'),
+        'ui/fancybox': path.resolve(__dirname, 'assets/ui/fancybox.js'),
+        'ui/js_libraries_demo': path.resolve(__dirname, 'assets/ui/js-libraries-demo.js'),
+        'ui/highlight_preview': path.resolve(__dirname, 'assets/ui/highlight-preview.js'),
+        'ui/highlight_github': path.resolve(__dirname, 'assets/ui/highlight-github.css.js'),
+        'ui/prosemirror_editor': path.resolve(__dirname, 'assets/ui/prosemirror-editor.js'),
+        'ui/markdown_preview': path.resolve(__dirname, 'assets/ui/markdown-preview.js'),
+      },
+    },
+  },
+});

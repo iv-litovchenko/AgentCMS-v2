@@ -1,5 +1,10 @@
 {% extends 'layouts/app.html.twig' %}
 
+{% block javascripts %}
+    {{ parent() }}
+    {% include 'partials/ui_markdown_preview_scripts.html.twig' %}
+{% endblock %}
+
 {% block title %}{{ disk_file_label }} — {{ vault.name }} — {{ cms_site_title }}{% endblock %}
 
 {% block main %}

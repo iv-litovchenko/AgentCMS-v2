@@ -264,11 +264,17 @@ class VaultSlotFolderWriter
         }
 
         $contentTypeCanonical = trim($contentTypeCanonical);
-        if (!$this->typeSchemaRegistry->typeSupportsRecordSidecar($contentTypeCanonical, $vaultSlug)) {
-            throw new \InvalidArgumentException('Для этого типа файл сайдкар не поддерживается.');
+        $attachmentSource = VaultRecordAttachmentStorage::isEnvelopeAttachmentFileDiskPath($sourceDiskPath);
+        if (!$attachmentSource) {
+            if (!$this->typeSchemaRegistry->typeSupportsRecordSidecar($contentTypeCanonical, $vaultSlug)) {
+                throw new \InvalidArgumentException('Для этого типа файл сайдкар не поддерживается.');
+            }
         }
 
         $sourceAbsolute = $this->vaultNodeScanner->resolveDiskNodeAbsolutePath($vaultSlug, $sourceDiskPath);
+        if ($sourceAbsolute === null || !is_file($sourceAbsolute)) {
+            $sourceAbsolute = $this->vaultNodeScanner->resolveAbsoluteDiskPath($vaultSlug, $sourceDiskPath);
+        }
         if ($sourceAbsolute === null || !is_file($sourceAbsolute)) {
             throw new \InvalidArgumentException('Исходный файл не найден.');
         }

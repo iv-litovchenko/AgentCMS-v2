@@ -1,0 +1,8 @@
+{% set preview_assets = vite_entry_assets('ui/highlight_preview') %}
+{% for sheet in preview_assets.stylesheets %}
+    <link href="{{ sheet }}" rel="stylesheet" data-ui-package="highlight_preview" />
+{% endfor %}
+{% include 'partials/vite_module_scripts.html.twig' with {
+    vite_module_scripts: preview_assets.scripts,
+    vite_module_package: 'highlight_preview',
+} only %}

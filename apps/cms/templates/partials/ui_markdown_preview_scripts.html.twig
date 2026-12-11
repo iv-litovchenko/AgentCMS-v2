@@ -1,0 +1,8 @@
+{% set md_assets = vite_entry_assets('ui/markdown_preview') %}
+{% for sheet in md_assets.stylesheets %}
+    <link href="{{ sheet }}" rel="stylesheet" data-ui-package="markdown_preview" />
+{% endfor %}
+{% include 'partials/vite_module_scripts.html.twig' with {
+    vite_module_scripts: md_assets.scripts,
+    vite_module_package: 'markdown_preview',
+} only %}

@@ -24,6 +24,14 @@
                         {% endif %}
                     </div>
                     <div class="flex shrink-0 flex-wrap items-center gap-2">
+                        {% if disk_file_sidecar_enabled|default(false) and not disk_file_sidecar_exists|default(false) %}
+                            <button type="button"
+                                    id="attachment-create-sidecar-btn"
+                                    data-disk-file-open-record-sidecar
+                                    class="rounded-md border border-emerald-300 bg-emerald-50 px-2.5 py-1.5 text-xs font-medium text-emerald-900 hover:bg-emerald-100">
+                                Создать сайдкар
+                            </button>
+                        {% endif %}
                         <a href="{{ path('vault_disk_node_show', {slug: vault.slug, nodePath: disk_record_path}) }}"
                            class="rounded-md border border-zinc-200 px-2.5 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-50">
                             К записи
@@ -40,6 +48,24 @@
             <section class="rounded-lg border border-zinc-200 bg-white px-4 py-3 shadow-sm">
                 {% include disk_file_view_template|default('vault/disk_files/_binary.html.twig') %}
             </section>
+
+            {% if disk_file_sidecar|default(null) is iterable %}
+                {% include 'vault/_disk_file_sidecar_section.html.twig' with {
+                    disk_file_sidecar: disk_file_sidecar,
+                    vault: vault,
+                } %}
+            {% endif %}
+
+            {% if disk_file_sidecar_enabled|default(false) and not disk_file_sidecar_exists|default(false) %}
+                {% include 'vault/_disk_file_record_sidecar.html.twig' with {
+                    vault: vault,
+                    disk_node_path: disk_file_path|default(disk_node_path),
+                    disk_file_sidecar_create_csrf_id: disk_file_sidecar_create_csrf_id,
+                    disk_node_label: disk_file_label|default(''),
+                    disk_file_basename_stem: disk_file_basename_stem|default(''),
+                    preview_acms_id: preview_acms_id|default(null),
+                } %}
+            {% endif %}
         {% endblock %}
     {% endembed %}
 {% endblock %}

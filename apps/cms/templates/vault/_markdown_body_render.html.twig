@@ -1,0 +1,9 @@
+{# Источник: markdown_source. media — vault_disk_file_media через data-acms-markdown-media-pattern #}
+{% set _md_media_ph = '__ACMS_MD_MEDIA_PATH__' %}
+<div class="acms-markdown-render-host" data-acms-markdown-render{% if markdown_render_lazy|default(false) %} data-acms-markdown-lazy{% endif %}{% if markdown_vault_slug|default('') != '' %} data-acms-markdown-vault-slug="{{ markdown_vault_slug|e('html_attr') }}" data-acms-markdown-media-pattern="{{ path('vault_disk_file_media', {slug: markdown_vault_slug, nodePath: _md_media_ph}) }}" data-acms-markdown-router-base="{{ app.request.baseUrl|e('html_attr') }}" data-acms-markdown-disk-base="{{ markdown_disk_base_path|default('')|e('html_attr') }}"{% endif %}>
+    <textarea class="acms-markdown-source" readonly aria-hidden="true" tabindex="-1">{{ markdown_source }}</textarea>
+    <div class="acms-markdown-output"></div>
+    <noscript>
+        <pre class="whitespace-pre-wrap text-sm leading-relaxed text-zinc-800">{{ markdown_source|e('html') }}</pre>
+    </noscript>
+</div>

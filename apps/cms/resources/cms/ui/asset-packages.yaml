@@ -1,4 +1,5 @@
-# UI-библиотеки: ядро (Tailwind) + опциональные CDN/npm. Состояние — var/ui/asset-toggles.yaml
+# UI-библиотеки: ядро (Tailwind) + опциональные npm/Vite entry. Состояние — var/ui/asset-toggles.yaml
+# Сборка: apps/cms — npm run build (public/build + .vite/manifest.json)
 # На странице: {% set ui_asset_extra = ['flowbite'] %} до extends
 
 items:
@@ -6,30 +7,48 @@ items:
     label: Tailwind CSS
     core: true
     default_enabled: true
-    description: Сборка public/build/app.css (npm run build)
+    vite_entry: app
+    description: app.css через Vite (assets/styles/app.css)
   - id: flowbite
     label: Flowbite
     core: false
     default_enabled: false
+    vite_entry: ui/flowbite
     description: Компоненты поверх Tailwind (модалки, табы)
-    stylesheets:
-      - href: https://cdn.jsdelivr.net/npm/flowbite@2.5.2/dist/flowbite.min.css
-    scripts:
-      - src: https://cdn.jsdelivr.net/npm/flowbite@2.5.2/dist/flowbite.min.js
     form_theme: form/themes/flowbite_layout.html.twig
   - id: tw_elements
     label: TW Elements
     core: false
     default_enabled: false
+    vite_entry: ui/tw_elements
     description: Компоненты Tailwind (tw-elements.com), JS для ripple и интерактива
-    scripts:
-      - src: https://cdn.jsdelivr.net/npm/tw-elements@2.0.0/js/tw-elements.umd.min.js
   - id: fancybox
     label: Fancybox
     core: false
     default_enabled: false
+    vite_entry: ui/fancybox
     description: Галерея и лайтбокс для изображений
-    stylesheets:
-      - href: https://cdn.jsdelivr.net/npm/@fancyapps/ui@5.0/dist/fancybox/fancybox.css
-    scripts:
-      - src: https://cdn.jsdelivr.net/npm/@fancyapps/ui@5.0/dist/fancybox/fancybox.umd.js
+  - id: highlight_preview
+    label: highlight.js (превью)
+    core: false
+    default_enabled: false
+    vite_entry: ui/highlight_preview
+    description: Подсветка кода в Document Viewer
+  - id: highlight_github
+    label: highlight.js GitHub
+    core: false
+    default_enabled: false
+    vite_entry: ui/highlight_github
+    description: Тема GitHub для редактора (CSS в head)
+  - id: markdown_preview
+    label: markdown-it (preview)
+    core: false
+    default_enabled: false
+    vite_entry: ui/markdown_preview
+    description: Рендер Markdown в HTML (Document Viewer)
+  - id: prosemirror_editor
+    label: ProseMirror
+    core: false
+    default_enabled: false
+    vite_entry: ui/prosemirror_editor
+    description: WYSIWYG Markdown (prosemirror.net), своя панель кнопок

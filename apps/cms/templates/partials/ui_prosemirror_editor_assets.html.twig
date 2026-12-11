@@ -1,0 +1,8 @@
+{% set pm_assets = vite_entry_assets('ui/prosemirror_editor') %}
+{% for sheet in pm_assets.stylesheets %}
+    <link href="{{ sheet }}" rel="stylesheet" data-ui-package="prosemirror_editor" />
+{% endfor %}
+{% include 'partials/vite_module_scripts.html.twig' with {
+    vite_module_scripts: pm_assets.scripts,
+    vite_module_package: 'prosemirror_editor',
+} only %}

@@ -3,6 +3,7 @@
 namespace App\Twig;
 
 use App\Service\UiAssetPackageService;
+use App\Service\ViteManifestService;
 use Twig\Extension\AbstractExtension;
 use Twig\TwigFunction;
 
@@ -10,16 +11,39 @@ class UiAssetExtension extends AbstractExtension
 {
     private UiAssetPackageService $uiAssetPackageService;
 
-    public function __construct(UiAssetPackageService $uiAssetPackageService)
-    {
+    private ViteManifestService $viteManifestService;
+
+    public function __construct(
+        UiAssetPackageService $uiAssetPackageService,
+        ViteManifestService $viteManifestService,
+    ) {
         $this->uiAssetPackageService = $uiAssetPackageService;
+        $this->viteManifestService = $viteManifestService;
     }
 
     public function getFunctions(): array
     {
         return [
             new TwigFunction('ui_asset_active_packages', [$this, 'resolveActivePackages']),
+            new TwigFunction('ui_asset_core_stylesheets', [$this, 'resolveCoreStylesheets']),
+            new TwigFunction('vite_entry_assets', [$this, 'resolveViteEntryAssets']),
         ];
+    }
+
+    /**
+     * @return array{stylesheets: list<string>, scripts: list<string>}
+     */
+    public function resolveViteEntryAssets(string $entry): array
+    {
+        return $this->viteManifestService->resolveEntryAssets($entry);
+    }
+
+    /**
+     * @return list<string>
+     */
+    public function resolveCoreStylesheets(): array
+    {
+        return $this->uiAssetPackageService->resolveCoreStylesheets();
     }
 
     /**

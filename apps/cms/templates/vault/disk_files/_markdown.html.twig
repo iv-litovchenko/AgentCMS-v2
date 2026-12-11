@@ -1,11 +1,17 @@
 {% set body = disk_file_body|default(disk_node.body|default(''))|trim %}
 {% set raw = disk_file_raw|default('') %}
 {% if body != '' %}
-    <div class="prose prose-sm max-w-none text-zinc-800">
-        <pre class="whitespace-pre-wrap text-sm leading-relaxed">{{ body }}</pre>
-    </div>
+    {% include 'vault/_markdown_body_render.html.twig' with {
+        markdown_source: body,
+        markdown_vault_slug: vault.slug,
+        markdown_disk_base_path: disk_file_path|default(disk_node_path|default('')),
+    } %}
 {% elseif raw != '' %}
-    <pre class="whitespace-pre-wrap text-sm leading-relaxed text-zinc-800">{{ raw }}</pre>
+    {% include 'vault/_markdown_body_render.html.twig' with {
+        markdown_source: raw,
+        markdown_vault_slug: vault.slug,
+        markdown_disk_base_path: disk_file_path|default(disk_node_path|default('')),
+    } %}
 {% else %}
     <p class="text-sm text-zinc-500">Файл пустой.</p>
 {% endif %}

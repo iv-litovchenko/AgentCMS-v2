@@ -1,0 +1,18 @@
+{# Панель из YAML-профиля (prosemirror_toolbar_profile) или fallback items #}
+{% set pm_profile = prosemirror_toolbar_profile(prosemirror_toolbar_profile_id|default('js_libraries_demo')) %}
+{% set pm_items = prosemirror_toolbar_items|default(pm_profile.items) %}
+<div class="acms-prosemirror-field mt-1 space-y-2" data-acms-prosemirror data-prosemirror-for="{{ textarea_id }}" data-pm-toolbar-profile="{{ prosemirror_toolbar_profile_id|default('js_libraries_demo') }}">
+    <h3 class="sr-only">{{ pm_profile.label }}</h3>
+    <div class="acms-prosemirror-toolbar flex flex-wrap gap-1 rounded-md border border-zinc-200 bg-zinc-50 p-1" role="toolbar" aria-label="{{ pm_profile.label }}">
+        {% for item in pm_items %}
+            {% if item.type|default('button') == 'separator' %}
+                <span class="mx-0.5 w-px self-stretch bg-zinc-200" aria-hidden="true"></span>
+            {% else %}
+                <button type="button" data-pm-action="{{ item.action }}"
+                        class="rounded px-2 py-1 text-xs text-zinc-700 hover:bg-white {{ item.class|default('') }}"
+                        title="{{ item.title|default(item.label) }}">{{ item.label }}</button>
+            {% endif %}
+        {% endfor %}
+    </div>
+    <div class="acms-prosemirror-editor overflow-hidden rounded-md border border-zinc-200 bg-white"></div>
+</div>

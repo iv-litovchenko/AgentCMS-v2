@@ -1,0 +1,4 @@
+{# Скрипты Vite — ES modules (import); без type="module" бандл не запускается. #}
+{% for src in vite_module_scripts|default([]) %}
+    <script src="{{ src }}" type="module" data-ui-package="{{ vite_module_package|default('') }}"></script>
+{% endfor %}

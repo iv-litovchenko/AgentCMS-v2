@@ -91,7 +91,6 @@ class ContentFileViewResolver
         if ($extension === '.yml' || $extension === '.yaml') {
             return $this->defaultYamlPlainView($mime);
         }
-
         return $this->defaultBinaryView($mime);
     }
 

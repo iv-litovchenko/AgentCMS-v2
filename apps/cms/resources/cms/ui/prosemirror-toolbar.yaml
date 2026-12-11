@@ -1,0 +1,65 @@
+# Профили панели ProseMirror (кнопки = action из реестра команд в prosemirror-editor.js)
+profiles:
+  js_libraries_demo:
+    label: JS-библиотеки (тест)
+    items:
+      - type: button
+        action: bold
+        label: B
+        title: Жирный
+        class: font-semibold
+      - type: button
+        action: italic
+        label: I
+        title: Курсив
+        class: italic
+      - type: button
+        action: code
+        label: <>
+        title: Инлайн-код
+        class: font-mono
+      - type: button
+        action: link
+        label: 🔗
+        title: Ссылка
+      - type: separator
+      - type: button
+        action: h2
+        label: H2
+        title: Заголовок 2
+        class: font-medium
+      - type: button
+        action: h3
+        label: H3
+        title: Заголовок 3
+        class: font-medium
+      - type: button
+        action: bullet
+        label: •
+        title: Маркированный список
+      - type: button
+        action: ordered
+        label: 1.
+        title: Нумерованный список
+      - type: button
+        action: quote
+        label: “
+        title: Цитата
+      - type: button
+        action: code_block
+        label: '{ }'
+        title: Блок кода
+        class: font-mono
+      - type: button
+        action: hr
+        label: —
+        title: Горизонтальная линия
+      - type: separator
+      - type: button
+        action: undo
+        label: ↶
+        title: Отменить
+      - type: button
+        action: redo
+        label: ↷
+        title: Повторить

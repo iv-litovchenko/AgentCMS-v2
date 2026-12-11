@@ -1,0 +1,129 @@
+import MarkdownIt from 'markdown-it';
+import markdownItTaskLists from 'markdown-it-task-lists';
+import markdownItMultimdTable from 'markdown-it-multimd-table';
+import markdownItAcmsGithubAlerts from './markdown-it-acms-github-alerts.js';
+
+var markdownItInstance = null;
+
+function escapeHtmlText(value) {
+  var text = value || '';
+  return text
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function normalizeLeadingIndent(source) {
+  var text = source || '';
+  if (text.indexOf('\n') === -1) {
+    return text;
+  }
+  var lines = text.split('\n');
+  var min = null;
+  var i;
+  for (i = 0; i < lines.length; i++) {
+    var line = lines[i];
+    if (line.trim() === '') {
+      continue;
+    }
+    var match = line.match(/^(\s*)/);
+    var indent = 0;
+    if (match) {
+      indent = match[1].length;
+    }
+    if (min === null || indent < min) {
+      min = indent;
+    }
+  }
+  if (min === null || min === 0) {
+    return text;
+  }
+  var out = [];
+  for (i = 0; i < lines.length; i++) {
+    var ln = lines[i];
+    if (ln.length >= min) {
+      out.push(ln.slice(min));
+    } else if (ln.trim() === '') {
+      out.push('');
+    } else {
+      out.push(ln);
+    }
+  }
+  return out.join('\n');
+}
+
+function preprocessAwnMarkers(source) {
+  var text = source;
+  text = text.replace(/==\{([a-z]+)\}([\s\S]*?)==/gi, function (match, color, inner) {
+    return '<mark class="md-highlight md-highlight--' + color + '">' + inner + '</mark>';
+  });
+  text = text.replace(/==([\s\S]*?)==/g, function (match, inner) {
+    return '<mark class="md-highlight">' + inner + '</mark>';
+  });
+  return text;
+}
+
+function preprocessWikilinks(source) {
+  return source.replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, function (match, target, label) {
+    var caption = label;
+    if (!caption) {
+      caption = target;
+    }
+    var href = '#';
+    return '[' + caption + '](' + href + ' "wikilink:' + escapeHtmlText(target) + '")';
+  });
+}
+
+function prepareMarkdownSource(source) {
+  var text = normalizeLeadingIndent(source || '');
+  text = preprocessWikilinks(text);
+  text = preprocessAwnMarkers(text);
+  return text;
+}
+
+function ensureMarkdownItUtilsAssign(md) {
+  if (typeof md.utils.assign === 'function') {
+    return;
+  }
+  md.utils.assign = function (target) {
+    var args = [target];
+    var i;
+    for (i = 1; i < arguments.length; i++) {
+      args.push(arguments[i]);
+    }
+    return Object.assign.apply(Object, args);
+  };
+}
+
+export function createAcmsMarkdownIt() {
+  var md = new MarkdownIt({
+    html: true,
+    linkify: true,
+    breaks: true,
+    typographer: false,
+  });
+  ensureMarkdownItUtilsAssign(md);
+  md.use(markdownItTaskLists, { enabled: true, label: true, labelAfter: true });
+  md.use(markdownItAcmsGithubAlerts);
+  md.use(markdownItMultimdTable, {
+    multiline: true,
+    rowspan: true,
+    headerless: true,
+  });
+  return md;
+}
+
+export function getAcmsMarkdownIt() {
+  if (markdownItInstance !== null) {
+    return markdownItInstance;
+  }
+  markdownItInstance = createAcmsMarkdownIt();
+  return markdownItInstance;
+}
+
+export function renderAcmsMarkdownToHtml(source) {
+  var md = getAcmsMarkdownIt();
+  var prepared = prepareMarkdownSource(source);
+  return md.render(prepared);
+}

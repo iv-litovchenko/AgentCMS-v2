@@ -10,16 +10,22 @@ class UiAssetPackageService
 
     private string $togglesFilePath;
 
+    private ViteManifestService $viteManifestService;
+
     /** @var array<string, mixed>|null */
     private ?array $registryCache = null;
 
     /** @var array<string, bool>|null */
     private ?array $togglesCache = null;
 
-    public function __construct(string $registryPath, string $togglesFilePath)
-    {
+    public function __construct(
+        string $registryPath,
+        string $togglesFilePath,
+        ViteManifestService $viteManifestService,
+    ) {
         $this->registryPath = $registryPath;
         $this->togglesFilePath = $togglesFilePath;
+        $this->viteManifestService = $viteManifestService;
     }
 
     /**
@@ -31,7 +37,8 @@ class UiAssetPackageService
      *     description: string,
      *     stylesheets: list<array{href: string}>,
      *     scripts: list<array{src: string}>,
-     *     form_theme: string|null
+     *     form_theme: string|null,
+     *     vite_entry: string|null
      * }>
      */
     public function listPackages(): array
@@ -109,6 +116,11 @@ class UiAssetPackageService
                 $label = $rawItem['label'];
             }
 
+            $viteEntry = null;
+            if (isset($rawItem['vite_entry']) && is_string($rawItem['vite_entry']) && $rawItem['vite_entry'] !== '') {
+                $viteEntry = $rawItem['vite_entry'];
+            }
+
             $items[] = [
                 'id' => $id,
                 'label' => $label,
@@ -118,10 +130,38 @@ class UiAssetPackageService
                 'stylesheets' => $stylesheets,
                 'scripts' => $scripts,
                 'form_theme' => $formTheme,
+                'vite_entry' => $viteEntry,
             ];
         }
 
         return $items;
+    }
+
+    /**
+     * @return list<string>
+     */
+    public function resolveCoreStylesheets(): array
+    {
+        $hrefs = [];
+        foreach ($this->listPackages() as $package) {
+            if (!$package['core']) {
+                continue;
+            }
+            $entry = $package['vite_entry'];
+            if ($entry === null || $entry === '') {
+                continue;
+            }
+            $resolved = $this->viteManifestService->resolveEntryAssets($entry);
+            foreach ($resolved['stylesheets'] as $href) {
+                $hrefs[] = $href;
+            }
+        }
+
+        if ($hrefs === [] && $this->viteManifestService->isManifestMissing()) {
+            $hrefs[] = '/build/app.css';
+        }
+
+        return $hrefs;
     }
 
     /**
@@ -157,13 +197,29 @@ class UiAssetPackageService
             if (!$use) {
                 continue;
             }
-            if ($package['stylesheets'] === [] && $package['scripts'] === []) {
+
+            $stylesheets = $package['stylesheets'];
+            $scripts = $package['scripts'];
+            $entry = $package['vite_entry'];
+            if ($entry !== null && $entry !== '') {
+                $resolved = $this->viteManifestService->resolveEntryAssets($entry);
+                $stylesheets = [];
+                foreach ($resolved['stylesheets'] as $href) {
+                    $stylesheets[] = ['href' => $href];
+                }
+                $scripts = [];
+                foreach ($resolved['scripts'] as $src) {
+                    $scripts[] = ['src' => $src];
+                }
+            }
+
+            if ($stylesheets === [] && $scripts === []) {
                 continue;
             }
             $active[] = [
                 'id' => $package['id'],
-                'stylesheets' => $package['stylesheets'],
-                'scripts' => $package['scripts'],
+                'stylesheets' => $stylesheets,
+                'scripts' => $scripts,
             ];
         }
 

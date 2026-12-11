@@ -52,8 +52,9 @@
                 {% set _body_label = 'Текст' %}
             {% endif %}
             <label class="block text-xs font-medium text-zinc-700" for="disk-node-body">{{ _body_label }}</label>
-            <textarea id="disk-node-body" name="disk_node_body" rows="8"
-                      class="mt-1 w-full font-mono text-xs rounded-md border border-zinc-200 px-2 py-1.5">{{ disk_node_form_body }}</textarea>
+            <textarea id="disk-node-body" name="disk_node_body" rows="8" wrap="off"
+                      class="mt-1 w-full overflow-x-auto font-mono text-xs rounded-md border border-zinc-200 px-2 py-1.5">{{ disk_node_form_body }}</textarea>
+            {% include 'vault/_disk_node_body_asset_paths.html.twig' %}
         </div>
         {% include 'vault/_disk_node_envelope_flags_readonly.html.twig' %}
         <button type="submit" class="rounded-md bg-zinc-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-zinc-800">Сохранить</button>

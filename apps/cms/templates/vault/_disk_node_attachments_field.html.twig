@@ -8,7 +8,7 @@
                     <label class="flex min-w-0 flex-1 cursor-pointer items-center gap-2">
                         <input type="checkbox" name="disk_node_attachment_remove[]" value="{{ item.basename|e('html_attr') }}"
                                class="h-3.5 w-3.5 shrink-0 rounded border-zinc-300 text-zinc-900">
-                        <span class="truncate font-mono text-[11px]">{{ item.basename }}</span>
+                        <span class="truncate text-[11px]">{{ item.display_label|default(item.basename) }}</span>
                         <span class="shrink-0 text-zinc-500">{{ item.size_label }}</span>
                     </label>
                 </li>

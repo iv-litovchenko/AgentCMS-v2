@@ -9,6 +9,44 @@ use Symfony\Component\HttpFoundation\File\UploadedFile;
  */
 class VaultRecordAttachmentStorage
 {
+    public static function isEnvelopeAttachmentFileDiskPath(string $diskPath): bool
+    {
+        $diskPath = trim(str_replace('\\', '/', $diskPath), '/');
+        if ($diskPath === '') {
+            return false;
+        }
+
+        return str_contains($diskPath, '/attachments/');
+    }
+
+    /**
+     * Путь md-записи-владельца для файла в …/attachments/….
+     */
+    public static function resolveOwnerRecordDiskPathFromAttachmentFileDiskPath(string $attachmentFileDiskPath): string
+    {
+        $attachmentFileDiskPath = trim(str_replace('\\', '/', $attachmentFileDiskPath), '/');
+        if ($attachmentFileDiskPath === '' || !str_contains($attachmentFileDiskPath, '/attachments/')) {
+            return '';
+        }
+
+        $parts = explode('/attachments/', $attachmentFileDiskPath, 2);
+        if (count($parts) < 1) {
+            return '';
+        }
+        $envelopePath = trim($parts[0], '/');
+        if ($envelopePath === '') {
+            return '';
+        }
+
+        $envelopeKey = basename($envelopePath);
+        $ownerDir = dirname($envelopePath);
+        if ($ownerDir === '.' || $ownerDir === '') {
+            return $envelopeKey;
+        }
+
+        return $ownerDir . '/' . $envelopeKey;
+    }
+
     private string $vaultsDir;
 
     private SlugGenerator $slugGenerator;
@@ -42,6 +80,9 @@ class VaultRecordAttachmentStorage
             if (!$this->isValidBasename($entry)) {
                 continue;
             }
+            if (VaultRecordSidecarPaths::isSidecarFilename($entry)) {
+                continue;
+            }
             $absolute = $dir . '/' . $entry;
             if (!is_file($absolute)) {
                 continue;
@@ -62,6 +103,44 @@ class VaultRecordAttachmentStorage
         });
 
         return $items;
+    }
+
+    public function resolveAttachmentsDirectoryDiskPath(
+        string $vaultSlug,
+        string $nodeDiskPath,
+        string $manifestFile
+    ): string {
+        $absolute = $this->resolveAttachmentsDirAbsolutePath($vaultSlug, $nodeDiskPath, $manifestFile);
+        if ($absolute === null) {
+            return '';
+        }
+        $vaultDir = $this->vaultDir($vaultSlug);
+        if ($vaultDir === null) {
+            return '';
+        }
+        $prefix = $vaultDir . '/';
+        if (!str_starts_with($absolute, $prefix)) {
+            return '';
+        }
+
+        return trim(substr($absolute, strlen($prefix)), '/');
+    }
+
+    public function resolveAttachmentFileDiskPath(
+        string $vaultSlug,
+        string $nodeDiskPath,
+        string $manifestFile,
+        string $basename
+    ): string {
+        $dirDiskPath = $this->resolveAttachmentsDirectoryDiskPath($vaultSlug, $nodeDiskPath, $manifestFile);
+        if ($dirDiskPath === '') {
+            return '';
+        }
+        if (!$this->isValidBasename($basename)) {
+            return '';
+        }
+
+        return $dirDiskPath . '/' . $basename;
     }
 
     public function storeUploaded(

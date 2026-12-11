@@ -6,4 +6,4 @@ if [ ! -d node_modules ]; then
   npm ci
 fi
 npm run build
-echo "OK: apps/cms/public/build/app.css"
+echo "OK: apps/cms/public/build (.vite/manifest.json)"
