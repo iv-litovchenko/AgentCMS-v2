@@ -138,7 +138,7 @@ class VaultRecordAttachmentStorage
             return false;
         }
 
-        return preg_match('/^[a-zA-Z0-9._-]+$/', $basename) === 1;
+        return preg_match('/^[\p{L}\p{N}._\-() +@]+$/u', $basename) === 1;
     }
 
     private function resolveUniqueFilename(string $attachmentsDir, UploadedFile $file): string
@@ -165,12 +165,12 @@ class VaultRecordAttachmentStorage
         }
         $name = str_replace('\\', '/', $name);
         $name = basename($name);
-        $name = preg_replace('/[^a-zA-Z0-9._-]+/', '_', $name);
+        $name = preg_replace('/[^\p{L}\p{N}._\-() +@]/u', '_', $name);
         if (!is_string($name) || $name === '' || $name === '.' || $name === '..') {
             $name = 'attachment.bin';
         }
-        if (strlen($name) > 120) {
-            $name = substr($name, 0, 120);
+        if (mb_strlen($name) > 120) {
+            $name = mb_substr($name, 0, 120);
         }
 
         return $name;

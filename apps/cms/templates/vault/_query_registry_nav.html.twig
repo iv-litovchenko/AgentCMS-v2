@@ -11,7 +11,7 @@
     {% set queryRegistryFilter = queryRegistryFilter ~ ' ' ~ item.label %}
 {% endfor %}
 <li role="treeitem" class="hub-tree-zone hub-tree-query-registry" data-hub-tree-zone data-filter-text="{{ queryRegistryFilter|lower|e('html_attr') }}">
-    <details class="group/tree" open>
+    <details class="group/tree">
         <summary class="flex cursor-pointer list-none items-center gap-0.5 rounded px-0.5 py-0.5 hover:bg-zinc-50 [&::-webkit-details-marker]:hidden">
             <span class="inline-flex shrink-0 rounded p-0.5 text-zinc-400" aria-hidden="true">
                 <svg class="h-3.5 w-3.5 shrink-0 text-zinc-400 transition-transform duration-150 group-open/tree:rotate-90" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5"/></svg>

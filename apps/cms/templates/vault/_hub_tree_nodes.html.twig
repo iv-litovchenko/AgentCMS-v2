@@ -36,8 +36,12 @@
             data-sort-hub-zone-rank="{{ item.hub_zone_tree_sort|default(100) }}"
             data-sort-container="{% if item.allows_section_children|default(false) %}1{% else %}0{% endif %}"
             data-sort-category="{{ treeSortCategory|e('html_attr') }}">
+            {% set expandBranch = false %}
+            {% if hasChildren and nodeNorm != '' and activeNorm != '' and activeNorm starts with nodeNorm ~ '/' %}
+                {% set expandBranch = true %}
+            {% endif %}
             {% if hasChildren %}
-                <details class="group/node" open>
+                <details class="group/node"{% if expandBranch %} open{% endif %}>
                     <summary class="flex cursor-pointer list-none items-center gap-0.5 rounded px-0.5 py-0.5 hover:bg-zinc-50 [&::-webkit-details-marker]:hidden">
                         <button type="button"
                                 class="inline-flex shrink-0 rounded p-0.5 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-600"

@@ -1133,9 +1133,13 @@ class VaultDiskNodeController extends AbstractController
         return $response;
     }
 
-    #[Route('/{slug}/{nodePath}/attachment/{filename}', name: 'vault_disk_node_attachment', requirements: ['slug' => '[a-z0-9](?:[a-z0-9-]*[a-z0-9])?', 'nodePath' => '.+', 'filename' => '[a-zA-Z0-9._-]+'], methods: ['GET'], priority: 11)]
+    #[Route('/{slug}/{nodePath}/attachment/{filename}', name: 'vault_disk_node_attachment', requirements: ['slug' => '[a-z0-9](?:[a-z0-9-]*[a-z0-9])?', 'nodePath' => '.+', 'filename' => '[^/]+'], methods: ['GET'], priority: 11)]
     public function diskNodeAttachment(string $slug, string $nodePath, string $filename): Response
     {
+        if (!$this->vaultRecordAttachmentStorage->isValidBasename($filename)) {
+            throw $this->createNotFoundException('Вложение не найдено.');
+        }
+
         $vault = $this->vaultService->findBySlug($slug);
         if ($vault === null) {
             throw $this->createNotFoundException('Хранилище не найдено.');

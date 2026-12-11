@@ -116,7 +116,7 @@
             {% set _root_items = hub_tree_root_sections|default([]) %}
             {% set _root_filter = (_root_group.label ~ ' root ' ~ _root_group.family)|lower %}
             <li role="treeitem" class="hub-tree-zone" data-hub-tree-zone data-filter-text="{{ _root_filter|e('html_attr') }}">
-                <details class="group/tree"{% if onRootFamily or active_disk_node_path|default('') == '' %} open{% endif %}>
+                <details class="group/tree">
                     <summary class="flex cursor-pointer list-none items-center gap-0.5 rounded px-0.5 py-0.5 hover:bg-zinc-50 [&::-webkit-details-marker]:hidden">
                         <button type="button"
                                 class="inline-flex shrink-0 rounded p-0.5 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-600"
@@ -448,7 +448,22 @@ document.addEventListener('DOMContentLoaded', function () {
             flatSections.classList.remove('hidden');
         }
     }
+    function openHubTreeDetailsForCurrentPage() {
+        var current = nav.querySelector('[aria-current="page"]');
+        if (current === null) {
+            return;
+        }
+        var parent = current.parentElement;
+        while (parent !== null && parent !== nav) {
+            if (parent.tagName === 'DETAILS') {
+                parent.open = true;
+            }
+            parent = parent.parentElement;
+        }
+    }
+
     applyHubTreeSort(hubTreeDefaultSort);
+    openHubTreeDetailsForCurrentPage();
     input.addEventListener('input', applyHubTreeFilter);
 });
 </script>
