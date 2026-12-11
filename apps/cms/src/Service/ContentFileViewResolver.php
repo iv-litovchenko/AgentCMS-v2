@@ -88,6 +88,9 @@ class ContentFileViewResolver
         if ($extension === '.csv') {
             return $this->defaultCsvView($mime);
         }
+        if ($extension === '.yml' || $extension === '.yaml') {
+            return $this->defaultYamlPlainView($mime);
+        }
 
         return $this->defaultBinaryView($mime);
     }
@@ -500,6 +503,28 @@ class ContentFileViewResolver
             'mime' => $mime,
             'content_type_id' => 'acms.content.document-csv',
             'show_frontmatter' => true,
+            'show_body' => true,
+        ];
+    }
+
+    /**
+     * @return array{
+     *     template: string,
+     *     mode: string,
+     *     mime: string,
+     *     content_type_id: string,
+     *     show_frontmatter: bool,
+     *     show_body: bool
+     * }
+     */
+    private function defaultYamlPlainView(string $mime): array
+    {
+        return [
+            'template' => 'vault/disk_files/_markdown.html.twig',
+            'mode' => self::MODE_MARKDOWN_PLAIN,
+            'mime' => $mime,
+            'content_type_id' => 'acms.content.mime-type-text',
+            'show_frontmatter' => false,
             'show_body' => true,
         ];
     }

@@ -290,6 +290,9 @@ class VaultDiskNodeController extends AbstractController
 
         $diskNode = $this->vaultNodeScanner->readDiskNode($vault['slug'], $diskPath);
         if ($diskNode === null) {
+            $diskNode = $this->vaultNodeScanner->resolvePlainDiskMediaFileNode($vault['slug'], $diskPath);
+        }
+        if ($diskNode === null) {
             throw $this->createNotFoundException('Узел не найден.');
         }
 

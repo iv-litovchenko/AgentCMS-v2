@@ -23,6 +23,12 @@ class VaultDiskPlainMediaPaths
         if ($extension === 'log') {
             return true;
         }
+        if ($extension === 'yml') {
+            return true;
+        }
+        if ($extension === 'yaml') {
+            return true;
+        }
 
         return false;
     }
