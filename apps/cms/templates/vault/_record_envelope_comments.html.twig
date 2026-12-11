@@ -1,4 +1,6 @@
 {% if record_envelope_comments_enabled|default(false) %}
+<div class="flex flex-col gap-4">
+{% include 'vault/_record_envelope_state_stub.html.twig' %}
 <section class="rounded-lg border border-zinc-200 bg-white px-4 py-3 shadow-sm">
     <div class="flex flex-wrap items-baseline justify-between gap-2">
         <h2 class="text-sm font-medium text-zinc-900">Комментарии</h2>
@@ -103,4 +105,5 @@
         </div>
     </form>
 </section>
+</div>
 {% endif %}

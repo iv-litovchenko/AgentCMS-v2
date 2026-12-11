@@ -35,6 +35,9 @@
             {% endif %}
             <span class="flex min-w-0 flex-1 items-center gap-1.5">
                 <span class="min-w-0 truncate leading-[18px]{% if isDirRow %} font-semibold{% endif %}">{{ listingLabel }}{% if isDirRow %}/{% endif %}</span>
+                {% if not isDirRow %}
+                    {% include 'vault/_disk_listing_envelope_icons_stub.html.twig' %}
+                {% endif %}
                 {% if not entry.is_dir|default(false) and entry.file_extension|default('') != '' %}
                     <span class="inline-flex h-[18px] shrink-0 items-center rounded bg-zinc-100 px-1 font-mono text-[10px] font-medium leading-none text-zinc-600">.{{ entry.file_extension }}</span>
                 {% endif %}
