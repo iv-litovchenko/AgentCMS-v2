@@ -12,12 +12,24 @@ class VaultsCatalogTocIndexBuilder
 
     private VaultService $vaultService;
 
+    private VaultStoragesSectionsCatalogService $vaultStoragesSectionsCatalogService;
+
+    private VaultTocIndexHubTypesSectionBuilder $hubTypesSectionBuilder;
+
+    private TypeSchemaRegistry $typeSchemaRegistry;
+
     public function __construct(
         string $vaultsDir,
-        VaultService $vaultService
+        VaultService $vaultService,
+        VaultStoragesSectionsCatalogService $vaultStoragesSectionsCatalogService,
+        VaultTocIndexHubTypesSectionBuilder $hubTypesSectionBuilder,
+        TypeSchemaRegistry $typeSchemaRegistry
     ) {
         $this->vaultsDir = rtrim($vaultsDir, '/');
         $this->vaultService = $vaultService;
+        $this->vaultStoragesSectionsCatalogService = $vaultStoragesSectionsCatalogService;
+        $this->hubTypesSectionBuilder = $hubTypesSectionBuilder;
+        $this->typeSchemaRegistry = $typeSchemaRegistry;
     }
 
     public function indexExists(): bool
@@ -66,10 +78,12 @@ class VaultsCatalogTocIndexBuilder
         $lines = [];
         $lines[] = '# Индекс каталога хранилищ';
         $lines[] = '';
+        $lines[] = '## Хранилища';
+        $lines[] = '';
         $lines[] = '| ID | Slug | Название | Описание | Расположение |';
         $lines[] = '| --- | --- | --- | --- | --- |';
 
-        $vaults = $this->vaultService->list();
+        $vaults = $this->vaultService->listForDisplay();
         if (count($vaults) === 0) {
             $lines[] = '| — | — | — | — | Нет хранилищ |';
         } else {
@@ -111,6 +125,108 @@ class VaultsCatalogTocIndexBuilder
         }
 
         $lines[] = '';
+        $lines[] = '## Секции по хранилищам';
+        $lines[] = '';
+
+        $catalogGroups = $this->vaultStoragesSectionsCatalogService->buildGroupedByVault();
+        if (count($catalogGroups) === 0) {
+            $lines[] = '_Нет хранилищ._';
+            $lines[] = '';
+        } else {
+            $g = 0;
+            for ($g = 0; $g < count($catalogGroups); $g = $g + 1) {
+                $group = $catalogGroups[$g];
+                if (!is_array($group)) {
+                    continue;
+                }
+
+                $vaultSlug = '';
+                if (isset($group['vault_slug']) && is_string($group['vault_slug'])) {
+                    $vaultSlug = trim($group['vault_slug']);
+                }
+
+                $vaultName = $vaultSlug;
+                if (isset($group['vault_name']) && is_string($group['vault_name'])) {
+                    $nameTrim = trim($group['vault_name']);
+                    if ($nameTrim !== '') {
+                        $vaultName = $nameTrim;
+                    }
+                }
+
+                $heading = $vaultName;
+                if ($vaultSlug !== '') {
+                    $heading = $vaultName . ' (`' . $vaultSlug . '`)';
+                }
+                $lines[] = '### ' . $heading;
+                $lines[] = '';
+
+                $sections = [];
+                if (isset($group['sections']) && is_array($group['sections'])) {
+                    $sections = $group['sections'];
+                }
+
+                if (count($sections) === 0) {
+                    $lines[] = '_Нет секций в корне хабов._';
+                    $lines[] = '';
+                    continue;
+                }
+
+                $lines[] = '| ID | Тип | Путь | Название |';
+                $lines[] = '| --- | --- | --- | --- |';
+
+                $s = 0;
+                for ($s = 0; $s < count($sections); $s = $s + 1) {
+                    $section = $sections[$s];
+                    if (!is_array($section)) {
+                        continue;
+                    }
+
+                    $diskPath = '';
+                    if (isset($section['disk_path']) && is_string($section['disk_path'])) {
+                        $diskPath = trim(str_replace('\\', '/', $section['disk_path']), '/');
+                    }
+
+                    $sectionName = $diskPath;
+                    if (isset($section['name']) && is_string($section['name'])) {
+                        $sectionNameTrim = trim($section['name']);
+                        if ($sectionNameTrim !== '') {
+                            $sectionName = $sectionNameTrim;
+                        }
+                    }
+
+                    $typeLabel = '';
+                    if (isset($section['type_label']) && is_string($section['type_label'])) {
+                        $typeLabel = trim($section['type_label']);
+                    }
+                    if ($typeLabel === '' && isset($section['type_id']) && is_string($section['type_id'])) {
+                        $typeId = trim($section['type_id']);
+                        if ($typeId !== '') {
+                            $typeLabel = $this->typeSchemaRegistry->publicTypeId($typeId);
+                            if ($typeLabel === '') {
+                                $typeLabel = $typeId;
+                            }
+                        }
+                    }
+
+                    $acmsId = 0;
+                    if (isset($section['acms_id'])) {
+                        $acmsId = (int) $section['acms_id'];
+                    }
+
+                    $lines[] = '| '
+                        . $this->escapeTableCell(VaultTocIndexPreamble::acmsIdTableCell($acmsId)) . ' | '
+                        . $this->escapeTableCell($typeLabel) . ' | '
+                        . $this->escapeTableCell($diskPath) . ' | '
+                        . $this->escapeTableCell($sectionName) . ' |';
+                }
+
+                $lines[] = '';
+            }
+        }
+
+        foreach ($this->hubTypesSectionBuilder->buildGroupedSectionLines('') as $sectionLine) {
+            $lines[] = $sectionLine;
+        }
 
         return implode("\n", $lines);
     }

@@ -12,6 +12,7 @@ use App\Service\VaultBreadcrumbBuilder;
 use App\Service\VaultHubTocIndexBuilder;
 use App\Service\VaultsCatalogTocIndexBuilder;
 use App\Service\VaultStorageTocIndexBuilder;
+use App\Service\VaultStoragesSectionsCatalogService;
 use App\Service\VaultViewAssembler;
 use App\Service\VaultModuleRegistry;
 use App\Service\VaultNodeCreator;
@@ -53,6 +54,8 @@ class VaultController extends AbstractController
 
     private VaultsCatalogTocIndexBuilder $vaultsCatalogTocIndexBuilder;
 
+    private VaultStoragesSectionsCatalogService $vaultStoragesSectionsCatalogService;
+
     private SlugGenerator $slugGenerator;
 
     private AcmsIdIncrementService $acmsIdIncrementService;
@@ -71,6 +74,7 @@ class VaultController extends AbstractController
         VaultHubTocIndexBuilder $vaultHubTocIndexBuilder,
         VaultStorageTocIndexBuilder $vaultStorageTocIndexBuilder,
         VaultsCatalogTocIndexBuilder $vaultsCatalogTocIndexBuilder,
+        VaultStoragesSectionsCatalogService $vaultStoragesSectionsCatalogService,
         SlugGenerator $slugGenerator,
         AcmsIdIncrementService $acmsIdIncrementService
     ) {
@@ -87,6 +91,7 @@ class VaultController extends AbstractController
         $this->vaultHubTocIndexBuilder = $vaultHubTocIndexBuilder;
         $this->vaultStorageTocIndexBuilder = $vaultStorageTocIndexBuilder;
         $this->vaultsCatalogTocIndexBuilder = $vaultsCatalogTocIndexBuilder;
+        $this->vaultStoragesSectionsCatalogService = $vaultStoragesSectionsCatalogService;
         $this->slugGenerator = $slugGenerator;
         $this->acmsIdIncrementService = $acmsIdIncrementService;
     }
@@ -166,6 +171,7 @@ class VaultController extends AbstractController
             'storages_acms_id_pad_width' => $this->vaultService->acmsIdPadWidthForRows($storages),
             'vaults_toc_index_build_csrf_id' => VaultsCatalogTocIndexBuilder::CSRF_TOKEN_ID,
             'vaults_catalog_index_exists' => $this->vaultsCatalogTocIndexBuilder->indexExists(),
+            'storages_sections_catalog' => $this->vaultStoragesSectionsCatalogService->buildGroupedByVault(),
         ]);
     }
 
