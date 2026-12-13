@@ -1,14 +1,16 @@
-{# disk_node_web_url #}
+{# disk_node_web_url; disk_node_web_url_inline — без обёртки <p> (рядом с кнопками карточки) #}
 {% set _url = disk_node_web_url|default('')|trim %}
+{% set _class = disk_node_web_url_class|default('rounded-md border border-amber-200 bg-amber-50 px-2.5 py-1.5 text-xs font-medium text-amber-950 hover:bg-amber-100/80') %}
+{% set _inline = disk_node_web_url_inline|default(false) %}
 {% if _url != '' %}
-    <p class="mt-2 text-sm">
+    {% if not _inline %}<p class="mt-2 text-sm">{% endif %}
         <a href="{{ _url }}"
-           class="inline-flex max-w-full items-center gap-1.5 text-sky-800 hover:text-sky-950 hover:underline"
+           class="inline-flex items-center gap-1.5 {{ _class }}"
            target="_blank"
            rel="noopener noreferrer"
            title="{{ _url }}">
             {% include 'vault/_heroicon.html.twig' with { name: 'external-link', icon_class: 'h-3.5 w-3.5 shrink-0' } only %}
-            <span class="min-w-0 truncate font-medium">Веб-источник</span>
+            <span class="min-w-0 truncate">Веб-источник</span>
         </a>
-    </p>
+    {% if not _inline %}</p>{% endif %}
 {% endif %}

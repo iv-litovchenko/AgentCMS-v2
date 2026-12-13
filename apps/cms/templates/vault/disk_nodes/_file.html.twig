@@ -46,6 +46,10 @@
                     Создать сайдкар
                 </button>
             {% endif %}
+            {% include 'vault/_disk_node_web_url_link.html.twig' with {
+                disk_node_web_url_inline: true,
+                disk_node_web_url: disk_node_web_url|default(''),
+            } only %}
             <a href="{{ path('vault_disk_node_edit', {slug: vault.slug, nodePath: disk_node_path ~ '~edit'}) }}"
                class="rounded-md border border-zinc-200 px-2.5 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-50">
                 Редактировать
@@ -54,7 +58,6 @@
     </div>
     {% if disk_file_show_frontmatter|default(false) %}
         {% include 'vault/_disk_node_description_block.html.twig' %}
-        {% include 'vault/_disk_node_web_url_link.html.twig' %}
         {% set _hide_acms_description = disk_node_description|default('')|trim != '' %}
         {% set _hide_acms_web_url = disk_node_web_url|default('')|trim != '' %}
         {% include 'vault/_frontmatter_table.html.twig' with {
