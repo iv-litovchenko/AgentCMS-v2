@@ -1,5 +1,6 @@
 {% set is_compact = is_compact|default(false) %}
 {% set storage_header_btn = 'inline-flex h-8 shrink-0 items-center justify-center rounded-md border border-zinc-200 bg-white text-xs font-medium text-zinc-700 hover:border-zinc-300 hover:bg-zinc-50' %}
+{% import 'vault/_acms_row_markers.html.twig' as acms_markers %}
 {% set storages_sections_by_slug = {} %}
 {% for catalog_group in storages_sections_catalog|default([]) %}
     {% set storages_sections_by_slug = storages_sections_by_slug|merge({ (catalog_group.vault_slug): catalog_group }) %}
@@ -120,21 +121,28 @@
                                 {% include 'vault/_list_actions.html.twig' with {id: storage.id, name: storage.name} %}
                             </div>
                         </summary>
-                        <div class="mt-2 border-t border-zinc-100 pt-2 pl-6 sm:pl-10">
-                            <p class="mb-1 text-[10px] font-medium uppercase tracking-wide text-zinc-400">Секции</p>
-                            <ul class="rounded-md border border-zinc-100 bg-zinc-50/60 py-0.5">
+                        <div class="mt-1.5 border-t border-zinc-100 pt-1 pl-7 sm:pl-9">
+                            <ul class="divide-y divide-zinc-100/80">
                                 {% for section in storage_sections %}
                                     <li data-storage-section-row
-                                        data-filter-text="{{ section.filter_text|e('html_attr') }}"
-                                        class="border-b border-zinc-100/80 last:border-b-0">
+                                        data-filter-text="{{ section.filter_text|e('html_attr') }}">
                                         <a href="{{ path('vault_disk_node_show', {slug: storage.slug, nodePath: section.disk_path}) }}"
-                                           class="flex min-w-0 flex-col gap-0.5 px-3 py-2 text-xs hover:bg-white sm:flex-row sm:items-center sm:justify-between">
-                                            <span class="min-w-0 truncate font-medium text-zinc-900">{{ section.name }}</span>
-                                            <span class="shrink-0 truncate font-mono text-[10px] text-zinc-500">{{ section.disk_path }}</span>
+                                           class="flex min-w-0 items-center gap-1.5 px-1.5 py-1.5 text-xs hover:bg-zinc-50"
+                                           title="{{ section.disk_path }}">
+                                            <span class="flex shrink-0 items-center gap-0.5">
+                                                {{ acms_markers.status_emoji(section.acms_status|default(''), storage.slug, storage, true) }}
+                                                {% include 'vault/_hub_tree_icon.html.twig' with {
+                                                    icon: section.tree_icon|default('folder'),
+                                                    icon_class: section.tree_icon_class|default('text-zinc-500'),
+                                                } %}
+                                                {{ acms_markers.id_chip(section.acms_id|default(0), true, '', storages_acms_id_pad_width|default(0)) }}
+                                            </span>
+                                            <span class="max-w-[9rem] shrink-0 truncate font-medium text-zinc-900">{{ section.name }}</span>
+                                            <span class="min-w-0 flex-1 truncate font-mono text-[10px] text-zinc-400">{{ section.disk_path }}</span>
                                         </a>
                                     </li>
                                 {% endfor %}
-                                <li class="hidden px-3 py-2 text-xs text-zinc-500" data-storage-section-filter-empty>Секций не найдено</li>
+                                <li class="hidden px-2 py-1.5 text-[11px] text-zinc-500" data-storage-section-filter-empty>Секций не найдено</li>
                             </ul>
                         </div>
                     </details>

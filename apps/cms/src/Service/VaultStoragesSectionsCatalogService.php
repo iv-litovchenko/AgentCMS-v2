@@ -112,6 +112,37 @@ class VaultStoragesSectionsCatalogService
                     $sectionDescription = trim($section['description']);
                 }
 
+                $acmsId = 0;
+                if (isset($section['acms_id']) && is_int($section['acms_id'])) {
+                    $acmsId = $section['acms_id'];
+                }
+
+                $acmsStatus = '';
+                if (isset($section['acms_status']) && is_string($section['acms_status'])) {
+                    $acmsStatus = trim($section['acms_status']);
+                }
+
+                $acmsCategory = '';
+                if (isset($section['acms_category']) && is_string($section['acms_category'])) {
+                    $acmsCategory = trim($section['acms_category']);
+                }
+
+                $treeIcon = 'folder';
+                if (isset($section['tree_icon']) && is_string($section['tree_icon'])) {
+                    $iconTrim = trim($section['tree_icon']);
+                    if ($iconTrim !== '') {
+                        $treeIcon = $iconTrim;
+                    }
+                }
+
+                $treeIconClass = 'text-zinc-500';
+                if (isset($section['tree_icon_class']) && is_string($section['tree_icon_class'])) {
+                    $classTrim = trim($section['tree_icon_class']);
+                    if ($classTrim !== '') {
+                        $treeIconClass = $classTrim;
+                    }
+                }
+
                 $rowFilter = strtolower(
                     $sectionName
                     . ' '
@@ -122,17 +153,28 @@ class VaultStoragesSectionsCatalogService
                     . $typeLabel
                     . ' '
                     . $sectionDescription
+                    . ' '
+                    . (string) $acmsId
                 );
 
                 $filterParts[] = $sectionName;
                 $filterParts[] = $diskPath;
                 $filterParts[] = $typeId;
                 $filterParts[] = $typeLabel;
+                if ($acmsId > 0) {
+                    $filterParts[] = (string) $acmsId;
+                }
 
                 $rows[] = [
                     'disk_path' => $diskPath,
                     'name' => $sectionName,
                     'type_id' => $typeId,
+                    'type_label' => $typeLabel,
+                    'acms_id' => $acmsId,
+                    'acms_status' => $acmsStatus,
+                    'acms_category' => $acmsCategory,
+                    'tree_icon' => $treeIcon,
+                    'tree_icon_class' => $treeIconClass,
                     'filter_text' => $rowFilter,
                 ];
             }
