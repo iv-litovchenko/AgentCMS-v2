@@ -122,7 +122,9 @@
     {% endfor %}
 {% endmacro %}
 
-<ul id="disk-folder-listing-tree" class="disk-listing-sort-group mt-2 space-y-0.5 rounded-md border border-zinc-200 px-1 py-1" role="tree">
+<ul id="{{ disk_listing_tree_id|default('disk-folder-listing-tree') }}"
+    data-disk-listing-tree
+    class="disk-listing-sort-group mt-2 space-y-0.5 rounded-md border border-zinc-200 px-1 py-1" role="tree">
     {% if disk_folder_parent_path|default('') != '' %}
         <li class="text-sm" data-disk-listing-up>
             <a href="{{ path('vault_disk_node_show', {slug: vault.slug, nodePath: disk_folder_parent_path}) }}"

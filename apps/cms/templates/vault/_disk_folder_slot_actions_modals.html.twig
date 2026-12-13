@@ -1,5 +1,6 @@
 {# vault, disk_folder_path, disk_folder_slot_csrf_id, preview_acms_id?, disk_folder_record_extensions?, disk_folder_record_extension_groups? #}
-<dialog id="disk-slot-dialog-section"
+{% set _slot_form_key = disk_folder_path|default('root')|replace({'/': '--', '~': '--', ':': '-', '.': '-'}) %}
+<dialog data-disk-slot-dialog="section"
         class="w-[min(24rem,calc(100vw-2rem))] max-w-lg rounded-lg border border-zinc-200 bg-white p-0 shadow-lg backdrop:bg-zinc-900/25 open:flex open:flex-col">
     <form method="post"
           action="{{ path('vault_disk_slot_create_category', {slug: vault.slug, nodePath: disk_folder_path ~ '~slot-create-category'}) }}"
@@ -15,10 +16,10 @@
         </div>
         <input type="hidden" name="_token" value="{{ csrf_token(disk_folder_slot_csrf_id) }}">
         {% if preview_acms_id is defined %}
-            {% include 'vault/_acms_id_preview.html.twig' with {compact: true, field_id: 'slot-section-acms-id'} %}
+            {% include 'vault/_acms_id_preview.html.twig' with {compact: true, field_id: 'slot-section-acms-id-' ~ _slot_form_key} %}
         {% endif %}
         {% include 'vault/_acms_status_field.html.twig' with {
-            field_id: 'slot-section-status',
+            field_id: 'slot-section-status-' ~ _slot_form_key,
             field_name: 'acms_status',
         } %}
         <input type="text" name="section_name" required placeholder="Название"
@@ -38,7 +39,7 @@
     </form>
 </dialog>
 
-<dialog id="disk-slot-dialog-record"
+<dialog data-disk-slot-dialog="record"
         class="w-[min(24rem,calc(100vw-2rem))] max-w-lg rounded-lg border border-zinc-200 bg-white p-0 shadow-lg backdrop:bg-zinc-900/25 open:flex open:flex-col">
     <form method="post"
           action="{{ path('vault_disk_slot_create_record', {slug: vault.slug, nodePath: disk_folder_path ~ '~slot-create-record'}) }}"
@@ -54,16 +55,16 @@
         </div>
         <input type="hidden" name="_token" value="{{ csrf_token(disk_folder_slot_csrf_id) }}">
         {% if preview_acms_id is defined %}
-            {% include 'vault/_acms_id_preview.html.twig' with {compact: true, field_id: 'slot-record-acms-id'} %}
+            {% include 'vault/_acms_id_preview.html.twig' with {compact: true, field_id: 'slot-record-acms-id-' ~ _slot_form_key} %}
         {% endif %}
         {% include 'vault/_acms_status_field.html.twig' with {
-            field_id: 'slot-record-status',
+            field_id: 'slot-record-status-' ~ _slot_form_key,
             field_name: 'acms_status',
         } %}
         {% include 'vault/_acms_category_field.html.twig' with {
             disk_node_show_category_field: true,
             acms_category_choices: acms_category_choices|default([]),
-            field_id: 'slot-record-category',
+            field_id: 'slot-record-category-' ~ _slot_form_key,
             field_name: 'acms_category',
             selected_category: '',
         } %}
@@ -106,7 +107,7 @@
     </form>
 </dialog>
 
-<dialog id="disk-slot-dialog-upload"
+<dialog data-disk-slot-dialog="upload"
         class="w-[min(24rem,calc(100vw-2rem))] max-w-lg rounded-lg border border-zinc-200 bg-white p-0 shadow-lg backdrop:bg-zinc-900/25 open:flex open:flex-col">
     <form method="post" enctype="multipart/form-data"
           action="{{ path('vault_disk_slot_upload', {slug: vault.slug, nodePath: disk_folder_path ~ '~slot-upload'}) }}"
@@ -129,58 +130,3 @@
         </button>
     </form>
 </dialog>
-
-<script>
-document.addEventListener('DOMContentLoaded', function () {
-    var dialogMap = {
-        section: 'disk-slot-dialog-section',
-        record: 'disk-slot-dialog-record',
-        upload: 'disk-slot-dialog-upload'
-    };
-    var openButtons = document.querySelectorAll('[data-disk-slot-open]');
-    var i = 0;
-    for (i = 0; i < openButtons.length; i = i + 1) {
-        openButtons[i].addEventListener('click', function () {
-            var key = this.getAttribute('data-disk-slot-open');
-            if (key === null) {
-                return;
-            }
-            var dialogId = dialogMap[key];
-            if (dialogId === undefined || dialogId === '') {
-                return;
-            }
-            var dialog = document.getElementById(dialogId);
-            if (dialog === null || typeof dialog.showModal !== 'function') {
-                return;
-            }
-            dialog.showModal();
-            var slugForm = dialog.querySelector('form.acms-slug-form');
-            if (slugForm !== null) {
-                slugForm.reset();
-                var slugValue = slugForm.querySelector('.acms-slug-value');
-                var slugPreview = slugForm.querySelector('.acms-slug-preview');
-                if (slugValue !== null) {
-                    slugValue.value = '';
-                }
-                if (slugPreview !== null) {
-                    slugPreview.value = '';
-                }
-            }
-            var parentDetails = this.closest('details');
-            if (parentDetails !== null) {
-                parentDetails.removeAttribute('open');
-            }
-        });
-    }
-    var closeButtons = document.querySelectorAll('[data-disk-slot-dialog-close]');
-    var j = 0;
-    for (j = 0; j < closeButtons.length; j = j + 1) {
-        closeButtons[j].addEventListener('click', function () {
-            var dialog = this.closest('dialog');
-            if (dialog !== null && typeof dialog.close === 'function') {
-                dialog.close();
-            }
-        });
-    }
-});
-</script>
