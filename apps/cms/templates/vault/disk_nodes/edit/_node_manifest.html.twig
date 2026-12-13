@@ -33,6 +33,11 @@
             disk_node_preview_url: disk_node_preview_url|default(''),
             disk_node_initials: disk_node_initials|default('?'),
         } %}
+        {% include 'vault/_acms_web_url_field.html.twig' with {
+            field_id: 'disk-node-web-url',
+            field_name: 'disk_node_web_url',
+            value: disk_node_form_web_url|default(''),
+        } %}
         {% include 'vault/_disk_node_attachments_field.html.twig' with {
             vault: vault,
             disk_node_path: disk_node_path,

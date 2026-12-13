@@ -1435,6 +1435,7 @@ class VaultNodeScanner implements ResetInterface
                 'envelope_attachments_flag' => $meta['envelope_attachments_flag'],
                 'envelope_materials_flag' => $meta['envelope_materials_flag'],
                 'envelope_comments_flag' => $meta['envelope_comments_flag'],
+                'acms_web_url' => isset($meta['acms_web_url']) && is_string($meta['acms_web_url']) ? trim($meta['acms_web_url']) : '',
                 'preview' => '',
                 'use_file_media_preview' => false,
                 'initials' => $meta['initials'],
@@ -2194,6 +2195,29 @@ class VaultNodeScanner implements ResetInterface
         if (isset($meta['envelope_comments_flag']) && $meta['envelope_comments_flag'] === true) {
             $envelopeCommentsFlag = true;
         }
+        if (!$envelopeAttachmentsFlag
+            && isset($sidecarMeta['envelope_attachments_flag'])
+            && $sidecarMeta['envelope_attachments_flag'] === true) {
+            $envelopeAttachmentsFlag = true;
+        }
+        if (!$envelopeMaterialsFlag
+            && isset($sidecarMeta['envelope_materials_flag'])
+            && $sidecarMeta['envelope_materials_flag'] === true) {
+            $envelopeMaterialsFlag = true;
+        }
+        if (!$envelopeCommentsFlag
+            && isset($sidecarMeta['envelope_comments_flag'])
+            && $sidecarMeta['envelope_comments_flag'] === true) {
+            $envelopeCommentsFlag = true;
+        }
+
+        $acmsWebUrl = '';
+        if (isset($meta['acms_web_url']) && is_string($meta['acms_web_url'])) {
+            $acmsWebUrl = trim($meta['acms_web_url']);
+        }
+        if ($acmsWebUrl === '' && isset($sidecarMeta['acms_web_url']) && is_string($sidecarMeta['acms_web_url'])) {
+            $acmsWebUrl = trim($sidecarMeta['acms_web_url']);
+        }
 
         $mergedMeta = [
             'label' => $label,
@@ -2206,6 +2230,7 @@ class VaultNodeScanner implements ResetInterface
             'envelope_attachments_flag' => $envelopeAttachmentsFlag,
             'envelope_materials_flag' => $envelopeMaterialsFlag,
             'envelope_comments_flag' => $envelopeCommentsFlag,
+            'acms_web_url' => $acmsWebUrl,
         ];
 
         return [
@@ -2244,9 +2269,11 @@ class VaultNodeScanner implements ResetInterface
         $envelopeAttachmentsFlag = false;
         $envelopeMaterialsFlag = false;
         $envelopeCommentsFlag = false;
+        $acmsWebUrl = '';
         if ($diskNode !== null && isset($diskNode['properties']) && is_array($diskNode['properties'])) {
             $properties = $diskNode['properties'];
             $typeId = $this->acmsManifestPropertyBridge->stringProperty($properties, 'acms-type');
+            $acmsWebUrl = $this->acmsManifestPropertyBridge->stringProperty($properties, 'acms-web-url');
             if (!$isDir) {
                 $envelopeAttachmentsFlag = $this->acmsManifestPropertyBridge->boolProperty(
                     $properties,
@@ -2274,6 +2301,7 @@ class VaultNodeScanner implements ResetInterface
             'envelope_attachments_flag' => $envelopeAttachmentsFlag,
             'envelope_materials_flag' => $envelopeMaterialsFlag,
             'envelope_comments_flag' => $envelopeCommentsFlag,
+            'acms_web_url' => $acmsWebUrl,
         ];
     }
 

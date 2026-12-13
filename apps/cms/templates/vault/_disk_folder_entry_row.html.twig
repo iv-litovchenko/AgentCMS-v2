@@ -36,6 +36,7 @@
                     envelope_attachments: entry.envelope_attachments_flag|default(false),
                     envelope_materials: entry.envelope_materials_flag|default(false),
                     envelope_comments: entry.envelope_comments_flag|default(false),
+                    envelope_web_url: entry.acms_web_url|default(''),
                 } only %}
             {% endif %}
             {% if not entry.is_dir and entry.file_extension|default('') != '' %}

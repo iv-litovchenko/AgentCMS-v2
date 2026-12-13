@@ -341,6 +341,7 @@ class VaultDiskNodeController extends AbstractController
         }
         $formStatus = $this->acmsManifestPropertyBridge->stringProperty($properties, 'acms-status');
         $formCategory = $this->acmsManifestPropertyBridge->stringProperty($properties, 'acms-category');
+        $formWebUrl = $this->acmsManifestPropertyBridge->stringProperty($properties, 'acms-web-url');
         $showCategoryField = $this->resolveDiskNodeCategoryFieldVisible($editMode, $typeId, $diskNode);
 
         if ($request->isMethod('POST')) {
@@ -378,9 +379,11 @@ class VaultDiskNodeController extends AbstractController
             }
 
             $postPreviewUrl = '';
+            $postWebUrl = '';
             if ($editMode === VaultDiskNodeEditService::MODE_NODE_MANIFEST
                 || $editMode === VaultDiskNodeEditService::MODE_MARKDOWN) {
                 $postPreviewUrl = trim($request->request->getString('disk_node_preview_url'));
+                $postWebUrl = trim($request->request->getString('disk_node_web_url'));
             }
 
             $previewUrlError = null;
@@ -389,6 +392,13 @@ class VaultDiskNodeController extends AbstractController
             }
             if ($previewUrlError !== null) {
                 $this->addFlash('error', $previewUrlError);
+
+                return $this->redirect($request->getRequestUri());
+            }
+
+            $webUrlError = $this->vaultDiskNodeEditService->validateWebUrl($postWebUrl);
+            if ($webUrlError !== null) {
+                $this->addFlash('error', $webUrlError);
 
                 return $this->redirect($request->getRequestUri());
             }
@@ -427,6 +437,7 @@ class VaultDiskNodeController extends AbstractController
                     $previewFile,
                     $removePreview,
                     $postPreviewUrl,
+                    $postWebUrl,
                     $attachmentFiles,
                     $removeAttachmentBasenames
                 );
@@ -487,6 +498,7 @@ class VaultDiskNodeController extends AbstractController
                 'acms_category_choices' => $showCategoryField
                     ? $this->vaultCategoriesCsvReader->listChoices($vault['slug'])
                     : [],
+                'disk_node_form_web_url' => $formWebUrl,
                 'disk_node_form_body' => $formBody,
                 'disk_node_form_raw' => $this->resolveRawFileContents($vault['slug'], $diskPath, $diskNode, $editMode),
                 'active_disk_node_path' => $diskPath,
@@ -1527,6 +1539,7 @@ class VaultDiskNodeController extends AbstractController
                 'disk_node_acms_id' => $this->acmsManifestPropertyBridge->intProperty($properties, 'acms-id'),
                 'disk_node_acms_status' => $this->acmsManifestPropertyBridge->stringProperty($properties, 'acms-status'),
                 'disk_node_description' => $this->acmsManifestPropertyBridge->stringProperty($properties, 'acms-description'),
+                'disk_node_web_url' => $this->acmsManifestPropertyBridge->stringProperty($properties, 'acms-web-url'),
                 'disk_node_type_id' => $this->typeSchemaRegistry->publicTypeId($typeId),
                 'disk_node_type_label' => $this->resolveDiskNodeTypeLabel($typeId, $vault['slug']),
                 'disk_node_manifest_body_label' => $manifestBodyLabel,

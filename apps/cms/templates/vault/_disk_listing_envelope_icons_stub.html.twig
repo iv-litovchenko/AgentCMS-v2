@@ -2,12 +2,14 @@
 {% set show_attachments = envelope_attachments|default(false) %}
 {% set show_materials = envelope_materials|default(false) %}
 {% set show_comments = envelope_comments|default(false) %}
-{% if show_attachments or show_materials or show_comments %}
+{% set web_url = envelope_web_url|default('')|trim %}
+{% set show_web_url = web_url != '' %}
+{% if show_attachments or show_materials or show_comments or show_web_url %}
 <span class="inline-flex shrink-0 items-center gap-0.5 rounded-md border border-violet-300 bg-violet-100/90 px-1 py-0.5 shadow-sm ring-1 ring-violet-200"
       onclick="event.stopPropagation()"
       role="group"
-      aria-label="Конверт записи: есть доп. содержимое"
-      title="В записи есть вложения, материалы или комментарии — откройте карточку">
+      aria-label="Конверт записи: доп. содержимое и ссылки"
+      title="Вложения, материалы, комментарии — в карточке; веб-источник — по иконке со стрелкой">
     {% if show_attachments %}
     <span class="inline-flex h-[18px] w-[18px] items-center justify-center rounded bg-white text-violet-700 ring-1 ring-violet-300/90" title="Вложения" aria-hidden="true">
         <svg class="h-3 w-3" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor">
@@ -28,6 +30,15 @@
             <path stroke-linecap="round" stroke-linejoin="round" d="M7.5 8.25h9m-9 3H12m-9.75 1.51c0 1.6 1.123 2.994 2.707 3.227 1.087.16 2.185.283 3.293.369V21l4.184-4.183a1.14 1.14 0 0 1 .778-.332 48.294 48.294 0 0 0 5.83-.498c1.585-.233 2.708-1.626 2.708-3.228V6.741c0-1.602-1.123-2.995-2.707-3.228A48.394 48.394 0 0 0 12 3c-2.392 0-4.744.175-7.043.513C3.373 3.746 2.25 5.14 2.25 6.741v6.018Z"/>
         </svg>
     </span>
+    {% endif %}
+    {% if show_web_url %}
+    <button type="button"
+            class="inline-flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded bg-emerald-200 text-emerald-900 ring-1 ring-emerald-400/90 hover:bg-emerald-300"
+            title="Веб-источник: {{ web_url }}"
+            aria-label="Открыть веб-источник в новой вкладке"
+            onclick="event.preventDefault(); event.stopPropagation(); window.open('{{ web_url|e('js') }}', '_blank', 'noopener,noreferrer');">
+        {% include 'vault/_heroicon.html.twig' with { name: 'external-link', icon_class: 'h-3 w-3' } only %}
+    </button>
     {% endif %}
 </span>
 {% endif %}

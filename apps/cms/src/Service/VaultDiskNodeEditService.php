@@ -101,6 +101,7 @@ class VaultDiskNodeEditService
         ?UploadedFile $previewFile = null,
         bool $removePreview = false,
         string $previewUrl = '',
+        string $webUrl = '',
         array $attachmentFiles = [],
         array $removeAttachmentBasenames = []
     ): void {
@@ -126,6 +127,11 @@ class VaultDiskNodeEditService
         } else {
             $diskNode = $this->applyPreviewExternalUrlOnSave($vaultSlug, $diskPath, $diskNode, $previewUrl);
         }
+
+        if (!isset($diskNode['properties']) || !is_array($diskNode['properties'])) {
+            $diskNode['properties'] = [];
+        }
+        $diskNode['properties'] = $this->applyAcmsWebUrlToProperties($diskNode['properties'], $webUrl);
 
         $this->applyAttachmentChanges($vaultSlug, $diskPath, $diskNode, $attachmentFiles, $removeAttachmentBasenames);
         $this->syncAttachmentsFlagInDiskNode($vaultSlug, $diskPath, $diskNode);
@@ -171,17 +177,27 @@ class VaultDiskNodeEditService
         $this->vaultNodeScanner->forgetDiskDirectoryListing($vaultSlug, $diskPath);
     }
 
-    public function validatePreviewExternalUrl(string $url): ?string
+    public function validateExternalHttpUrl(string $url, string $fieldLabel): ?string
     {
         $url = trim($url);
         if ($url === '') {
             return null;
         }
         if (!$this->vaultRecordPreviewStorage->isExternalPreviewUrl($url)) {
-            return 'Превью: укажите корректный URL (http или https).';
+            return $fieldLabel . ': укажите корректный URL (http или https).';
         }
 
         return null;
+    }
+
+    public function validatePreviewExternalUrl(string $url): ?string
+    {
+        return $this->validateExternalHttpUrl($url, 'Превью');
+    }
+
+    public function validateWebUrl(string $url): ?string
+    {
+        return $this->validateExternalHttpUrl($url, 'Веб-источник');
     }
 
     public function validatePreviewUpload(?UploadedFile $file): ?string
@@ -507,6 +523,27 @@ class VaultDiskNodeEditService
         $diskNode['properties'] = $properties;
 
         return $diskNode;
+    }
+
+    /**
+     * @param array<string, mixed> $properties
+     *
+     * @return array<string, mixed>
+     */
+    private function applyAcmsWebUrlToProperties(array $properties, string $webUrl): array
+    {
+        $webUrl = trim($webUrl);
+        if ($webUrl === '') {
+            unset($properties['acms-web-url']);
+            unset($properties['awn-web-url']);
+
+            return $properties;
+        }
+
+        $properties['acms-web-url'] = $webUrl;
+        unset($properties['awn-web-url']);
+
+        return $properties;
     }
 
     /**

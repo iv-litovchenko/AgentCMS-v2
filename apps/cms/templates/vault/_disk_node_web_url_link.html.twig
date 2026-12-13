@@ -1,0 +1,14 @@
+{# disk_node_web_url #}
+{% set _url = disk_node_web_url|default('')|trim %}
+{% if _url != '' %}
+    <p class="mt-2 text-sm">
+        <a href="{{ _url }}"
+           class="inline-flex max-w-full items-center gap-1.5 text-sky-800 hover:text-sky-950 hover:underline"
+           target="_blank"
+           rel="noopener noreferrer"
+           title="{{ _url }}">
+            {% include 'vault/_heroicon.html.twig' with { name: 'external-link', icon_class: 'h-3.5 w-3.5 shrink-0' } only %}
+            <span class="min-w-0 truncate font-medium">Веб-источник</span>
+        </a>
+    </p>
+{% endif %}

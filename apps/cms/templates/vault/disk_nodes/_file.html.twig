@@ -54,12 +54,15 @@
     </div>
     {% if disk_file_show_frontmatter|default(false) %}
         {% include 'vault/_disk_node_description_block.html.twig' %}
+        {% include 'vault/_disk_node_web_url_link.html.twig' %}
         {% set _hide_acms_description = disk_node_description|default('')|trim != '' %}
+        {% set _hide_acms_web_url = disk_node_web_url|default('')|trim != '' %}
         {% include 'vault/_frontmatter_table.html.twig' with {
             frontmatter_properties: disk_node.properties|default([]),
             hide_acms_type: disk_file_content_type_id|default('') != '',
             hide_acms_name: true,
             hide_acms_description: _hide_acms_description,
+            hide_acms_web_url: _hide_acms_web_url,
         } %}
         {% include 'vault/_record_relations_stub.html.twig' with { vault: vault } %}
         {% include 'vault/_record_envelope_attachments.html.twig' with {
