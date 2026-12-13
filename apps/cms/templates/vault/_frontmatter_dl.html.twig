@@ -4,8 +4,10 @@
         {% set label = key|acms_frontmatter_key %}
         {% set is_type = label == 'acms-type' %}
         {% set is_name = label == 'acms-name' %}
+        {% set is_description = label == 'acms-description' %}
         {% if hide_acms_type|default(false) and is_type %}
         {% elseif hide_acms_name|default(false) and is_name %}
+        {% elseif hide_acms_description|default(false) and is_description %}
         {% else %}
             {% set display_value = '' %}
             {% if is_type %}

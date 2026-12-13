@@ -1509,6 +1509,7 @@ class VaultDiskNodeController extends AbstractController
                 'disk_node_label' => $nodeLabel,
                 'disk_node_acms_id' => $this->acmsManifestPropertyBridge->intProperty($properties, 'acms-id'),
                 'disk_node_acms_status' => $this->acmsManifestPropertyBridge->stringProperty($properties, 'acms-status'),
+                'disk_node_description' => $this->acmsManifestPropertyBridge->stringProperty($properties, 'acms-description'),
                 'disk_node_type_id' => $this->typeSchemaRegistry->publicTypeId($typeId),
                 'disk_node_type_label' => $this->resolveDiskNodeTypeLabel($typeId, $vault['slug']),
                 'disk_node_manifest_body_label' => $manifestBodyLabel,
