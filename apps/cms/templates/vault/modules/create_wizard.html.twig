@@ -39,7 +39,8 @@
                                     icon_class: typeRow.tree_icon_class|default(group.tree_icon_class|default('text-amber-500')),
                                 } %}
                                 <span class="min-w-0 flex-1 truncate font-medium text-zinc-800">{{ typeRow.name }}</span>
-                                <span class="max-w-[11rem] shrink-0 text-right text-[10px] font-medium leading-snug text-zinc-400">{{ group.label }}</span>
+                                <span class="ml-1 max-w-[16rem] shrink-0 truncate whitespace-nowrap text-right text-[10px] font-medium leading-none text-zinc-400"
+                                      title="{{ group.label|e('html_attr') }}">{{ group.label }}</span>
                             </a>
                         </li>
                     {% endfor %}

@@ -1,0 +1,51 @@
+name: 'Репозиторий — заготовка приложения (доступен на поддомене как вендор, сервис)'
+status: active
+sort: 55
+folder-slug-prefix: app--
+hub: repository
+extends: sections/_base
+tree-ui:
+  icon: code
+  icon-class: text-sky-600
+description: |
+  Заготовка: приложение как сервис на поддомене; карточка в repositories/{slug}/; деплой и URL — позже.
+disk-default-open-slot-listings:
+  - flexible
+  - code
+storage-slots:
+  - flexible
+  - inbox
+  - code
+  - todo
+  - state
+  - sessions
+view:
+  screen:
+    template: vault/hubs/repository_app_service.html.twig
+form:
+  panel-title: '{A2!} Приложение (сервис)'
+  create:
+    title: 'Новое приложение-сервис'
+    edit-title: 'Приложение-сервис'
+    hint: |
+      manifest.sec.md; код — code/; заметки CMS — flex/. Поддомен и публикация — заготовка.
+    bootstrap:
+      slug:
+        title: 'Папка (slug)'
+        placeholder: my-app-service
+        footnote: 'kebab-case, одна папка — без /'
+        required: true
+    field-keys:
+      - awn-name
+      - awn-description
+fields:
+  awn-slots-flexible:
+    hidden: true
+  awn-main:
+    hidden: true
+  awn-focus:
+    hidden: true
+  awn-name:
+    title: Название
+  awn-description:
+    title: Описание

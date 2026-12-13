@@ -24,5 +24,6 @@ views:
   taxonomy/reference: vault/hubs/database_collection.html.twig
   media/media: vault/hubs/media_media.html.twig
   repository/repository: vault/hubs/repository_repository.html.twig
+  repository/app-service: vault/hubs/repository_app_service.html.twig
   command/command: vault/hubs/command_command.html.twig
   script/script: vault/hubs/script_script.html.twig
