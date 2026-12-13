@@ -1,0 +1,10 @@
+{# tag_label, tag_href? (пусто — span) #}
+{% set _label = tag_label|default('')|trim %}
+{% if _label != '' %}
+    {% set _classes = 'inline-flex max-w-full items-center rounded-full bg-zinc-100 px-2.5 py-0.5 text-[10px] font-medium leading-snug text-zinc-700 ring-1 ring-inset ring-zinc-200/90 hover:bg-zinc-200/90' %}
+    {% if tag_href|default('') != '' %}
+        <a href="{{ tag_href }}" class="{{ _classes }} truncate" title="{{ _label }}">{{ _label }}</a>
+    {% else %}
+        <span class="{{ _classes }} truncate" title="{{ _label }}">{{ _label }}</span>
+    {% endif %}
+{% endif %}
