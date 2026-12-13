@@ -22,6 +22,7 @@
             is_compact: is_compact,
             vaults_toc_index_build_csrf_id: vaults_toc_index_build_csrf_id|default('vaults_toc_index_build'),
             vaults_catalog_index_exists: vaults_catalog_index_exists|default(false),
+            storages_sections_catalog: storages_sections_catalog|default([]),
         } %}
 
         {% include 'home/_records_grid_stub.html.twig' with {is_compact: is_compact} %}

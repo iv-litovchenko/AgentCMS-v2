@@ -1,5 +1,9 @@
 {% set is_compact = is_compact|default(false) %}
 {% set storage_header_btn = 'inline-flex h-8 shrink-0 items-center justify-center rounded-md border border-zinc-200 bg-white text-xs font-medium text-zinc-700 hover:border-zinc-300 hover:bg-zinc-50' %}
+{% set storages_sections_by_slug = {} %}
+{% for catalog_group in storages_sections_catalog|default([]) %}
+    {% set storages_sections_by_slug = storages_sections_by_slug|merge({ (catalog_group.vault_slug): catalog_group }) %}
+{% endfor %}
 <div class="flex w-full flex-col gap-4 lg:flex-row lg:items-start">
 <section class="min-w-0 flex-1 rounded-lg border border-zinc-200 bg-white shadow-sm" aria-labelledby="storages-heading" data-storages-panel>
     <div class="flex items-center justify-between gap-2 border-b border-zinc-100 {{ is_compact ? 'px-3 py-2' : 'px-4 py-3' }}">
@@ -8,10 +12,10 @@
         </h2>
         <div class="flex shrink-0 flex-wrap items-center justify-end gap-1 overflow-visible">
             <div class="w-[11rem] min-w-0 sm:w-48">
-                <label class="sr-only" for="storages-list-filter">Фильтр хранилищ</label>
+                <label class="sr-only" for="storages-list-filter">Фильтр хранилищ и секций</label>
                 {% include 'partials/_search_input_with_icon.html.twig' with {
                     input_id: 'storages-list-filter',
-                    placeholder: 'Фильтр…',
+                    placeholder: 'Хранилища, секции…',
                     icon_size: 'sm',
                     wrapper_class: 'h-8',
                     input_class: 'text-xs text-zinc-900 placeholder:text-zinc-400',
@@ -58,42 +62,118 @@
     </div>
     <ul class="divide-y divide-zinc-100" data-storages-list>
         {% for storage in storages %}
-            {% set storage_filter = (storage.name ~ ' ' ~ storage.description|default('') ~ ' ' ~ storage.id ~ ' ' ~ storage.path ~ ' ' ~ storage.slug)|lower %}
-            <li class="flex flex-col {{ is_compact ? 'gap-2 px-3 py-2' : 'gap-3 px-4 py-3' }} sm:flex-row sm:items-center sm:justify-between hover:bg-zinc-50"
+            {% set storage_catalog = storages_sections_by_slug[storage.slug]|default(null) %}
+            {% set storage_filter_base = (storage.name ~ ' ' ~ storage.description|default('') ~ ' ' ~ storage.id ~ ' ' ~ storage.path ~ ' ' ~ storage.slug)|lower %}
+            {% if storage_catalog %}
+                {% set storage_filter = storage_catalog.vault_filter %}
+            {% else %}
+                {% set storage_filter = storage_filter_base %}
+            {% endif %}
+            {% set storage_sections = storage_catalog.sections|default([]) %}
+            <li class="{{ is_compact ? 'px-3 py-2' : 'px-4 py-3' }} hover:bg-zinc-50"
                 data-storage-item
-                data-filter-text="{{ storage_filter|e('html_attr') }}">
-                <a href="{{ path('vault_show', {slug: storage.slug}) }}"
-                   class="flex min-w-0 flex-1 items-center gap-2 {{ is_compact ? 'text-xs' : 'gap-3 text-sm' }} text-inherit">
-                    {% include 'vault/_avatar.html.twig' with {
-                        avatar: storage.avatar,
-                        vault_slug: storage.slug,
-                        initials: storage.initials,
-                        size: is_compact ? 'h-7 w-7' : 'h-9 w-9',
-                    } only %}
-                    <div class="min-w-0 flex-1">
-                        <p class="flex min-w-0 items-baseline gap-2 font-medium text-zinc-900">
-                            {% include 'vault/_acms_id_badge.html.twig' with {
-                                acms_id: storage.acms_id|default(0),
-                                acms_status: storage.acms_status|default(''),
+                data-filter-text="{{ storage_filter|e('html_attr') }}"
+                data-filter-text-vault="{{ storage_filter_base|e('html_attr') }}">
+                {% if storage_sections|length > 0 %}
+                    <details class="group/storage-vault-item min-w-0" data-storage-vault-details>
+                        <summary class="flex cursor-pointer list-none flex-col gap-3 sm:flex-row sm:items-center sm:justify-between [&::-webkit-details-marker]:hidden">
+                            <div class="flex min-w-0 flex-1 items-center gap-2 {{ is_compact ? 'text-xs' : 'gap-3 text-sm' }}">
+                                <span class="flex shrink-0 items-center gap-1">
+                                    <svg class="h-4 w-4 shrink-0 text-zinc-400 transition group-open/storage-vault-item:rotate-180" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5"/>
+                                    </svg>
+                                    <span class="rounded bg-zinc-100 px-1.5 py-px font-mono text-[10px] tabular-nums text-zinc-600"
+                                          data-storage-section-vault-count>{{ storage_sections|length }}</span>
+                                </span>
+                                <a href="{{ path('vault_show', {slug: storage.slug}) }}"
+                                   class="flex min-w-0 flex-1 items-center gap-2 text-inherit"
+                                   onclick="event.stopPropagation()">
+                                    {% include 'vault/_avatar.html.twig' with {
+                                        avatar: storage.avatar,
+                                        vault_slug: storage.slug,
+                                        initials: storage.initials,
+                                        size: is_compact ? 'h-7 w-7' : 'h-9 w-9',
+                                    } only %}
+                                    <div class="min-w-0 flex-1">
+                                        <p class="flex min-w-0 items-baseline gap-2 font-medium text-zinc-900">
+                                            {% include 'vault/_acms_id_badge.html.twig' with {
+                                                acms_id: storage.acms_id|default(0),
+                                                acms_status: storage.acms_status|default(''),
+                                                vault_slug: storage.slug,
+                                                id_pad_width: storages_acms_id_pad_width|default(0),
+                                            } %}
+                                            <span class="min-w-0 truncate hover:text-blue-600 hover:underline">{{ storage.name }}</span>
+                                        </p>
+                                        {% if storage.description|default('') != '' %}
+                                            <p class="truncate text-xs text-zinc-600">{{ storage.description }}</p>
+                                        {% endif %}
+                                        <p class="truncate text-xs text-zinc-500">
+                                            <span class="font-mono text-zinc-400">{{ storage.id }}</span>
+                                            <span class="text-zinc-300" aria-hidden="true"> · </span>
+                                            {{ storage.path }}
+                                        </p>
+                                    </div>
+                                    <span class="shrink-0 rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-700">публичный</span>
+                                </a>
+                            </div>
+                            <div class="pl-9 sm:pl-0" onclick="event.stopPropagation()">
+                                {% include 'vault/_list_actions.html.twig' with {id: storage.id, name: storage.name} %}
+                            </div>
+                        </summary>
+                        <div class="mt-2 border-t border-zinc-100 pt-2 pl-6 sm:pl-10">
+                            <p class="mb-1 text-[10px] font-medium uppercase tracking-wide text-zinc-400">Секции</p>
+                            <ul class="rounded-md border border-zinc-100 bg-zinc-50/60 py-0.5">
+                                {% for section in storage_sections %}
+                                    <li data-storage-section-row
+                                        data-filter-text="{{ section.filter_text|e('html_attr') }}"
+                                        class="border-b border-zinc-100/80 last:border-b-0">
+                                        <a href="{{ path('vault_disk_node_show', {slug: storage.slug, nodePath: section.disk_path}) }}"
+                                           class="flex min-w-0 flex-col gap-0.5 px-3 py-2 text-xs hover:bg-white sm:flex-row sm:items-center sm:justify-between">
+                                            <span class="min-w-0 truncate font-medium text-zinc-900">{{ section.name }}</span>
+                                            <span class="shrink-0 truncate font-mono text-[10px] text-zinc-500">{{ section.disk_path }}</span>
+                                        </a>
+                                    </li>
+                                {% endfor %}
+                                <li class="hidden px-3 py-2 text-xs text-zinc-500" data-storage-section-filter-empty>Секций не найдено</li>
+                            </ul>
+                        </div>
+                    </details>
+                {% else %}
+                    <div class="flex flex-col {{ is_compact ? 'gap-2' : 'gap-3' }} sm:flex-row sm:items-center sm:justify-between">
+                        <a href="{{ path('vault_show', {slug: storage.slug}) }}"
+                           class="flex min-w-0 flex-1 items-center gap-2 {{ is_compact ? 'text-xs' : 'gap-3 text-sm' }} text-inherit">
+                            {% include 'vault/_avatar.html.twig' with {
+                                avatar: storage.avatar,
                                 vault_slug: storage.slug,
-                                id_pad_width: storages_acms_id_pad_width|default(0),
-                            } %}
-                            <span class="min-w-0 truncate hover:text-blue-600 hover:underline">{{ storage.name }}</span>
-                        </p>
-                        {% if storage.description|default('') != '' %}
-                            <p class="truncate text-xs text-zinc-600">{{ storage.description }}</p>
-                        {% endif %}
-                        <p class="truncate text-xs text-zinc-500">
-                            <span class="font-mono text-zinc-400">{{ storage.id }}</span>
-                            <span class="text-zinc-300" aria-hidden="true"> · </span>
-                            {{ storage.path }}
-                        </p>
+                                initials: storage.initials,
+                                size: is_compact ? 'h-7 w-7' : 'h-9 w-9',
+                            } only %}
+                            <div class="min-w-0 flex-1">
+                                <p class="flex min-w-0 items-baseline gap-2 font-medium text-zinc-900">
+                                    {% include 'vault/_acms_id_badge.html.twig' with {
+                                        acms_id: storage.acms_id|default(0),
+                                        acms_status: storage.acms_status|default(''),
+                                        vault_slug: storage.slug,
+                                        id_pad_width: storages_acms_id_pad_width|default(0),
+                                    } %}
+                                    <span class="min-w-0 truncate hover:text-blue-600 hover:underline">{{ storage.name }}</span>
+                                </p>
+                                {% if storage.description|default('') != '' %}
+                                    <p class="truncate text-xs text-zinc-600">{{ storage.description }}</p>
+                                {% endif %}
+                                <p class="truncate text-xs text-zinc-500">
+                                    <span class="font-mono text-zinc-400">{{ storage.id }}</span>
+                                    <span class="text-zinc-300" aria-hidden="true"> · </span>
+                                    {{ storage.path }}
+                                </p>
+                            </div>
+                            <span class="shrink-0 rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-700">публичный</span>
+                        </a>
+                        <div class="pl-9 sm:pl-0">
+                            {% include 'vault/_list_actions.html.twig' with {id: storage.id, name: storage.name} %}
+                        </div>
                     </div>
-                    <span class="shrink-0 rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-700">публичный</span>
-                </a>
-                <div class="pl-9 sm:pl-0">
-                    {% include 'vault/_list_actions.html.twig' with {id: storage.id, name: storage.name} %}
-                </div>
+                {% endif %}
             </li>
         {% else %}
             <li class="px-4 py-6 text-center text-sm text-zinc-500" data-storages-empty-static>
@@ -113,7 +193,7 @@
         var input = panel.querySelector('#storages-list-filter');
         var items = panel.querySelectorAll('[data-storage-item]');
         var filterEmpty = panel.querySelector('[data-storages-filter-empty]');
-        if (input === null || items.length === 0) {
+        if (input === null) {
             return;
         }
         function normalize(value) {
@@ -128,11 +208,59 @@
             var i = 0;
             for (i = 0; i < items.length; i = i + 1) {
                 var item = items[i];
-                var text = normalize(item.getAttribute('data-filter-text'));
-                var match = query === '' || text.indexOf(query) !== -1;
-                if (match) {
+                var vaultText = normalize(item.getAttribute('data-filter-text-vault'));
+                if (vaultText === '') {
+                    vaultText = normalize(item.getAttribute('data-filter-text'));
+                }
+                var fullText = normalize(item.getAttribute('data-filter-text'));
+                var sectionRows = item.querySelectorAll('[data-storage-section-row]');
+                var rowVisible = 0;
+                var r = 0;
+                for (r = 0; r < sectionRows.length; r = r + 1) {
+                    var row = sectionRows[r];
+                    var rowText = normalize(row.getAttribute('data-filter-text'));
+                    var rowMatch = query === '' || rowText.indexOf(query) !== -1;
+                    if (rowMatch) {
+                        row.classList.remove('hidden');
+                        rowVisible = rowVisible + 1;
+                    } else {
+                        row.classList.add('hidden');
+                    }
+                }
+                var sectionEmpty = item.querySelector('[data-storage-section-filter-empty]');
+                if (sectionEmpty !== null) {
+                    if (query !== '' && rowVisible === 0 && sectionRows.length > 0) {
+                        sectionEmpty.classList.remove('hidden');
+                    } else {
+                        sectionEmpty.classList.add('hidden');
+                    }
+                }
+                var countBadge = item.querySelector('[data-storage-section-vault-count]');
+                if (countBadge !== null) {
+                    if (query === '') {
+                        countBadge.textContent = String(sectionRows.length);
+                    } else {
+                        countBadge.textContent = String(rowVisible);
+                    }
+                }
+                var vaultMatch = query === '' || vaultText.indexOf(query) !== -1 || fullText.indexOf(query) !== -1;
+                var showItem = false;
+                if (query === '') {
+                    showItem = true;
+                } else if (vaultMatch) {
+                    showItem = true;
+                } else if (rowVisible > 0) {
+                    showItem = true;
+                }
+                if (showItem) {
                     item.classList.remove('hidden');
                     visible = visible + 1;
+                    if (query !== '' && rowVisible > 0) {
+                        var details = item.querySelector('[data-storage-vault-details]');
+                        if (details !== null) {
+                            details.open = true;
+                        }
+                    }
                 } else {
                     item.classList.add('hidden');
                 }

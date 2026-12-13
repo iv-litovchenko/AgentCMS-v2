@@ -6,6 +6,7 @@ use AgentCms\Pages\DemoBlock\DemoBlockService;
 use App\Service\StarterToggleService;
 use App\Service\VaultsCatalogTocIndexBuilder;
 use App\Service\VaultService;
+use App\Service\VaultStoragesSectionsCatalogService;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -20,16 +21,20 @@ class HomeController extends AbstractController
 
     private StarterToggleService $starterToggleService;
 
+    private VaultStoragesSectionsCatalogService $vaultStoragesSectionsCatalogService;
+
     public function __construct(
         DemoBlockService $demoBlockService,
         VaultService $vaultService,
         VaultsCatalogTocIndexBuilder $vaultsCatalogTocIndexBuilder,
-        StarterToggleService $starterToggleService
+        StarterToggleService $starterToggleService,
+        VaultStoragesSectionsCatalogService $vaultStoragesSectionsCatalogService
     ) {
         $this->demoBlockService = $demoBlockService;
         $this->vaultService = $vaultService;
         $this->vaultsCatalogTocIndexBuilder = $vaultsCatalogTocIndexBuilder;
         $this->starterToggleService = $starterToggleService;
+        $this->vaultStoragesSectionsCatalogService = $vaultStoragesSectionsCatalogService;
     }
 
     #[Route('/', name: 'home')]
@@ -60,6 +65,7 @@ class HomeController extends AbstractController
             'storages_acms_id_pad_width' => $this->vaultService->acmsIdPadWidthForRows($storages),
             'vaults_toc_index_build_csrf_id' => VaultsCatalogTocIndexBuilder::CSRF_TOKEN_ID,
             'vaults_catalog_index_exists' => $this->vaultsCatalogTocIndexBuilder->indexExists(),
+            'storages_sections_catalog' => $this->vaultStoragesSectionsCatalogService->buildGroupedByVault(),
         ]);
     }
 }
