@@ -1,0 +1,25 @@
+{# Заготовка: быстрая заметка / напоминание о замерах в шапке. #}
+<details class="group/header-note relative shrink-0">
+    <summary class="flex h-8 w-8 cursor-pointer list-none items-center justify-center rounded-md border border-transparent text-zinc-500 hover:bg-zinc-50 hover:text-zinc-800 [&::-webkit-details-marker]:hidden"
+             title="Заметка (заготовка)"
+             aria-label="Заметка о замерах">
+        <svg class="h-4 w-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L10.582 16.07a4.5 4.5 0 0 1-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 0 1 1.13-1.897l8.932-8.931Zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0 1 15.75 21H5.25A2.25 2.25 0 0 1 3 18.75V8.25A2.25 2.25 0 0 1 5.25 6H10"/>
+        </svg>
+    </summary>
+    <div class="absolute right-0 z-50 mt-1 box-border w-72 min-w-[18rem] max-w-[calc(100vw-2rem)] shrink-0 rounded-lg border border-zinc-200 bg-white py-2 text-sm shadow-lg" role="region" aria-label="Заметка">
+        <p class="border-b border-zinc-100 px-3 pb-2 text-xs font-medium uppercase tracking-wide text-zinc-500 whitespace-normal">
+            Заметка
+            <span class="ml-1 normal-case text-[10px] font-normal text-amber-700">заготовка</span>
+        </p>
+        <div class="px-3 py-2 text-xs leading-relaxed text-zinc-800">
+            <p class="font-semibold uppercase tracking-wide text-zinc-900">Замеры — цифры</p>
+            <ul class="mt-2 space-y-1.5 text-zinc-700">
+                <li>Фото</li>
+                <li>Вес</li>
+                <li>Экранное время</li>
+            </ul>
+        </div>
+        <p class="border-t border-zinc-100 px-3 pt-2 text-[10px] text-zinc-400">Статично · позже из журнала / плана.</p>
+    </div>
+</details>
