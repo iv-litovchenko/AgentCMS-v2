@@ -1,0 +1,14 @@
+{# acms_copy_plain_text — строка в буфер; acms_copy_source_selector — селектор внутри ближайшего details #}
+{% set _label = acms_copy_label|default('Скопировать') %}
+{% set _title = acms_copy_title|default('Скопировать в буфер обмена') %}
+{% set _class = acms_copy_class|default('rounded-md border border-zinc-200 px-2 py-1 text-[10px] font-medium text-zinc-600 hover:bg-zinc-50') %}
+{% set _plain = acms_copy_plain_text|default('') %}
+{% set _source = acms_copy_source_selector|default('') %}
+<button type="button"
+        class="{{ _class }}"
+        title="{{ _title }}"
+        {% if _plain != '' %}data-acms-copy-plain="{{ _plain|e('html_attr') }}"{% endif %}
+        {% if _source != '' %}data-acms-copy-source="{{ _source|e('html_attr') }}"{% endif %}
+        onclick="(function(b,e){e.preventDefault();e.stopPropagation();var t=b.getAttribute('data-acms-copy-plain')||'';if(t===''){var sel=b.getAttribute('data-acms-copy-source');if(sel){var scope=b.closest('details');var el=scope?scope.querySelector(sel):null;if(el){t=el.value||el.textContent||'';}}}var prev=b.textContent;function flash(msg){b.textContent=msg;window.setTimeout(function(){b.textContent=prev;},1400);}if(t===''){flash('Пусто');return;}function legacy(){var x=document.createElement('textarea');x.value=t;x.setAttribute('readonly','readonly');x.style.position='fixed';x.style.left='-9999px';document.body.appendChild(x);x.focus();x.select();var ok=false;try{ok=document.execCommand('copy');}catch(err){ok=false;}document.body.removeChild(x);return ok;}if(navigator.clipboard&amp;&amp;navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){flash('Скопировано');}).catch(function(){if(legacy()){flash('Скопировано');}else{flash('Не удалось');}});}else{if(legacy()){flash('Скопировано');}else{flash('Не удалось');}}})(this,event)">
+    {{ _label }}
+</button>
