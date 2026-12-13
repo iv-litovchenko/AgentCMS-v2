@@ -65,8 +65,9 @@
                 acms_copy_class: 'rounded-md border border-zinc-200 px-2.5 py-1.5 text-xs font-medium text-zinc-600 hover:bg-zinc-50',
             } only %}
             <a href="{{ path('vault_disk_node_edit', {slug: vault.slug, nodePath: disk_node_edit_path}) }}"
-               class="rounded-md border border-zinc-200 px-2.5 py-1.5 text-center text-xs font-medium text-zinc-700 hover:bg-zinc-50">
-                Редактировать
+               class="inline-flex items-center justify-center gap-1.5 rounded-md border border-zinc-200 px-2.5 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-50">
+                {% include 'vault/_heroicon.html.twig' with { name: 'pencil', icon_class: 'h-3.5 w-3.5 shrink-0' } only %}
+                <span>Редактировать</span>
             </a>
         </div>
     </div>
@@ -96,6 +97,7 @@
                                 acms_copy_label: 'Скопировать текст',
                                 acms_copy_title: 'Скопировать исходный текст (Markdown)',
                                 acms_copy_class: 'rounded border border-teal-300 bg-white/90 px-1.5 py-0.5 text-[9px] font-semibold text-teal-900 hover:bg-teal-100/80',
+                                acms_copy_icon_class: 'h-3 w-3 shrink-0',
                             } only %}
                             <span class="rounded bg-teal-200/80 px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wide text-teal-900 ring-1 ring-teal-300"
                                   title="Формат">md</span>
