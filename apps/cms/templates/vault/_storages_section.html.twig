@@ -148,8 +148,18 @@
                     </details>
                 {% else %}
                     <div class="flex flex-col {{ is_compact ? 'gap-2' : 'gap-3' }} sm:flex-row sm:items-center sm:justify-between">
-                        <a href="{{ path('vault_show', {slug: storage.slug}) }}"
-                           class="flex min-w-0 flex-1 items-center gap-2 {{ is_compact ? 'text-xs' : 'gap-3 text-sm' }} text-inherit">
+                        <div class="flex min-w-0 flex-1 items-center gap-2 {{ is_compact ? 'text-xs' : 'gap-3 text-sm' }}">
+                            <span class="flex shrink-0 items-center gap-1" title="Нет секций">
+                                <span class="inline-flex shrink-0 cursor-not-allowed rounded p-0.5 text-zinc-300"
+                                      aria-hidden="true">
+                                    <svg class="h-4 w-4 shrink-0 text-zinc-300" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5"/>
+                                    </svg>
+                                </span>
+                                <span class="rounded bg-zinc-100 px-1.5 py-px font-mono text-[10px] tabular-nums text-zinc-400">0</span>
+                            </span>
+                            <a href="{{ path('vault_show', {slug: storage.slug}) }}"
+                               class="flex min-w-0 flex-1 items-center gap-2 text-inherit">
                             {% include 'vault/_avatar.html.twig' with {
                                 avatar: storage.avatar,
                                 vault_slug: storage.slug,
@@ -176,7 +186,8 @@
                                 </p>
                             </div>
                             <span class="shrink-0 rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-700">публичный</span>
-                        </a>
+                            </a>
+                        </div>
                         <div class="pl-9 sm:pl-0">
                             {% include 'vault/_list_actions.html.twig' with {id: storage.id, name: storage.name} %}
                         </div>
