@@ -1,0 +1,156 @@
+{# Заготовка: теги (классификация), параметрические теги, конвент и ритуалы суток. #}
+{% set tag_stub_simple = [
+    'разработка',
+    'agentcms',
+    'repo',
+    'важно',
+] %}
+{% set tag_stub_typed = [
+    {
+        name: 'task',
+        title: 'Задача',
+        fields: [
+            { key: 'status', value: 'в работе' },
+            { key: 'due', value: '2026-12-20' },
+            { key: 'project', value: 'AgentCMS-2' },
+        ],
+    },
+    {
+        name: 'film',
+        title: 'Фильм',
+        fields: [
+            { key: 'year', value: '1999' },
+            { key: 'director', value: '…' },
+        ],
+    },
+    {
+        name: 'event',
+        title: 'Событие',
+        fields: [
+            { key: 'at', value: '2026-12-14 18:00' },
+            { key: 'place', value: 'зал' },
+        ],
+    },
+] %}
+{% set tag_stub_convents = [
+    {
+        tag: 'task',
+        scope: 'любое время',
+        instruction: 'Читать поля status/due; обновления — в task-queue или sidecar, не в свободный текст manifest.',
+    },
+    {
+        tag: 'reminder',
+        scope: 'утро',
+        instruction: 'Только напоминания на сегодня: короткий список, без планирования недели. Агент не закрывает задачи.',
+    },
+    {
+        tag: 'day-close',
+        scope: 'вечер',
+        instruction: 'Чеклист завершения дня: что сделано, что перенести. Append в журнал; теги #done / #defer с датой.',
+    },
+    {
+        tag: 'film',
+        scope: 'справочник',
+        instruction: 'Метаданные фильма; не смешивать с #task. Ссылка на карточку медиатеки, если есть id.',
+    },
+] %}
+
+<div class="min-w-0 {{ wrapper_class|default('mt-3 border-t border-zinc-100 pt-3') }}">
+    <details class="group/tagconv min-w-0 overflow-hidden rounded-md border-2 border-orange-300 bg-orange-50 shadow-sm">
+        <summary class="flex cursor-pointer list-none items-center justify-between gap-3 px-3 py-2.5 text-xs font-semibold text-orange-950 hover:bg-orange-100/80 [&::-webkit-details-marker]:hidden">
+            <span class="min-w-0 flex-1 truncate">Теги (классификация)</span>
+            <span class="flex shrink-0 items-center gap-1.5">
+                <span class="rounded border border-amber-200 bg-amber-50 px-1.5 py-0.5 text-[9px] font-semibold text-amber-900">заготовка</span>
+                <svg class="h-3.5 w-3.5 shrink-0 text-orange-600 transition group-open/tagconv:rotate-180" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5"/>
+                </svg>
+            </span>
+        </summary>
+        <div class="min-w-0 space-y-4 overflow-hidden border-t-2 border-orange-200 bg-white px-3 py-3">
+            <p class="text-[11px] leading-snug text-zinc-500">
+                Классификация — метки без полей. Отдельно — теги с полями (мини-типы: задача, фильм, событие…) и конвент: инструкция, как их обрабатывать.
+            </p>
+
+            <div>
+                <p class="text-[10px] font-semibold uppercase tracking-wide text-zinc-500">Классификация (без полей)</p>
+                <div class="mt-1.5 flex flex-wrap gap-1.5">
+                    {% for label in tag_stub_simple %}
+                        <span class="inline-flex items-center rounded-full border border-zinc-200 bg-zinc-50 px-2 py-0.5 text-[11px] font-medium text-zinc-700">#{{ label }}</span>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div>
+                <p class="text-[10px] font-semibold uppercase tracking-wide text-zinc-500">Теги с полями (параметрические)</p>
+                <ul class="mt-2 space-y-2">
+                    {% for typed in tag_stub_typed %}
+                        <li class="rounded-md border border-zinc-200 bg-zinc-50/50 px-2.5 py-2">
+                            <div class="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                                <span class="font-mono text-xs font-semibold text-orange-900">#{{ typed.name }}</span>
+                                <span class="text-[11px] text-zinc-500">{{ typed.title }}</span>
+                            </div>
+                            <dl class="mt-1.5 grid grid-cols-[auto_1fr] gap-x-2 gap-y-0.5 text-[11px]">
+                                {% for field in typed.fields %}
+                                    <dt class="font-mono text-zinc-400">{{ field.key }}</dt>
+                                    <dd class="text-zinc-800">{{ field.value }}</dd>
+                                {% endfor %}
+                            </dl>
+                        </li>
+                    {% endfor %}
+                </ul>
+            </div>
+
+            <div class="grid gap-3 sm:grid-cols-2">
+                <div class="rounded-md border border-sky-200 bg-sky-50/60 px-2.5 py-2">
+                    <p class="text-[10px] font-semibold uppercase tracking-wide text-sky-900">Утро · напоминания</p>
+                    <p class="mt-1 text-[11px] leading-snug text-zinc-600">Конвент <span class="font-mono text-sky-800">#reminder</span> — что проверить сегодня.</p>
+                    <div class="mt-2 flex flex-wrap gap-1">
+                        <span class="rounded border border-sky-200 bg-white px-1.5 py-0.5 font-mono text-[10px] text-sky-900">#reminder встреча 10:00</span>
+                        <span class="rounded border border-sky-200 bg-white px-1.5 py-0.5 font-mono text-[10px] text-sky-900">#reminder лекарство</span>
+                    </div>
+                </div>
+                <div class="rounded-md border border-indigo-200 bg-indigo-50/50 px-2.5 py-2">
+                    <p class="text-[10px] font-semibold uppercase tracking-wide text-indigo-900">Вечер · завершение дня</p>
+                    <p class="mt-1 text-[11px] leading-snug text-zinc-600">Конвент <span class="font-mono text-indigo-800">#day-close</span> — итог и перенос.</p>
+                    <div class="mt-2 flex flex-wrap gap-1">
+                        <span class="rounded border border-indigo-200 bg-white px-1.5 py-0.5 font-mono text-[10px] text-indigo-900">#done отчёт</span>
+                        <span class="rounded border border-indigo-200 bg-white px-1.5 py-0.5 font-mono text-[10px] text-indigo-900">#defer задача → завтра</span>
+                    </div>
+                </div>
+            </div>
+
+            <div>
+                <p class="text-[10px] font-semibold uppercase tracking-wide text-zinc-500">Конвент по типам тегов (инструкции)</p>
+                <div class="mt-2 overflow-x-auto rounded-md border border-zinc-200">
+                    <table class="w-full min-w-[28rem] border-collapse text-left text-[11px]">
+                        <thead class="bg-zinc-50 text-[10px] uppercase tracking-wide text-zinc-500">
+                            <tr>
+                                <th class="px-2 py-1.5 font-semibold">Тег</th>
+                                <th class="px-2 py-1.5 font-semibold">Когда</th>
+                                <th class="px-2 py-1.5 font-semibold">Инструкция</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-zinc-100">
+                            {% for row in tag_stub_convents %}
+                                <tr>
+                                    <td class="whitespace-nowrap px-2 py-2 font-mono font-medium text-orange-900">#{{ row.tag }}</td>
+                                    <td class="whitespace-nowrap px-2 py-2 text-zinc-600">{{ row.scope }}</td>
+                                    <td class="px-2 py-2 leading-snug text-zinc-700">{{ row.instruction }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                <p class="mt-2 text-[10px] leading-snug text-zinc-400">
+                    Позже: конвент в YAML/типе (как SKILL для тега) — ссылка из записи; агент подгружает инструкцию по имени тега.
+                </p>
+            </div>
+
+            {% if disk_record_materials_enabled|default(false) %}
+                <div class="border-t border-zinc-100 pt-3">
+                    {% include 'vault/_record_materials_icon_picker.html.twig' %}
+                </div>
+            {% endif %}
+        </div>
+    </details>
+</div>
