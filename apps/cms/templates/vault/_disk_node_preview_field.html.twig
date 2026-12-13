@@ -1,4 +1,7 @@
-{# vault, disk_node_path, current_preview?, disk_node_initials? #}
+{# vault, disk_node_path, current_preview?, disk_node_preview_url?, disk_node_initials? #}
+{% set _preview_url = disk_node_preview_url|default('') %}
+{% set _preview_is_url = _preview_url != '' or (current_preview|default('') starts with 'http://') or (current_preview|default('') starts with 'https://') %}
+{% set _display_url = _preview_url != '' ? _preview_url : (_preview_is_url ? current_preview|default('') : '') %}
 <div>
     <label class="mb-1 block text-xs font-medium text-zinc-700" for="disk-node-preview-upload">Превью</label>
     {% if disk_node_path|default('') != '' %}
@@ -11,20 +14,35 @@
                 initials: disk_node_initials|default('?'),
                 size: 'h-10 w-10',
             } only %}
-            {% if current_preview|default('') != '' %}
+            {% if _display_url != '' %}
+                <span class="min-w-0 truncate font-mono text-[10px] text-zinc-500" title="{{ _display_url }}">{{ _display_url }}</span>
+            {% elseif current_preview|default('') != '' %}
                 <span class="truncate font-mono text-[10px] text-zinc-500">preview/{{ current_preview }}</span>
             {% else %}
                 <span class="text-xs text-zinc-500">В каталоге preview/ пока нет изображения</span>
             {% endif %}
         </div>
     {% endif %}
-    <input id="disk-node-preview-upload" name="disk_node_preview_upload" type="file" accept="image/jpeg,image/png,image/gif,image/webp"
-           class="block w-full cursor-pointer rounded-lg border border-zinc-300 bg-zinc-50 text-sm text-zinc-700 file:mr-4 file:rounded-md file:border-0 file:bg-zinc-200 file:px-3 file:py-2 file:text-sm file:font-medium file:text-zinc-800 hover:file:bg-zinc-300">
-    {% if current_preview|default('') != '' %}
+    <div class="space-y-2">
+        <input id="disk-node-preview-upload" name="disk_node_preview_upload" type="file" accept="image/jpeg,image/png,image/gif,image/webp"
+               class="block w-full cursor-pointer rounded-lg border border-zinc-300 bg-zinc-50 text-sm text-zinc-700 file:mr-4 file:rounded-md file:border-0 file:bg-zinc-200 file:px-3 file:py-2 file:text-sm file:font-medium file:text-zinc-800 hover:file:bg-zinc-300">
+        <div>
+            <label class="mb-0.5 block text-[11px] font-medium text-zinc-600" for="disk-node-preview-url">Или ссылка на изображение</label>
+            <input id="disk-node-preview-url"
+                   name="disk_node_preview_url"
+                   type="url"
+                   inputmode="url"
+                   autocomplete="off"
+                   value="{{ _preview_url }}"
+                   placeholder="https://…"
+                   class="block w-full rounded-lg border border-zinc-300 bg-white px-2.5 py-1.5 font-mono text-xs text-zinc-800 placeholder:text-zinc-400">
+        </div>
+    </div>
+    {% if current_preview|default('') != '' or _display_url != '' %}
         <label class="mt-2 flex cursor-pointer items-center gap-2 text-xs text-zinc-700">
             <input type="checkbox" name="disk_node_preview_remove" value="1" class="h-3.5 w-3.5 rounded border-zinc-300 text-zinc-900">
             Удалить текущее превью
         </label>
     {% endif %}
-    <p class="mt-1 text-xs text-zinc-500">Одна картинка в <span class="font-mono">preview/</span> конверта узла (имя любое). JPEG, PNG, GIF или WebP, до 5 МБ — загрузка ниже или файл на диске.</p>
+    <p class="mt-1 text-xs text-zinc-500">Файл в <span class="font-mono">preview/</span> конверта (JPEG, PNG, GIF, WebP до 5 МБ) или внешний URL в <span class="font-mono">acms-preview</span>. При загрузке файла ссылка заменяется.</p>
 </div>

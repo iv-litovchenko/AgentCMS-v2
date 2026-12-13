@@ -103,8 +103,57 @@ class VaultRecordPreviewStorage
         return $siblingPath;
     }
 
+    public function removeLocalPreviewFiles(string $vaultSlug, string $nodeDiskPath, string $manifestFile): void
+    {
+        foreach ($this->listPreviewDirAbsoluteCandidates($vaultSlug, $nodeDiskPath, $manifestFile) as $previewDir) {
+            $this->unlinkAllPreviewImagesInDir($previewDir);
+        }
+
+        $siblingDir = $this->resolveSiblingPreviewDirAbsolutePath($vaultSlug, $nodeDiskPath);
+        if ($siblingDir !== null) {
+            $this->unlinkAllPreviewImagesInDir($siblingDir);
+        }
+    }
+
+    private function unlinkAllPreviewImagesInDir(string $absoluteDir): void
+    {
+        if (!is_dir($absoluteDir)) {
+            return;
+        }
+
+        $handle = opendir($absoluteDir);
+        if ($handle === false) {
+            return;
+        }
+
+        while (true) {
+            $name = readdir($handle);
+            if ($name === false) {
+                break;
+            }
+            if ($name === '.' || $name === '..') {
+                continue;
+            }
+            if (!$this->isValidBasename($name)) {
+                continue;
+            }
+            if (!$this->isPreviewImageBasename($name)) {
+                continue;
+            }
+            $path = $absoluteDir . '/' . $name;
+            if (is_file($path)) {
+                unlink($path);
+            }
+        }
+
+        closedir($handle);
+    }
+
     public function remove(string $vaultSlug, string $nodeDiskPath, string $manifestFile, string $basename): void
     {
+        if ($this->isExternalPreviewUrl($basename)) {
+            return;
+        }
         if (!$this->isValidBasename($basename)) {
             return;
         }
@@ -130,6 +179,24 @@ class VaultRecordPreviewStorage
         return preg_match('/^[a-zA-Z0-9._-]+$/', $basename) === 1;
     }
 
+    public function isExternalPreviewUrl(string $value): bool
+    {
+        $value = trim($value);
+        if ($value === '') {
+            return false;
+        }
+        if (!str_starts_with($value, 'http://') && !str_starts_with($value, 'https://')) {
+            return false;
+        }
+
+        return filter_var($value, FILTER_VALIDATE_URL) !== false;
+    }
+
+    public function normalizeExternalPreviewUrl(string $url): string
+    {
+        return trim($url);
+    }
+
     public function resolveDisplayBasename(
         string $vaultSlug,
         string $nodeDiskPath,
@@ -138,6 +205,9 @@ class VaultRecordPreviewStorage
     ): string {
         $manifestBasename = trim($manifestBasename);
         if ($manifestBasename !== '') {
+            if ($this->isExternalPreviewUrl($manifestBasename)) {
+                return $manifestBasename;
+            }
             if ($this->resolveAbsolutePath($vaultSlug, $nodeDiskPath, $manifestFile, $manifestBasename) !== null) {
                 return $manifestBasename;
             }
@@ -206,6 +276,9 @@ class VaultRecordPreviewStorage
     ): string {
         $manifestBasename = trim($manifestBasename);
         if ($manifestBasename !== '') {
+            if ($this->isExternalPreviewUrl($manifestBasename)) {
+                return $manifestBasename;
+            }
             if ($this->resolveAbsolutePath($vaultSlug, $nodeDiskPath, $manifestFile, $manifestBasename) !== null) {
                 return $manifestBasename;
             }

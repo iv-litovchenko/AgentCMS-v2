@@ -100,6 +100,7 @@ class VaultDiskNodeEditService
         string $category = '',
         ?UploadedFile $previewFile = null,
         bool $removePreview = false,
+        string $previewUrl = '',
         array $attachmentFiles = [],
         array $removeAttachmentBasenames = []
     ): void {
@@ -122,6 +123,8 @@ class VaultDiskNodeEditService
             unset($diskNode['properties']['awn-preview']);
         } elseif ($removePreview) {
             $diskNode = $this->clearPreviewOnDiskNode($vaultSlug, $diskPath, $diskNode);
+        } else {
+            $diskNode = $this->applyPreviewExternalUrlOnSave($vaultSlug, $diskPath, $diskNode, $previewUrl);
         }
 
         $this->applyAttachmentChanges($vaultSlug, $diskPath, $diskNode, $attachmentFiles, $removeAttachmentBasenames);
@@ -166,6 +169,19 @@ class VaultDiskNodeEditService
 
         $this->vaultNodeScanner->forgetDiskNodeRead($vaultSlug, $diskPath);
         $this->vaultNodeScanner->forgetDiskDirectoryListing($vaultSlug, $diskPath);
+    }
+
+    public function validatePreviewExternalUrl(string $url): ?string
+    {
+        $url = trim($url);
+        if ($url === '') {
+            return null;
+        }
+        if (!$this->vaultRecordPreviewStorage->isExternalPreviewUrl($url)) {
+            return 'Превью: укажите корректный URL (http или https).';
+        }
+
+        return null;
     }
 
     public function validatePreviewUpload(?UploadedFile $file): ?string
@@ -319,9 +335,10 @@ class VaultDiskNodeEditService
         }
 
         $previousPreview = $this->acmsManifestPropertyBridge->stringProperty($properties, 'acms-preview');
-        if ($previousPreview !== '') {
+        if ($previousPreview !== '' && !$this->vaultRecordPreviewStorage->isExternalPreviewUrl($previousPreview)) {
             $this->vaultRecordPreviewStorage->remove($vaultSlug, $diskPath, $manifestFile, $previousPreview);
         }
+        $this->vaultRecordPreviewStorage->removeLocalPreviewFiles($vaultSlug, $diskPath, $manifestFile);
 
         $basename = $this->vaultRecordPreviewStorage->storeUploaded(
             $vaultSlug,
@@ -354,6 +371,14 @@ class VaultDiskNodeEditService
         }
 
         $basename = $this->acmsManifestPropertyBridge->stringProperty($properties, 'acms-preview');
+        if ($basename !== '' && $this->vaultRecordPreviewStorage->isExternalPreviewUrl($basename)) {
+            unset($properties['acms-preview']);
+            unset($properties['awn-preview']);
+            $diskNode['properties'] = $properties;
+
+            return $diskNode;
+        }
+
         if ($basename === '') {
             $basename = $this->vaultRecordPreviewStorage->findLatestPreviewBasename(
                 $vaultSlug,
@@ -369,6 +394,51 @@ class VaultDiskNodeEditService
         unset($properties['acms-preview']);
         unset($properties['awn-preview']);
         $diskNode['properties'] = $properties;
+
+        return $diskNode;
+    }
+
+    /**
+     * @param array<string, mixed> $diskNode
+     *
+     * @return array<string, mixed>
+     */
+    private function applyPreviewExternalUrlOnSave(
+        string $vaultSlug,
+        string $diskPath,
+        array $diskNode,
+        string $previewUrl
+    ): array {
+        $manifestFile = '';
+        if (isset($diskNode['manifest_file']) && is_string($diskNode['manifest_file'])) {
+            $manifestFile = $diskNode['manifest_file'];
+        }
+        if ($manifestFile === '') {
+            return $diskNode;
+        }
+
+        $properties = [];
+        if (isset($diskNode['properties']) && is_array($diskNode['properties'])) {
+            $properties = $diskNode['properties'];
+        }
+
+        $current = $this->acmsManifestPropertyBridge->stringProperty($properties, 'acms-preview');
+        $previewUrl = $this->vaultRecordPreviewStorage->normalizeExternalPreviewUrl($previewUrl);
+
+        if ($previewUrl !== '') {
+            $this->vaultRecordPreviewStorage->removeLocalPreviewFiles($vaultSlug, $diskPath, $manifestFile);
+            $properties['acms-preview'] = $previewUrl;
+            unset($properties['awn-preview']);
+            $diskNode['properties'] = $properties;
+
+            return $diskNode;
+        }
+
+        if ($this->vaultRecordPreviewStorage->isExternalPreviewUrl($current)) {
+            unset($properties['acms-preview']);
+            unset($properties['awn-preview']);
+            $diskNode['properties'] = $properties;
+        }
 
         return $diskNode;
     }
@@ -396,6 +466,10 @@ class VaultDiskNodeEditService
         }
 
         $fromManifest = $this->acmsManifestPropertyBridge->stringProperty($properties, 'acms-preview');
+        if ($this->vaultRecordPreviewStorage->isExternalPreviewUrl($fromManifest)) {
+            return $diskNode;
+        }
+
         $display = $this->vaultRecordPreviewStorage->resolveDisplayBasename(
             $vaultSlug,
             $diskPath,

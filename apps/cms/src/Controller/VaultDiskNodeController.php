@@ -377,6 +377,22 @@ class VaultDiskNodeController extends AbstractController
                 return $this->redirect($request->getRequestUri());
             }
 
+            $postPreviewUrl = '';
+            if ($editMode === VaultDiskNodeEditService::MODE_NODE_MANIFEST
+                || $editMode === VaultDiskNodeEditService::MODE_MARKDOWN) {
+                $postPreviewUrl = trim($request->request->getString('disk_node_preview_url'));
+            }
+
+            $previewUrlError = null;
+            if ($previewFile === null) {
+                $previewUrlError = $this->vaultDiskNodeEditService->validatePreviewExternalUrl($postPreviewUrl);
+            }
+            if ($previewUrlError !== null) {
+                $this->addFlash('error', $previewUrlError);
+
+                return $this->redirect($request->getRequestUri());
+            }
+
             $removePreview = false;
             if ($previewFile === null && $request->request->getString('disk_node_preview_remove') === '1') {
                 $removePreview = true;
@@ -410,6 +426,7 @@ class VaultDiskNodeController extends AbstractController
                     $postCategory,
                     $previewFile,
                     $removePreview,
+                    $postPreviewUrl,
                     $attachmentFiles,
                     $removeAttachmentBasenames
                 );
@@ -2973,8 +2990,12 @@ class VaultDiskNodeController extends AbstractController
         }
 
         $fromManifest = $this->acmsManifestPropertyBridge->stringProperty($properties, 'acms-preview');
+        $previewUrl = '';
         $preview = $fromManifest;
-        if ($manifestFile !== '') {
+        if ($this->vaultRecordPreviewStorage->isExternalPreviewUrl($fromManifest)) {
+            $previewUrl = $fromManifest;
+            $preview = $fromManifest;
+        } elseif ($manifestFile !== '') {
             $preview = $this->vaultRecordPreviewStorage->resolveDisplayBasename(
                 $vaultSlug,
                 $diskPath,
@@ -2985,6 +3006,7 @@ class VaultDiskNodeController extends AbstractController
 
         return [
             'disk_node_preview' => $preview,
+            'disk_node_preview_url' => $previewUrl,
             'disk_node_initials' => $this->vaultService->initialsFromName($nodeLabel),
         ];
     }
