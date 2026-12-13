@@ -1,4 +1,4 @@
-name: 'Сепаратор (разделитель) — заглушка'
+name: 'Сепаратор (разделитель) — заготовка'
 status: active
 folder-slug-prefix: 0-sep--
 extends: sections/_base
