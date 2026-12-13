@@ -78,13 +78,14 @@ class VaultHubTocIndexBuilder
         $lines[] = '';
 
         $rows = $this->collectManifestRows($vaultSlug, $hubFolderDiskPath);
-        $lines[] = '| Тип | Путь | Название | Описание |';
-        $lines[] = '| --- | --- | --- | --- |';
+        $lines[] = '| ID | Тип | Путь | Название | Описание |';
+        $lines[] = '| --- | --- | --- | --- | --- |';
 
         $i = 0;
         for ($i = 0; $i < count($rows); $i = $i + 1) {
             $row = $rows[$i];
             $lines[] = '| '
+                . $this->escapeTableCell(VaultTocIndexPreamble::acmsIdTableCell($row['acms_id'])) . ' | '
                 . $this->escapeTableCell($row['type']) . ' | '
                 . $this->escapeTableCell($row['path']) . ' | '
                 . $this->escapeTableCell($row['name']) . ' | '
@@ -92,7 +93,7 @@ class VaultHubTocIndexBuilder
         }
 
         if (count($rows) === 0) {
-            $lines[] = '| — | — | — | Нет manifest в зоне |';
+            $lines[] = '| — | — | — | — | Нет manifest в зоне |';
         }
 
         $lines[] = '';
@@ -111,7 +112,7 @@ class VaultHubTocIndexBuilder
     }
 
     /**
-     * @return list<array{path: string, name: string, type: string, description: string}>
+     * @return list<array{acms_id: int, path: string, name: string, type: string, description: string}>
      */
     private function collectManifestRows(string $vaultSlug, string $hubFolderDiskPath): array
     {
@@ -160,11 +161,19 @@ class VaultHubTocIndexBuilder
                 }
             }
 
+            $acmsId = 0;
+            if (isset($item['acms_id'])) {
+                $acmsId = (int) $item['acms_id'];
+            }
+
             $description = '';
             if ($nodeDiskPath !== '') {
                 $diskNode = $this->vaultNodeScanner->readDiskNode($vaultSlug, $nodeDiskPath);
                 if ($diskNode !== null) {
                     if (isset($diskNode['properties']) && is_array($diskNode['properties'])) {
+                        if ($acmsId <= 0) {
+                            $acmsId = $this->acmsManifestPropertyBridge->intProperty($diskNode['properties'], 'acms-id');
+                        }
                         $description = $this->acmsManifestPropertyBridge->stringProperty(
                             $diskNode['properties'],
                             'acms-description'
@@ -181,6 +190,9 @@ class VaultHubTocIndexBuilder
                 if ($absolute !== null && is_file($absolute)) {
                     $parsed = $this->manifestReader->parseFile($absolute);
                     if ($parsed !== null) {
+                        if ($acmsId <= 0) {
+                            $acmsId = $this->acmsManifestPropertyBridge->intProperty($parsed['properties'], 'acms-id');
+                        }
                         $description = $this->acmsManifestPropertyBridge->stringProperty(
                             $parsed['properties'],
                             'acms-description'
@@ -193,6 +205,7 @@ class VaultHubTocIndexBuilder
             }
 
             $rows[] = [
+                'acms_id' => $acmsId,
                 'path' => VaultTocIndexDisplayPath::withVaultPrefix($vaultSlug, $displayPath),
                 'name' => $name,
                 'type' => $typeLabel,

@@ -66,12 +66,12 @@ class VaultsCatalogTocIndexBuilder
         $lines = [];
         $lines[] = '# Индекс каталога хранилищ';
         $lines[] = '';
-        $lines[] = '| Slug | Название | Описание | Расположение |';
-        $lines[] = '| --- | --- | --- | --- |';
+        $lines[] = '| ID | Slug | Название | Описание | Расположение |';
+        $lines[] = '| --- | --- | --- | --- | --- |';
 
         $vaults = $this->vaultService->list();
         if (count($vaults) === 0) {
-            $lines[] = '| — | — | — | Нет хранилищ |';
+            $lines[] = '| — | — | — | — | Нет хранилищ |';
         } else {
             $i = 0;
             for ($i = 0; $i < count($vaults); $i = $i + 1) {
@@ -96,7 +96,13 @@ class VaultsCatalogTocIndexBuilder
                     $description = $vault['description'];
                 }
 
+                $acmsId = 0;
+                if (isset($vault['acms_id'])) {
+                    $acmsId = (int) $vault['acms_id'];
+                }
+
                 $lines[] = '| '
+                    . $this->escapeTableCell(VaultTocIndexPreamble::acmsIdTableCell($acmsId)) . ' | '
                     . $this->escapeTableCell($slug) . ' | '
                     . $this->escapeTableCell($name) . ' | '
                     . $this->escapeTableCell($description) . ' | '

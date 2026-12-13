@@ -38,4 +38,13 @@ class VaultTocIndexPreamble
 
         return $lines;
     }
+
+    public static function acmsIdTableCell(int $acmsId): string
+    {
+        if ($acmsId <= 0) {
+            return '—';
+        }
+
+        return (string) $acmsId;
+    }
 }

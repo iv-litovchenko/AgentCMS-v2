@@ -66,7 +66,7 @@ class VaultSlotTocIndexBuilder
     }
 
     /**
-     * @return list<array{slot: string, path: string, name: string, description: string, name_check: string, description_check: string, size: string, lines: string, comments: string, content_type_id: string, sidecar_path: string, sidecar_name: string}>
+     * @return list<array{acms_id: int, slot: string, path: string, name: string, description: string, name_check: string, description_check: string, size: string, lines: string, comments: string, content_type_id: string, sidecar_path: string, sidecar_name: string}>
      */
     public function collectRowsForNode(string $vaultSlug, string $nodeDiskPath, string $typeId): array
     {
@@ -82,13 +82,14 @@ class VaultSlotTocIndexBuilder
         $lines[] = '## Индекс оглавлений содержимого слотов';
         $lines[] = '';
 
-        $lines[] = '| Слот | Путь | Название | Проверка названия | Описание | Проверка описания | Размер файла | Кол-во строк | Кол-во комментариев | Сайдкар | Название сайдкара |';
-        $lines[] = '| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |';
+        $lines[] = '| ID | Слот | Путь | Название | Проверка названия | Описание | Проверка описания | Размер файла | Кол-во строк | Кол-во комментариев | Сайдкар | Название сайдкара |';
+        $lines[] = '| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |';
 
         $i = 0;
         for ($i = 0; $i < count($rows); $i = $i + 1) {
             $row = $rows[$i];
             $lines[] = '| '
+                . $this->escapeTableCell(VaultTocIndexPreamble::acmsIdTableCell($row['acms_id'])) . ' | '
                 . $this->escapeTableCell($row['slot']) . ' | '
                 . $this->escapeTableCell($row['path']) . ' | '
                 . $this->escapeTableCell($row['name']) . ' | '
@@ -103,7 +104,7 @@ class VaultSlotTocIndexBuilder
         }
 
         if (count($rows) === 0) {
-            $lines[] = '| — | — | — | — | Нет файлов в слотах | — | — | — | — | — | — |';
+            $lines[] = '| — | — | — | — | — | Нет файлов в слотах | — | — | — | — | — | — |';
         }
 
         $lines[] = '';
@@ -443,7 +444,7 @@ class VaultSlotTocIndexBuilder
     }
 
     /**
-     * @return list<array{slot: string, path: string, name: string, description: string, name_check: string, description_check: string, size: string, lines: string, comments: string, content_type_id: string, sidecar_path: string, sidecar_name: string}>
+     * @return list<array{acms_id: int, slot: string, path: string, name: string, description: string, name_check: string, description_check: string, size: string, lines: string, comments: string, content_type_id: string, sidecar_path: string, sidecar_name: string}>
      */
     private function collectRows(string $vaultSlug, string $nodeDiskPath, string $typeId): array
     {
@@ -572,9 +573,9 @@ class VaultSlotTocIndexBuilder
     }
 
     /**
-     * @param array{name: string, description: string, acms_name_set: bool, acms_description_set: bool, description_from_body: bool, content_type_id: string} $meta
+     * @param array{acms_id: int, name: string, description: string, acms_name_set: bool, acms_description_set: bool, description_from_body: bool, content_type_id: string} $meta
      *
-     * @return array{slot: string, path: string, name: string, description: string, name_check: string, description_check: string, size: string, lines: string, comments: string, content_type_id: string, sidecar_path: string, sidecar_name: string}
+     * @return array{acms_id: int, slot: string, path: string, name: string, description: string, name_check: string, description_check: string, size: string, lines: string, comments: string, content_type_id: string, sidecar_path: string, sidecar_name: string}
      */
     private function buildRow(
         string $vaultSlug,
@@ -600,6 +601,7 @@ class VaultSlotTocIndexBuilder
         $sidecarFields = $this->resolveSidecarFieldsForSource($vaultSlug, $path, $absoluteFile);
 
         return [
+            'acms_id' => $meta['acms_id'],
             'slot' => $slotName,
             'path' => VaultTocIndexDisplayPath::withVaultPrefix($vaultSlug, $path),
             'name' => $meta['name'],
@@ -652,12 +654,13 @@ class VaultSlotTocIndexBuilder
     }
 
     /**
-     * @return array{name: string, description: string, acms_name_set: bool, acms_description_set: bool, description_from_body: bool, content_type_id: string}
+     * @return array{acms_id: int, name: string, description: string, acms_name_set: bool, acms_description_set: bool, description_from_body: bool, content_type_id: string}
      */
     private function resolveFileMeta(string $absoluteFile): array
     {
         $name = basename($absoluteFile);
         $description = '';
+        $acmsId = 0;
         $acmsNameSet = false;
         $acmsDescriptionSet = false;
         $descriptionFromBody = false;
@@ -667,6 +670,7 @@ class VaultSlotTocIndexBuilder
         if ($parsed !== null) {
             $properties = $parsed['properties'];
             $body = $parsed['body'];
+            $acmsId = $this->acmsManifestPropertyBridge->intProperty($properties, 'acms-id');
             $acmsName = $this->acmsManifestPropertyBridge->stringProperty($properties, 'acms-name');
             if ($acmsName !== '') {
                 $name = $acmsName;
@@ -693,6 +697,7 @@ class VaultSlotTocIndexBuilder
         }
 
         return [
+            'acms_id' => $acmsId,
             'name' => $name,
             'description' => $description,
             'acms_name_set' => $acmsNameSet,

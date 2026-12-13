@@ -65,13 +65,14 @@ class VaultStorageTocIndexBuilder
         $lines = VaultTocIndexPreamble::introLines($manifestBody, $briefHeading);
         $lines[] = '## Индекс оглавлений содержимого хранилища';
         $lines[] = '';
-        $lines[] = '| Тип | Путь | Название | Описание |';
-        $lines[] = '| --- | --- | --- | --- |';
+        $lines[] = '| ID | Тип | Путь | Название | Описание |';
+        $lines[] = '| --- | --- | --- | --- | --- |';
 
         $i = 0;
         for ($i = 0; $i < count($rows); $i = $i + 1) {
             $row = $rows[$i];
             $lines[] = '| '
+                . $this->escapeTableCell(VaultTocIndexPreamble::acmsIdTableCell($row['acms_id'])) . ' | '
                 . $this->escapeTableCell($row['type']) . ' | '
                 . $this->escapeTableCell($row['path']) . ' | '
                 . $this->escapeTableCell($row['name']) . ' | '
@@ -79,7 +80,7 @@ class VaultStorageTocIndexBuilder
         }
 
         if (count($rows) === 0) {
-            $lines[] = '| — | — | — | Нет файлов |';
+            $lines[] = '| — | — | — | — | Нет файлов |';
         }
 
         $lines[] = '';
@@ -92,7 +93,7 @@ class VaultStorageTocIndexBuilder
     }
 
     /**
-     * @return list<array{type: string, path: string, name: string, description: string}>
+     * @return list<array{acms_id: int, type: string, path: string, name: string, description: string}>
      */
     private function collectRows(string $vaultSlug): array
     {
@@ -101,7 +102,7 @@ class VaultStorageTocIndexBuilder
             return [];
         }
 
-        /** @var array<string, array{type: string, path: string, name: string, description: string}> $byPath */
+        /** @var array<string, array{acms_id: int, type: string, path: string, name: string, description: string}> $byPath */
         $byPath = [];
 
         $finder = new Finder();
@@ -177,6 +178,7 @@ class VaultStorageTocIndexBuilder
             }
 
             $byPath[$relativeToVault] = [
+                'acms_id' => $meta['acms_id'],
                 'type' => $typeLabel,
                 'path' => VaultTocIndexDisplayPath::withVaultPrefix($vaultSlug, $relativeToVault),
                 'name' => $meta['name'],
@@ -193,7 +195,7 @@ class VaultStorageTocIndexBuilder
     }
 
     /**
-     * @return array{type: string, path: string, name: string, description: string}|null
+     * @return array{acms_id: int, type: string, path: string, name: string, description: string}|null
      */
     private function buildRowForManifestFile(
         string $vaultSlug,
@@ -222,8 +224,10 @@ class VaultStorageTocIndexBuilder
         }
 
         $name = basename($relativeToVault);
+        $acmsId = 0;
         if ($parsed !== null) {
             $properties = $parsed['properties'];
+            $acmsId = $this->acmsManifestPropertyBridge->intProperty($properties, 'acms-id');
             $acmsName = $this->acmsManifestPropertyBridge->stringProperty($properties, 'acms-name');
             if ($acmsName !== '') {
                 $name = $acmsName;
@@ -235,6 +239,9 @@ class VaultStorageTocIndexBuilder
             $diskNode = $this->vaultNodeScanner->readDiskNode($vaultSlug, $diskPath);
             if ($diskNode !== null) {
                 if (isset($diskNode['properties']) && is_array($diskNode['properties'])) {
+                    if ($acmsId <= 0) {
+                        $acmsId = $this->acmsManifestPropertyBridge->intProperty($diskNode['properties'], 'acms-id');
+                    }
                     $description = $this->acmsManifestPropertyBridge->stringProperty(
                         $diskNode['properties'],
                         'acms-description'
@@ -272,6 +279,7 @@ class VaultStorageTocIndexBuilder
         }
 
         return [
+            'acms_id' => $acmsId,
             'type' => $typeLabel,
             'path' => VaultTocIndexDisplayPath::withVaultPrefix($vaultSlug, $displayPath),
             'name' => $name,
@@ -280,17 +288,19 @@ class VaultStorageTocIndexBuilder
     }
 
     /**
-     * @return array{name: string, description: string}
+     * @return array{acms_id: int, name: string, description: string}
      */
     private function resolveFileMeta(string $absoluteFile): array
     {
         $name = basename($absoluteFile);
         $description = '';
+        $acmsId = 0;
 
         $parsed = $this->manifestReader->parseFile($absoluteFile);
         if ($parsed !== null) {
             $properties = $parsed['properties'];
             $body = $parsed['body'];
+            $acmsId = $this->acmsManifestPropertyBridge->intProperty($properties, 'acms-id');
             $acmsName = $this->acmsManifestPropertyBridge->stringProperty($properties, 'acms-name');
             if ($acmsName !== '') {
                 $name = $acmsName;
@@ -304,6 +314,7 @@ class VaultStorageTocIndexBuilder
         }
 
         return [
+            'acms_id' => $acmsId,
             'name' => $name,
             'description' => $description,
         ];
