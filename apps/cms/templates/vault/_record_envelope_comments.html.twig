@@ -79,7 +79,14 @@
                             </div>
                         {% endif %}
                     </div>
-                    <p class="whitespace-pre-wrap text-sm leading-relaxed text-zinc-700">{{ _body }}</p>
+                    {% set _comment_media_base = item.disk_path|default(record_envelope_base_storage_path|default(disk_node_path|default(''))) %}
+                    <div class="min-w-0 text-sm leading-relaxed text-zinc-700">
+                        {% include 'vault/_markdown_body_render.html.twig' with {
+                            markdown_source: _body,
+                            markdown_vault_slug: vault.slug,
+                            markdown_disk_base_path: _comment_media_base,
+                        } %}
+                    </div>
                     </div>
                 </li>
                 {% endif %}
