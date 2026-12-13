@@ -1,0 +1,88 @@
+{# Заготовка: глобальное создание записи из шапки #}
+<button type="button"
+        id="header-create-record-open"
+        class="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-md border border-zinc-200 bg-white px-2.5 text-xs font-semibold text-zinc-800 shadow-sm hover:border-emerald-200 hover:bg-emerald-50/60 focus:outline-none focus:ring-2 focus:ring-emerald-500/40 focus:ring-offset-1"
+        aria-haspopup="dialog"
+        aria-controls="header-create-record-dialog"
+        title="Создать новую запись">
+    <span class="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-emerald-100 text-emerald-700 ring-1 ring-emerald-200/90" aria-hidden="true">
+        <svg class="h-3 w-3" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
+        </svg>
+    </span>
+    <span>Создать</span>
+</button>
+
+<dialog id="header-create-record-dialog"
+        class="w-[min(28rem,calc(100vw-2rem))] max-w-lg rounded-xl border border-zinc-200 bg-white p-0 shadow-xl backdrop:bg-zinc-900/30 open:flex open:flex-col"
+        aria-labelledby="header-create-record-title">
+    <div class="flex items-start justify-between gap-3 border-b border-zinc-100 px-4 py-3">
+        <div class="min-w-0">
+            <p id="header-create-record-title" class="text-sm font-semibold text-zinc-900">Новая запись</p>
+            <p class="mt-0.5 text-xs text-zinc-500">Мастер создания — заготовка</p>
+        </div>
+        <button type="button"
+                class="rounded-md p-1 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700"
+                data-header-create-dialog-close
+                aria-label="Закрыть">
+            <svg class="h-4 w-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12"/>
+            </svg>
+        </button>
+    </div>
+    <div class="flex flex-col gap-4 px-4 py-4">
+        <ol class="flex items-center gap-2 text-[10px] font-medium uppercase tracking-wide text-zinc-500" aria-label="Шаги мастера">
+            <li class="rounded-full bg-zinc-900 px-2 py-0.5 text-white">1. Тип</li>
+            <li class="text-zinc-300" aria-hidden="true">→</li>
+            <li class="rounded-full bg-zinc-100 px-2 py-0.5 text-zinc-400">2. Место</li>
+            <li class="text-zinc-300" aria-hidden="true">→</li>
+            <li class="rounded-full bg-zinc-100 px-2 py-0.5 text-zinc-400">3. Содержимое</li>
+        </ol>
+        <div class="rounded-lg border border-dashed border-zinc-200 bg-zinc-50/80 px-3 py-6 text-center">
+            <p class="text-sm font-medium text-zinc-700">Выбор типа и хранилища</p>
+            <p class="mt-1 text-xs leading-relaxed text-zinc-500">Здесь будет мастер: тип записи, раздел или слот, заголовок и сохранение на диск.</p>
+        </div>
+        <div class="flex flex-wrap items-center justify-end gap-2">
+            <button type="button"
+                    class="rounded-md border border-zinc-200 bg-white px-3 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-50"
+                    data-header-create-dialog-close>
+                Отмена
+            </button>
+            <button type="button"
+                    disabled
+                    class="cursor-not-allowed rounded-md bg-zinc-200 px-3 py-1.5 text-xs font-medium text-zinc-500"
+                    title="Скоро">
+                Далее
+            </button>
+        </div>
+    </div>
+</dialog>
+
+<script>
+(function () {
+    var openBtn = document.getElementById('header-create-record-open');
+    var dialog = document.getElementById('header-create-record-dialog');
+    if (openBtn === null || dialog === null) {
+        return;
+    }
+    openBtn.addEventListener('click', function () {
+        if (typeof dialog.showModal === 'function') {
+            dialog.showModal();
+        }
+    });
+    var closeButtons = dialog.querySelectorAll('[data-header-create-dialog-close]');
+    var i = 0;
+    for (i = 0; i < closeButtons.length; i = i + 1) {
+        closeButtons[i].addEventListener('click', function () {
+            if (typeof dialog.close === 'function') {
+                dialog.close();
+            }
+        });
+    }
+    dialog.addEventListener('click', function (event) {
+        if (event.target === dialog && typeof dialog.close === 'function') {
+            dialog.close();
+        }
+    });
+})();
+</script>
