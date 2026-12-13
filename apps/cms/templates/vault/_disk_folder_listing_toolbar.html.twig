@@ -104,7 +104,8 @@
                 <button type="button" role="menuitem" data-disk-slot-open="record"
                         class="flex w-full items-center gap-2 px-3 py-2 text-left text-xs text-zinc-700 hover:bg-zinc-50">
                     {% include 'vault/_hub_tree_icon.html.twig' with { icon: 'file', icon_class: 'text-zinc-500' } %}
-                    <span>Создать запись (файл)</span>
+                    {% set _toolbar_record_label = disk_folder_record_create_title|default('')|trim %}
+                    <span>{% if _toolbar_record_label != '' %}{{ _toolbar_record_label }}{% else %}Создать запись (файл){% endif %}</span>
                 </button>
                 <button type="button" role="menuitem" data-disk-slot-open="upload"
                         class="flex w-full items-center gap-2 px-3 py-2 text-left text-xs text-zinc-700 hover:bg-zinc-50">
@@ -118,6 +119,7 @@
     {% endif %}
 </div>
 
+{% include 'vault/_disk_folder_slot_actions_script.html.twig' %}
 <script>
 document.addEventListener('DOMContentLoaded', function () {
     var panels = document.querySelectorAll('[data-disk-listing-panel]');
@@ -624,52 +626,5 @@ function initDiskListingPanel(panel) {
     }
 
     initDiskSlotActions(panel);
-}
-
-function initDiskSlotActions(panel) {
-    if (panel === null || !panel.hasAttribute('data-disk-slot-actions')) {
-        return;
-    }
-    var openButtons = panel.querySelectorAll('[data-disk-slot-open]');
-    var i = 0;
-    for (i = 0; i < openButtons.length; i = i + 1) {
-        openButtons[i].addEventListener('click', function () {
-            var key = this.getAttribute('data-disk-slot-open');
-            if (key === null || key === '') {
-                return;
-            }
-            var dialog = panel.querySelector('[data-disk-slot-dialog="' + key + '"]');
-            if (dialog === null || typeof dialog.showModal !== 'function') {
-                return;
-            }
-            dialog.showModal();
-            var slugForm = dialog.querySelector('form.acms-slug-form');
-            if (slugForm !== null) {
-                slugForm.reset();
-                var slugValue = slugForm.querySelector('.acms-slug-value');
-                var slugPreview = slugForm.querySelector('.acms-slug-preview');
-                if (slugValue !== null) {
-                    slugValue.value = '';
-                }
-                if (slugPreview !== null) {
-                    slugPreview.value = '';
-                }
-            }
-            var parentDetails = this.closest('details');
-            if (parentDetails !== null) {
-                parentDetails.removeAttribute('open');
-            }
-        });
-    }
-    var closeButtons = panel.querySelectorAll('[data-disk-slot-dialog-close]');
-    var j = 0;
-    for (j = 0; j < closeButtons.length; j = j + 1) {
-        closeButtons[j].addEventListener('click', function () {
-            var dialog = this.closest('dialog');
-            if (dialog !== null && typeof dialog.close === 'function') {
-                dialog.close();
-            }
-        });
-    }
 }
 </script>

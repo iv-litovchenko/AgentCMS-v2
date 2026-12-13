@@ -139,6 +139,7 @@ awn.field.trigger.rule: fields/trigger/rule
 awn.hub.base: hubs/_base
 awn.hub.zone.root: hubs/root
 awn.hub.zone.channel: hubs/channel
+awn.hub.zone.blog: hubs/blog
 awn.hub.zone.topic: hubs/topic
 awn.hub.zone.database: hubs/database
 awn.hub.zone.singl: hubs/singl
@@ -275,6 +276,12 @@ acms.section.database.stream-yaml: sections/database/collection-stream-yaml
 acms.section.database.stream-yml: sections/database/collection-stream-yml
 acms.section.database.stream-jsonl: sections/database/collection-stream-jsonl
 acms.section.database.stream-log: sections/database/collection-stream-log
+acms.section.blog: sections/blog/default
+acms.section.blog.default: sections/blog/default
+awn.hub.blog: sections/blog/default
+awn.hub.blog.default: sections/blog/default
+hubs/blog/default: sections/blog/default
+awn.slot.posts: slots/multi-file/posts
 acms.section.singl.default: sections/single/default
 acms.section.singl.kv: sections/single/kv
 acms.section.singl: sections/single/default
@@ -301,6 +308,7 @@ awn.module.registry: modules/registry
 awn.preset: presets/_base
 awn.preset.agents: presets/agents
 awn.preset.auth: presets/auth
+awn.preset.blog-post: presets/blog-post
 awn.preset.bootstrap: presets/bootstrap
 awn.preset.dependencies: presets/dependencies
 awn.preset.env: presets/env

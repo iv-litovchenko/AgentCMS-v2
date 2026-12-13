@@ -1,0 +1,10 @@
+name: 'Зона blog'
+status: active
+folder: blogs
+tree-ui:
+  label: 'Блоги (лента постов)'
+  sort: 11
+  icon: file
+  icon-class: text-violet-600
+extends: hubs/_base
+description: 'Секции-блог в blogs/ — слот posts/ с лентой'

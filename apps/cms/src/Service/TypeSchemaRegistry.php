@@ -1976,6 +1976,114 @@ class TypeSchemaRegistry
         return $best;
     }
 
+    public function resolveStorageSlotCreatePreset(string $slotFolderKey, string $vaultSlug = ''): string
+    {
+        $slotFolderKey = trim(str_replace('\\', '/', $slotFolderKey), '/');
+        if ($slotFolderKey === '') {
+            return '';
+        }
+
+        $def = $this->resolveStorageSlotTypeDefinition($slotFolderKey, $vaultSlug);
+        if ($def === null) {
+            return '';
+        }
+        if (!isset($def['create-preset']) || !is_string($def['create-preset'])) {
+            return '';
+        }
+
+        return trim($def['create-preset']);
+    }
+
+    public function resolveStorageSlotListingHint(string $slotFolderKey, string $vaultSlug = ''): string
+    {
+        $slotFolderKey = trim(str_replace('\\', '/', $slotFolderKey), '/');
+        if ($slotFolderKey === '') {
+            return '';
+        }
+
+        $def = $this->resolveStorageSlotTypeDefinition($slotFolderKey, $vaultSlug);
+        if ($def === null) {
+            return '';
+        }
+        if (!isset($def['listing-hint']) || !is_string($def['listing-hint'])) {
+            return '';
+        }
+
+        return trim($def['listing-hint']);
+    }
+
+    public function storageSlotListingShowPrefixIdea(string $slotFolderKey, string $vaultSlug = ''): bool
+    {
+        $slotFolderKey = trim(str_replace('\\', '/', $slotFolderKey), '/');
+        if ($slotFolderKey === '') {
+            return true;
+        }
+
+        $def = $this->resolveStorageSlotTypeDefinition($slotFolderKey, $vaultSlug);
+        if ($def === null) {
+            return true;
+        }
+        if (!isset($def['disk-listing-show-prefix-idea'])) {
+            return true;
+        }
+
+        return (bool) $def['disk-listing-show-prefix-idea'];
+    }
+
+    public function resolveStorageSlotListingView(string $slotFolderKey, string $vaultSlug = ''): string
+    {
+        $slotFolderKey = trim(str_replace('\\', '/', $slotFolderKey), '/');
+        if ($slotFolderKey === '') {
+            return '';
+        }
+
+        $def = $this->resolveStorageSlotTypeDefinition($slotFolderKey, $vaultSlug);
+        if ($def === null) {
+            return '';
+        }
+        if (!isset($def['listing-view']) || !is_string($def['listing-view'])) {
+            return '';
+        }
+
+        return trim($def['listing-view']);
+    }
+
+    public function resolveStorageSlotRecordCreateTitle(string $slotFolderKey, string $vaultSlug = ''): string
+    {
+        $slotFolderKey = trim(str_replace('\\', '/', $slotFolderKey), '/');
+        if ($slotFolderKey === '') {
+            return '';
+        }
+
+        $def = $this->resolveStorageSlotTypeDefinition($slotFolderKey, $vaultSlug);
+        if ($def === null) {
+            return '';
+        }
+        if (!isset($def['record-create-title']) || !is_string($def['record-create-title'])) {
+            return '';
+        }
+
+        return trim($def['record-create-title']);
+    }
+
+    public function resolvePresetBodyText(string $presetId, string $vaultSlug = ''): string
+    {
+        $presetId = trim($presetId);
+        if ($presetId === '') {
+            return '';
+        }
+
+        $preset = $this->resolveType($presetId, $vaultSlug);
+        if (!is_array($preset)) {
+            return '';
+        }
+        if (!isset($preset['body']) || !is_string($preset['body'])) {
+            return '';
+        }
+
+        return $preset['body'];
+    }
+
     /**
      * Расширения для «Создать запись» по accept-files слота.
      *

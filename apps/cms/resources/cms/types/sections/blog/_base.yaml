@@ -1,0 +1,19 @@
+name: 'База блога'
+status: active
+folder-slug-prefix: blog--
+hub: blog
+extends: sections/_base
+tree-ui:
+  icon: file
+  icon-class: text-violet-600
+description: 'Секция-блог — один слот posts/ (создать → писать посты)'
+view:
+  disk:
+    template: vault/disk_nodes/blog/default.html.twig
+kind-ui:
+  for: blog
+  label: Блог
+  badge:
+    background: '#f5f3ff'
+    border: '#c4b5fd'
+    text: '#5b21b6'

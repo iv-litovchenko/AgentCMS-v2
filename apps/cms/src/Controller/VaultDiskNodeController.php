@@ -7,6 +7,7 @@ use App\Service\AcmsManifestPropertyBridge;
 use App\Service\ContentFileViewResolver;
 use App\Service\TypeSchemaRegistry;
 use App\Service\TypeViewResolver;
+use App\Service\VaultBlogPostsFeedBuilder;
 use App\Service\VaultBreadcrumbBuilder;
 use App\Service\VaultCategoriesCsvReader;
 use App\Service\VaultDiskNeighborNavService;
@@ -77,6 +78,8 @@ class VaultDiskNodeController extends AbstractController
 
     private VaultCategoriesCsvReader $vaultCategoriesCsvReader;
 
+    private VaultBlogPostsFeedBuilder $vaultBlogPostsFeedBuilder;
+
     public function __construct(
         VaultService $vaultService,
         VaultNodeScanner $vaultNodeScanner,
@@ -98,7 +101,8 @@ class VaultDiskNodeController extends AbstractController
         VaultRecordBodyAssetPathLister $vaultRecordBodyAssetPathLister,
         ContentFileViewResolver $contentFileViewResolver,
         VaultDiskNeighborNavService $vaultDiskNeighborNavService,
-        VaultCategoriesCsvReader $vaultCategoriesCsvReader
+        VaultCategoriesCsvReader $vaultCategoriesCsvReader,
+        VaultBlogPostsFeedBuilder $vaultBlogPostsFeedBuilder
     ) {
         $this->vaultService = $vaultService;
         $this->vaultNodeScanner = $vaultNodeScanner;
@@ -121,6 +125,7 @@ class VaultDiskNodeController extends AbstractController
         $this->contentFileViewResolver = $contentFileViewResolver;
         $this->vaultDiskNeighborNavService = $vaultDiskNeighborNavService;
         $this->vaultCategoriesCsvReader = $vaultCategoriesCsvReader;
+        $this->vaultBlogPostsFeedBuilder = $vaultBlogPostsFeedBuilder;
     }
 
     /** @var list<string> */
@@ -2669,7 +2674,9 @@ class VaultDiskNodeController extends AbstractController
             $categoryChoices = $this->vaultCategoriesCsvReader->listChoices($vault['slug']);
         }
 
-        return [
+        $listingOptions = $this->resolveStorageSlotFolderListingOptions($vault['slug'], $folderDiskPath);
+
+        $viewData = array_merge([
             'disk_folder_path' => $folderDiskPath,
             'disk_folder_parent_path' => $parentDiskPath,
             'disk_folder_entries' => $entries,
@@ -2679,7 +2686,78 @@ class VaultDiskNodeController extends AbstractController
             'disk_folder_record_extensions' => $recordExtensions,
             'disk_folder_record_extension_groups' => $recordExtensionGroups,
             'acms_category_choices' => $categoryChoices,
+            'disk_folder_blog_posts' => [],
+        ], $listingOptions);
+
+        if (isset($viewData['disk_folder_listing_view']) && $viewData['disk_folder_listing_view'] === 'blog-feed') {
+            $viewData['disk_folder_blog_posts'] = $this->vaultBlogPostsFeedBuilder->build($vault['slug'], $entries);
+        }
+
+        return $viewData;
+    }
+
+    /**
+     * @return array{disk_folder_listing_show_prefix_idea: bool, disk_folder_listing_hint: string, disk_folder_record_create_title: string, disk_folder_listing_view: string}
+     */
+    private function resolveStorageSlotFolderListingOptions(string $vaultSlug, string $folderDiskPath): array
+    {
+        $defaults = [
+            'disk_folder_listing_show_prefix_idea' => true,
+            'disk_folder_listing_hint' => '',
+            'disk_folder_record_create_title' => '',
+            'disk_folder_listing_view' => '',
         ];
+
+        $split = VaultNodeStorage::splitFolderDiskPath($folderDiskPath);
+        if ($split['folder_suffix'] === '') {
+            return $defaults;
+        }
+
+        $ownerNode = $this->vaultNodeScanner->readDiskNode($vaultSlug, $split['node_disk_path']);
+        if ($ownerNode === null) {
+            return $defaults;
+        }
+
+        $typeId = $this->acmsManifestPropertyBridge->stringProperty($ownerNode['properties'], 'acms-type');
+        if ($typeId === '') {
+            return $defaults;
+        }
+
+        $slot = $this->typeSchemaRegistry->resolveMultiFileSlotContainingFolderSuffix(
+            $vaultSlug,
+            $typeId,
+            $split['folder_suffix']
+        );
+        if ($slot === null) {
+            return $defaults;
+        }
+        if (!isset($slot['folder']) || !is_string($slot['folder'])) {
+            return $defaults;
+        }
+
+        $slotFolderKey = trim($slot['folder']);
+        if ($slotFolderKey === '') {
+            return $defaults;
+        }
+
+        $defaults['disk_folder_listing_show_prefix_idea'] = $this->typeSchemaRegistry->storageSlotListingShowPrefixIdea(
+            $slotFolderKey,
+            $vaultSlug
+        );
+        $defaults['disk_folder_listing_hint'] = $this->typeSchemaRegistry->resolveStorageSlotListingHint(
+            $slotFolderKey,
+            $vaultSlug
+        );
+        $defaults['disk_folder_record_create_title'] = $this->typeSchemaRegistry->resolveStorageSlotRecordCreateTitle(
+            $slotFolderKey,
+            $vaultSlug
+        );
+        $defaults['disk_folder_listing_view'] = $this->typeSchemaRegistry->resolveStorageSlotListingView(
+            $slotFolderKey,
+            $vaultSlug
+        );
+
+        return $defaults;
     }
 
     /**

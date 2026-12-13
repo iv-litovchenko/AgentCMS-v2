@@ -1,0 +1,20 @@
+name: Блог
+status: active
+sort: 20
+default: true
+extends: sections/blog/_base
+description: 'Как одиночка/тема по каркасу; один многофайловый слот posts/ — создать слот, затем .md-посты'
+disk-default-open-slot-listings:
+  - posts
+storage-slots:
+  - posts
+  - todo
+  - state
+  - sessions
+kind-ui:
+  for: blog
+  label: Блог
+  badge:
+    background: '#f5f3ff'
+    border: '#c4b5fd'
+    text: '#5b21b6'

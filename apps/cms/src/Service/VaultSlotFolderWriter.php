@@ -547,7 +547,7 @@ class VaultSlotFolderWriter
 
         $body = '';
         if ($extension === 'md') {
-            $body = "# " . $title . "\n\n";
+            $body = $this->resolveMarkdownRecordBody($vaultSlug, $folderDiskPath, $title);
         }
 
         if ($this->recordCreateExtensionCatalog->isBinaryExtension($extension)) {
@@ -610,6 +610,67 @@ class VaultSlotFolderWriter
         return [
             'count' => $saved,
         ];
+    }
+
+    private function resolveMarkdownRecordBody(string $vaultSlug, string $folderDiskPath, string $title): string
+    {
+        $title = trim($title);
+        $defaultBody = "# " . $title . "\n\n";
+
+        $slotFolderKey = $this->resolveSlotFolderKeyForStoragePath($vaultSlug, $folderDiskPath);
+        if ($slotFolderKey === '') {
+            return $defaultBody;
+        }
+
+        $presetId = $this->typeSchemaRegistry->resolveStorageSlotCreatePreset($slotFolderKey, $vaultSlug);
+        if ($presetId === '') {
+            return $defaultBody;
+        }
+
+        $presetBody = $this->typeSchemaRegistry->resolvePresetBodyText($presetId, $vaultSlug);
+        if ($presetBody === '') {
+            return $defaultBody;
+        }
+
+        $presetBody = str_replace('{{title}}', $title, $presetBody);
+
+        return $presetBody;
+    }
+
+    private function resolveSlotFolderKeyForStoragePath(string $vaultSlug, string $folderDiskPath): string
+    {
+        $split = VaultNodeStorage::splitFolderDiskPath($folderDiskPath);
+        if ($split['folder_suffix'] === '') {
+            return '';
+        }
+
+        $ownerNode = $this->vaultNodeScanner->readDiskNode($vaultSlug, $split['node_disk_path']);
+        if ($ownerNode === null) {
+            return '';
+        }
+
+        $typeId = '';
+        $properties = $ownerNode['properties'];
+        if (is_array($properties) && isset($properties['acms-type']) && is_string($properties['acms-type'])) {
+            $typeId = trim($properties['acms-type']);
+        }
+        if ($typeId === '') {
+            return '';
+        }
+
+        $slot = $this->typeSchemaRegistry->resolveMultiFileSlotContainingFolderSuffix(
+            $vaultSlug,
+            $typeId,
+            $split['folder_suffix']
+        );
+        if ($slot === null) {
+            return '';
+        }
+        if (!isset($slot['folder']) || !is_string($slot['folder'])) {
+            return '';
+        }
+
+        return trim($slot['folder']);
     }
 
     /**

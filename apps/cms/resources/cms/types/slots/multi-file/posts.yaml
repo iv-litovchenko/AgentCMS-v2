@@ -1,0 +1,21 @@
+name: Посты
+status: active
+extends: slots/_base
+slot-category: memory
+storage-driver: external
+description: 'Записи блога — slot--posts/, только .md'
+create-preset: presets/blog-post
+listing-view: blog-feed
+record-create-title: 'Создать пост'
+disk-listing-show-prefix-idea: false
+path: slot--posts/
+allowed-content:
+  - content/document-md
+  - content/document-md-lite
+  - content/folder/category
+  - content/sidecar
+accept-files:
+  - .md
+tree-ui:
+  icon: file
+  icon-class: text-violet-600

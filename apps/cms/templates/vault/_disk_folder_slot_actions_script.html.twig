@@ -1,0 +1,48 @@
+<script>
+function initDiskSlotActions(panel) {
+    if (panel === null || !panel.hasAttribute('data-disk-slot-actions')) {
+        return;
+    }
+    var openButtons = panel.querySelectorAll('[data-disk-slot-open]');
+    var i = 0;
+    for (i = 0; i < openButtons.length; i = i + 1) {
+        openButtons[i].addEventListener('click', function () {
+            var key = this.getAttribute('data-disk-slot-open');
+            if (key === null || key === '') {
+                return;
+            }
+            var dialog = panel.querySelector('[data-disk-slot-dialog="' + key + '"]');
+            if (dialog === null || typeof dialog.showModal !== 'function') {
+                return;
+            }
+            dialog.showModal();
+            var slugForm = dialog.querySelector('form.acms-slug-form');
+            if (slugForm !== null) {
+                slugForm.reset();
+                var slugValue = slugForm.querySelector('.acms-slug-value');
+                var slugPreview = slugForm.querySelector('.acms-slug-preview');
+                if (slugValue !== null) {
+                    slugValue.value = '';
+                }
+                if (slugPreview !== null) {
+                    slugPreview.value = '';
+                }
+            }
+            var parentDetails = this.closest('details');
+            if (parentDetails !== null) {
+                parentDetails.removeAttribute('open');
+            }
+        });
+    }
+    var closeButtons = panel.querySelectorAll('[data-disk-slot-dialog-close]');
+    var j = 0;
+    for (j = 0; j < closeButtons.length; j = j + 1) {
+        closeButtons[j].addEventListener('click', function () {
+            var dialog = this.closest('dialog');
+            if (dialog !== null && typeof dialog.close === 'function') {
+                dialog.close();
+            }
+        });
+    }
+}
+</script>

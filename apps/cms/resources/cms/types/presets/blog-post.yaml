@@ -1,0 +1,17 @@
+name: 'Пост блога (.md)'
+status: active
+extends: presets/_base
+target-file: post.md
+hint-title: 'Шаблон поста блога'
+hint-text: 'Слот posts — лид, основной текст, итог'
+sort: 22
+body: |
+  Краткий лид: о чём пост и для кого (1–2 предложения).
+
+  ---
+
+  ## Основной текст
+
+
+
+  ## Итог

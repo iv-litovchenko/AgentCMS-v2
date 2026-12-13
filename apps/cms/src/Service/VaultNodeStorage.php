@@ -63,6 +63,7 @@ class VaultNodeStorage
             'data-yml',
             'data-jsonl',
             'data-log',
+            'posts',
         ];
     }
 

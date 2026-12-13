@@ -2,18 +2,34 @@
 {% set previewIsExternal = avatar|default('') starts with 'http://' or avatar|default('') starts with 'https://' %}
 {% set roundClass = round|default(false) ? 'rounded-full' : 'rounded-md' %}
 {% if fullWidth %}
-    {% set heroClass = 'h-24 w-full object-cover' %}
+    {% set heroClass = full_width_class|default('h-24 w-full object-cover') %}
+    {% set asBackground = full_width_background|default(false) %}
+    {% set coverSrc = '' %}
     {% if avatar or use_file_media_preview|default(false) %}
         {% if use_file_media_preview|default(false) and disk_node_path|default('') != '' and vault_slug|default('') != '' %}
-            <img src="{{ path('vault_disk_file_media', {slug: vault_slug, nodePath: disk_node_path}) }}" alt="" class="{{ heroClass }}">
+            {% set coverSrc = path('vault_disk_file_media', {slug: vault_slug, nodePath: disk_node_path}) %}
         {% elseif previewIsExternal %}
-            <img src="{{ avatar }}" alt="" class="{{ heroClass }}" referrerpolicy="no-referrer">
+            {% set coverSrc = avatar %}
         {% elseif use_node_preview|default(false) and disk_node_path|default('') != '' and vault_slug|default('') != '' %}
-            <img src="{{ path('vault_disk_node_preview', {slug: vault_slug, nodePath: disk_node_path, filename: avatar}) }}" alt="" class="{{ heroClass }}">
+            {% set coverSrc = path('vault_disk_node_preview', {slug: vault_slug, nodePath: disk_node_path, filename: avatar}) %}
         {% elseif vault_slug|default('') != '' %}
-            <img src="{{ path('vault_storage_preview', {slug: vault_slug, filename: avatar}) }}" alt="" class="{{ heroClass }}">
+            {% set coverSrc = path('vault_storage_preview', {slug: vault_slug, filename: avatar}) %}
         {% else %}
-            <img src="{{ path('vault_avatar', {filename: avatar}) }}" alt="" class="{{ heroClass }}">
+            {% set coverSrc = path('vault_avatar', {filename: avatar}) %}
+        {% endif %}
+    {% endif %}
+    {% set imgInlineStyle = full_width_inline_style|default('') %}
+    {% if asBackground and coverSrc != '' %}
+        <span class="{{ heroClass }}"
+              style="background-image:url({{ coverSrc|json_encode|raw }});width:100%;height:9rem;background-size:cover;background-position:center;background-repeat:no-repeat;"
+              role="presentation"></span>
+    {% elseif asBackground %}
+        <span class="flex {{ heroClass }} items-center justify-center bg-zinc-100 text-lg font-medium text-zinc-600">{{ initials }}</span>
+    {% elseif coverSrc != '' %}
+        {% if previewIsExternal and not use_file_media_preview|default(false) %}
+            <img src="{{ coverSrc }}" alt="" class="{{ heroClass }}"{% if imgInlineStyle != '' %} style="{{ imgInlineStyle }}"{% endif %} referrerpolicy="no-referrer">
+        {% else %}
+            <img src="{{ coverSrc }}" alt="" class="{{ heroClass }}"{% if imgInlineStyle != '' %} style="{{ imgInlineStyle }}"{% endif %}>
         {% endif %}
     {% else %}
         <span class="flex {{ heroClass }} items-center justify-center bg-zinc-100 text-lg font-medium text-zinc-600">{{ initials }}</span>
