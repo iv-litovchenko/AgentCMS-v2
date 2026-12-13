@@ -33,7 +33,7 @@ enum:
     name: '🔴 Закрыта'
   -
     key: archived
-    name: '⚫ Архив'
+    name: '⚫ Архив (корзина)'
   -
     key: backlog
     name: '📥 Backlog'

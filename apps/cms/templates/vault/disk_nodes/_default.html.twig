@@ -83,6 +83,12 @@
                     <span class="min-w-0 flex-1 truncate">{{ _body_summary }}</span>
                     <span class="flex shrink-0 items-center gap-1.5">
                         {% if manifest_body != '' %}
+                            <button type="button"
+                                    class="rounded border border-teal-300 bg-white/90 px-1.5 py-0.5 text-[9px] font-semibold text-teal-900 hover:bg-teal-100/80"
+                                    title="Скопировать исходный текст (Markdown)"
+                                    onclick="(function(b,e){e.preventDefault();e.stopPropagation();var d=b.closest('details');var ta=d?d.querySelector('.acms-markdown-source'):null;var t='';if(ta){t=ta.value||ta.textContent||'';}var prev=b.textContent;function flash(msg){b.textContent=msg;window.setTimeout(function(){b.textContent=prev;},1400);}if(t===''){flash('Пусто');return;}function legacy(){var x=document.createElement('textarea');x.value=t;x.setAttribute('readonly','readonly');x.style.position='fixed';x.style.left='-9999px';document.body.appendChild(x);x.focus();x.select();var ok=false;try{ok=document.execCommand('copy');}catch(err){ok=false;}document.body.removeChild(x);return ok;}if(navigator.clipboard&amp;&amp;navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){flash('Скопировано');}).catch(function(){if(legacy()){flash('Скопировано');}else{flash('Не удалось');}});}else{if(legacy()){flash('Скопировано');}else{flash('Не удалось');}}})(this,event)">
+                                Скопировать текст
+                            </button>
                             <span class="rounded bg-teal-200/80 px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wide text-teal-900 ring-1 ring-teal-300"
                                   title="Формат">md</span>
                         {% endif %}
