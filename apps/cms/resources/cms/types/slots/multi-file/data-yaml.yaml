@@ -1,0 +1,16 @@
+name: 'Поток YAML'
+status: active
+extends: slots/_base
+slot-category: records
+storage-driver: external
+description: 'Поток yaml-записей — data-yaml/, только .yaml'
+path: slot--data-yaml/
+allowed-content:
+  - content/document-md
+  - content/folder/category
+  - content/sidecar
+accept-files:
+  - .yaml
+tree-ui:
+  icon: queue
+  icon-class: text-violet-600

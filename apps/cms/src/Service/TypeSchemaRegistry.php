@@ -2224,6 +2224,12 @@ class TypeSchemaRegistry
         } elseif ($folder === 'data-xml') {
             $icon = 'queue';
             $iconClass = 'text-orange-600';
+        } elseif ($folder === 'data-yaml') {
+            $icon = 'queue';
+            $iconClass = 'text-violet-600';
+        } elseif ($folder === 'data-yml') {
+            $icon = 'queue';
+            $iconClass = 'text-fuchsia-600';
         } elseif ($folder === 'data-jsonl') {
             $icon = 'queue';
             $iconClass = 'text-cyan-600';

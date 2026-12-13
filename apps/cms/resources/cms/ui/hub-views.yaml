@@ -13,12 +13,16 @@ views:
   database/collection-stream: vault/hubs/database_stream.html.twig
   database/collection-stream-json: vault/hubs/database_stream.html.twig
   database/collection-stream-xml: vault/hubs/database_stream.html.twig
+  database/collection-stream-yaml: vault/hubs/database_stream.html.twig
+  database/collection-stream-yml: vault/hubs/database_stream.html.twig
   database/collection-stream-jsonl: vault/hubs/database_stream.html.twig
   database/collection-stream-log: vault/hubs/database_stream.html.twig
   database/collection: vault/hubs/database_collection.html.twig
   database/stream: vault/hubs/database_stream.html.twig
   database/stream-json: vault/hubs/database_stream.html.twig
   database/stream-xml: vault/hubs/database_stream.html.twig
+  database/stream-yaml: vault/hubs/database_stream.html.twig
+  database/stream-yml: vault/hubs/database_stream.html.twig
   database/stream-jsonl: vault/hubs/database_stream.html.twig
   database/stream-log: vault/hubs/database_stream.html.twig
   taxonomy/reference: vault/hubs/database_collection.html.twig

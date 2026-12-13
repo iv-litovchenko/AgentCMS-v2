@@ -1,0 +1,33 @@
+name: 'Коллекция потоковых однотипных данных (YML)'
+status: active
+sort: 29
+hub: database
+extends: sections/database/_base
+description: 'Поток однотипных записей .yml в data-yml/'
+disk-default-open-slot-listings:
+  - data-yml
+storage-slots:
+  - data-yml
+  - inbox
+  - task-queue
+  - todo
+  - state
+  - sessions
+  - archive
+tree-ui:
+  icon: queue
+  icon-class: text-emerald-600
+kind-ui:
+  for: collection-stream-yml
+  label: 'Коллекция потоковых однотипных данных (YML)'
+  badge:
+    background: '#fdf4ff'
+    border: '#e9d5ff'
+    text: '#86198f'
+fields:
+  awn-collection-type:
+    default: yml
+    locked: true
+  awn-record-file-types:
+    default: .yml
+    locked: true

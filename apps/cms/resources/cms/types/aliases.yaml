@@ -163,6 +163,8 @@ awn.hub.database.collection-csv-main: sections/database/collection-csv-main
 awn.hub.database.collection-stream: sections/database/collection-stream
 awn.hub.database.collection-stream-json: sections/database/collection-stream-json
 awn.hub.database.collection-stream-xml: sections/database/collection-stream-xml
+awn.hub.database.collection-stream-yaml: sections/database/collection-stream-yaml
+awn.hub.database.collection-stream-yml: sections/database/collection-stream-yml
 awn.hub.database.collection-stream-jsonl: sections/database/collection-stream-jsonl
 awn.hub.database.collection-stream-log: sections/database/collection-stream-log
 awn.hub.database.group: sections/group
@@ -236,6 +238,8 @@ hubs/database/collection-csv-main: sections/database/collection-csv-main
 hubs/database/collection-stream: sections/database/collection-stream
 hubs/database/collection-stream-json: sections/database/collection-stream-json
 hubs/database/collection-stream-xml: sections/database/collection-stream-xml
+hubs/database/collection-stream-yaml: sections/database/collection-stream-yaml
+hubs/database/collection-stream-yml: sections/database/collection-stream-yml
 hubs/database/collection-stream-jsonl: sections/database/collection-stream-jsonl
 hubs/database/collection-stream-log: sections/database/collection-stream-log
 hubs/singl/default: sections/single/default
@@ -260,11 +264,15 @@ acms.section.database.collection-csv-main: sections/database/collection-csv-main
 acms.section.database.collection-stream: sections/database/collection-stream
 acms.section.database.collection-stream-json: sections/database/collection-stream-json
 acms.section.database.collection-stream-xml: sections/database/collection-stream-xml
+acms.section.database.collection-stream-yaml: sections/database/collection-stream-yaml
+acms.section.database.collection-stream-yml: sections/database/collection-stream-yml
 acms.section.database.collection-stream-jsonl: sections/database/collection-stream-jsonl
 acms.section.database.collection-stream-log: sections/database/collection-stream-log
 acms.section.database.stream: sections/database/collection-stream
 acms.section.database.stream-json: sections/database/collection-stream-json
 acms.section.database.stream-xml: sections/database/collection-stream-xml
+acms.section.database.stream-yaml: sections/database/collection-stream-yaml
+acms.section.database.stream-yml: sections/database/collection-stream-yml
 acms.section.database.stream-jsonl: sections/database/collection-stream-jsonl
 acms.section.database.stream-log: sections/database/collection-stream-log
 acms.section.singl.default: sections/single/default
@@ -321,6 +329,8 @@ awn.slot.data-md: slots/multi-file/data-md
 awn.slot.data-csv: slots/multi-file/data-csv
 awn.slot.data-json: slots/multi-file/data-json
 awn.slot.data-xml: slots/multi-file/data-xml
+awn.slot.data-yaml: slots/multi-file/data-yaml
+awn.slot.data-yml: slots/multi-file/data-yml
 awn.slot.data-jsonl: slots/multi-file/data-jsonl
 awn.slot.data-log: slots/multi-file/data-log
 awn.slot.files: slots/multi-file/files

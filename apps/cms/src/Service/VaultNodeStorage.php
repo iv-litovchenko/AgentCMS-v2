@@ -59,6 +59,8 @@ class VaultNodeStorage
             'data-csv',
             'data-json',
             'data-xml',
+            'data-yaml',
+            'data-yml',
             'data-jsonl',
             'data-log',
         ];
