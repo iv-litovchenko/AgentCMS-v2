@@ -1,7 +1,12 @@
 {# vault, full_width? #}
 {% import 'vault/_acms_row_markers.html.twig' as acms_markers %}
-<span class="inline-flex h-8 cursor-default items-center gap-1 rounded-md border border-zinc-200 bg-white px-2.5 text-xs font-medium text-zinc-600{% if full_width|default(false) %} w-full shrink-0 justify-center{% else %} shrink-0{% endif %}"
+<span class="inline-flex h-8 cursor-default items-center gap-1.5 rounded-md border border-zinc-200 bg-white px-2.5 text-xs font-medium text-zinc-600{% if full_width|default(false) %} w-full shrink-0 justify-center{% else %} shrink-0{% endif %}"
       title="Показ архива — скоро">
+    <input type="checkbox"
+           checked
+           disabled
+           class="h-3.5 w-3.5 shrink-0 rounded border-zinc-300 text-zinc-900 disabled:cursor-not-allowed disabled:opacity-70"
+           aria-label="Показывать архив (заготовка)">
     {{ acms_markers.status_emoji('archived', vault.slug|default(''), vault, true) }}
     Архив
 </span>
