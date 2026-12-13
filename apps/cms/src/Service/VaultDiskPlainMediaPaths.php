@@ -109,6 +109,83 @@ class VaultDiskPlainMediaPaths
             return false;
         }
 
-        return self::isPlainViewableExtension($extension);
+        return self::isMediaExtension($extension);
+    }
+
+    /**
+     * Текстовое тело для generic file node (не бинарный просмотр/редактирование raw).
+     */
+    public static function isGenericTextBodyDiskPath(string $path): bool
+    {
+        $extension = pathinfo($path, PATHINFO_EXTENSION);
+        if (!is_string($extension)) {
+            return false;
+        }
+
+        $extension = strtolower(trim($extension));
+        if ($extension === '') {
+            return false;
+        }
+
+        if (self::isPlainViewableExtension($extension)) {
+            return true;
+        }
+
+        if ($extension === 'md') {
+            return true;
+        }
+        if ($extension === 'env') {
+            return true;
+        }
+        if ($extension === 'json') {
+            return true;
+        }
+        if ($extension === 'xml') {
+            return true;
+        }
+        if ($extension === 'ini') {
+            return true;
+        }
+        if ($extension === 'cfg') {
+            return true;
+        }
+        if ($extension === 'conf') {
+            return true;
+        }
+        if ($extension === 'csv') {
+            return true;
+        }
+        if ($extension === 'sql') {
+            return true;
+        }
+        if ($extension === 'sh') {
+            return true;
+        }
+        if ($extension === 'bash') {
+            return true;
+        }
+        if ($extension === 'zsh') {
+            return true;
+        }
+        if ($extension === 'php') {
+            return true;
+        }
+        if ($extension === 'js') {
+            return true;
+        }
+        if ($extension === 'ts') {
+            return true;
+        }
+        if ($extension === 'css') {
+            return true;
+        }
+        if ($extension === 'html') {
+            return true;
+        }
+        if ($extension === 'htm') {
+            return true;
+        }
+
+        return false;
     }
 }

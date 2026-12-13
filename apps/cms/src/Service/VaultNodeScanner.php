@@ -940,6 +940,96 @@ class VaultNodeScanner implements ResetInterface
         ];
     }
 
+    /**
+     * Узел для show/edit/view: manifest → plain media → любой существующий файл в vault.
+     *
+     * @return array<string, mixed>|null
+     */
+    public function resolveDiskFileNodeForPath(string $vaultSlug, string $diskPath): ?array
+    {
+        $node = $this->readDiskNode($vaultSlug, $diskPath);
+        if ($node !== null) {
+            return $node;
+        }
+
+        $plain = $this->resolvePlainDiskMediaFileNode($vaultSlug, $diskPath);
+        if ($plain !== null) {
+            return $plain;
+        }
+
+        return $this->resolveGenericDiskFileNode($vaultSlug, $diskPath);
+    }
+
+    /**
+     * Файл на диске без распознанного manifest (slot--main.env, .docx, …).
+     *
+     * @return array{properties: array<string, mixed>, body: string, manifest_file: string, disk_path: string, had_yaml_frontmatter: bool, is_generic_disk_file: bool}|null
+     */
+    public function resolveGenericDiskFileNode(string $vaultSlug, string $diskPath): ?array
+    {
+        $diskPath = trim(str_replace('\\', '/', $diskPath), '/');
+        if ($diskPath === '' || str_contains($diskPath, '..')) {
+            return null;
+        }
+
+        $absolute = $this->resolveAbsoluteDiskPath($vaultSlug, $diskPath);
+        if ($absolute === null || !is_file($absolute)) {
+            return null;
+        }
+
+        $properties = [];
+
+        $sidecarAbsolute = VaultRecordSidecarPaths::findSidecarAbsoluteForSource($absolute);
+        if ($sidecarAbsolute !== null) {
+            $sidecarFilename = basename($sidecarAbsolute);
+            $sidecarDiskPath = VaultRecordSidecarPaths::sidecarDiskPathFromSourceAndSidecarBasename(
+                $diskPath,
+                $sidecarFilename
+            );
+            if ($sidecarDiskPath !== '') {
+                $sidecarNode = $this->readDiskNode($vaultSlug, $sidecarDiskPath);
+                if ($sidecarNode !== null && isset($sidecarNode['properties']) && is_array($sidecarNode['properties'])) {
+                    $properties = $sidecarNode['properties'];
+                }
+            }
+        }
+
+        $body = $this->readGenericDiskFileBody($absolute, $diskPath);
+
+        return [
+            'properties' => $properties,
+            'body' => $body,
+            'manifest_file' => basename($diskPath),
+            'disk_path' => $diskPath,
+            'had_yaml_frontmatter' => false,
+            'is_generic_disk_file' => true,
+        ];
+    }
+
+    private function readGenericDiskFileBody(string $absolutePath, string $diskPath): string
+    {
+        if (!VaultDiskPlainMediaPaths::isGenericTextBodyDiskPath($diskPath)) {
+            return '';
+        }
+
+        $maxBytes = 2 * 1024 * 1024;
+        $size = filesize($absolutePath);
+        if ($size === false || $size > $maxBytes) {
+            return '';
+        }
+
+        $content = file_get_contents($absolutePath);
+        if ($content === false) {
+            return '';
+        }
+
+        if (str_contains($content, "\0")) {
+            return '';
+        }
+
+        return $content;
+    }
+
     public function isPlainDirectoryWithoutManifest(string $vaultSlug, string $diskPath): bool
     {
         $diskPath = trim(str_replace('\\', '/', $diskPath), '/');

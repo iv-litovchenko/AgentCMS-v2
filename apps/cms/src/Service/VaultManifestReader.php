@@ -197,7 +197,10 @@ class VaultManifestReader
         }
 
         if ($endIndex < 0) {
-            return null;
+            return [
+                'properties' => [],
+                'body' => $content,
+            ];
         }
 
         $yamlText = implode("\n", $yamlLines);

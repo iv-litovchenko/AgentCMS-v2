@@ -168,10 +168,7 @@ class VaultDiskNodeController extends AbstractController
             throw $this->createNotFoundException('Файл не найден.');
         }
 
-        $diskNode = $this->vaultNodeScanner->readDiskNode($vault['slug'], $fileDiskPath);
-        if ($diskNode === null) {
-            $diskNode = $this->vaultNodeScanner->resolvePlainDiskMediaFileNode($vault['slug'], $fileDiskPath);
-        }
+        $diskNode = $this->vaultNodeScanner->resolveDiskFileNodeForPath($vault['slug'], $fileDiskPath);
         if ($diskNode === null) {
             throw $this->createNotFoundException('Файл не найден.');
         }
@@ -294,10 +291,7 @@ class VaultDiskNodeController extends AbstractController
         $diskPath = $this->stripEditSuffix($nodePath);
         $this->assertDiskPathAllowed($diskPath);
 
-        $diskNode = $this->vaultNodeScanner->readDiskNode($vault['slug'], $diskPath);
-        if ($diskNode === null) {
-            $diskNode = $this->vaultNodeScanner->resolvePlainDiskMediaFileNode($vault['slug'], $diskPath);
-        }
+        $diskNode = $this->vaultNodeScanner->resolveDiskFileNodeForPath($vault['slug'], $diskPath);
         if ($diskNode === null) {
             throw $this->createNotFoundException('Узел не найден.');
         }
@@ -1402,10 +1396,7 @@ class VaultDiskNodeController extends AbstractController
         if ($attachmentShowRedirect !== null) {
             return $attachmentShowRedirect;
         }
-        $diskNode = $this->vaultNodeScanner->readDiskNode($vault['slug'], $nodePath);
-        if ($diskNode === null) {
-            $diskNode = $this->vaultNodeScanner->resolvePlainDiskMediaFileNode($vault['slug'], $nodePath);
-        }
+        $diskNode = $this->vaultNodeScanner->resolveDiskFileNodeForPath($vault['slug'], $nodePath);
         if ($diskNode === null) {
             $mainAnchorRedirect = $this->vaultNodeScanner->resolveMissingMainAnchorRedirectDiskPath($vault['slug'], $nodePath);
             if ($mainAnchorRedirect !== null) {
@@ -1567,7 +1558,13 @@ class VaultDiskNodeController extends AbstractController
         if (isset($diskNode['is_plain_disk_media']) && $diskNode['is_plain_disk_media'] === true) {
             $isPlainDiskMedia = true;
         }
-        if ($this->typeSchemaRegistry->isVaultRootDiskLeafFileType($canonicalTypeId) || $isPlainDiskMedia) {
+        $isGenericDiskFile = false;
+        if (isset($diskNode['is_generic_disk_file']) && $diskNode['is_generic_disk_file'] === true) {
+            $isGenericDiskFile = true;
+        }
+        if ($this->typeSchemaRegistry->isVaultRootDiskLeafFileType($canonicalTypeId)
+            || $isPlainDiskMedia
+            || $isGenericDiskFile) {
             $absolutePath = $this->vaultNodeScanner->resolveDiskNodeAbsolutePath($vault['slug'], $nodePath);
             if ($absolutePath !== null && is_file($absolutePath)) {
                 $context = $this->appendDiskFileViewContext($context, $vault['slug'], $nodePath, $diskNode, $absolutePath);
@@ -3560,7 +3557,8 @@ class VaultDiskNodeController extends AbstractController
         }
         if ($viewMode !== ContentFileViewResolver::MODE_MARKDOWN
             && $viewMode !== ContentFileViewResolver::MODE_MARKDOWN_PLAIN
-            && $viewMode !== ContentFileViewResolver::MODE_CSV) {
+            && $viewMode !== ContentFileViewResolver::MODE_CSV
+            && $viewMode !== VaultDiskNodeEditService::MODE_TEXT) {
             return '';
         }
 
