@@ -531,15 +531,13 @@ function initDiskListingPanel(panel) {
     applyListingView(viewMode);
 
   var selectAllInput = panel.querySelector('[data-disk-listing-select-all]');
+  var selectedCountEl = panel.querySelector('[data-disk-listing-selected-count]');
 
   function listingRootSelectInputs() {
     return tree.querySelectorAll('[data-disk-listing-select-root]');
   }
 
-  function syncListingSelectAll() {
-    if (selectAllInput === null) {
-      return;
-    }
+  function countListingSelected() {
     var boxes = listingRootSelectInputs();
     var total = boxes.length;
     var checked = 0;
@@ -548,6 +546,26 @@ function initDiskListingPanel(panel) {
       if (boxes[i].checked) {
         checked = checked + 1;
       }
+    }
+    return { checked: checked, total: total };
+  }
+
+  function updateListingSelectedCount() {
+    if (selectedCountEl === null) {
+      return;
+    }
+    var counts = countListingSelected();
+    selectedCountEl.textContent = String(counts.checked) + '/' + String(counts.total);
+    selectedCountEl.setAttribute('title', 'Отмечено: ' + String(counts.checked) + ' из ' + String(counts.total));
+  }
+
+  function syncListingSelectAll() {
+    var counts = countListingSelected();
+    var total = counts.total;
+    var checked = counts.checked;
+    updateListingSelectedCount();
+    if (selectAllInput === null) {
+      return;
     }
     if (total === 0) {
       selectAllInput.checked = false;
@@ -575,6 +593,7 @@ function initDiskListingPanel(panel) {
         boxes[i].checked = checked;
       }
       selectAllInput.indeterminate = false;
+      updateListingSelectedCount();
     });
     tree.addEventListener('change', function (event) {
       var target = event.target;
