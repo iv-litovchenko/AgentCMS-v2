@@ -1,6 +1,7 @@
 {% set is_compact = is_compact|default(false) %}
 {% set storage_header_btn = 'inline-flex h-8 shrink-0 items-center justify-center rounded-md border border-zinc-200 bg-white text-xs font-medium text-zinc-700 hover:border-zinc-300 hover:bg-zinc-50' %}
-<section class="w-full rounded-lg border border-zinc-200 bg-white shadow-sm" aria-labelledby="storages-heading" data-storages-panel>
+<div class="flex w-full flex-col gap-4 lg:flex-row lg:items-start">
+<section class="min-w-0 flex-1 rounded-lg border border-zinc-200 bg-white shadow-sm" aria-labelledby="storages-heading" data-storages-panel>
     <div class="flex items-center justify-between gap-2 border-b border-zinc-100 {{ is_compact ? 'px-3 py-2' : 'px-4 py-3' }}">
         <h2 id="storages-heading" class="{{ is_compact ? 'text-xs' : 'text-sm' }} min-w-0 shrink font-semibold text-zinc-900">
             <span class="font-normal text-zinc-500">2 уровень |</span> Хранилище
@@ -148,3 +149,5 @@
     });
     </script>
 </section>
+{% include 'vault/_storages_common_tables_stub.html.twig' with { is_compact: is_compact } %}
+</div>
