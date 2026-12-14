@@ -82,14 +82,126 @@
   margin-top: 0.2em;
 }
 
-.acms-markdown-output a {
+.acms-markdown-output a:not(.acms-md-link) {
   color: #2563eb;
   text-decoration: underline;
   text-underline-offset: 2px;
 }
 
-.acms-markdown-output a:hover {
+.acms-markdown-output a:not(.acms-md-link):hover {
   color: #1d4ed8;
+}
+
+/* Ссылки: файл / запись vault / внешний URL — читаемы в тексте и отдельной строкой */
+.acms-markdown-output a.acms-md-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
+  max-width: 100%;
+  border-radius: 0.25rem;
+  padding: 0.12em 0.45em;
+  font-weight: 500;
+  font-size: 0.92em;
+  line-height: 1.35;
+  text-decoration: none;
+  border: 1px solid transparent;
+  vertical-align: baseline;
+  word-break: break-word;
+}
+
+.acms-markdown-output a.acms-md-link:hover {
+  text-decoration: none;
+}
+
+.acms-markdown-output .acms-md-link__icon {
+  flex-shrink: 0;
+  width: 0.85rem;
+  height: 0.85rem;
+  background-color: currentColor;
+  opacity: 0.9;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+  -webkit-mask-size: contain;
+  mask-size: contain;
+}
+
+.acms-markdown-output .acms-md-link__icon--file {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%23000' d='M4 1.5A1.5 1.5 0 0 0 2.5 3v10A1.5 1.5 0 0 0 4 14.5h8a1.5 1.5 0 0 0 1.5-1.5V5.621a1.5 1.5 0 0 0-.44-1.06L10.44 2.44A1.5 1.5 0 0 0 9.379 2H4zm4.75.689V5a.75.75 0 0 0 .75.75h2.811L8.75 2.189z'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%23000' d='M4 1.5A1.5 1.5 0 0 0 2.5 3v10A1.5 1.5 0 0 0 4 14.5h8a1.5 1.5 0 0 0 1.5-1.5V5.621a1.5 1.5 0 0 0-.44-1.06L10.44 2.44A1.5 1.5 0 0 0 9.379 2H4zm4.75.689V5a.75.75 0 0 0 .75.75h2.811L8.75 2.189z'/%3E%3C/svg%3E");
+}
+
+.acms-markdown-output .acms-md-link__icon--internal {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%23000' d='M6.5 3A1.5 1.5 0 0 0 5 4.5v1.379l-2.44 2.44A1.5 1.5 0 0 0 2 9.621V11.5A1.5 1.5 0 0 0 3.5 13h1.879a1.5 1.5 0 0 0 1.06-.44L9 10.12V11.5A1.5 1.5 0 0 0 10.5 13h1A1.5 1.5 0 0 0 13 11.5v-1A1.5 1.5 0 0 0 12.44 9.06L10 6.621V4.5A1.5 1.5 0 0 0 8.5 3h-2z'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%23000' d='M6.5 3A1.5 1.5 0 0 0 5 4.5v1.379l-2.44 2.44A1.5 1.5 0 0 0 2 9.621V11.5A1.5 1.5 0 0 0 3.5 13h1.879a1.5 1.5 0 0 0 1.06-.44L9 10.12V11.5A1.5 1.5 0 0 0 10.5 13h1A1.5 1.5 0 0 0 13 11.5v-1A1.5 1.5 0 0 0 12.44 9.06L10 6.621V4.5A1.5 1.5 0 0 0 8.5 3h-2z'/%3E%3C/svg%3E");
+}
+
+.acms-markdown-output .acms-md-link__icon--external {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%23000' d='M8 1.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM3 8a5 5 0 1 1 9.9 1H11a.75.75 0 0 0 0-1.5h2.75a.75.75 0 0 0 .75-.75V4.5a.75.75 0 0 0-1.5 0v1.19A5.002 5.002 0 0 1 3 8z'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%23000' d='M8 1.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM3 8a5 5 0 1 1 9.9 1H11a.75.75 0 0 0 0-1.5h2.75a.75.75 0 0 0 .75-.75V4.5a.75.75 0 0 0-1.5 0v1.19A5.002 5.002 0 0 1 3 8z'/%3E%3C/svg%3E");
+}
+
+.acms-markdown-output .acms-md-link__suffix {
+  flex-shrink: 0;
+  width: 0.7rem;
+  height: 0.7rem;
+  margin-left: 0.05em;
+  background-color: currentColor;
+  opacity: 0.78;
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%23000' d='M4.75 3A1.75 1.75 0 0 0 3 4.75v6.5c0 .966.784 1.75 1.75 1.75h6.5A1.75 1.75 0 0 0 13 11.25v-3.5a.75.75 0 0 0-1.5 0v3.5a.25.25 0 0 1-.25.25h-6.5a.25.25 0 0 1-.25-.25v-6.5c0-.138.112-.25.25-.25h3.5a.75.75 0 0 0 0-1.5h-3.5z'/%3E%3Cpath fill='%23000' d='M9.25 3a.75.75 0 0 0 0 1.5h2.19L6.03 9.91a.75.75 0 1 0 1.06 1.06l5.41-5.41V8.5a.75.75 0 0 0 1.5 0V3.75A.75.75 0 0 0 13.5 3H9.25z'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%23000' d='M4.75 3A1.75 1.75 0 0 0 3 4.75v6.5c0 .966.784 1.75 1.75 1.75h6.5A1.75 1.75 0 0 0 13 11.25v-3.5a.75.75 0 0 0-1.5 0v3.5a.25.25 0 0 1-.25.25h-6.5a.25.25 0 0 1-.25-.25v-6.5c0-.138.112-.25.25-.25h3.5a.75.75 0 0 0 0-1.5h-3.5z'/%3E%3Cpath fill='%23000' d='M9.25 3a.75.75 0 0 0 0 1.5h2.19L6.03 9.91a.75.75 0 1 0 1.06 1.06l5.41-5.41V8.5a.75.75 0 0 0 1.5 0V3.75A.75.75 0 0 0 13.5 3H9.25z'/%3E%3C/svg%3E");
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+  -webkit-mask-size: contain;
+  mask-size: contain;
+}
+
+.acms-markdown-output a.acms-md-link--file {
+  color: #92400e;
+  background: #fffbeb;
+  border-color: #f59e0b;
+}
+
+.acms-markdown-output a.acms-md-link--file:hover {
+  color: #78350f;
+  background: #fef3c7;
+  border-color: #fcd34d;
+}
+
+.acms-markdown-output a.acms-md-link--internal {
+  color: #5b21b6;
+  background: #f5f3ff;
+  border-color: #a78bfa;
+  box-shadow: inset 0 0 0 1px rgba(139, 92, 246, 0.12);
+}
+
+.acms-markdown-output a.acms-md-link--internal:hover {
+  color: #4c1d95;
+  background: #ede9fe;
+  border-color: #8b5cf6;
+}
+
+.acms-markdown-output a.acms-md-link--external {
+  color: #0c4a6e;
+  background: #f0f9ff;
+  border-color: #bae6fd;
+}
+
+.acms-markdown-output a.acms-md-link--external:hover {
+  color: #075985;
+  background: #e0f2fe;
+  border-color: #7dd3fc;
+}
+
+.acms-markdown-output p > a.acms-md-link:only-child {
+  margin-top: 0.15em;
+}
+
+.acms-markdown-output li a.acms-md-link {
+  margin: 0.05em 0;
 }
 
 .acms-markdown-output strong {

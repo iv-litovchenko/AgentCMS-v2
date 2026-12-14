@@ -1,6 +1,7 @@
 import './../styles/markdown-preview.css';
 import { renderAcmsMarkdownToHtml } from './../lib/acms-markdown-it.js';
 import { rewriteMarkdownVaultMedia } from './../lib/markdown-vault-media.js';
+import { enhanceMarkdownPreviewLinks } from './../lib/markdown-preview-links.js';
 import { initMarkdownPreviewImages } from './../lib/markdown-preview-images.js';
 
 export { renderAcmsMarkdownToHtml as renderMarkdownToHtml } from './../lib/acms-markdown-it.js';
@@ -34,6 +35,7 @@ export function initMarkdownRenderHost(host) {
   try {
     outEl.innerHTML = renderAcmsMarkdownToHtml(raw);
     rewriteMarkdownVaultMedia(host);
+    enhanceMarkdownPreviewLinks(host);
     initMarkdownPreviewImages(host);
     host.setAttribute('data-acms-markdown-ready', '1');
   } catch (error) {

@@ -226,6 +226,18 @@ export function buildVaultMediaUrlFromSlug(vaultSlug, diskPath, routerBase) {
   return base + '/' + encodeURIComponent(vaultSlug) + '/' + encoded + '/media';
 }
 
+export function buildVaultFileViewUrlFromSlug(vaultSlug, diskPath, routerBase) {
+  if (!vaultSlug || vaultSlug === '' || !diskPath || diskPath === '') {
+    return '';
+  }
+  var base = routerBase || '';
+  if (base !== '/' && base.length > 1 && base.charAt(base.length - 1) === '/') {
+    base = base.slice(0, -1);
+  }
+  var encoded = encodeDiskNodePath(diskPath);
+  return base + '/' + encodeURIComponent(vaultSlug) + '/' + encoded + '~view';
+}
+
 function rewriteVaultMediaAttribute(el, attr, pattern, vaultSlug, routerBase, diskBase) {
   var src = el.getAttribute(attr) || '';
   if (isAbsoluteUrl(src)) {
@@ -242,6 +254,24 @@ function rewriteVaultMediaAttribute(el, attr, pattern, vaultSlug, routerBase, di
   if (url === '' && vaultSlug !== '') {
     url = buildVaultMediaUrlFromSlug(vaultSlug, diskPath, routerBase);
   }
+  if (url !== '') {
+    el.setAttribute(attr, url);
+  }
+}
+
+function rewriteVaultFileLinkAttribute(el, attr, vaultSlug, routerBase, diskBase) {
+  var src = el.getAttribute(attr) || '';
+  if (isAbsoluteUrl(src)) {
+    return;
+  }
+  var markdownPath = src.replace(/^\.\//, '').replace(/^\/+/, '');
+  el.setAttribute('data-acms-md-markdown-path', markdownPath);
+  var diskPath = resolveDiskPathForAsset(src, diskBase);
+  if (diskPath === null || diskPath === '') {
+    return;
+  }
+  el.setAttribute('data-acms-md-disk-path', diskPath);
+  var url = buildVaultFileViewUrlFromSlug(vaultSlug, diskPath, routerBase);
   if (url !== '') {
     el.setAttribute(attr, url);
   }
@@ -265,7 +295,7 @@ export function rewriteMarkdownVaultMedia(host) {
     rewriteVaultMediaAttribute(images[i], 'src', pattern, vaultSlug, routerBase, diskBase);
   }
   for (i = 0; i < links.length; i++) {
-    rewriteVaultMediaAttribute(links[i], 'href', pattern, vaultSlug, routerBase, diskBase);
+    rewriteVaultFileLinkAttribute(links[i], 'href', vaultSlug, routerBase, diskBase);
   }
 }
 
