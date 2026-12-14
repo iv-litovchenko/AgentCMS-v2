@@ -43,13 +43,15 @@ class VaultDiskPlainMediaPaths
         return self::isPlainViewableExtension($extension);
     }
 
-    public static function isMediaExtension(string $extension): bool
+    /**
+     * Превью в листинге (дерево/плитки) — только растровые/статичные картинки, без видео/аудио/pdf.
+     */
+    public static function isStillImageExtension(string $extension): bool
     {
         $extension = strtolower(trim($extension));
         if ($extension === '') {
             return false;
         }
-
         if ($extension === 'jpg') {
             return true;
         }
@@ -68,9 +70,36 @@ class VaultDiskPlainMediaPaths
         if ($extension === 'avif') {
             return true;
         }
+        if ($extension === 'bmp') {
+            return true;
+        }
+        if ($extension === 'ico') {
+            return true;
+        }
         if ($extension === 'svg') {
             return true;
         }
+        if ($extension === 'heic') {
+            return true;
+        }
+        if ($extension === 'heif') {
+            return true;
+        }
+
+        return false;
+    }
+
+    public static function isMediaExtension(string $extension): bool
+    {
+        $extension = strtolower(trim($extension));
+        if ($extension === '') {
+            return false;
+        }
+
+        if (self::isStillImageExtension($extension)) {
+            return true;
+        }
+
         if ($extension === 'mov') {
             return true;
         }

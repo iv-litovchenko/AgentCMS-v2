@@ -26,11 +26,15 @@
             {% set isDirRow = entry.is_dir|default(false) %}
             {% set listingFileExt = entry.file_extension|default('')|lower %}
             {% set tileFileIsImage = listingFileExt in ['png', 'jpg', 'jpeg', 'gif', 'webp', 'avif', 'bmp', 'ico', 'svg', 'heic', 'heif'] %}
+            {% set listingPreviewBasename = entry.preview|default('') %}
+            {% set listingPreviewExt = '' %}
+            {% if listingPreviewBasename != '' and '.' in listingPreviewBasename %}
+                {% set listingPreviewExt = listingPreviewBasename|split('.')|last|lower %}
+            {% endif %}
+            {% set listingPreviewIsImage = listingPreviewExt in ['png', 'jpg', 'jpeg', 'gif', 'webp', 'avif', 'bmp', 'ico', 'svg', 'heic', 'heif'] %}
             {% set tileUsesMediaUrl = (not isDirRow and (entry.use_file_media_preview|default(false) or tileFileIsImage)) %}
-            {% set tileHasHero = tileUsesMediaUrl
-                or (not isDirRow and entry.preview|default('') != '')
-                or (isDirRow and entry.preview|default('') != '') %}
-            {% set tileCompactFile = not isDirRow and not tileUsesMediaUrl and entry.preview|default('') == '' %}
+            {% set tileHasHero = tileUsesMediaUrl or (listingPreviewBasename != '' and listingPreviewIsImage) %}
+            {% set tileCompactFile = not isDirRow and not tileHasHero %}
             <article data-disk-listing-tile
                      data-filter-text="{{ filterText|e('html_attr') }}"
                      data-sort-name="{{ listingLabel|lower|e('html_attr') }}"

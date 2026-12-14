@@ -2468,14 +2468,20 @@ class VaultNodeScanner implements ResetInterface
                 }
                 $preview = $this->resolveListingPreviewBasenameForDiskPath($vaultSlug, $childDiskPath);
                 if ($preview !== '') {
-                    $entries[$index]['preview'] = $preview;
+                    $previewExt = $this->resolveDiskListingFileExtension($preview);
+                    if ($this->isListingImageExtension($previewExt)) {
+                        $entries[$index]['preview'] = $preview;
+                    }
                 }
                 continue;
             }
 
             $preview = $this->resolveListingPreviewBasenameForDiskPath($vaultSlug, $childDiskPath, true);
             if ($preview !== '') {
-                $entries[$index]['preview'] = $preview;
+                $previewExt = $this->resolveDiskListingFileExtension($preview);
+                if ($this->isListingImageExtension($previewExt)) {
+                    $entries[$index]['preview'] = $preview;
+                }
             }
         }
     }
@@ -2532,7 +2538,7 @@ class VaultNodeScanner implements ResetInterface
 
     private function isListingImageExtension(string $extension): bool
     {
-        return VaultDiskPlainMediaPaths::isMediaExtension($extension);
+        return VaultDiskPlainMediaPaths::isStillImageExtension($extension);
     }
 
     private function resolveDiskListingFileExtension(string $filename): string
