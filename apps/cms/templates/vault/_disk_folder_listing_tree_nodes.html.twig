@@ -8,7 +8,6 @@
     {% set rowLabel = listingLabel %}
     {% set isDirRow = entry.is_dir|default(false) %}
     {% set showDiskName = entry.has_manifest_label|default(false) or rowLabel != entry.name %}
-    {% set listingShowIdColumn = entry.acms_id|default(0) > 0 or entry.has_manifest_label|default(false) or entry.sidecar_disk_path|default('') != '' %}
     {% set listingPreviewBasename = entry.preview|default('') %}
     {% set listingPreviewExt = '' %}
     {% if listingPreviewBasename != '' and '.' in listingPreviewBasename %}
@@ -35,9 +34,7 @@
                     {% endif %}
                 </span>
                 {{ row_markers.status_emoji(listingAcmsStatus, vault.slug, vault, true) }}
-                {% if listingShowIdColumn %}
-                    {{ row_markers.listing_record_id_chip(entry, vault, true, acms_id_pad_width|default(0), true) }}
-                {% endif %}
+                {{ row_markers.listing_record_id_chip(entry, vault, true, acms_id_pad_width|default(3), true) }}
                 {% if listingShowPreviewThumb %}
                     {% include 'vault/_avatar.html.twig' with {
                         avatar: entry.preview|default(''),

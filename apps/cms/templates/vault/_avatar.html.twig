@@ -74,18 +74,9 @@
             {% set thumbHoverSrc = path('vault_disk_file_thumb', {slug: vault_slug, nodePath: disk_node_path, thumbSize: thumbHoverSize}) %}
         {% endif %}
         {% if thumbBgClass != '' %}
-            <span class="relative inline-flex shrink-0">
-                <span class="inline-flex shrink-0 items-center justify-center {{ boxClass }} {{ roundClass }} p-0.5 ring-1 {{ thumbRingClass }} overflow-hidden"
-                      style="background-color:#fdba74;">
-                    <img src="{{ thumbSrc }}" alt="" class="h-full w-full min-h-0 min-w-0 {{ roundClass }} {{ thumbImgFitClass }}"{% if previewIsExternal %} referrerpolicy="no-referrer"{% endif %}>
-                </span>
-                {% if thumbHoverSrc != '' %}
-                    <span class="acms-listing-thumb-arrow" aria-hidden="true">
-                        <svg class="h-2.5 w-2.5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5"/>
-                        </svg>
-                    </span>
-                {% endif %}
+            <span class="inline-flex shrink-0 items-center justify-center {{ boxClass }} {{ roundClass }} p-0.5 ring-1 {{ thumbRingClass }} overflow-hidden"
+                  style="background-color:#fdba74;">
+                <img src="{{ thumbSrc }}" alt="" class="h-full w-full min-h-0 min-w-0 {{ roundClass }} {{ thumbImgFitClass }}"{% if previewIsExternal %} referrerpolicy="no-referrer"{% endif %}>
             </span>
         {% else %}
             <img src="{{ thumbSrc }}" alt="" class="{{ boxClass }} shrink-0 {{ roundClass }} object-cover ring-1 {{ thumbRingClass }}"{% if previewIsExternal %} referrerpolicy="no-referrer"{% endif %}>

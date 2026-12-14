@@ -143,11 +143,15 @@ class VaultService
     public function acmsIdPadWidthForListingTree(array $nodes): int
     {
         $maxId = $this->maxEffectiveAcmsIdInListingTreeNodes($nodes);
-        if ($maxId <= 0) {
-            return 0;
+        $width = 3;
+        if ($maxId > 0) {
+            $idLen = strlen((string) $maxId);
+            if ($idLen > $width) {
+                $width = $idLen;
+            }
         }
 
-        return strlen((string) $maxId);
+        return $width;
     }
 
     /**
