@@ -10,6 +10,7 @@ use App\Service\TypeViewResolver;
 use App\Service\VaultBlogPostsFeedBuilder;
 use App\Service\VaultBreadcrumbBuilder;
 use App\Service\VaultCategoriesCsvReader;
+use App\Service\VaultDiskMediaDimensionsService;
 use App\Service\VaultDiskMediaThumbService;
 use App\Service\VaultDiskNeighborNavService;
 use App\Service\VaultDiskNodeEditService;
@@ -84,6 +85,8 @@ class VaultDiskNodeController extends AbstractController
 
     private VaultDiskMediaThumbService $vaultDiskMediaThumbService;
 
+    private VaultDiskMediaDimensionsService $vaultDiskMediaDimensionsService;
+
     public function __construct(
         VaultService $vaultService,
         VaultNodeScanner $vaultNodeScanner,
@@ -107,7 +110,8 @@ class VaultDiskNodeController extends AbstractController
         VaultDiskNeighborNavService $vaultDiskNeighborNavService,
         VaultCategoriesCsvReader $vaultCategoriesCsvReader,
         VaultBlogPostsFeedBuilder $vaultBlogPostsFeedBuilder,
-        VaultDiskMediaThumbService $vaultDiskMediaThumbService
+        VaultDiskMediaThumbService $vaultDiskMediaThumbService,
+        VaultDiskMediaDimensionsService $vaultDiskMediaDimensionsService
     ) {
         $this->vaultService = $vaultService;
         $this->vaultNodeScanner = $vaultNodeScanner;
@@ -132,6 +136,7 @@ class VaultDiskNodeController extends AbstractController
         $this->vaultCategoriesCsvReader = $vaultCategoriesCsvReader;
         $this->vaultBlogPostsFeedBuilder = $vaultBlogPostsFeedBuilder;
         $this->vaultDiskMediaThumbService = $vaultDiskMediaThumbService;
+        $this->vaultDiskMediaDimensionsService = $vaultDiskMediaDimensionsService;
     }
 
     /** @var list<string> */
@@ -3007,6 +3012,15 @@ class VaultDiskNodeController extends AbstractController
     ): array {
         $fields = $this->diskNodePreviewViewFields($vaultSlug, $diskPath, $diskNode, $nodeLabel);
         $fields['record_envelope_attachments'] = $this->listRecordEnvelopeAttachments($vaultSlug, $diskPath, $diskNode);
+        $attachmentListingEntries = [];
+        foreach ($fields['record_envelope_attachments'] as $attachmentRow) {
+            if (isset($attachmentRow['listing_entry']) && is_array($attachmentRow['listing_entry'])) {
+                $attachmentListingEntries[] = $attachmentRow['listing_entry'];
+            }
+        }
+        $fields['record_envelope_attachments_acms_id_pad_width'] = $this->vaultService->acmsIdPadWidthForListingTree(
+            $attachmentListingEntries
+        );
         $manifestFile = '';
         if (isset($diskNode['manifest_file']) && is_string($diskNode['manifest_file'])) {
             $manifestFile = $diskNode['manifest_file'];
@@ -3379,10 +3393,145 @@ class VaultDiskNodeController extends AbstractController
         $items = $this->vaultRecordAttachmentStorage->listItems($vaultSlug, $diskPath, $manifestFile);
         $enriched = [];
         foreach ($items as $item) {
-            $enriched[] = $this->enrichEnvelopeAttachmentWithSidecar($vaultSlug, $diskPath, $manifestFile, $item);
+            $merged = $this->enrichEnvelopeAttachmentWithSidecar($vaultSlug, $diskPath, $manifestFile, $item);
+            $merged['listing_entry'] = $this->buildEnvelopeAttachmentListingEntry(
+                $vaultSlug,
+                $diskPath,
+                $manifestFile,
+                $merged
+            );
+            $enriched[] = $merged;
         }
 
         return $enriched;
+    }
+
+    /**
+     * @param array{
+     *     basename: string,
+     *     size: int,
+     *     size_label: string,
+     *     sidecar_exists: bool,
+     *     sidecar_disk_path: string,
+     *     sidecar_label: string,
+     *     sidecar_acms_id: int,
+     *     display_label: string
+     * } $item
+     *
+     * @return array<string, mixed>
+     */
+    private function buildEnvelopeAttachmentListingEntry(
+        string $vaultSlug,
+        string $ownerDiskPath,
+        string $manifestFile,
+        array $item
+    ): array {
+        $basename = $item['basename'];
+        $displayLabel = $item['display_label'];
+        $fileDiskPath = $this->vaultRecordAttachmentStorage->resolveAttachmentFileDiskPath(
+            $vaultSlug,
+            $ownerDiskPath,
+            $manifestFile,
+            $basename
+        );
+        $fileExtension = '';
+        $dotPos = strrpos($basename, '.');
+        if ($dotPos !== false && $dotPos < strlen($basename) - 1) {
+            $fileExtension = strtolower(substr($basename, $dotPos + 1));
+        }
+
+        $sidecarDiskPath = '';
+        if (isset($item['sidecar_disk_path']) && is_string($item['sidecar_disk_path'])) {
+            $sidecarDiskPath = $item['sidecar_disk_path'];
+        }
+        $sidecarAcmsId = 0;
+        if (isset($item['sidecar_acms_id']) && is_int($item['sidecar_acms_id'])) {
+            $sidecarAcmsId = $item['sidecar_acms_id'];
+        }
+        $sidecarLabel = '';
+        if (isset($item['sidecar_label']) && is_string($item['sidecar_label'])) {
+            $sidecarLabel = $item['sidecar_label'];
+        }
+
+        $acmsStatus = '';
+        $acmsCategory = '';
+        if ($sidecarDiskPath !== '') {
+            $sidecarNode = $this->vaultNodeScanner->readDiskNode($vaultSlug, $sidecarDiskPath);
+            if ($sidecarNode !== null && isset($sidecarNode['properties']) && is_array($sidecarNode['properties'])) {
+                $sidecarProperties = $sidecarNode['properties'];
+                $acmsStatus = $this->acmsManifestPropertyBridge->stringProperty($sidecarProperties, 'acms-status');
+                $acmsCategory = $this->acmsManifestPropertyBridge->stringProperty($sidecarProperties, 'acms-category');
+            }
+        }
+
+        $fileSizeBytes = 0;
+        if (isset($item['size']) && is_int($item['size'])) {
+            $fileSizeBytes = $item['size'];
+        }
+
+        $hasManifestLabel = $displayLabel !== $basename;
+        $useFileMediaPreview = $this->isEnvelopeAttachmentListingImageExtension($fileExtension);
+
+        $imageWidth = 0;
+        $imageHeight = 0;
+        if ($fileDiskPath !== '') {
+            $absolute = $this->vaultNodeScanner->resolveAbsoluteDiskPath($vaultSlug, $fileDiskPath);
+            if ($absolute !== null && is_file($absolute)) {
+                $dimensions = $this->vaultDiskMediaDimensionsService->ensureDimensions($vaultSlug, $fileDiskPath, $absolute);
+                if ($dimensions !== null) {
+                    $imageWidth = $dimensions['width'];
+                    $imageHeight = $dimensions['height'];
+                }
+            }
+        }
+
+        return [
+            'name' => $basename,
+            'disk_path' => $fileDiskPath,
+            'is_dir' => false,
+            'has_manifest_label' => $hasManifestLabel,
+            'label' => $displayLabel,
+            'acms_id' => 0,
+            'acms_status' => $acmsStatus,
+            'acms_category' => $acmsCategory,
+            'envelope_attachments_flag' => false,
+            'envelope_materials_flag' => false,
+            'envelope_comments_flag' => false,
+            'acms_web_url' => '',
+            'preview' => '',
+            'use_file_media_preview' => $useFileMediaPreview,
+            'initials' => '?',
+            'file_extension' => $fileExtension,
+            'file_size_bytes' => $fileSizeBytes,
+            'sidecar_disk_path' => $sidecarDiskPath,
+            'sidecar_label' => $sidecarLabel,
+            'sidecar_acms_id' => $sidecarAcmsId,
+            'image_width' => $imageWidth,
+            'image_height' => $imageHeight,
+        ];
+    }
+
+    private function isEnvelopeAttachmentListingImageExtension(string $extension): bool
+    {
+        if ($extension === '') {
+            return false;
+        }
+
+        $allowed = [
+            'png',
+            'jpg',
+            'jpeg',
+            'gif',
+            'webp',
+            'avif',
+            'bmp',
+            'ico',
+            'svg',
+            'heic',
+            'heif',
+        ];
+
+        return in_array($extension, $allowed, true);
     }
 
     /**

@@ -1,4 +1,4 @@
-{# vault, disk_node_path, record_envelope_attachments? #}
+{# vault, disk_node_path, record_envelope_attachments?, record_envelope_attachments_acms_id_pad_width? #}
 {% set _items = record_envelope_attachments|default([]) %}
 {% if _items|length > 0 %}
     <div class="mt-3 border-t border-zinc-100 pt-3">
@@ -16,81 +16,25 @@
                     </svg>
                 </span>
             </summary>
-            <div class="overflow-x-auto bg-white" style="border-top:2px solid #f59e0b;">
-                <table class="w-full min-w-[20rem] border-collapse text-sm">
-                    <thead>
-                        <tr class="border-b border-zinc-200 bg-zinc-50/80 text-left text-[10px] font-medium uppercase tracking-wide text-zinc-500">
-                            <th scope="col" class="w-9 px-1.5 py-1.5"></th>
-                            <th scope="col" class="px-2 py-1.5">Файл</th>
-                            <th scope="col" class="w-28 shrink-0 px-2 py-1.5">Описание</th>
-                            <th scope="col" class="w-24 shrink-0 px-2 py-1.5 text-right">Размер</th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-zinc-100 bg-white">
-                        {% for item in _items %}
-                            {% set _base = item.basename %}
-                            {% set _ext = '' %}
-                            {% if '.' in _base %}
-                                {% set _ext = _base|split('.')|last|lower %}
-                            {% endif %}
-                            {% set _is_image = _ext in ['jpg', 'jpeg', 'png', 'gif', 'webp', 'svg', 'avif'] %}
-                            {% set _icon = 'file' %}
-                            {% if _is_image %}
-                                {% set _icon = 'image' %}
-                            {% elseif _ext in ['zip', 'tar', 'gz', '7z', 'rar'] %}
-                                {% set _icon = 'archive' %}
-                            {% elseif _ext in ['pdf'] %}
-                                {% set _icon = 'book' %}
-                            {% endif %}
-                            {% set _file_label = item.display_label|default(item.basename) %}
-                            {% set _view_href = path('vault_disk_node_attachment_view', {slug: vault.slug, nodePath: disk_node_path ~ '~attachment-view~' ~ item.basename}) %}
-                            {% set _media_href = path('vault_disk_node_attachment', {slug: vault.slug, nodePath: disk_node_path, filename: item.basename}) %}
-                            <tr class="align-middle hover:bg-zinc-50/80">
-                                <td class="px-1.5 py-1.5">
-                                    {% if _is_image %}
-                                        <a href="{{ _view_href }}" class="block h-7 w-7 shrink-0 overflow-hidden rounded ring-1 ring-zinc-200" title="{{ _file_label }}">
-                                            <img src="{{ _media_href }}" alt="" class="h-full w-full object-cover" loading="lazy" decoding="async">
-                                        </a>
-                                    {% else %}
-                                        <a href="{{ _view_href }}"
-                                           class="flex h-7 w-7 items-center justify-center rounded bg-zinc-50 ring-1 ring-zinc-200 hover:bg-zinc-100"
-                                           title="Открыть {{ _file_label }}">
-                                            {% include 'vault/_hub_tree_icon.html.twig' with { icon: _icon, icon_class: 'text-zinc-500' } %}
-                                        </a>
-                                    {% endif %}
-                                </td>
-                                <td class="min-w-0 px-2 py-2">
-                                    <a href="{{ _view_href }}"
-                                       class="flex min-w-0 items-center gap-1.5 font-medium text-zinc-900 hover:underline"
-                                       title="Открыть {{ _file_label }}">
-                                        <span class="min-w-0 truncate text-sm leading-snug">{{ _file_label }}</span>
-                                        {% if _ext != '' %}
-                                            <span class="shrink-0 rounded border border-zinc-200 bg-zinc-50 px-1 py-px font-mono text-[9px] uppercase text-zinc-500">{{ _ext }}</span>
-                                        {% endif %}
-                                    </a>
-                                </td>
-                                <td class="px-2 py-2 align-middle">
-                                    {% if item.sidecar_exists|default(false) and item.sidecar_disk_path|default('') != '' %}
-                                        <a href="{{ path('vault_disk_file_view', {slug: vault.slug, nodePath: item.sidecar_disk_path ~ '~view'}) }}"
-                                           class="inline-flex max-w-full items-center gap-1 rounded-md border border-violet-200 bg-violet-50/90 px-1.5 py-0.5 text-[10px] font-medium text-violet-950 hover:border-violet-300 hover:bg-violet-100"
-                                           title="{{ item.sidecar_label|default('Сайдкар') }}">
-                                            {% if item.sidecar_acms_id|default(0) > 0 %}
-                                                <span class="font-mono tabular-nums">#{{ item.sidecar_acms_id }}</span>
-                                            {% else %}
-                                                <span>sidecar</span>
-                                            {% endif %}
-                                        </a>
-                                    {% else %}
-                                        <a href="{{ _view_href }}#attachment-create-sidecar-btn"
-                                           class="inline-flex items-center rounded-md border border-emerald-300 bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-900 hover:bg-emerald-100">Создать</a>
-                                    {% endif %}
-                                </td>
-                                <td class="px-2 py-2 text-right font-mono text-[11px] tabular-nums text-zinc-600">{{ item.size_label }}</td>
-                            </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
+            <div class="overflow-visible bg-white px-1 py-2" style="border-top:2px solid #f59e0b;">
+                <ul class="space-y-0.5" role="list">
+                    {% for item in _items %}
+                        {% set _entry = item.listing_entry|default({}) %}
+                        {% if _entry.disk_path|default('') != '' %}
+                            <li class="text-sm">
+                                <div class="flex items-center gap-0.5 rounded px-0.5 py-0.5 hover:bg-zinc-50{% if _entry.use_file_media_preview|default(false) %} acms-listing-file-row{% endif %}">
+                                    {% include 'vault/_disk_folder_listing_file_row.html.twig' with {
+                                        entry: _entry,
+                                        vault: vault,
+                                        acms_id_pad_width: record_envelope_attachments_acms_id_pad_width|default(3),
+                                    } only %}
+                                </div>
+                            </li>
+                        {% endif %}
+                    {% endfor %}
+                </ul>
             </div>
         </details>
     </div>
+    {% include 'partials/ui_disk_listing_file_actions_scripts.html.twig' %}
 {% endif %}

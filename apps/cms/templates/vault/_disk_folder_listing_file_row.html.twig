@@ -1,0 +1,78 @@
+{# entry, vault; listing_link_stop_propagation?, acms_id_pad_width? #}
+{% import 'vault/_acms_row_markers.html.twig' as row_markers %}
+{% set listingAcmsStatus = entry.acms_status|default('') %}
+{% set listingLabel = entry.label|default(entry.name) %}
+{% set rowLabel = listingLabel %}
+{% set isDirRow = entry.is_dir|default(false) %}
+{% set showDiskName = entry.has_manifest_label|default(false) or rowLabel != entry.name %}
+{% set listingPreviewBasename = entry.preview|default('') %}
+{% set listingPreviewExt = '' %}
+{% if listingPreviewBasename != '' and '.' in listingPreviewBasename %}
+    {% set listingPreviewExt = listingPreviewBasename|split('.')|last|lower %}
+{% endif %}
+{% set listingPreviewIsImage = listingPreviewExt in ['png', 'jpg', 'jpeg', 'gif', 'webp', 'avif', 'bmp', 'ico', 'svg', 'heic', 'heif'] %}
+{% set listingShowPreviewThumb = entry.use_file_media_preview|default(false) or (listingPreviewBasename != '' and listingPreviewIsImage) %}
+{% set listingHoverPreviewUrl = '' %}
+{% if not isDirRow and entry.use_file_media_preview|default(false) and entry.disk_path|default('') != '' %}
+    {% set listingHoverPreviewUrl = path('vault_disk_file_thumb', {slug: vault.slug, nodePath: entry.disk_path, thumbSize: 1024}) %}
+{% endif %}
+<div class="flex min-w-0 flex-1 items-center gap-1">
+    <a href="{{ path('vault_disk_node_show', {slug: vault.slug, nodePath: entry.disk_path}) }}"
+       class="flex min-w-0 flex-1 items-center gap-1"
+       {% if listing_link_stop_propagation|default(false) %}onclick="event.stopPropagation()"{% endif %}>
+        <span class="flex min-w-0 flex-1 items-center gap-1 text-xs leading-none {% if isDirRow %}text-amber-950{% else %}text-zinc-900{% endif %}">
+            <span class="inline-flex shrink-0 items-center{% if listingHoverPreviewUrl != '' %} acms-listing-preview-anchor{% endif %}"
+                  aria-hidden="true">
+                {% include 'vault/_disk_listing_material_icon.html.twig' with { entry: entry } only %}
+                {% if listingHoverPreviewUrl != '' %}
+                    {% include 'vault/_disk_listing_row_hover_preview.html.twig' with {
+                        hover_preview_url: listingHoverPreviewUrl,
+                    } only %}
+                {% endif %}
+            </span>
+            {{ row_markers.status_emoji(listingAcmsStatus, vault.slug, vault, true) }}
+            {{ row_markers.listing_record_id_chip(entry, vault, true, acms_id_pad_width|default(3), true) }}
+            {% if listingShowPreviewThumb %}
+                {% include 'vault/_avatar.html.twig' with {
+                    avatar: entry.preview|default(''),
+                    vault_slug: vault.slug,
+                    disk_node_path: entry.preview_media_disk_path|default(entry.disk_path),
+                    use_node_preview: entry.use_file_media_preview|default(false) ? false : true,
+                    use_file_media_preview: entry.use_file_media_preview|default(false),
+                    disk_media_thumb_size: entry.use_file_media_preview|default(false) ? 128 : 0,
+                    disk_media_thumb_hover_size: entry.use_file_media_preview|default(false) ? 1024 : 0,
+                    initials: entry.initials|default('?'),
+                    size: 'h-7 w-7',
+                    thumb_object_contain: true,
+                } only %}
+            {% endif %}
+            <span class="flex min-w-0 flex-1 items-center gap-1.5">
+                <span class="min-w-0 truncate leading-[18px]{% if isDirRow %} font-semibold{% endif %}">{{ listingLabel }}{% if isDirRow %}/{% endif %}</span>
+                {% if not isDirRow %}
+                    {% include 'vault/_disk_listing_envelope_icons_stub.html.twig' with {
+                        envelope_attachments: entry.envelope_attachments_flag|default(false),
+                        envelope_materials: entry.envelope_materials_flag|default(false),
+                        envelope_comments: entry.envelope_comments_flag|default(false),
+                        envelope_web_url: entry.acms_web_url|default(''),
+                    } only %}
+                {% endif %}
+                {% if not entry.is_dir|default(false) and entry.file_extension|default('') != '' and not listingShowPreviewThumb %}
+                    <span class="inline-flex h-[18px] shrink-0 items-center rounded bg-zinc-100 px-1 font-mono text-[10px] font-medium leading-none text-zinc-600">.{{ entry.file_extension }}</span>
+                {% endif %}
+            </span>
+        </span>
+        {% if showDiskName and isDirRow %}
+            <span class="ml-auto min-w-0 max-w-[45%] shrink-0 truncate text-right font-mono text-[10px] text-amber-700/80" title="{{ entry.name }}">{{ entry.name }}/</span>
+        {% endif %}
+    </a>
+    {% if showDiskName and not isDirRow %}
+        <span class="disk-listing-disk-name ml-auto min-w-0 max-w-[32%] shrink-0 truncate text-right font-mono text-[10px] text-zinc-400" title="{{ entry.name }}">{{ entry.name }}</span>
+    {% endif %}
+    {% if not isDirRow %}
+        {% include 'vault/_disk_listing_file_trailing.html.twig' with {
+            entry: entry,
+            vault: vault,
+            listing_trail_push_end: true,
+        } only %}
+    {% endif %}
+</div>
