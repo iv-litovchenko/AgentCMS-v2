@@ -3,6 +3,8 @@ var ENVELOPE_ATTACHMENTS_LISTING_SELECTOR = '[data-disk-envelope-attachments-lis
 var COPY_SELECTOR = '[data-acms-listing-copy]';
 var DOWNLOAD_SELECTOR = '[data-acms-listing-download]';
 var SHORTLINK_SELECTOR = '[data-acms-listing-shortlink]';
+var SIDECAR_OPEN_SELECTOR = '[data-acms-listing-open-record-sidecar]';
+var SIDECAR_DIALOG_ID = 'disk-listing-dialog-record-sidecar';
 var MAX_COPY_BYTES = 20971520;
 var ACTION_OK_CLASSES = ['bg-emerald-100', 'text-emerald-800'];
 var ACTION_ERR_CLASSES = ['bg-rose-100', 'text-rose-800'];
@@ -260,6 +262,64 @@ function triggerBlobDownload(blob, fileName) {
   }, 2000);
 }
 
+function handleListingRecordSidecarOpen(btn) {
+  var dialog = document.getElementById(SIDECAR_DIALOG_ID);
+  if (dialog === null || typeof dialog.showModal !== 'function') {
+    return;
+  }
+  var form = dialog.querySelector('[data-disk-listing-record-sidecar-form]');
+  if (form === null) {
+    return;
+  }
+  var action = btn.getAttribute('data-acms-listing-sidecar-action');
+  if (action === null || action === '') {
+    return;
+  }
+  form.setAttribute('action', action);
+  var tokenInput = form.querySelector('[data-disk-listing-record-sidecar-token]');
+  if (tokenInput !== null) {
+    var token = btn.getAttribute('data-acms-listing-sidecar-csrf');
+    if (token === null) {
+      token = '';
+    }
+    tokenInput.value = token;
+  }
+  var nameInput = form.querySelector('input[name="sidecar_name"]');
+  if (nameInput !== null) {
+    var defaultName = btn.getAttribute('data-acms-listing-sidecar-default-name');
+    if (defaultName === null) {
+      defaultName = '';
+    }
+    nameInput.value = defaultName;
+  }
+  dialog.showModal();
+  var source = form.querySelector('.acms-slug-source');
+  if (source !== null) {
+    source.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+}
+
+function bindListingRecordSidecarDialog() {
+  var dialog = document.getElementById(SIDECAR_DIALOG_ID);
+  if (dialog === null) {
+    return;
+  }
+  if (dialog.getAttribute('data-acms-listing-sidecar-bound') === '1') {
+    return;
+  }
+  dialog.setAttribute('data-acms-listing-sidecar-bound', '1');
+  var closeButtons = dialog.querySelectorAll('[data-disk-listing-record-sidecar-close]');
+  var c = 0;
+  for (c = 0; c < closeButtons.length; c = c + 1) {
+    closeButtons[c].addEventListener('click', function () {
+      var d = this.closest('dialog');
+      if (d !== null && typeof d.close === 'function') {
+        d.close();
+      }
+    });
+  }
+}
+
 function handleListingDownloadClick(btn) {
   if (btn.getAttribute('data-acms-listing-download-busy') === '1') {
     return;
@@ -318,10 +378,18 @@ function handleListingTrailClick(event) {
   if (shortBtn !== null) {
     event.preventDefault();
     event.stopPropagation();
+    return;
+  }
+  var sidecarBtn = target.closest(SIDECAR_OPEN_SELECTOR);
+  if (sidecarBtn !== null) {
+    event.preventDefault();
+    event.stopPropagation();
+    handleListingRecordSidecarOpen(sidecarBtn);
   }
 }
 
 function init() {
+  bindListingRecordSidecarDialog();
   if (listingClickBound) {
     return;
   }

@@ -64,5 +64,6 @@
     </div>
 {% endif %}
 {% if record_envelope_attachments_enabled|default(false) %}
+    {% include 'vault/_disk_listing_record_sidecar_dialog.html.twig' with { vault: vault } only %}
     {% include 'partials/ui_disk_listing_file_actions_scripts.html.twig' %}
 {% endif %}

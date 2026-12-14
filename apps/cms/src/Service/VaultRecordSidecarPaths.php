@@ -179,6 +179,13 @@ class VaultRecordSidecarPaths
         ];
     }
 
+    public static function recordSidecarCreateCsrfTokenId(string $fileDiskPath): string
+    {
+        $fileDiskPath = trim(str_replace('\\', '/', $fileDiskPath), '/');
+
+        return 'disk_file_record_sidecar_' . md5($fileDiskPath);
+    }
+
     public static function sourceDiskPathForSidecar(string $sidecarDiskPath): string
     {
         $sidecarDiskPath = trim(str_replace('\\', '/', $sidecarDiskPath), '/');

@@ -10,6 +10,7 @@ use App\Service\TypeViewResolver;
 use App\Service\VaultBlogPostsFeedBuilder;
 use App\Service\VaultBreadcrumbBuilder;
 use App\Service\VaultCategoriesCsvReader;
+use App\Service\VaultDiskFileRecordSidecarListingSupport;
 use App\Service\VaultDiskMediaDimensionsService;
 use App\Service\VaultDiskMediaThumbService;
 use App\Service\VaultDiskNeighborNavService;
@@ -87,6 +88,8 @@ class VaultDiskNodeController extends AbstractController
 
     private VaultDiskMediaDimensionsService $vaultDiskMediaDimensionsService;
 
+    private VaultDiskFileRecordSidecarListingSupport $diskFileRecordSidecarListingSupport;
+
     public function __construct(
         VaultService $vaultService,
         VaultNodeScanner $vaultNodeScanner,
@@ -111,7 +114,8 @@ class VaultDiskNodeController extends AbstractController
         VaultCategoriesCsvReader $vaultCategoriesCsvReader,
         VaultBlogPostsFeedBuilder $vaultBlogPostsFeedBuilder,
         VaultDiskMediaThumbService $vaultDiskMediaThumbService,
-        VaultDiskMediaDimensionsService $vaultDiskMediaDimensionsService
+        VaultDiskMediaDimensionsService $vaultDiskMediaDimensionsService,
+        VaultDiskFileRecordSidecarListingSupport $diskFileRecordSidecarListingSupport
     ) {
         $this->vaultService = $vaultService;
         $this->vaultNodeScanner = $vaultNodeScanner;
@@ -137,6 +141,7 @@ class VaultDiskNodeController extends AbstractController
         $this->vaultBlogPostsFeedBuilder = $vaultBlogPostsFeedBuilder;
         $this->vaultDiskMediaThumbService = $vaultDiskMediaThumbService;
         $this->vaultDiskMediaDimensionsService = $vaultDiskMediaDimensionsService;
+        $this->diskFileRecordSidecarListingSupport = $diskFileRecordSidecarListingSupport;
     }
 
     /** @var list<string> */
@@ -2535,7 +2540,7 @@ class VaultDiskNodeController extends AbstractController
 
     private function fileRecordSidecarCsrfId(string $fileDiskPath): string
     {
-        return 'disk_file_record_sidecar_' . md5($fileDiskPath);
+        return VaultRecordSidecarPaths::recordSidecarCreateCsrfTokenId($fileDiskPath);
     }
 
     private function fileRecordMaterialsCsrfId(string $fileDiskPath): string
@@ -3603,6 +3608,7 @@ class VaultDiskNodeController extends AbstractController
 
         $imageWidth = 0;
         $imageHeight = 0;
+        $absolute = null;
         if ($fileDiskPath !== '') {
             $absolute = $this->vaultNodeScanner->resolveAbsoluteDiskPath($vaultSlug, $fileDiskPath);
             if ($absolute !== null && is_file($absolute)) {
@@ -3614,7 +3620,7 @@ class VaultDiskNodeController extends AbstractController
             }
         }
 
-        return [
+        $listingEntry = [
             'name' => $basename,
             'disk_path' => $fileDiskPath,
             'is_dir' => false,
@@ -3640,6 +3646,19 @@ class VaultDiskNodeController extends AbstractController
             'envelope_attachment_owner_disk_path' => $ownerDiskPath,
             'envelope_attachment_view_node_path' => $ownerDiskPath . '~attachment-view~' . $basename,
         ];
+
+        if ($fileDiskPath !== '' && $absolute !== null && is_file($absolute)) {
+            $attachmentDiskNode = $this->vaultNodeScanner->readDiskNode($vaultSlug, $fileDiskPath);
+            $this->diskFileRecordSidecarListingSupport->applyListingEntryFlags(
+                $vaultSlug,
+                $listingEntry,
+                true,
+                $absolute,
+                $attachmentDiskNode
+            );
+        }
+
+        return $listingEntry;
     }
 
     private function isEnvelopeAttachmentListingImageExtension(string $extension): bool

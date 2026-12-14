@@ -34,6 +34,8 @@ class VaultNodeScanner implements ResetInterface
 
     private VaultDiskMediaDimensionsService $vaultDiskMediaDimensionsService;
 
+    private VaultDiskFileRecordSidecarListingSupport $diskFileRecordSidecarListingSupport;
+
     public function __construct(
         VaultService $vaultService,
         VaultManifestReader $manifestReader,
@@ -41,7 +43,8 @@ class VaultNodeScanner implements ResetInterface
         TypeSchemaRegistry $typeSchemaRegistry,
         AcmsManifestPropertyBridge $acmsManifestPropertyBridge,
         VaultRecordPreviewStorage $vaultRecordPreviewStorage,
-        VaultDiskMediaDimensionsService $vaultDiskMediaDimensionsService
+        VaultDiskMediaDimensionsService $vaultDiskMediaDimensionsService,
+        VaultDiskFileRecordSidecarListingSupport $diskFileRecordSidecarListingSupport
     ) {
         $this->vaultService = $vaultService;
         $this->manifestReader = $manifestReader;
@@ -50,6 +53,7 @@ class VaultNodeScanner implements ResetInterface
         $this->acmsManifestPropertyBridge = $acmsManifestPropertyBridge;
         $this->vaultRecordPreviewStorage = $vaultRecordPreviewStorage;
         $this->vaultDiskMediaDimensionsService = $vaultDiskMediaDimensionsService;
+        $this->diskFileRecordSidecarListingSupport = $diskFileRecordSidecarListingSupport;
     }
 
     public function reset(): void
@@ -1518,7 +1522,7 @@ class VaultNodeScanner implements ResetInterface
                 }
             }
             $typeSort = $this->resolveDiskListingTypeSort($vaultSlug, $meta, $isDir, $isListingCategory, $childAbsolute);
-            $entries[] = [
+            $listingEntry = [
                 'name' => $name,
                 'disk_path' => $childDiskPath,
                 'is_dir' => $isDir,
@@ -1543,6 +1547,17 @@ class VaultNodeScanner implements ResetInterface
                 'sidecar_label' => $sidecarLabel,
                 'sidecar_acms_id' => $sidecarAcmsId,
             ];
+            if (!$isDir) {
+                $diskNodeForSidecar = $this->readDiskNode($vaultSlug, $childDiskPath);
+                $this->diskFileRecordSidecarListingSupport->applyListingEntryFlags(
+                    $vaultSlug,
+                    $listingEntry,
+                    false,
+                    $childAbsolute,
+                    $diskNodeForSidecar
+                );
+            }
+            $entries[] = $listingEntry;
         }
         closedir($handle);
 

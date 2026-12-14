@@ -57,5 +57,21 @@
                 <path stroke-linecap="round" stroke-linejoin="round" d="M13.19 8.688a4.5 4.5 0 0 1 1.242 7.244l-4.5 4.5a4.5 4.5 0 0 1-6.364-6.364l1.757-1.757m13.35-.622 1.757-1.757a4.5 4.5 0 0 0-6.364-6.364l-4.5 4.5a4.5 4.5 0 0 0 1.242 7.244"/>
             </svg>
         </button>
+        {% set _sidecar_active = entry.record_sidecar_create_enabled|default(false) and entry.record_sidecar_create_csrf_id|default('') != '' %}
+        <button type="button"
+                class="inline-flex shrink-0 items-center border-l border-zinc-200/90 px-1.5 text-[10px] font-semibold leading-none{% if _sidecar_active %} text-emerald-800 hover:bg-emerald-50{% else %} cursor-not-allowed text-zinc-400 opacity-70{% endif %}"
+                onmousedown="event.stopPropagation()"
+                {% if _sidecar_active %}
+                    aria-label="Создать сайдкар"
+                    data-acms-listing-open-record-sidecar
+                    data-acms-listing-sidecar-action="{{ path('vault_disk_file_create_sidecar', {slug: vault.slug, nodePath: entry.disk_path ~ '~create-sidecar'})|e('html_attr') }}"
+                    data-acms-listing-sidecar-csrf="{{ csrf_token(entry.record_sidecar_create_csrf_id)|e('html_attr') }}"
+                    data-acms-listing-sidecar-default-name="{{ entry.record_sidecar_default_name|default('')|e('html_attr') }}"
+                {% else %}
+                    disabled
+                    aria-label="Создание сайдкара недоступно"
+                {% endif %}>
+            <span class="{% if not _sidecar_active %}line-through{% endif %}">Sidecar</span>
+        </button>
     </span>
 {% endif %}

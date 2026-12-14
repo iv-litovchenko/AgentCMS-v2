@@ -153,6 +153,7 @@
         <p class="mt-3 text-sm text-zinc-500">Данных нет.</p>
     {% endif %}
     {% if showToolbar|default(false) and not _blog_feed %}
+        {% include 'vault/_disk_listing_record_sidecar_dialog.html.twig' with { vault: vault } only %}
         {% include 'partials/ui_disk_listing_file_actions_scripts.html.twig' %}
     {% endif %}
 </section>
