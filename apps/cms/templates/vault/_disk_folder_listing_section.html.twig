@@ -128,23 +128,20 @@
                     acms_category_choices: acms_category_choices|default([]),
                 } %}
             {% endif %}
-            {% if hasListing %}
-                {% include 'vault/_disk_folder_listing_tree_nodes.html.twig' with {
-                    items: disk_folder_entries|default([]),
-                    vault: vault,
-                    disk_folder_parent_path: disk_folder_parent_path|default(''),
-                    disk_folder_listing_acms_id_pad_width: disk_folder_listing_acms_id_pad_width|default(0),
-                    disk_listing_tree_id: 'disk-folder-listing-tree-' ~ disk_listing_panel_key,
-                } %}
-            {% else %}
-                {% include 'vault/_disk_folder_listing_tree_nodes.html.twig' with {
-                    items: [],
-                    vault: vault,
-                    disk_folder_parent_path: disk_folder_parent_path|default(''),
-                    disk_folder_listing_acms_id_pad_width: disk_folder_listing_acms_id_pad_width|default(0),
-                    disk_listing_tree_id: 'disk-folder-listing-tree-' ~ disk_listing_panel_key,
-                } %}
-            {% endif %}
+            {% set _listing_items = hasListing ? disk_folder_entries|default([]) : [] %}
+            {% include 'vault/_disk_folder_listing_tree_nodes.html.twig' with {
+                items: _listing_items,
+                vault: vault,
+                disk_folder_parent_path: disk_folder_parent_path|default(''),
+                disk_folder_listing_acms_id_pad_width: disk_folder_listing_acms_id_pad_width|default(0),
+                disk_listing_tree_id: 'disk-folder-listing-tree-' ~ disk_listing_panel_key,
+            } %}
+            {% include 'vault/_disk_folder_listing_tiles.html.twig' with {
+                items: _listing_items,
+                vault: vault,
+                disk_folder_parent_path: disk_folder_parent_path|default(''),
+                disk_folder_listing_acms_id_pad_width: disk_folder_listing_acms_id_pad_width|default(0),
+            } %}
             {% include 'vault/_disk_folder_listing_bulk_tools.html.twig' %}
             {% endif %}
         </div>

@@ -1,0 +1,126 @@
+{# vault, items (корень слота), disk_folder_parent_path?, disk_folder_listing_acms_id_pad_width #}
+{% import 'vault/_acms_row_markers.html.twig' as row_markers %}
+
+<div data-disk-listing-tiles class="mt-2 hidden" aria-label="Плитки содержимого">
+    {% if disk_folder_parent_path|default('') != '' %}
+        <a href="{{ path('vault_disk_node_show', {slug: vault.slug, nodePath: disk_folder_parent_path}) }}"
+           class="mb-2 flex w-full items-center gap-2 rounded-md border border-zinc-200 bg-zinc-50 px-2 py-1.5 text-xs font-medium text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900"
+           data-disk-listing-tiles-up>
+            <span class="inline-flex h-3 w-3 shrink-0 items-center justify-center text-zinc-400" aria-hidden="true">
+                <svg class="h-3 w-3" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M9 15 3 9m0 0 6-6M3 9h12a6 6 0 0 1 0 12h-3"/></svg>
+            </span>
+            На уровень выше
+        </a>
+    {% endif %}
+    <div data-disk-listing-tiles-grid data-disk-listing-cols="1">
+        {% for entry in items|default([]) %}
+            {% set listingLabel = entry.label|default(entry.name) %}
+            {% set listingSortStatus = entry.acms_status|default('') %}
+            {% if listingSortStatus == '' %}
+                {% set listingSortStatus = 'none' %}
+            {% endif %}
+            {% set filterText = (listingLabel ~ ' ' ~ entry.name ~ ' ' ~ entry.disk_path|default('') ~ ' ' ~ entry.acms_id|default(0))|lower %}
+            {% set isDirRow = entry.is_dir|default(false) %}
+            {% set listingFileExt = entry.file_extension|default('')|lower %}
+            {% set tileFileIsImage = listingFileExt in ['png', 'jpg', 'jpeg', 'gif', 'webp', 'avif', 'bmp', 'ico', 'svg', 'heic', 'heif'] %}
+            {% set tileUsesMediaUrl = (not isDirRow and (entry.use_file_media_preview|default(false) or tileFileIsImage)) %}
+            {% set tileHasHero = tileUsesMediaUrl
+                or (not isDirRow and entry.preview|default('') != '')
+                or (isDirRow and entry.preview|default('') != '') %}
+            <article data-disk-listing-tile
+                     data-filter-text="{{ filterText|e('html_attr') }}"
+                     data-sort-name="{{ listingLabel|lower|e('html_attr') }}"
+                     data-sort-id="{{ entry.acms_id|default(0) }}"
+                     data-sort-dir="{% if isDirRow %}1{% else %}0{% endif %}"
+                     data-sort-extension="{{ entry.file_extension|default('')|lower|e('html_attr') }}"
+                     data-sort-category="{% if entry.is_listing_category|default(false) %}1{% else %}0{% endif %}"
+                     data-sort-type-rank="{{ entry.type_sort_rank|default(100) }}"
+                     data-sort-status="{{ listingSortStatus|e('html_attr') }}"
+                     class="min-w-0 flex">
+                {% if isDirRow %}
+                <a href="{{ path('vault_disk_node_show', {slug: vault.slug, nodePath: entry.disk_path}) }}"
+                   class="flex min-h-full overflow-hidden rounded-lg border border-zinc-200 bg-white transition hover:border-zinc-300 hover:shadow-sm ring-1 ring-amber-100"
+                   title="{{ entry.disk_path|default('') }}">
+                    <span class="inline-flex h-5 w-5 shrink-0 items-center justify-center" aria-hidden="true">
+                        {% include 'vault/_hub_tree_icon.html.twig' with { icon: 'folder', icon_class: 'text-amber-500 h-5 w-5' } %}
+                    </span>
+                    {{ row_markers.status_emoji(entry.acms_status|default(''), vault.slug, vault, true) }}
+                    {{ row_markers.listing_record_id_chip(entry, vault, true, disk_folder_listing_acms_id_pad_width|default(0), true) }}
+                    <span class="min-w-0 truncate text-xs font-semibold text-amber-950">{{ listingLabel }}/</span>
+                    {% if entry.has_manifest_label|default(false) or listingLabel != entry.name %}
+                        <span class="ml-auto min-w-0 max-w-[45%] shrink-0 truncate text-right font-mono text-[10px] text-amber-700/80">{{ entry.name }}/</span>
+                    {% endif %}
+                </a>
+                {% else %}
+                {% set tileZoomUrl = '' %}
+                {% if tileUsesMediaUrl %}
+                    {% set tileZoomUrl = path('vault_disk_file_media', {slug: vault.slug, nodePath: entry.disk_path}) %}
+                {% elseif entry.preview|default('') != '' %}
+                    {% set tileZoomUrl = path('vault_disk_node_preview', {
+                        slug: vault.slug,
+                        nodePath: entry.preview_media_disk_path|default(entry.disk_path),
+                        filename: entry.preview,
+                    }) %}
+                {% endif %}
+                <div class="flex min-h-full flex-col overflow-hidden rounded-lg border border-zinc-200 bg-white transition hover:border-zinc-300 hover:shadow-sm">
+                    {% if tileHasHero %}
+                        <div data-disk-listing-tile-hero class="flex items-center justify-center bg-zinc-100">
+                            {% if tileUsesMediaUrl %}
+                                <img src="{{ path('vault_disk_file_media', {slug: vault.slug, nodePath: entry.disk_path}) }}"
+                                     alt=""
+                                     class="block h-32 w-full object-contain"
+                                     loading="lazy"
+                                     decoding="async">
+                            {% else %}
+                                {% include 'vault/_avatar.html.twig' with {
+                                    avatar: entry.preview|default(''),
+                                    vault_slug: vault.slug,
+                                    disk_node_path: entry.preview_media_disk_path|default(entry.disk_path),
+                                    use_node_preview: true,
+                                    use_file_media_preview: false,
+                                    initials: entry.initials|default('?'),
+                                    full_width: true,
+                                    full_width_class: 'block h-32 w-full object-cover',
+                                } only %}
+                            {% endif %}
+                            {% if tileZoomUrl != '' %}
+                                <a href="{{ tileZoomUrl }}"
+                                   data-disk-listing-tile-zoom
+                                   data-fancybox="disk-listing-tiles"
+                                   data-caption="{{ listingLabel|e('html_attr') }}"
+                                   title="Увеличить"
+                                   onclick="event.stopPropagation();">
+                                    <span class="sr-only">Увеличить</span>
+                                    <svg class="h-4 w-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607ZM10.5 7.5v6m3-3h-6"/></svg>
+                                </a>
+                            {% endif %}
+                        </div>
+                    {% else %}
+                    <div data-disk-listing-tile-hero class="flex items-center justify-center bg-zinc-50">
+                            <span class="inline-flex h-8 w-8 items-center justify-center rounded-md border border-zinc-200 bg-white">
+                                {% include 'vault/_hub_tree_icon.html.twig' with { icon: 'file', icon_class: 'text-zinc-400 h-5 w-5' } %}
+                            </span>
+                    </div>
+                    {% endif %}
+                    <a href="{{ path('vault_disk_node_show', {slug: vault.slug, nodePath: entry.disk_path}) }}"
+                       class="flex flex-1 flex-col gap-0.5 p-1.5 text-inherit hover:no-underline"
+                       data-disk-listing-tile-body
+                       title="{{ entry.disk_path|default('') }}">
+                        <div class="flex flex-wrap items-center gap-1">
+                            {{ row_markers.status_emoji(entry.acms_status|default(''), vault.slug, vault, true) }}
+                            {{ row_markers.listing_record_id_chip(entry, vault, true, disk_folder_listing_acms_id_pad_width|default(0), true) }}
+                            {% if entry.file_extension|default('') != '' %}
+                                <span class="inline-flex shrink-0 items-center rounded bg-zinc-100 px-1 font-mono text-[10px] text-zinc-600">.{{ entry.file_extension }}</span>
+                            {% endif %}
+                        </div>
+                        <p class="line-clamp-2 text-xs font-medium leading-tight text-zinc-900">{{ listingLabel }}</p>
+                        <p class="truncate font-mono text-[10px] leading-tight text-zinc-400">{{ entry.name }}</p>
+                    </a>
+                </div>
+                {% endif %}
+            </article>
+        {% else %}
+            <p data-disk-listing-tiles-empty class="col-span-full py-6 text-center text-xs text-zinc-500">Данных нет.</p>
+        {% endfor %}
+    </div>
+</div>

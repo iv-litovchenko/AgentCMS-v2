@@ -1,0 +1,43 @@
+{# Vite ui/fancybox или CDN, если manifest пуст. fancybox_part: styles | scripts | all #}
+{% set _fb_part = fancybox_part|default('all') %}
+{% set _fb_assets = vite_entry_assets('ui/fancybox') %}
+{% if _fb_part == 'styles' or _fb_part == 'all' %}
+    {% if _fb_assets.stylesheets|length > 0 %}
+        {% for href in _fb_assets.stylesheets %}
+            <link rel="stylesheet" href="{{ href }}" data-ui-package="fancybox">
+        {% endfor %}
+    {% else %}
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fancyapps/ui@5.0.36/dist/fancybox/fancybox.css" data-ui-package="fancybox">
+    {% endif %}
+{% endif %}
+{% if _fb_part == 'scripts' or _fb_part == 'all' %}
+    {% if _fb_assets.scripts|length > 0 %}
+        {% include 'partials/vite_module_scripts.html.twig' with {
+            vite_module_scripts: _fb_assets.scripts,
+            vite_module_package: 'fancybox',
+        } %}
+    {% else %}
+        <script src="https://cdn.jsdelivr.net/npm/@fancyapps/ui@5.0.36/dist/fancybox/fancybox.umd.js" defer data-ui-package="fancybox"></script>
+        <script>
+        (function () {
+            function bindCmsFancybox(attempt) {
+                if (window.__cmsFancyboxBound === true) {
+                    return;
+                }
+                if (typeof Fancybox !== 'undefined') {
+                    Fancybox.bind('[data-fancybox]');
+                    window.__cmsFancyboxBound = true;
+                    return;
+                }
+                if (attempt > 60) {
+                    return;
+                }
+                window.setTimeout(function () {
+                    bindCmsFancybox(attempt + 1);
+                }, 50);
+            }
+            bindCmsFancybox(0);
+        })();
+        </script>
+    {% endif %}
+{% endif %}

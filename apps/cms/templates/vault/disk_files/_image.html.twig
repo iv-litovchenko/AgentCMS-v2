@@ -5,14 +5,23 @@
     <a href="{{ _media_url }}"
        class="inline-block max-w-full cursor-zoom-in"
        data-fancybox="disk-file-image"
-       {% if _caption != '' %}data-caption="{{ _caption }}"{% endif %}
-       title="{% if _caption != '' %}{{ _caption }} — {% endif %}открыть в полном размере">
+       {% if _caption != '' %}data-caption="{{ _caption|e('html_attr') }}"{% endif %}
+       title="{% if _caption != '' %}{{ _caption }} — {% endif %}увеличить">
         <img src="{{ _media_url }}"
              alt="{{ _caption }}"
              class="max-h-[min(70vh,720px)] max-w-full rounded-md border border-zinc-200 bg-zinc-50 object-contain transition hover:border-zinc-300">
     </a>
-    <a href="{{ _download_url }}"
-       class="text-xs font-medium text-zinc-600 hover:text-zinc-900 hover:underline">
-        Скачать оригинал
-    </a>
+    <div class="flex flex-wrap items-center justify-center gap-2">
+        <a href="{{ _media_url }}"
+           target="_blank"
+           rel="noopener noreferrer"
+           class="inline-flex items-center rounded-md border border-zinc-200 bg-white px-2.5 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-50">
+            Открыть оригинал
+        </a>
+        <a href="{{ _download_url }}"
+           download
+           class="inline-flex items-center rounded-md border border-zinc-200 bg-zinc-100 px-2.5 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-50">
+            Скачать
+        </a>
+    </div>
 </div>

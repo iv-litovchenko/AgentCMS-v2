@@ -50,7 +50,7 @@
             </span>
         </span>
         {% if showDiskName %}
-            <span class="ml-auto shrink-0 max-w-[45%] truncate text-right font-mono text-[10px] {% if isDirRow %}text-amber-700/80{% else %}text-zinc-400{% endif %}" title="{{ entry.name }}">{{ entry.name }}{% if isDirRow %}/{% endif %}</span>
+            <span class="disk-listing-disk-name ml-auto shrink-0 max-w-[45%] truncate text-right font-mono text-[10px] {% if isDirRow %}text-amber-700/80{% else %}text-zinc-400{% endif %}" title="{{ entry.name }}">{{ entry.name }}{% if isDirRow %}/{% endif %}</span>
         {% endif %}
     </a>
 {% endmacro %}

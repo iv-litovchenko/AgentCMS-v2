@@ -1,13 +1,20 @@
-{% set ui_asset_extra = [] %}
-{% if disk_file_view_template|default('') == 'vault/disk_files/_image.html.twig' %}
-    {% set ui_asset_extra = ['fancybox'] %}
-{% endif %}
+{% set cms_use_fancybox = disk_file_view_template|default('') == 'vault/disk_files/_image.html.twig' %}
 {% extends 'layouts/app.html.twig' %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    {% if cms_use_fancybox %}
+        {% include 'partials/ui_fancybox_assets.html.twig' with { fancybox_part: 'styles' } only %}
+    {% endif %}
+{% endblock %}
 
 {% block javascripts %}
     {{ parent() }}
-    {% if disk_file_view_template|default('') != 'vault/disk_files/_image.html.twig' %}
+    {% if not cms_use_fancybox %}
         {% include 'partials/ui_markdown_preview_scripts.html.twig' %}
+    {% endif %}
+    {% if cms_use_fancybox %}
+        {% include 'partials/ui_fancybox_assets.html.twig' with { fancybox_part: 'scripts' } only %}
     {% endif %}
 {% endblock %}
 

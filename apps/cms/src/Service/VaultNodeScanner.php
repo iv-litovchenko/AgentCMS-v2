@@ -1480,6 +1480,9 @@ class VaultNodeScanner implements ResetInterface
                 if (VaultRecordSidecarPaths::isSidecarFilename($name)) {
                     continue;
                 }
+                if ($this->omitJunkFileFromDiskListing($name)) {
+                    continue;
+                }
             }
             $fileExtension = '';
             $isListingCategory = false;
@@ -1490,10 +1493,7 @@ class VaultNodeScanner implements ResetInterface
                 $meta = $this->resolveDiskListingEntryMeta($vaultSlug, $childDiskPath, $name, true);
                 $isListingCategory = $this->isDiskListingCategoryDirectory($childAbsolute);
             } else {
-                $ext = pathinfo($name, PATHINFO_EXTENSION);
-                if (is_string($ext) && $ext !== '') {
-                    $fileExtension = strtolower($ext);
-                }
+                $fileExtension = $this->resolveDiskListingFileExtension($name);
                 $fileMeta = $this->resolveDiskListingFileMetaWithSidecar(
                     $vaultSlug,
                     $childDiskPath,
@@ -2536,6 +2536,47 @@ class VaultNodeScanner implements ResetInterface
     private function isListingImageExtension(string $extension): bool
     {
         return VaultDiskPlainMediaPaths::isMediaExtension($extension);
+    }
+
+    private function omitJunkFileFromDiskListing(string $name): bool
+    {
+        if (strcasecmp($name, '.DS_Store') === 0) {
+            return true;
+        }
+        if (strcasecmp($name, 'Thumbs.db') === 0) {
+            return true;
+        }
+
+        return false;
+    }
+
+    private function resolveDiskListingFileExtension(string $filename): string
+    {
+        if ($filename === '') {
+            return '';
+        }
+        if ($filename[0] === '.') {
+            $withoutLeading = substr($filename, 1);
+            if ($withoutLeading === '') {
+                return '';
+            }
+            $secondDot = strpos($withoutLeading, '.');
+            if ($secondDot === false) {
+                return '';
+            }
+            $ext = substr($withoutLeading, $secondDot + 1);
+            if ($ext === '') {
+                return '';
+            }
+
+            return strtolower($ext);
+        }
+        $ext = pathinfo($filename, PATHINFO_EXTENSION);
+        if (!is_string($ext) || $ext === '') {
+            return '';
+        }
+
+        return strtolower($ext);
     }
 
     /**
