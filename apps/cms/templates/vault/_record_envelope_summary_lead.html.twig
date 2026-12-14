@@ -2,17 +2,17 @@
 {% set _tone = icon_tone|default('zinc') %}
 {% set _icon_wrap = 'inline-flex h-5 w-5 shrink-0 items-center justify-center rounded' %}
 {% if _tone == 'orange' %}
-    {% set _icon_wrap = _icon_wrap ~ ' bg-orange-200/90 text-orange-900 ring-1 ring-orange-300/80' %}
+    {% set _icon_wrap = _icon_wrap ~ ' bg-white text-orange-900 ring-1 ring-orange-300/80' %}
 {% elseif _tone == 'blue' %}
-    {% set _icon_wrap = _icon_wrap ~ ' bg-blue-200/90 text-blue-900 ring-1 ring-blue-300/80' %}
+    {% set _icon_wrap = _icon_wrap ~ ' bg-white text-blue-900 ring-1 ring-blue-300/80' %}
 {% elseif _tone == 'violet' %}
-    {% set _icon_wrap = _icon_wrap ~ ' bg-violet-200/90 text-violet-900 ring-1 ring-violet-300/80' %}
+    {% set _icon_wrap = _icon_wrap ~ ' bg-white text-violet-900 ring-1 ring-violet-300/80' %}
 {% elseif _tone == 'amber' %}
-    {% set _icon_wrap = _icon_wrap ~ ' bg-amber-200/90 text-amber-950 ring-1 ring-amber-400/80' %}
+    {% set _icon_wrap = _icon_wrap ~ ' bg-white text-amber-950 ring-1 ring-amber-400/80' %}
 {% elseif _tone == 'teal' %}
-    {% set _icon_wrap = _icon_wrap ~ ' bg-teal-200/90 text-teal-900 ring-1 ring-teal-300/80' %}
+    {% set _icon_wrap = _icon_wrap ~ ' bg-white text-teal-900 ring-1 ring-teal-300/80' %}
 {% else %}
-    {% set _icon_wrap = _icon_wrap ~ ' bg-zinc-100 text-zinc-700 ring-1 ring-zinc-200' %}
+    {% set _icon_wrap = _icon_wrap ~ ' bg-white text-zinc-700 ring-1 ring-zinc-200' %}
 {% endif %}
 <span class="flex min-w-0 flex-1 items-center gap-2">
     <span class="{{ _icon_wrap }}" aria-hidden="true">

@@ -1,4 +1,5 @@
 {# vault, disk_node_path, record_envelope_attachments?, record_envelope_attachments_enabled?, record_envelope_attachments_acms_id_pad_width?, record_envelope_attachment_upload_csrf_id? #}
+{% import 'vault/_record_envelope_summary_macros.html.twig' as envelope_summary %}
 {% set _items = record_envelope_attachments|default([]) %}
 {% if record_envelope_attachments_enabled|default(false) and record_envelope_attachment_upload_csrf_id|default('') != '' %}
     <div class="{{ wrapper_class|default('mt-3 border-t border-zinc-100 pt-3') }}"
@@ -16,17 +17,16 @@
                 <span class="flex shrink-0 items-center gap-1">
                     <button type="button"
                             role="button"
-                            class="inline-flex shrink-0 items-center gap-0.5 rounded border border-amber-400/80 bg-white px-1.5 py-0.5 text-[9px] font-semibold leading-none text-amber-950 hover:bg-amber-50"
+                            class="{{ envelope_summary.chip_text() }} border-amber-400/80 bg-white text-amber-950 hover:bg-amber-50"
                             data-disk-slot-open="upload"
                             onclick="event.stopPropagation();"
                             title="Добавить файлы во вложения">
-                        <svg class="block h-3 w-3 shrink-0 text-amber-800" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true">
+                        <svg class="block h-3 w-3 shrink-0 text-amber-800" width="12" height="12" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5m-13.5-9L12 3m0 0 4.5 4.5M12 3v13.5"/>
                         </svg>
-                        <span class="leading-none">Добавить файлы</span>
+                        <span>Добавить файлы</span>
                     </button>
-                    <span class="rounded bg-white px-1.5 py-0.5 font-mono text-[10px] font-bold leading-tight tabular-nums"
-                          style="color:#78350f;border:1px solid #f59e0b;"
+                    <span class="{{ envelope_summary.chip_count() }} border-amber-400 bg-white text-amber-950"
                           title="Число файлов">{{ _items|length }}</span>
                     <svg class="h-3.5 w-3.5 shrink-0 transition group-open/attachments:rotate-180" style="color:#92400e;" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5"/>

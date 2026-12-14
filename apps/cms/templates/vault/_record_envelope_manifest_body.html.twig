@@ -1,4 +1,5 @@
 {# vault, manifest_body, manifest_body_label, markdown_disk_base_path?, wrapper_class? #}
+{% import 'vault/_record_envelope_summary_macros.html.twig' as envelope_summary %}
 {% set manifest_body = manifest_body|default('')|trim %}
 {% set manifest_body_label = manifest_body_label|default('')|trim %}
 {% if manifest_body_label != '' or manifest_body != '' %}
@@ -14,17 +15,17 @@
                     icon: 'body',
                     icon_tone: 'teal',
                 } only %}
-                <span class="flex shrink-0 items-center gap-1.5">
+                <span class="flex shrink-0 items-center gap-1">
                     {% if manifest_body != '' %}
                         {% include 'vault/_acms_copy_text_button.html.twig' with {
                             acms_copy_source_selector: '.acms-markdown-source',
                             acms_copy_label: 'Скопировать текст',
                             acms_copy_title: 'Скопировать исходный текст (Markdown)',
-                            acms_copy_class: 'rounded border border-teal-300 bg-white/90 px-1.5 py-0.5 text-[9px] font-semibold text-teal-900 hover:bg-teal-100/80',
-                            acms_copy_icon_class: 'h-3 w-3 shrink-0',
+                            acms_copy_envelope_chip: true,
+                            acms_copy_class: 'border-teal-300 bg-white text-teal-900 hover:bg-teal-100/80',
                         } only %}
-                        <span class="rounded bg-teal-200/80 px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wide text-teal-900 ring-1 ring-teal-300"
-                              title="Формат">md</span>
+                        <span class="{{ envelope_summary.chip_text() }} border-teal-300 bg-teal-100/90 text-teal-900"
+                              title="Формат">MD</span>
                     {% endif %}
                     <svg class="h-3.5 w-3.5 shrink-0 text-teal-600 transition group-open/manifest-body:rotate-180" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5"/>

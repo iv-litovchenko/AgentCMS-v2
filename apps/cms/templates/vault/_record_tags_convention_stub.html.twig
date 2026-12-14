@@ -1,4 +1,5 @@
 {# Заготовка: теги (классификация), параметрические теги, конвент и ритуалы суток. #}
+{% import 'vault/_record_envelope_summary_macros.html.twig' as envelope_summary %}
 {% set tag_stub_simple = [
     'разработка',
     'agentcms',
@@ -54,6 +55,7 @@
         instruction: 'Метаданные фильма; не смешивать с #task. Ссылка на карточку медиатеки, если есть id.',
     },
 ] %}
+{% set tag_stub_summary_count = tag_stub_simple|length + tag_stub_typed|length %}
 
 <div class="min-w-0 {{ wrapper_class|default('mt-3 border-t border-zinc-100 pt-3') }}">
     <details class="group/tagconv min-w-0 overflow-hidden rounded-md border-2 border-orange-300 bg-orange-50 shadow-sm">
@@ -64,7 +66,9 @@
                 icon_tone: 'orange',
             } only %}
             <span class="flex shrink-0 items-center gap-1">
-                <span class="rounded border border-amber-200 bg-amber-50 px-1.5 py-0.5 text-[9px] font-semibold text-amber-900">заготовка</span>
+                <span class="{{ envelope_summary.chip_text() }} border-amber-200 bg-amber-50 text-amber-900">заготовка</span>
+                <span class="{{ envelope_summary.chip_count() }} border-orange-300 bg-white text-orange-900"
+                      title="Число тегов в заготовке">{{ tag_stub_summary_count }}</span>
                 <svg class="h-3.5 w-3.5 shrink-0 text-orange-600 transition group-open/tagconv:rotate-180" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5"/>
                 </svg>
