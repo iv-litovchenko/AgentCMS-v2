@@ -9,7 +9,7 @@
         <details class="group/attachments overflow-visible {{ envelope_section.attachments_shell() }}"{% if _items|length > 0 %} open{% endif %}>
             <summary class="flex cursor-pointer list-none items-center justify-between gap-3 rounded-md px-3 py-2.5 text-xs font-semibold group-open/attachments:rounded-b-none {{ envelope_section.attachments_summary() }} [&::-webkit-details-marker]:hidden">
                 {% include 'vault/_record_envelope_summary_lead.html.twig' with {
-                    title: 'Вложения',
+                    title: 'Плоские вложения',
                     icon: 'attachments',
                     icon_tone: 'amber',
                 } only %}
