@@ -131,11 +131,11 @@
                                         <a href="{{ path('vault_disk_node_show', {slug: storage.slug, nodePath: section.disk_path}) }}"
                                            class="flex min-w-0 items-center gap-1 rounded px-1 py-0.5 text-zinc-600 hover:bg-zinc-50 hover:text-zinc-900"
                                            title="{{ section.disk_path }}">
-                                            {{ acms_markers.status_emoji(section.acms_status|default(''), storage.slug, storage, true) }}
                                             {% include 'vault/_hub_tree_icon.html.twig' with {
                                                 icon: section.tree_icon|default('folder'),
                                                 icon_class: section.tree_icon_class|default('text-zinc-500'),
                                             } %}
+                                            {{ acms_markers.status_emoji(section.acms_status|default(''), storage.slug, storage, true) }}
                                             <span class="flex min-w-0 flex-1 items-center gap-1">
                                                 {{ acms_markers.id_chip(section.acms_id|default(0), true, '', storages_acms_id_pad_width|default(0)) }}
                                                 <span class="truncate">{{ section.name }}</span>
