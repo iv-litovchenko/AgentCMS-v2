@@ -77,6 +77,10 @@ services:
         arguments:
             $vaultsDir: '%app.vaults_dir%'
 
+    App\Service\VaultDiskMediaDimensionsService:
+        arguments:
+            $vaultsDir: '%app.vaults_dir%'
+
     App\Service\VaultRecordAttachmentStorage:
         arguments:
             $vaultsDir: '%app.vaults_dir%'

@@ -8,6 +8,12 @@
           onclick="event.stopPropagation()"
           role="group"
           aria-label="Размер файла и действия">
+        {% set _image_w = entry.image_width|default(0) %}
+        {% set _image_h = entry.image_height|default(0) %}
+        {% if _image_w > 0 and _image_h > 0 %}
+            <span class="inline-flex shrink-0 items-center justify-end border-r border-zinc-200/90 px-1.5 font-mono text-[10px] font-medium tabular-nums leading-none text-zinc-600"
+                  title="Разрешение: {{ _image_w }}×{{ _image_h }} px">{{ _image_w }}×{{ _image_h }}</span>
+        {% endif %}
         {% if _size_bytes > 0 %}
             <span class="inline-flex shrink-0 items-center justify-end px-1.5 font-mono text-[10px] font-medium tabular-nums leading-none {{ acms_file_size_badge_class(_size_bytes) }}"
                   title="Размер: {{ _size_bytes }} байт">{{ _size_bytes|acms_file_size }}</span>

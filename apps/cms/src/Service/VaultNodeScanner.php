@@ -32,13 +32,16 @@ class VaultNodeScanner implements ResetInterface
 
     private VaultRecordPreviewStorage $vaultRecordPreviewStorage;
 
+    private VaultDiskMediaDimensionsService $vaultDiskMediaDimensionsService;
+
     public function __construct(
         VaultService $vaultService,
         VaultManifestReader $manifestReader,
         NodeDiskManifestRegistry $nodeDiskManifestRegistry,
         TypeSchemaRegistry $typeSchemaRegistry,
         AcmsManifestPropertyBridge $acmsManifestPropertyBridge,
-        VaultRecordPreviewStorage $vaultRecordPreviewStorage
+        VaultRecordPreviewStorage $vaultRecordPreviewStorage,
+        VaultDiskMediaDimensionsService $vaultDiskMediaDimensionsService
     ) {
         $this->vaultService = $vaultService;
         $this->manifestReader = $manifestReader;
@@ -46,6 +49,7 @@ class VaultNodeScanner implements ResetInterface
         $this->typeSchemaRegistry = $typeSchemaRegistry;
         $this->acmsManifestPropertyBridge = $acmsManifestPropertyBridge;
         $this->vaultRecordPreviewStorage = $vaultRecordPreviewStorage;
+        $this->vaultDiskMediaDimensionsService = $vaultDiskMediaDimensionsService;
     }
 
     public function reset(): void
@@ -1543,6 +1547,7 @@ class VaultNodeScanner implements ResetInterface
         closedir($handle);
 
         $this->enrichDiskListingEntriesWithPreviews($vaultSlug, $entries);
+        $this->enrichDiskListingEntriesWithImageDimensions($vaultSlug, $entries);
 
         usort($entries, function (array $a, array $b): int {
             return $this->compareDiskListingEntries($a, $b);
@@ -2441,6 +2446,54 @@ class VaultNodeScanner implements ResetInterface
             'type_id' => $typeId,
             'type_sort_rank' => $rank,
         ];
+    }
+
+    /**
+     * @param list<array<string, mixed>> $entries
+     */
+    private function enrichDiskListingEntriesWithImageDimensions(string $vaultSlug, array &$entries): void
+    {
+        foreach ($entries as $index => $entry) {
+            if (!is_array($entry)) {
+                continue;
+            }
+            $isDir = false;
+            if (isset($entry['is_dir']) && $entry['is_dir'] === true) {
+                $isDir = true;
+            }
+            if ($isDir) {
+                continue;
+            }
+
+            $fileExtension = '';
+            if (isset($entry['file_extension']) && is_string($entry['file_extension'])) {
+                $fileExtension = $entry['file_extension'];
+            }
+            if (!$this->isListingImageExtension($fileExtension)) {
+                continue;
+            }
+
+            $childDiskPath = '';
+            if (isset($entry['disk_path']) && is_string($entry['disk_path'])) {
+                $childDiskPath = $entry['disk_path'];
+            }
+            if ($childDiskPath === '') {
+                continue;
+            }
+
+            $absolute = $this->resolveAbsoluteDiskPath($vaultSlug, $childDiskPath);
+            if ($absolute === null || !is_file($absolute)) {
+                continue;
+            }
+
+            $dimensions = $this->vaultDiskMediaDimensionsService->ensureDimensions($vaultSlug, $childDiskPath, $absolute);
+            if ($dimensions === null) {
+                continue;
+            }
+
+            $entries[$index]['image_width'] = $dimensions['width'];
+            $entries[$index]['image_height'] = $dimensions['height'];
+        }
     }
 
     /**
