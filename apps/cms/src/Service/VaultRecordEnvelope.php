@@ -209,4 +209,50 @@ class VaultRecordEnvelope
 
         return $base . '/' . $subdir;
     }
+
+    /**
+     * Пути конверта без вложенного сегмента 0--storage (…/0--storage/manifest.md/pasted/…).
+     *
+     * @return list<string>
+     */
+    public static function diskPathsWithInsertedStorageSegment(string $diskPath): array
+    {
+        $diskPath = trim(str_replace('\\', '/', $diskPath), '/');
+        if ($diskPath === '' || str_contains($diskPath, '..')) {
+            return [];
+        }
+
+        $parts = explode('/', $diskPath);
+        $count = count($parts);
+        $candidates = [];
+        $subdirNames = self::subdirNames();
+        $storageDir = VaultNodeStorage::DIR_NAME;
+
+        for ($i = 0; $i < $count - 2; $i = $i + 1) {
+            if ($parts[$i] !== $storageDir) {
+                continue;
+            }
+            if ($i > 0 && $parts[$i - 1] === $storageDir) {
+                continue;
+            }
+            $key = $parts[$i + 1];
+            if (!self::isValidEnvelopeKey($key)) {
+                continue;
+            }
+            if (!in_array($parts[$i + 2], $subdirNames, true)) {
+                continue;
+            }
+            $newParts = array_merge(
+                array_slice($parts, 0, $i + 1),
+                [$storageDir],
+                array_slice($parts, $i + 1)
+            );
+            $candidate = implode('/', $newParts);
+            if ($candidate !== $diskPath) {
+                $candidates[] = $candidate;
+            }
+        }
+
+        return $candidates;
+    }
 }

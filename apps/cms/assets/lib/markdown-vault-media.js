@@ -2,6 +2,16 @@ var MEDIA_PATH_PLACEHOLDER = '__ACMS_MD_MEDIA_PATH__';
 
 var STORAGE_PREFIXES = ['0--storage/', '0-storage/', 'awn-storage/'];
 
+var ENVELOPE_SUBDIRS = [
+  'comments',
+  'history',
+  'preview',
+  'attachments',
+  'materials',
+  'files',
+  'pasted',
+];
+
 function isAbsoluteUrl(src) {
   if (!src) {
     return false;
@@ -16,6 +26,12 @@ function isAbsoluteUrl(src) {
     return true;
   }
   if (src.indexOf('data:') === 0) {
+    return true;
+  }
+  if (src.indexOf('mailto:') === 0) {
+    return true;
+  }
+  if (src.indexOf('#') === 0) {
     return true;
   }
   return false;
@@ -79,6 +95,49 @@ function diskHostDirectory(diskBase) {
   return normalized;
 }
 
+function envelopeKeyFromDiskBase(diskBase) {
+  if (!diskBase || diskBase === '') {
+    return '';
+  }
+  var normalized = diskBase.replace(/\/+$/, '');
+  var slash = normalized.lastIndexOf('/');
+  var base;
+  if (slash < 0) {
+    base = normalized;
+  } else {
+    base = normalized.slice(slash + 1);
+  }
+  if (base.indexOf('.') === -1) {
+    return '';
+  }
+  return base;
+}
+
+function isEnvelopeSubdirName(name) {
+  var i;
+  for (i = 0; i < ENVELOPE_SUBDIRS.length; i++) {
+    if (ENVELOPE_SUBDIRS[i] === name) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function isEnvelopeManifestSubpath(path) {
+  var parts = path.split('/');
+  var cleaned = [];
+  var i;
+  for (i = 0; i < parts.length; i++) {
+    if (parts[i] !== '') {
+      cleaned.push(parts[i]);
+    }
+  }
+  if (cleaned.length < 3) {
+    return false;
+  }
+  return isEnvelopeSubdirName(cleaned[1]);
+}
+
 function isStorageRelativePath(path) {
   var i;
   for (i = 0; i < STORAGE_PREFIXES.length; i++) {
@@ -87,6 +146,26 @@ function isStorageRelativePath(path) {
     }
   }
   return false;
+}
+
+function joinHostWithEnvelopeRelative(hostDir, path, diskBase) {
+  if (hostDir === '') {
+    return path;
+  }
+  if (isEnvelopeManifestSubpath(path)) {
+    return joinDiskPath(hostDir, '0--storage/' + path);
+  }
+  var key = envelopeKeyFromDiskBase(diskBase);
+  var i;
+  for (i = 0; i < ENVELOPE_SUBDIRS.length; i++) {
+    var sub = ENVELOPE_SUBDIRS[i];
+    if (path.indexOf(sub + '/') === 0) {
+      if (key !== '') {
+        return joinDiskPath(hostDir, '0--storage/' + key + '/' + path);
+      }
+    }
+  }
+  return joinDiskPath(hostDir, path);
 }
 
 function resolveDiskPathForAsset(src, diskBase) {
@@ -104,7 +183,7 @@ function resolveDiskPathForAsset(src, diskBase) {
   }
   var baseDir = diskHostDirectory(diskBase);
   if (baseDir !== '') {
-    return joinDiskPath(baseDir, path);
+    return joinHostWithEnvelopeRelative(baseDir, path, diskBase);
   }
   return path;
 }
@@ -147,6 +226,27 @@ export function buildVaultMediaUrlFromSlug(vaultSlug, diskPath, routerBase) {
   return base + '/' + encodeURIComponent(vaultSlug) + '/' + encoded + '/media';
 }
 
+function rewriteVaultMediaAttribute(el, attr, pattern, vaultSlug, routerBase, diskBase) {
+  var src = el.getAttribute(attr) || '';
+  if (isAbsoluteUrl(src)) {
+    return;
+  }
+  var markdownPath = src.replace(/^\.\//, '').replace(/^\/+/, '');
+  el.setAttribute('data-acms-md-markdown-path', markdownPath);
+  var diskPath = resolveDiskPathForAsset(src, diskBase);
+  if (diskPath === null || diskPath === '') {
+    return;
+  }
+  el.setAttribute('data-acms-md-disk-path', diskPath);
+  var url = buildVaultMediaUrl(pattern, diskPath);
+  if (url === '' && vaultSlug !== '') {
+    url = buildVaultMediaUrlFromSlug(vaultSlug, diskPath, routerBase);
+  }
+  if (url !== '') {
+    el.setAttribute(attr, url);
+  }
+}
+
 export function rewriteMarkdownVaultMedia(host) {
   if (!host) {
     return;
@@ -159,27 +259,13 @@ export function rewriteMarkdownVaultMedia(host) {
   }
   var diskBase = host.getAttribute('data-acms-markdown-disk-base') || '';
   var images = host.querySelectorAll('.acms-markdown-output img[src]');
+  var links = host.querySelectorAll('.acms-markdown-output a[href]');
   var i;
   for (i = 0; i < images.length; i++) {
-    var img = images[i];
-    var src = img.getAttribute('src') || '';
-    if (isAbsoluteUrl(src)) {
-      continue;
-    }
-    var markdownPath = src.replace(/^\.\//, '').replace(/^\/+/, '');
-    img.setAttribute('data-acms-md-markdown-path', markdownPath);
-    var diskPath = resolveDiskPathForAsset(src, diskBase);
-    if (diskPath === null || diskPath === '') {
-      continue;
-    }
-    img.setAttribute('data-acms-md-disk-path', diskPath);
-    var url = buildVaultMediaUrl(pattern, diskPath);
-    if (url === '' && vaultSlug !== '') {
-      url = buildVaultMediaUrlFromSlug(vaultSlug, diskPath, routerBase);
-    }
-    if (url !== '') {
-      img.setAttribute('src', url);
-    }
+    rewriteVaultMediaAttribute(images[i], 'src', pattern, vaultSlug, routerBase, diskBase);
+  }
+  for (i = 0; i < links.length; i++) {
+    rewriteVaultMediaAttribute(links[i], 'href', pattern, vaultSlug, routerBase, diskBase);
   }
 }
 

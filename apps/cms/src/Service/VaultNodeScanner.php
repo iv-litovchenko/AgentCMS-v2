@@ -1357,6 +1357,17 @@ class VaultNodeScanner implements ResetInterface
                 $absolute = $mapped;
             }
         }
+        if (!file_exists($absolute)) {
+            $alternates = VaultRecordEnvelope::diskPathsWithInsertedStorageSegment($diskPath);
+            for ($alternateIndex = 0; $alternateIndex < count($alternates); $alternateIndex = $alternateIndex + 1) {
+                $alternatePath = $alternates[$alternateIndex];
+                $alternateAbsolute = $base . '/' . $alternatePath;
+                if (file_exists($alternateAbsolute)) {
+                    $absolute = $alternateAbsolute;
+                    break;
+                }
+            }
+        }
 
         if (!file_exists($absolute)) {
             return null;

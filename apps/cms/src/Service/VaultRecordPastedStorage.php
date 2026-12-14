@@ -267,12 +267,12 @@ class VaultRecordPastedStorage
         string $basename
     ): string {
         $vaultDir = $this->vaultDir($vaultSlug);
-        if ($vaultDir === null) {
-            return VaultRecordEnvelope::SUBDIR_PASTED . '/' . $basename;
-        }
-
         $nodeDiskPath = trim(str_replace('\\', '/', $nodeDiskPath), '/');
         $manifestFile = trim(str_replace('\\', '/', $manifestFile));
+        if ($vaultDir === null) {
+            return $this->fallbackPastedRelativePath($nodeDiskPath, '', $manifestFile, $basename);
+        }
+
         $ownerDiskPath = VaultRecordEnvelope::resolveOwnerNodeDiskPath($nodeDiskPath, $manifestFile);
 
         $nodeDirAbsolute = $vaultDir;
@@ -282,7 +282,7 @@ class VaultRecordPastedStorage
 
         $pastedDir = $this->resolvePastedDirAbsolutePath($vaultSlug, $nodeDiskPath, $manifestFile);
         if ($pastedDir === null) {
-            return VaultRecordEnvelope::SUBDIR_PASTED . '/' . $basename;
+            return $this->fallbackPastedRelativePath($nodeDiskPath, $nodeDirAbsolute, $manifestFile, $basename);
         }
 
         $fileAbsolute = $pastedDir . '/' . $basename;
@@ -295,16 +295,33 @@ class VaultRecordPastedStorage
                 $manifestFile,
                 VaultRecordEnvelope::SUBDIR_PASTED
             );
-            if ($relative === '') {
-                return VaultRecordEnvelope::SUBDIR_PASTED . '/' . $basename;
-            }
-
-            return $relative . '/' . $basename;
+            return $this->fallbackPastedRelativePath($nodeDiskPath, $nodeDirAbsolute, $manifestFile, $basename);
         }
 
         $relative = substr($fileAbsolute, strlen($ownerAbsolutePrefix) + 1);
 
         return trim($relative, '/');
+    }
+
+    private function fallbackPastedRelativePath(
+        string $nodeDiskPath,
+        string $nodeDirAbsolute,
+        string $manifestFile,
+        string $basename
+    ): string {
+        if ($nodeDirAbsolute !== '') {
+            $relative = VaultRecordEnvelope::resolveEnvelopeSubdirDiskRelative(
+                $nodeDiskPath,
+                $nodeDirAbsolute,
+                $manifestFile,
+                VaultRecordEnvelope::SUBDIR_PASTED
+            );
+            if ($relative !== '') {
+                return $relative . '/' . $basename;
+            }
+        }
+
+        return VaultRecordEnvelope::SUBDIR_PASTED . '/' . $basename;
     }
 
     private function resolvePastedDirAbsolutePath(string $vaultSlug, string $nodeDiskPath, string $manifestFile): ?string
