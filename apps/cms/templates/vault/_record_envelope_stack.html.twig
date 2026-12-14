@@ -1,12 +1,6 @@
 {# Единый столбец блоков конверта записи (без разделителей между секциями) #}
 {% set _stack_wrap = 'min-w-0' %}
 <div class="min-w-0 mt-3 border-t border-zinc-100 pt-3 flex flex-col gap-1">
-    {% if envelope_stack_include_tags|default(true) %}
-    {% include 'vault/_record_tags_convention_stub.html.twig' with {
-        vault: vault,
-        wrapper_class: _stack_wrap,
-    } only %}
-    {% endif %}
     {% include 'vault/_frontmatter_table.html.twig' with {
         frontmatter_properties: frontmatter_properties|default([]),
         hide_acms_type: hide_acms_type|default(false),
@@ -15,6 +9,12 @@
         hide_acms_web_url: hide_acms_web_url|default(false),
         wrapper_class: _stack_wrap,
     } only %}
+    {% if envelope_stack_include_tags|default(true) %}
+    {% include 'vault/_record_tags_convention_stub.html.twig' with {
+        vault: vault,
+        wrapper_class: _stack_wrap,
+    } only %}
+    {% endif %}
     {% include 'vault/_record_relations_stub.html.twig' with {
         vault: vault,
         wrapper_class: _stack_wrap,
