@@ -1,5 +1,6 @@
 {# vault, manifest_body, manifest_body_label, markdown_disk_base_path?, wrapper_class? #}
 {% import 'vault/_record_envelope_summary_macros.html.twig' as envelope_summary %}
+{% import 'vault/_record_envelope_section_styles.html.twig' as envelope_section %}
 {% set manifest_body = manifest_body|default('')|trim %}
 {% set manifest_body_label = manifest_body_label|default('')|trim %}
 {% if manifest_body_label != '' or manifest_body != '' %}
@@ -8,8 +9,8 @@
         {% set _body_summary = 'Текст записи' %}
     {% endif %}
     <div class="{{ wrapper_class|default('min-w-0 mt-3 border-t border-zinc-100 pt-3') }}">
-        <details class="group/manifest-body min-w-0 overflow-hidden rounded-md border-2 border-teal-300 bg-teal-50 shadow-sm" open>
-            <summary class="flex cursor-pointer list-none items-center justify-between gap-3 px-3 py-2.5 text-xs font-semibold text-teal-950 hover:bg-teal-100/80 [&::-webkit-details-marker]:hidden">
+        <details class="group/manifest-body min-w-0 overflow-hidden {{ envelope_section.body_shell() }}" open>
+            <summary class="flex cursor-pointer list-none items-center justify-between gap-3 px-3 py-2.5 text-xs font-semibold {{ envelope_section.body_summary() }} [&::-webkit-details-marker]:hidden">
                 {% include 'vault/_record_envelope_summary_lead.html.twig' with {
                     title: _body_summary,
                     icon: 'body',
@@ -22,17 +23,17 @@
                             acms_copy_label: 'Скопировать текст',
                             acms_copy_title: 'Скопировать исходный текст (Markdown)',
                             acms_copy_envelope_chip: true,
-                            acms_copy_class: 'border-teal-300 bg-white text-teal-900 hover:bg-teal-100/80',
+                            acms_copy_class: envelope_section.body_chip_border() ~ ' bg-white text-teal-900 hover:bg-teal-50',
                         } only %}
-                        <span class="{{ envelope_summary.chip_text() }} border-teal-300 bg-teal-100/90 text-teal-900"
+                        <span class="{{ envelope_summary.chip_text() }} {{ envelope_section.body_chip_border() }} bg-white text-teal-900"
                               title="Формат">MD</span>
                     {% endif %}
-                    <svg class="h-3.5 w-3.5 shrink-0 text-teal-600 transition group-open/manifest-body:rotate-180" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true">
+                    <svg class="h-3.5 w-3.5 shrink-0 {{ envelope_section.body_chevron() }} transition group-open/manifest-body:rotate-180" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5"/>
                     </svg>
                 </span>
             </summary>
-            <div class="min-w-0 overflow-hidden border-t-2 border-teal-200 bg-white px-3 py-2.5">
+            <div class="min-w-0 overflow-hidden bg-white px-3 py-2.5 {{ envelope_section.body_divider() }}">
                 {% if manifest_body != '' %}
                     {% include 'vault/_markdown_body_render.html.twig' with {
                         markdown_source: manifest_body,

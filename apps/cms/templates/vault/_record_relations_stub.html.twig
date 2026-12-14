@@ -1,5 +1,6 @@
 {# Заготовка UI: ассоциации записи с другими карточками (позже — из frontmatter / индекса) #}
 {% import 'vault/_record_envelope_summary_macros.html.twig' as envelope_summary %}
+{% import 'vault/_record_envelope_section_styles.html.twig' as envelope_section %}
 {% macro relation_chip(vault, acms_id, title, node_path) %}
     {% import 'vault/_acms_row_markers.html.twig' as acms_markers %}
     {% if node_path|default('') != '' %}
@@ -66,8 +67,8 @@
 {% endfor %}
 
 <div class="min-w-0 {{ wrapper_class|default('mt-3 border-t border-zinc-100 pt-3') }}">
-    <details class="group/relations min-w-0 overflow-hidden rounded-md border-2 border-violet-300 bg-violet-50 shadow-sm">
-        <summary class="flex cursor-pointer list-none items-center justify-between gap-3 px-3 py-2.5 text-xs font-semibold text-violet-950 hover:bg-violet-100/80 [&::-webkit-details-marker]:hidden">
+    <details class="group/relations min-w-0 overflow-hidden {{ envelope_section.relations_shell() }}">
+        <summary class="flex cursor-pointer list-none items-center justify-between gap-3 px-3 py-2.5 text-xs font-semibold {{ envelope_section.relations_summary() }} [&::-webkit-details-marker]:hidden">
             {% include 'vault/_record_envelope_summary_lead.html.twig' with {
                 title: 'Связи',
                 icon: 'relations',
@@ -76,14 +77,14 @@
             <span class="flex shrink-0 items-center gap-1">
                 <span class="{{ envelope_summary.chip_text() }} border-violet-200 bg-violet-100/90 text-violet-900"
                       title="Заготовка">заготовка</span>
-                <span class="{{ envelope_summary.chip_count() }} border-violet-300 bg-white text-violet-800"
+                <span class="{{ envelope_summary.chip_count() }} {{ envelope_section.relations_chip_border() }} bg-white text-violet-800"
                       title="Число связей">{{ relation_link_count }}</span>
-                <svg class="h-3.5 w-3.5 shrink-0 text-violet-600 transition group-open/relations:rotate-180" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true">
+                <svg class="h-3.5 w-3.5 shrink-0 {{ envelope_section.relations_chevron() }} transition group-open/relations:rotate-180" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5"/>
                 </svg>
             </span>
         </summary>
-        <div class="min-w-0 overflow-hidden border-t-2 border-violet-200 bg-white px-3 py-3">
+        <div class="min-w-0 overflow-hidden bg-white px-3 py-3 {{ envelope_section.relations_divider() }}">
             <p class="mb-3 text-[11px] leading-snug text-zinc-500">
                 С чем связана эта запись — ссылки на другие карточки vault. Тип связи задаётся в схеме (одна / много); данные появятся из YAML и индекса позже.
             </p>

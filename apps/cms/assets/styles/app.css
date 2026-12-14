@@ -81,6 +81,83 @@
     border-radius: 0.5rem;
   }
 
+  /* Секции конверта записи: фон и рамка (не зависят от purge Tailwind в twig-макросах) */
+  details.acms-envelope-section {
+    border-width: 1px;
+    border-style: solid;
+  }
+
+  /* Пары как у «Свойства»: фон *-50/α, рамка *-200, hover summary *-100/α, divider *-100 */
+  details.acms-envelope-section--properties {
+    background-color: color-mix(in srgb, rgb(240 249 255) 90%, white);
+    border-color: rgb(186 230 253);
+  }
+
+  details.acms-envelope-section--properties > summary:hover {
+    background-color: color-mix(in srgb, rgb(224 242 254) 60%, transparent);
+  }
+
+  details.acms-envelope-section--tags {
+    background-color: color-mix(in srgb, rgb(254 242 242) 85%, white);
+    border-color: rgb(254 202 202);
+  }
+
+  details.acms-envelope-section--tags > summary:hover {
+    background-color: color-mix(in srgb, rgb(254 226 226) 55%, transparent);
+  }
+
+  details.acms-envelope-section--relations {
+    background-color: color-mix(in srgb, rgb(245 243 255) 70%, white);
+    border-color: rgb(221 214 254);
+  }
+
+  details.acms-envelope-section--relations > summary:hover {
+    background-color: color-mix(in srgb, rgb(237 233 254) 50%, transparent);
+  }
+
+  details.acms-envelope-section--attachments {
+    background-color: color-mix(in srgb, rgb(254 252 232) 90%, white);
+    border-color: rgb(254 240 138);
+  }
+
+  details.acms-envelope-section--attachments > summary:hover {
+    background-color: color-mix(in srgb, rgb(254 249 195) 55%, transparent);
+  }
+
+  details.acms-envelope-section--body {
+    background-color: color-mix(in srgb, rgb(240 253 250) 75%, white);
+    border-color: rgb(153 246 228);
+  }
+
+  details.acms-envelope-section--body > summary:hover {
+    background-color: color-mix(in srgb, rgb(204 251 241) 55%, transparent);
+  }
+
+  .acms-envelope-section__divider {
+    border-top-width: 1px;
+    border-top-style: solid;
+  }
+
+  details.acms-envelope-section--properties .acms-envelope-section__divider {
+    border-top-color: rgb(224 242 254);
+  }
+
+  details.acms-envelope-section--tags .acms-envelope-section__divider {
+    border-top-color: rgb(254 226 226);
+  }
+
+  details.acms-envelope-section--relations .acms-envelope-section__divider {
+    border-top-color: rgb(237 233 254);
+  }
+
+  details.acms-envelope-section--attachments .acms-envelope-section__divider {
+    border-top-color: rgb(254 249 195);
+  }
+
+  details.acms-envelope-section--body .acms-envelope-section__divider {
+    border-top-color: rgb(204 251 241);
+  }
+
   [data-disk-envelope-attachments-listing] .acms-listing-thumb-hover__pop {
     right: auto;
     left: 100%;

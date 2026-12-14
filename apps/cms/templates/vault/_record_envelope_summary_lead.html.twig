@@ -1,16 +1,16 @@
-{# title; icon: tags | properties | relations | attachments | body; icon_tone: orange | blue | violet | amber | teal #}
+{# title; icon: tags | properties | relations | attachments | body; icon_tone: red | blue | violet | amber | teal #}
 {% set _tone = icon_tone|default('zinc') %}
 {% set _icon_wrap = 'inline-flex h-5 w-5 shrink-0 items-center justify-center rounded' %}
-{% if _tone == 'orange' %}
-    {% set _icon_wrap = _icon_wrap ~ ' bg-white text-orange-900 ring-1 ring-orange-300/80' %}
+{% if _tone == 'red' %}
+    {% set _icon_wrap = _icon_wrap ~ ' bg-white text-red-800 ring-1 ring-red-200' %}
 {% elseif _tone == 'blue' %}
-    {% set _icon_wrap = _icon_wrap ~ ' bg-white text-blue-900 ring-1 ring-blue-300/80' %}
+    {% set _icon_wrap = _icon_wrap ~ ' bg-white text-sky-800 ring-1 ring-sky-200' %}
 {% elseif _tone == 'violet' %}
-    {% set _icon_wrap = _icon_wrap ~ ' bg-white text-violet-900 ring-1 ring-violet-300/80' %}
+    {% set _icon_wrap = _icon_wrap ~ ' bg-white text-violet-800 ring-1 ring-violet-200' %}
 {% elseif _tone == 'amber' %}
-    {% set _icon_wrap = _icon_wrap ~ ' bg-white text-amber-950 ring-1 ring-amber-400/80' %}
+    {% set _icon_wrap = _icon_wrap ~ ' bg-white text-yellow-900 ring-1 ring-yellow-200' %}
 {% elseif _tone == 'teal' %}
-    {% set _icon_wrap = _icon_wrap ~ ' bg-white text-teal-900 ring-1 ring-teal-300/80' %}
+    {% set _icon_wrap = _icon_wrap ~ ' bg-white text-teal-800 ring-1 ring-teal-200' %}
 {% else %}
     {% set _icon_wrap = _icon_wrap ~ ' bg-white text-zinc-700 ring-1 ring-zinc-200' %}
 {% endif %}
