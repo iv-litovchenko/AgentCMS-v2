@@ -1,6 +1,9 @@
-{# vault, disk_node_path, record_envelope_attachments? #}
+{# vault, disk_node_path, record_envelope_attachments?, compact_sidebar? #}
+{% set _compact_sidebar = compact_sidebar|default(false) %}
 <div>
-    <label class="mb-1 block text-xs font-medium text-zinc-700" for="disk-node-attachment-upload">Вложения</label>
+    {% if not hide_field_label|default(false) %}
+    <label class="{% if _compact_sidebar %}acms-disk-node-edit-aside-label{% else %}mb-1 block text-xs font-medium text-zinc-700{% endif %}" for="disk-node-attachment-upload">Вложения</label>
+    {% endif %}
     {% if record_envelope_attachments|default([])|length > 0 %}
         <ul class="mb-2 space-y-1 rounded-md border border-zinc-200 bg-zinc-50/80 px-2.5 py-2">
             {% for item in record_envelope_attachments %}
@@ -17,6 +20,10 @@
         <p class="mb-2 text-[11px] text-zinc-500">Отметьте файлы, которые нужно удалить при сохранении.</p>
     {% endif %}
     <input id="disk-node-attachment-upload" name="disk_node_attachment_upload[]" type="file" multiple
-           class="block w-full cursor-pointer rounded-lg border border-zinc-300 bg-zinc-50 text-sm text-zinc-700 file:mr-4 file:rounded-md file:border-0 file:bg-zinc-200 file:px-3 file:py-2 file:text-sm file:font-medium file:text-zinc-800 hover:file:bg-zinc-300">
+           class="{% if _compact_sidebar %}acms-disk-node-edit-aside-file{% else %}block w-full cursor-pointer rounded-lg border border-zinc-300 bg-zinc-50 text-sm text-zinc-700 file:mr-4 file:rounded-md file:border-0 file:bg-zinc-200 file:px-3 file:py-2 file:text-sm file:font-medium file:text-zinc-800 hover:file:bg-zinc-300{% endif %}">
+    {% if not _compact_sidebar %}
     <p class="mt-1 text-xs text-zinc-500">Любые файлы, до 25 МБ каждый, можно выбрать несколько. Каталог конверта: <span class="font-mono">attachments/</span>.</p>
+    {% else %}
+    <p class="acms-disk-node-edit-aside-hint">до 25 МБ · <span class="font-mono">attachments/</span></p>
+    {% endif %}
 </div>

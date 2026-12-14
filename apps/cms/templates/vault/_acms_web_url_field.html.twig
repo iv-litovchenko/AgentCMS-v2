@@ -1,9 +1,12 @@
-{# field_id, field_name, value #}
+{# field_id, field_name, value, compact_sidebar? #}
+{% set _compact_sidebar = compact_sidebar|default(false) %}
 {% set _id = field_id|default('disk-node-web-url') %}
 {% set _name = field_name|default('disk_node_web_url') %}
 {% set _value = value|default('') %}
 <div>
-    <label class="mb-0.5 block text-xs font-medium text-zinc-700" for="{{ _id }}">Ссылка на веб-источник</label>
+    {% if not hide_field_label|default(false) %}
+    <label class="{% if _compact_sidebar %}acms-disk-node-edit-aside-label{% else %}mb-0.5 block text-xs font-medium text-zinc-700{% endif %}" for="{{ _id }}">Ссылка на источник</label>
+    {% endif %}
     <input id="{{ _id }}"
            name="{{ _name }}"
            type="url"
@@ -11,6 +14,10 @@
            autocomplete="off"
            value="{{ _value|e('html_attr') }}"
            placeholder="https://…"
-           class="mt-0.5 block w-full max-w-lg rounded-md border border-zinc-200 bg-white px-2.5 py-1.5 font-mono text-xs text-zinc-800 placeholder:text-zinc-400">
+           class="{% if _compact_sidebar %}acms-disk-node-edit-aside-control font-mono{% else %}mt-0.5 block w-full rounded-md border border-zinc-200 bg-white px-2.5 py-1.5 font-mono text-xs text-zinc-800 placeholder:text-zinc-400{% endif %}">
+    {% if not _compact_sidebar %}
     <p class="mt-1 text-xs text-zinc-500">Каноническое поле <span class="font-mono">acms-web-url</span> — URL оригинала или страницы в интернете.</p>
+    {% else %}
+    <p class="acms-disk-node-edit-aside-hint"><span class="font-mono">acms-web-url</span></p>
+    {% endif %}
 </div>

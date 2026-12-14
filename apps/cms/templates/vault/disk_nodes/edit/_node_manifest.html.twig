@@ -1,68 +1,124 @@
 <section class="rounded-lg border border-zinc-200 bg-white px-4 py-4 shadow-sm">
-    <p class="text-xs text-zinc-500">Системный узел — manifest с <span class="font-mono">acms-type</span>.</p>
-    {% if disk_node_type_id|default('') != '' %}
-        <p class="mt-2 font-mono text-xs text-zinc-600">Тип: {{ disk_node_type_id }}</p>
-    {% endif %}
-    <form method="post" action="{{ app.request.requestUri }}" enctype="multipart/form-data" class="mt-4 space-y-3 text-sm">
+    <div class="border-b border-zinc-100 pb-3">
+        <p class="text-sm font-medium text-zinc-900">Системный узел</p>
+        <p class="mt-0.5 text-xs text-zinc-500">Manifest с <span class="font-mono">acms-type</span>{% if disk_node_type_id|default('') != '' %}: <span class="font-mono text-zinc-700">{{ disk_node_type_id }}</span>{% endif %}</p>
+    </div>
+    <form method="post" action="{{ app.request.requestUri }}" enctype="multipart/form-data" class="mt-4 space-y-5 text-sm">
         <input type="hidden" name="_token" value="{{ csrf_token(disk_node_edit_csrf_id) }}">
-        {% include 'vault/_acms_id_preview.html.twig' with {
-            compact: true,
-            field_id: 'disk-node-edit-acms-id',
-            preview_acms_id: preview_acms_id|default(''),
-            preview_acms_id_pending: preview_acms_id_pending|default(true),
-        } %}
-        {% include 'vault/_acms_status_field.html.twig' with {
-            field_id: 'disk-node-status',
-            field_name: 'disk_node_status',
-            selected_status: disk_node_form_status|default(''),
-        } %}
-        {% include 'vault/_acms_category_field.html.twig' with {
-            field_id: 'disk-node-category',
-            field_name: 'disk_node_category',
-            selected_category: disk_node_form_category|default(''),
-        } %}
-        <div>
-            <label class="block text-xs font-medium text-zinc-700" for="disk-node-name">acms-name</label>
-            <input id="disk-node-name" name="disk_node_name" type="text" required value="{{ disk_node_form_name|e('html_attr') }}"
-                   class="mt-1 w-full max-w-lg rounded-md border border-zinc-200 px-2 py-1.5 text-sm">
+
+        <div class="acms-disk-node-edit-columns">
+            <div class="acms-disk-node-edit-columns__main acms-disk-node-edit-main-fields">
+                <div class="acms-disk-node-edit-field-panel">
+                    <p class="acms-disk-node-edit-field-panel__head">Название</p>
+                    <div class="acms-disk-node-edit-field-panel__body">
+                        <input id="disk-node-name" name="disk_node_name" type="text" required value="{{ disk_node_form_name|e('html_attr') }}"
+                               class="acms-disk-node-edit-input-title block w-full rounded-md border border-zinc-200 bg-white text-zinc-900">
+                    </div>
+                </div>
+                <div class="acms-disk-node-edit-field-panel">
+                    <p class="acms-disk-node-edit-field-panel__head">Описание</p>
+                    <div class="acms-disk-node-edit-field-panel__body">
+                        <textarea id="disk-node-description" name="disk_node_description" rows="3"
+                                  class="acms-disk-node-edit-input-desc block w-full rounded-md border border-zinc-200 bg-white text-zinc-900">{{ disk_node_form_description }}</textarea>
+                    </div>
+                </div>
+                <div class="acms-disk-node-edit-field-panel">
+                    <p class="acms-disk-node-edit-field-panel__head">Текст</p>
+                    <div class="acms-disk-node-edit-field-panel__body">
+                        <textarea id="disk-node-body" name="disk_node_body" rows="14" wrap="off"
+                                  class="acms-disk-node-edit-input-body block w-full overflow-x-auto rounded-md border border-zinc-200 bg-white text-zinc-900">{{ disk_node_form_body }}</textarea>
+                        {% include 'vault/_disk_node_body_asset_paths.html.twig' %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="acms-disk-node-edit-columns__aside acms-disk-node-edit-aside-fields">
+                <div class="acms-disk-node-edit-field-panel">
+                    <p class="acms-disk-node-edit-field-panel__head">ID</p>
+                    <div class="acms-disk-node-edit-field-panel__body">
+                        {% include 'vault/_acms_id_preview.html.twig' with {
+                            compact: true,
+                            aside_compact: true,
+                            hide_field_label: true,
+                            field_id: 'disk-node-edit-acms-id',
+                            preview_acms_id: preview_acms_id|default(''),
+                            preview_acms_id_pending: preview_acms_id_pending|default(true),
+                        } %}
+                    </div>
+                </div>
+                <div class="acms-disk-node-edit-field-panel">
+                    <p class="acms-disk-node-edit-field-panel__head">Статус</p>
+                    <div class="acms-disk-node-edit-field-panel__body">
+                        {% include 'vault/_acms_status_field.html.twig' with {
+                            field_id: 'disk-node-status',
+                            field_name: 'disk_node_status',
+                            selected_status: disk_node_form_status|default(''),
+                            compact_sidebar: true,
+                            hide_field_label: true,
+                        } %}
+                    </div>
+                </div>
+                {% if disk_node_show_category_field|default(false) and acms_category_choices|default([])|length > 0 %}
+                <div class="acms-disk-node-edit-field-panel">
+                    <p class="acms-disk-node-edit-field-panel__head">Категория</p>
+                    <div class="acms-disk-node-edit-field-panel__body">
+                        {% include 'vault/_acms_category_field.html.twig' with {
+                            disk_node_show_category_field: true,
+                            field_id: 'disk-node-category',
+                            field_name: 'disk_node_category',
+                            selected_category: disk_node_form_category|default(''),
+                            acms_category_choices: acms_category_choices|default([]),
+                            compact_sidebar: true,
+                            hide_field_label: true,
+                        } %}
+                    </div>
+                </div>
+                {% endif %}
+                <div class="acms-disk-node-edit-field-panel">
+                    <p class="acms-disk-node-edit-field-panel__head">Превью</p>
+                    <div class="acms-disk-node-edit-field-panel__body">
+                        {% include 'vault/_disk_node_preview_field.html.twig' with {
+                            compact_sidebar: true,
+                            hide_field_label: true,
+                            vault: vault,
+                            disk_node_path: disk_node_path,
+                            current_preview: disk_node_preview|default(''),
+                            disk_node_preview_url: disk_node_preview_url|default(''),
+                            disk_node_initials: disk_node_initials|default('?'),
+                        } %}
+                    </div>
+                </div>
+                <div class="acms-disk-node-edit-field-panel">
+                    <p class="acms-disk-node-edit-field-panel__head">Ссылка на источник</p>
+                    <div class="acms-disk-node-edit-field-panel__body">
+                        {% include 'vault/_acms_web_url_field.html.twig' with {
+                            compact_sidebar: true,
+                            hide_field_label: true,
+                            field_id: 'disk-node-web-url',
+                            field_name: 'disk_node_web_url',
+                            value: disk_node_form_web_url|default(''),
+                        } %}
+                    </div>
+                </div>
+                <div class="acms-disk-node-edit-field-panel">
+                    <p class="acms-disk-node-edit-field-panel__head">Вложения</p>
+                    <div class="acms-disk-node-edit-field-panel__body">
+                        {% include 'vault/_disk_node_attachments_field.html.twig' with {
+                            compact_sidebar: true,
+                            hide_field_label: true,
+                            vault: vault,
+                            disk_node_path: disk_node_path,
+                            record_envelope_attachments: record_envelope_attachments|default([]),
+                        } %}
+                    </div>
+                </div>
+            </div>
         </div>
-        {% include 'vault/_disk_node_preview_field.html.twig' with {
-            vault: vault,
-            disk_node_path: disk_node_path,
-            current_preview: disk_node_preview|default(''),
-            disk_node_preview_url: disk_node_preview_url|default(''),
-            disk_node_initials: disk_node_initials|default('?'),
-        } %}
-        {% include 'vault/_acms_web_url_field.html.twig' with {
-            field_id: 'disk-node-web-url',
-            field_name: 'disk_node_web_url',
-            value: disk_node_form_web_url|default(''),
-        } %}
-        {% include 'vault/_disk_node_attachments_field.html.twig' with {
-            vault: vault,
-            disk_node_path: disk_node_path,
-            record_envelope_attachments: record_envelope_attachments|default([]),
-        } %}
-        <div>
-            <label class="block text-xs font-medium text-zinc-700" for="disk-node-description">acms-description</label>
-            <textarea id="disk-node-description" name="disk_node_description" rows="2"
-                      class="mt-1 w-full max-w-lg rounded-md border border-zinc-200 px-2 py-1.5 text-sm">{{ disk_node_form_description }}</textarea>
-        </div>
-        <div>
-            {% set _body_label = disk_node_manifest_body_label|default('') %}
-            {% if _body_label == '' %}
-                {% set _body_label = 'Бриф, контекст, инструкция и договоренности с агентом' %}
-            {% endif %}
-            {% set _type_pub = disk_node_type_id|default('') %}
-            {% if _type_pub starts with 'acms.root.' and _type_pub != 'acms.root.vault' and _type_pub != 'acms.root.root' %}
-                {% set _body_label = 'Текст' %}
-            {% endif %}
-            <label class="block text-xs font-medium text-zinc-700" for="disk-node-body">{{ _body_label }}</label>
-            <textarea id="disk-node-body" name="disk_node_body" rows="8" wrap="off"
-                      class="mt-1 w-full overflow-x-auto font-mono text-xs rounded-md border border-zinc-200 px-2 py-1.5">{{ disk_node_form_body }}</textarea>
-            {% include 'vault/_disk_node_body_asset_paths.html.twig' %}
-        </div>
+
         {% include 'vault/_disk_node_envelope_flags_readonly.html.twig' %}
-        <button type="submit" class="rounded-md bg-zinc-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-zinc-800">Сохранить</button>
+
+        <div class="flex flex-wrap items-center gap-3 border-t border-zinc-100 pt-4">
+            <button type="submit" class="rounded-md bg-zinc-900 px-4 py-2 text-sm font-medium text-white hover:bg-zinc-800">Сохранить</button>
+        </div>
     </form>
 </section>
