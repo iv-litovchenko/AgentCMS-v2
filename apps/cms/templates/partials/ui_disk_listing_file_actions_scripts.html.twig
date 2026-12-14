@@ -1,5 +1,8 @@
+{% if app.request.attributes.get('acms_disk_listing_file_actions') != '1' %}
+{% do app.request.attributes.set('acms_disk_listing_file_actions', '1') %}
 {% set disk_listing_file_actions_assets = vite_entry_assets('ui/disk_listing_file_actions') %}
 {% include 'partials/vite_module_scripts.html.twig' with {
     vite_module_scripts: disk_listing_file_actions_assets.scripts,
     vite_module_package: 'disk_listing_file_actions',
 } only %}
+{% endif %}

@@ -1,4 +1,5 @@
 var PANEL_SELECTOR = '[data-disk-listing-panel]';
+var ENVELOPE_ATTACHMENTS_LISTING_SELECTOR = '[data-disk-envelope-attachments-listing]';
 var COPY_SELECTOR = '[data-acms-listing-copy]';
 var DOWNLOAD_SELECTOR = '[data-acms-listing-download]';
 var SHORTLINK_SELECTOR = '[data-acms-listing-shortlink]';
@@ -296,7 +297,7 @@ function handleListingTrailClick(event) {
   if (trail === null) {
     return;
   }
-  if (trail.closest(PANEL_SELECTOR) === null) {
+  if (trail.closest(PANEL_SELECTOR) === null && trail.closest(ENVELOPE_ATTACHMENTS_LISTING_SELECTOR) === null) {
     return;
   }
   var copyBtn = target.closest(COPY_SELECTOR);

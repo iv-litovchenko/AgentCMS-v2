@@ -3637,6 +3637,8 @@ class VaultDiskNodeController extends AbstractController
             'sidecar_acms_id' => $sidecarAcmsId,
             'image_width' => $imageWidth,
             'image_height' => $imageHeight,
+            'envelope_attachment_owner_disk_path' => $ownerDiskPath,
+            'envelope_attachment_view_node_path' => $ownerDiskPath . '~attachment-view~' . $basename,
         ];
     }
 

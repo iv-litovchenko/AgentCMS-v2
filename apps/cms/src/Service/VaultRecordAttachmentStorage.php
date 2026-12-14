@@ -38,13 +38,9 @@ class VaultRecordAttachmentStorage
             return '';
         }
 
-        $envelopeKey = basename($envelopePath);
-        $ownerDir = dirname($envelopePath);
-        if ($ownerDir === '.' || $ownerDir === '') {
-            return $envelopeKey;
-        }
+        $manifestFile = basename($envelopePath);
 
-        return $ownerDir . '/' . $envelopeKey;
+        return VaultRecordEnvelope::resolveOwnerNodeDiskPath($envelopePath, $manifestFile);
     }
 
     private string $vaultsDir;

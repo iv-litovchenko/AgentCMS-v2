@@ -1,3 +1,5 @@
+{% if app.request.attributes.get('acms_disk_slot_actions_script') != '1' %}
+{% do app.request.attributes.set('acms_disk_slot_actions_script', '1') %}
 <script>
 function acmsFilterRecordExtensionSelect(box, query) {
     var normalized = query;
@@ -1073,3 +1075,4 @@ function initDiskSlotActions(panel) {
     }
 }
 </script>
+{% endif %}

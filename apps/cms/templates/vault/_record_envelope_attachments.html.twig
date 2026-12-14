@@ -1,8 +1,10 @@
 {# vault, disk_node_path, record_envelope_attachments?, record_envelope_attachments_enabled?, record_envelope_attachments_acms_id_pad_width?, record_envelope_attachment_upload_csrf_id? #}
 {% set _items = record_envelope_attachments|default([]) %}
 {% if record_envelope_attachments_enabled|default(false) and record_envelope_attachment_upload_csrf_id|default('') != '' %}
-    <div class="mt-3 border-t border-zinc-100 pt-3">
-        <details class="group/attachments overflow-hidden rounded-md shadow-sm" open
+    <div class="mt-3 border-t border-zinc-100 pt-3"
+         data-disk-slot-actions
+         data-disk-envelope-attachment-upload-root>
+        <details class="group/attachments overflow-visible rounded-md shadow-sm" open
                  style="border:2px solid #f59e0b;background-color:#fde68a;">
             <summary class="flex cursor-pointer list-none items-center justify-between gap-3 px-3 py-2.5 text-xs font-semibold [&::-webkit-details-marker]:hidden"
                      style="background-color:#fde68a;color:#451a03;">
@@ -13,11 +15,11 @@
                             class="inline-flex h-7 shrink-0 items-center gap-1 rounded-md border border-amber-400/80 bg-white px-2 text-[11px] font-medium text-amber-950 hover:bg-amber-50"
                             data-disk-slot-open="upload"
                             onclick="event.stopPropagation();"
-                            title="Прикрепить файлы ко вложениям">
+                            title="Добавить файлы во вложения">
                         <svg class="h-3.5 w-3.5 shrink-0 text-amber-800" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5m-13.5-9L12 3m0 0 4.5 4.5M12 3v13.5"/>
                         </svg>
-                        <span>Прикрепить файлы</span>
+                        <span>Добавить файлы</span>
                     </button>
                     <span class="rounded bg-white px-1.5 py-0.5 font-mono text-[10px] font-bold leading-tight tabular-nums"
                           style="color:#78350f;border:1px solid #f59e0b;"
@@ -29,7 +31,7 @@
             </summary>
             <div class="overflow-visible bg-white px-1 py-2" style="border-top:2px solid #f59e0b;">
                 {% if _items|length > 0 %}
-                    <ul class="space-y-0.5" role="list">
+                    <ul class="space-y-0.5" role="list" data-disk-envelope-attachments-listing>
                         {% for item in _items %}
                             {% set _entry = item.listing_entry|default({}) %}
                             {% if _entry.disk_path|default('') != '' %}
@@ -46,16 +48,18 @@
                         {% endfor %}
                     </ul>
                 {% else %}
-                    <p class="px-2 py-3 text-xs text-zinc-500">Вложений пока нет. Нажмите «Прикрепить файлы».</p>
+                    <p class="px-2 py-3 text-xs text-zinc-500">Вложений пока нет. Нажмите «Добавить файлы».</p>
                 {% endif %}
             </div>
         </details>
-    </div>
-    {% include 'vault/_record_envelope_attachment_upload_modal.html.twig' with {
+        {% include 'vault/_record_envelope_attachment_upload_modal.html.twig' with {
         vault: vault,
         disk_node_path: disk_node_path,
         record_envelope_attachment_upload_csrf_id: record_envelope_attachment_upload_csrf_id,
         record_envelope_attachment_upload_existing_names: record_envelope_attachment_upload_existing_names|default([]),
     } only %}
+    </div>
+{% endif %}
+{% if record_envelope_attachments_enabled|default(false) %}
     {% include 'partials/ui_disk_listing_file_actions_scripts.html.twig' %}
 {% endif %}

@@ -16,8 +16,16 @@
 {% if not isDirRow and entry.use_file_media_preview|default(false) and entry.disk_path|default('') != '' %}
     {% set listingHoverPreviewUrl = path('vault_disk_file_thumb', {slug: vault.slug, nodePath: entry.disk_path, thumbSize: 1024}) %}
 {% endif %}
+{% set listingRowHrefPath = entry.disk_path|default('') %}
+{% if entry.envelope_attachment_view_node_path|default('') != '' %}
+    {% set listingRowHrefPath = entry.envelope_attachment_view_node_path %}
+{% endif %}
+{% set listingRowRoute = 'vault_disk_node_show' %}
+{% if entry.envelope_attachment_view_node_path|default('') != '' %}
+    {% set listingRowRoute = 'vault_disk_node_attachment_view' %}
+{% endif %}
 <div class="flex min-w-0 flex-1 items-center gap-1">
-    <a href="{{ path('vault_disk_node_show', {slug: vault.slug, nodePath: entry.disk_path}) }}"
+    <a href="{{ path(listingRowRoute, {slug: vault.slug, nodePath: listingRowHrefPath}) }}"
        class="flex min-w-0 flex-1 items-center gap-1"
        {% if listing_link_stop_propagation|default(false) %}onclick="event.stopPropagation()"{% endif %}>
         <span class="flex min-w-0 flex-1 items-center gap-1 text-xs leading-none {% if isDirRow %}text-amber-950{% else %}text-zinc-900{% endif %}">

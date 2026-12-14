@@ -371,6 +371,9 @@ function initDiskListingPanel(panel) {
     var input = panel.querySelector('[data-disk-listing-filter]');
     var tree = panel.querySelector('[data-disk-listing-tree]');
     if (input === null || tree === null) {
+        if (panel.hasAttribute('data-disk-slot-actions')) {
+            initDiskSlotActions(panel);
+        }
         return;
     }
 
