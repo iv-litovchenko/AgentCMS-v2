@@ -100,7 +100,7 @@ export function createAcmsMarkdownIt() {
   var md = new MarkdownIt({
     html: true,
     linkify: true,
-    breaks: true,
+    breaks: false,
     typographer: false,
   });
   ensureMarkdownItUtilsAssign(md);
