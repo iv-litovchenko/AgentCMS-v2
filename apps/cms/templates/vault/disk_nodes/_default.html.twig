@@ -98,6 +98,10 @@
         vault: vault,
         disk_node_path: disk_node_path,
         record_envelope_attachments: record_envelope_attachments|default([]),
+        record_envelope_attachments_enabled: record_envelope_attachments_enabled|default(false),
+        record_envelope_attachments_acms_id_pad_width: record_envelope_attachments_acms_id_pad_width|default(3),
+        record_envelope_attachment_upload_csrf_id: record_envelope_attachment_upload_csrf_id|default(''),
+        record_envelope_attachment_upload_existing_names: record_envelope_attachment_upload_existing_names|default([]),
     } %}
     {% set manifest_body = disk_node.body|default('')|trim %}
     {% set manifest_body_label = disk_node_manifest_body_label|default('') %}

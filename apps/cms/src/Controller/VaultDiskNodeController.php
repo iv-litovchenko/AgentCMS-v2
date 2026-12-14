@@ -855,6 +855,118 @@ class VaultDiskNodeController extends AbstractController
         return $this->redirect($redirectUrl);
     }
 
+    #[Route('/{slug}/{nodePath}', name: 'vault_disk_envelope_attachment_upload', requirements: ['slug' => '[a-z0-9](?:[a-z0-9-]*[a-z0-9])?', 'nodePath' => '.+~attachment-upload'], methods: ['POST'], priority: 4)]
+    public function uploadEnvelopeAttachments(string $slug, string $nodePath, Request $request): Response
+    {
+        $vault = $this->vaultService->findBySlug($slug);
+        if ($vault === null) {
+            throw $this->createNotFoundException('Хранилище не найдено.');
+        }
+
+        $recordDiskPath = $this->stripActionSuffix($nodePath, '~attachment-upload');
+        $this->assertDiskPathAllowed($recordDiskPath);
+
+        $diskNode = $this->vaultNodeScanner->readDiskNode($vault['slug'], $recordDiskPath);
+        if ($diskNode === null) {
+            throw $this->createNotFoundException('Узел не найден.');
+        }
+
+        $manifestFile = '';
+        if (isset($diskNode['manifest_file']) && is_string($diskNode['manifest_file'])) {
+            $manifestFile = $diskNode['manifest_file'];
+        }
+        if ($manifestFile === '') {
+            throw $this->createNotFoundException('Вложения недоступны для этого узла.');
+        }
+
+        $csrfId = $this->envelopeAttachmentUploadCsrfId($recordDiskPath);
+        $token = $request->request->getString('_token');
+        if (!$this->isCsrfTokenValid($csrfId, $token)) {
+            throw $this->createAccessDeniedException('Неверный CSRF-токен.');
+        }
+
+        $uploaded = [];
+        $bag = $request->files->all();
+        if (isset($bag['upload_files']) && is_array($bag['upload_files'])) {
+            foreach ($bag['upload_files'] as $item) {
+                if ($item instanceof UploadedFile) {
+                    $uploaded[] = $item;
+                }
+            }
+        }
+
+        $conflictPolicies = [];
+        $policyBag = $request->request->all('upload_conflict_policy');
+        if (is_array($policyBag)) {
+            foreach ($policyBag as $policyKey => $policyValue) {
+                if (!is_string($policyValue)) {
+                    continue;
+                }
+                if ($policyValue !== 'overwrite') {
+                    continue;
+                }
+                if (is_int($policyKey)) {
+                    $conflictPolicies[(string) $policyKey] = 'overwrite';
+                } elseif (is_string($policyKey)) {
+                    $conflictPolicies[$policyKey] = 'overwrite';
+                }
+            }
+        }
+
+        $isAjax = $this->isSlotUploadAjaxRequest($request);
+
+        try {
+            $result = $this->vaultRecordAttachmentStorage->uploadFiles(
+                $vault['slug'],
+                $recordDiskPath,
+                $manifestFile,
+                $uploaded,
+                $conflictPolicies
+            );
+        } catch (\InvalidArgumentException $exception) {
+            if ($isAjax) {
+                return new JsonResponse(['error' => $exception->getMessage()], Response::HTTP_BAD_REQUEST);
+            }
+            $this->addFlash('error', $exception->getMessage());
+
+            return $this->redirectToRoute('vault_disk_node_show', [
+                'slug' => $slug,
+                'nodePath' => $recordDiskPath,
+            ]);
+        } catch (\RuntimeException $exception) {
+            if ($isAjax) {
+                return new JsonResponse(['error' => $exception->getMessage()], Response::HTTP_INTERNAL_SERVER_ERROR);
+            }
+            $this->addFlash('error', $exception->getMessage());
+
+            return $this->redirectToRoute('vault_disk_node_show', [
+                'slug' => $slug,
+                'nodePath' => $recordDiskPath,
+            ]);
+        }
+
+        $flashMessage = $this->buildSlotUploadFlashMessage($result);
+        $this->addFlash('success', $flashMessage);
+
+        $redirectUrl = $this->generateUrl('vault_disk_node_show', [
+            'slug' => $slug,
+            'nodePath' => $recordDiskPath,
+        ]);
+
+        if ($isAjax) {
+            return new JsonResponse([
+                'ok' => true,
+                'count' => $result['count'],
+                'overwritten' => $result['overwritten'],
+                'renamed' => $result['renamed'],
+                'redirect' => $redirectUrl,
+                'message' => $flashMessage,
+            ]);
+        }
+
+        return $this->redirect($redirectUrl);
+    }
+
     #[Route('/{slug}/{nodePath}', name: 'vault_disk_folder_create_category_manifest', requirements: ['slug' => '[a-z0-9](?:[a-z0-9-]*[a-z0-9])?', 'nodePath' => '.+~create-category-manifest'], methods: ['POST'], priority: 4)]
     public function createFolderCategoryManifest(string $slug, string $nodePath, Request $request): Response
     {
@@ -2411,6 +2523,11 @@ class VaultDiskNodeController extends AbstractController
         return 'record_envelope_comment_' . md5($diskNodePath);
     }
 
+    private function envelopeAttachmentUploadCsrfId(string $diskNodePath): string
+    {
+        return 'record_envelope_attachment_upload_' . md5($diskNodePath);
+    }
+
     private function folderCategoryManifestCsrfId(string $folderDiskPath): string
     {
         return 'disk_folder_category_manifest_' . md5($folderDiskPath);
@@ -3024,6 +3141,18 @@ class VaultDiskNodeController extends AbstractController
         $manifestFile = '';
         if (isset($diskNode['manifest_file']) && is_string($diskNode['manifest_file'])) {
             $manifestFile = $diskNode['manifest_file'];
+        }
+        $fields['record_envelope_attachments_enabled'] = $manifestFile !== '';
+        $attachmentExistingNames = [];
+        foreach ($fields['record_envelope_attachments'] as $attachmentRow) {
+            if (isset($attachmentRow['basename']) && is_string($attachmentRow['basename'])) {
+                $attachmentExistingNames[] = $attachmentRow['basename'];
+            }
+        }
+        $fields['record_envelope_attachment_upload_existing_names'] = $attachmentExistingNames;
+        $fields['record_envelope_attachment_upload_csrf_id'] = '';
+        if ($manifestFile !== '') {
+            $fields['record_envelope_attachment_upload_csrf_id'] = $this->envelopeAttachmentUploadCsrfId($diskPath);
         }
         $fields['record_body_asset_paths'] = $this->vaultRecordBodyAssetPathLister->listForRecord(
             $vaultSlug,

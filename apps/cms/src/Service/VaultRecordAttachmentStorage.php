@@ -170,6 +170,90 @@ class VaultRecordAttachmentStorage
         return $filename;
     }
 
+    /**
+     * @param list<UploadedFile>              $files
+     * @param array<string, string> $conflictPolicies
+     *
+     * @return array{count: int, overwritten: int, renamed: int}
+     */
+    public function uploadFiles(
+        string $vaultSlug,
+        string $nodeDiskPath,
+        string $manifestFile,
+        array $files,
+        array $conflictPolicies = []
+    ): array {
+        if (!$this->slugGenerator->isValidSlug($vaultSlug)) {
+            throw new \InvalidArgumentException('Некорректный ключ хранилища.');
+        }
+
+        $attachmentsDir = $this->resolveAttachmentsDirAbsolutePath($vaultSlug, $nodeDiskPath, $manifestFile);
+        if ($attachmentsDir === null) {
+            throw new \RuntimeException('Каталог вложений узла не найден.');
+        }
+        $this->ensureDirExists($attachmentsDir);
+
+        if (count($files) === 0) {
+            throw new \InvalidArgumentException('Выберите один или несколько файлов.');
+        }
+
+        $saved = 0;
+        $overwritten = 0;
+        $renamed = 0;
+        $index = 0;
+
+        foreach ($files as $file) {
+            if (!$file instanceof UploadedFile) {
+                $index++;
+                continue;
+            }
+            if (!$file->isValid()) {
+                $index++;
+                continue;
+            }
+
+            $safeName = $this->sanitizeOriginalFilename($file);
+            if ($safeName === '') {
+                $index++;
+                continue;
+            }
+
+            $existingPolicy = 'rename';
+            $policyKey = (string) $index;
+            if (isset($conflictPolicies[$policyKey]) && $conflictPolicies[$policyKey] === 'overwrite') {
+                $existingPolicy = 'overwrite';
+            }
+
+            $target = $attachmentsDir . '/' . $safeName;
+            if (is_file($target)) {
+                if ($existingPolicy === 'overwrite') {
+                    $overwritten++;
+                } else {
+                    $before = $safeName;
+                    $safeName = $this->resolveUniqueFilenameForBasename($attachmentsDir, $safeName);
+                    $target = $attachmentsDir . '/' . $safeName;
+                    if ($safeName !== $before) {
+                        $renamed++;
+                    }
+                }
+            }
+
+            $file->move($attachmentsDir, $safeName);
+            $saved++;
+            $index++;
+        }
+
+        if ($saved === 0) {
+            throw new \InvalidArgumentException('Не удалось сохранить файлы.');
+        }
+
+        return [
+            'count' => $saved,
+            'overwritten' => $overwritten,
+            'renamed' => $renamed,
+        ];
+    }
+
     public function resolveAbsolutePath(
         string $vaultSlug,
         string $nodeDiskPath,
@@ -253,6 +337,21 @@ class VaultRecordAttachmentStorage
         }
 
         return $name;
+    }
+
+    private function resolveUniqueFilenameForBasename(string $attachmentsDir, string $basename): string
+    {
+        $filename = $basename;
+        $suffix = 2;
+        while (is_file($attachmentsDir . '/' . $filename)) {
+            $filename = $this->appendNumericSuffix($basename, $suffix);
+            $suffix = $suffix + 1;
+            if ($suffix > 99) {
+                throw new \RuntimeException('Слишком много одноимённых вложений.');
+            }
+        }
+
+        return $filename;
     }
 
     private function appendNumericSuffix(string $basename, int $suffix): string
