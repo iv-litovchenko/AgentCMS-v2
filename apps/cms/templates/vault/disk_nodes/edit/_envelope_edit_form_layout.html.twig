@@ -23,10 +23,18 @@
                     {% endif %}
                     <div class="acms-disk-node-edit-field-panel__segment">
                         <p class="acms-disk-node-edit-field-panel__head">{{ edit_body_head|default('Текст') }}</p>
-                        <div class="acms-disk-node-edit-field-panel__body">
+                        <div class="acms-disk-node-edit-field-panel__body"
+                             {% if disk_node_body_paste_enabled|default(false) %}
+                             data-acms-disk-node-body-paste
+                             data-upload-url="{{ path('ajax_vault_disk_node_body_paste') }}"
+                             data-vault-slug="{{ vault.slug }}"
+                             data-disk-node-path="{{ disk_node_path|default('') }}"
+                             data-csrf-token="{{ csrf_token(disk_node_edit_csrf_id) }}"
+                             {% endif %}>
                             <textarea id="disk-node-body{{ _field_suffix }}" name="disk_node_body" rows="14" wrap="off"
                                       class="acms-disk-node-edit-input-body block w-full overflow-x-auto rounded-md border border-zinc-200 bg-white text-zinc-900">{{ edit_body_text|default('') }}</textarea>
                             {% include 'vault/_disk_node_body_asset_paths.html.twig' %}
+                            {% include 'vault/_disk_node_body_paste_hint.html.twig' %}
                         </div>
                     </div>
                 </div>
@@ -131,10 +139,18 @@
         <div class="acms-disk-node-edit-main-fields">
             <div class="acms-disk-node-edit-field-panel">
                 <p class="acms-disk-node-edit-field-panel__head">{{ edit_body_head|default('Содержимое') }}</p>
-                <div class="acms-disk-node-edit-field-panel__body">
+                <div class="acms-disk-node-edit-field-panel__body"
+                     {% if disk_node_body_paste_enabled|default(false) %}
+                     data-acms-disk-node-body-paste
+                     data-upload-url="{{ path('ajax_vault_disk_node_body_paste') }}"
+                     data-vault-slug="{{ vault.slug }}"
+                     data-disk-node-path="{{ disk_node_path|default('') }}"
+                     data-csrf-token="{{ csrf_token(disk_node_edit_csrf_id) }}"
+                     {% endif %}>
                     <textarea id="disk-node-body{{ _field_suffix }}" name="disk_node_body" rows="14" wrap="off"
                               class="acms-disk-node-edit-input-body block w-full overflow-x-auto rounded-md border border-zinc-200 bg-white text-zinc-900">{{ edit_body_text|default('') }}</textarea>
                     {% include 'vault/_disk_node_body_asset_paths.html.twig' %}
+                    {% include 'vault/_disk_node_body_paste_hint.html.twig' %}
                 </div>
             </div>
         </div>

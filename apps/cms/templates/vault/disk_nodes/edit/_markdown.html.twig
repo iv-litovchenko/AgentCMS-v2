@@ -40,6 +40,8 @@
             preview_acms_id_pending: preview_acms_id_pending|default(true),
             disk_node_type_id: disk_node_type_id|default(''),
             disk_node_type_label: disk_node_type_label|default(''),
+            disk_node_body_paste_enabled: disk_node_body_paste_enabled|default(false),
+            disk_node_edit_csrf_id: disk_node_edit_csrf_id,
         } only %}
         {% if hasFm %}
             {% include 'vault/_disk_node_envelope_flags_readonly.html.twig' %}

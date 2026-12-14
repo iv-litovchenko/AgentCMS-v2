@@ -494,6 +494,18 @@ class VaultDiskNodeController extends AbstractController
 
         $formAcmsId = $this->acmsManifestPropertyBridge->intProperty($properties, 'acms-id');
 
+        $bodyPasteEnabled = false;
+        if ($editMode === VaultDiskNodeEditService::MODE_NODE_MANIFEST
+            || $editMode === VaultDiskNodeEditService::MODE_MARKDOWN) {
+            $manifestFileForPaste = '';
+            if (isset($diskNode['manifest_file']) && is_string($diskNode['manifest_file'])) {
+                $manifestFileForPaste = trim($diskNode['manifest_file']);
+            }
+            if ($manifestFileForPaste !== '') {
+                $bodyPasteEnabled = true;
+            }
+        }
+
         return $this->render('vault/disk_node_edit.html.twig', array_merge(
             $this->vaultViewAssembler->buildViewContext($vault, $diskPath),
             $this->diskNodeEnvelopeViewFields($vault['slug'], $diskPath, $diskNode, $nodeLabel),
@@ -524,6 +536,7 @@ class VaultDiskNodeController extends AbstractController
                 'active_module_slug' => '',
                 'vault_breadcrumbs' => $crumbs,
                 'vault_toolbar' => $this->vaultBreadcrumbBuilder->buildToolbarForDiskNode($vault, $diskPath),
+                'disk_node_body_paste_enabled' => $bodyPasteEnabled,
             ],
             $this->acmsIdIncrementService->formAcmsIdContext($formAcmsId)
         ));

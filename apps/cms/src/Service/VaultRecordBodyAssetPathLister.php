@@ -7,7 +7,6 @@ namespace App\Service;
  */
 class VaultRecordBodyAssetPathLister
 {
-    private const SUBDIR_PASTED = 'pasted';
 
     private VaultService $vaultService;
 
@@ -61,7 +60,7 @@ class VaultRecordBodyAssetPathLister
             return $empty;
         }
 
-        $pastedDir = $vaultDir . '/' . $envelopeBase . '/' . self::SUBDIR_PASTED;
+        $pastedDir = $vaultDir . '/' . $envelopeBase . '/' . VaultRecordEnvelope::SUBDIR_PASTED;
         $attachmentsRelative = VaultRecordEnvelope::resolveEnvelopeSubdirDiskRelative(
             $nodeDiskPath,
             $nodeDirAbsolute,

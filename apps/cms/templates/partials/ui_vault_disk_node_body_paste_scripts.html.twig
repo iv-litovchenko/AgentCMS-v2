@@ -1,0 +1,7 @@
+{% if disk_node_body_paste_enabled|default(false) %}
+    {% set body_paste_assets = vite_entry_assets('ui/vault_disk_node_body_paste') %}
+    {% include 'partials/vite_module_scripts.html.twig' with {
+        vite_module_scripts: body_paste_assets.scripts,
+        vite_module_package: 'vault_disk_node_body_paste',
+    } only %}
+{% endif %}

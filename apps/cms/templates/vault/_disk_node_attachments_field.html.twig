@@ -7,17 +7,26 @@
     {% if record_envelope_attachments|default([])|length > 0 %}
         <ul class="mb-2 space-y-1 rounded-md border border-zinc-200 bg-zinc-50/80 px-2.5 py-2">
             {% for item in record_envelope_attachments %}
-                <li class="flex flex-wrap items-center gap-2 text-xs text-zinc-700">
-                    <label class="flex min-w-0 flex-1 cursor-pointer items-center gap-2">
-                        <input type="checkbox" name="disk_node_attachment_remove[]" value="{{ item.basename|e('html_attr') }}"
-                               class="h-3.5 w-3.5 shrink-0 rounded border-zinc-300 text-zinc-900">
-                        <span class="truncate text-[11px]">{{ item.display_label|default(item.basename) }}</span>
-                        <span class="shrink-0 text-zinc-500">{{ item.size_label }}</span>
+                <li class="acms-disk-node-attachment-row flex items-center gap-1.5 text-xs text-zinc-700">
+                    <span class="acms-disk-node-attachment-row__name min-w-0 flex-1 truncate text-[11px]"
+                          title="{{ item.display_label|default(item.basename) }}">
+                        {{ item.display_label|default(item.basename) }}
+                    </span>
+                    <span class="acms-disk-node-attachment-row__size shrink-0 text-[10px] text-zinc-400">{{ item.size_label }}</span>
+                    <label class="acms-disk-node-attachment-remove-btn shrink-0 cursor-pointer"
+                           title="Удалить при сохранении">
+                        <input type="checkbox"
+                               name="disk_node_attachment_remove[]"
+                               value="{{ item.basename|e('html_attr') }}"
+                               class="sr-only peer">
+                        <span class="acms-disk-node-attachment-remove-btn__face" aria-hidden="true">
+                            {% include 'vault/_heroicon.html.twig' with { name: 'trash', icon_class: 'h-3.5 w-3.5' } only %}
+                        </span>
+                        <span class="sr-only">Удалить {{ item.display_label|default(item.basename) }}</span>
                     </label>
                 </li>
             {% endfor %}
         </ul>
-        <p class="mb-2 text-[11px] text-zinc-500">Отметьте файлы, которые нужно удалить при сохранении.</p>
     {% endif %}
     {% if _compact_sidebar %}
         <label class="acms-disk-node-edit-aside-file-label" for="disk-node-attachment-upload">

@@ -85,6 +85,10 @@ services:
         arguments:
             $vaultsDir: '%app.vaults_dir%'
 
+    App\Service\VaultRecordPastedStorage:
+        arguments:
+            $vaultsDir: '%app.vaults_dir%'
+
     App\Service\VaultsCatalogTocIndexBuilder:
         arguments:
             $vaultsDir: '%app.vaults_dir%'

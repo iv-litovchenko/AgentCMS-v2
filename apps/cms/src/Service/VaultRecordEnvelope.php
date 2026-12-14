@@ -20,6 +20,8 @@ class VaultRecordEnvelope
 
     public const SUBDIR_MATERIALS = 'materials';
 
+    public const SUBDIR_PASTED = 'pasted';
+
     /**
      * @return list<string>
      */
@@ -32,6 +34,7 @@ class VaultRecordEnvelope
             self::SUBDIR_ATTACHMENTS,
             self::SUBDIR_MATERIALS,
             self::SUBDIR_FILES,
+            self::SUBDIR_PASTED,
         ];
     }
 

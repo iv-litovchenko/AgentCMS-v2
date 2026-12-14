@@ -26,6 +26,8 @@ class VaultDiskNodeEditService
 
     private VaultRecordAttachmentStorage $vaultRecordAttachmentStorage;
 
+    private VaultRecordPastedStorage $vaultRecordPastedStorage;
+
     private VaultRecordHistoryService $vaultRecordHistoryService;
 
     private VaultCategoriesCsvReader $vaultCategoriesCsvReader;
@@ -38,6 +40,7 @@ class VaultDiskNodeEditService
         AcmsIdIncrementService $acmsIdIncrementService,
         VaultRecordPreviewStorage $vaultRecordPreviewStorage,
         VaultRecordAttachmentStorage $vaultRecordAttachmentStorage,
+        VaultRecordPastedStorage $vaultRecordPastedStorage,
         VaultRecordHistoryService $vaultRecordHistoryService,
         VaultCategoriesCsvReader $vaultCategoriesCsvReader
     ) {
@@ -48,6 +51,7 @@ class VaultDiskNodeEditService
         $this->acmsIdIncrementService = $acmsIdIncrementService;
         $this->vaultRecordPreviewStorage = $vaultRecordPreviewStorage;
         $this->vaultRecordAttachmentStorage = $vaultRecordAttachmentStorage;
+        $this->vaultRecordPastedStorage = $vaultRecordPastedStorage;
         $this->vaultRecordHistoryService = $vaultRecordHistoryService;
         $this->vaultCategoriesCsvReader = $vaultCategoriesCsvReader;
     }
@@ -571,6 +575,23 @@ class VaultDiskNodeEditService
         $this->vaultNodeScanner->forgetDiskDirectoryListing($vaultSlug, $diskPath);
 
         return $basename;
+    }
+
+    /**
+     * @param array<string, mixed> $diskNode
+     *
+     * @return array{basename: string, relative_path: string, markdown: string, is_image: bool}
+     */
+    public function uploadBodyPastedFile(
+        string $vaultSlug,
+        string $diskPath,
+        array $diskNode,
+        UploadedFile $file
+    ): array {
+        $result = $this->vaultRecordPastedStorage->storeUploaded($vaultSlug, $diskPath, $diskNode, $file);
+        $this->vaultNodeScanner->forgetDiskDirectoryListing($vaultSlug, $diskPath);
+
+        return $result;
     }
 
     /**
