@@ -16,56 +16,61 @@
     {% endif %}
     {% set listingPreviewIsImage = listingPreviewExt in ['png', 'jpg', 'jpeg', 'gif', 'webp', 'avif', 'bmp', 'ico', 'svg', 'heic', 'heif'] %}
     {% set listingShowPreviewThumb = entry.use_file_media_preview|default(false) or (listingPreviewBasename != '' and listingPreviewIsImage) %}
-    <a href="{{ path('vault_disk_node_show', {slug: vault.slug, nodePath: entry.disk_path}) }}"
-       class="flex min-w-0 flex-1 items-center gap-1"
-       {% if stop_propagation %}onclick="event.stopPropagation()"{% endif %}>
-        <span class="flex min-w-0 flex-1 items-center gap-1 text-xs leading-none {% if isDirRow %}text-amber-950{% else %}text-zinc-900{% endif %}">
-            <span class="inline-flex shrink-0 items-center" aria-hidden="true">
-                {% include 'vault/_disk_listing_material_icon.html.twig' with { entry: entry } only %}
-            </span>
-            {{ row_markers.status_emoji(listingAcmsStatus, vault.slug, vault, true) }}
-            {% if listingShowIdColumn %}
-                {{ row_markers.listing_record_id_chip(entry, vault, true, acms_id_pad_width|default(0), true) }}
-            {% endif %}
-            {% if listingShowPreviewThumb %}
-                {% include 'vault/_avatar.html.twig' with {
-                    avatar: entry.preview|default(''),
-                    vault_slug: vault.slug,
-                    disk_node_path: entry.preview_media_disk_path|default(entry.disk_path),
-                    use_node_preview: entry.use_file_media_preview|default(false) ? false : true,
-                    use_file_media_preview: entry.use_file_media_preview|default(false),
-                    disk_media_thumb_size: entry.use_file_media_preview|default(false) ? 128 : 0,
-                    initials: entry.initials|default('?'),
-                    size: 'h-7 w-7',
-                    thumb_bg_class: 'bg-orange-50',
-                } only %}
-            {% endif %}
-            <span class="flex min-w-0 flex-1 items-center gap-1.5">
-                <span class="min-w-0 truncate leading-[18px]{% if isDirRow %} font-semibold{% endif %}">{{ listingLabel }}{% if isDirRow %}/{% endif %}</span>
-                {% if not isDirRow %}
-                    {% include 'vault/_disk_listing_envelope_icons_stub.html.twig' with {
-                        envelope_attachments: entry.envelope_attachments_flag|default(false),
-                        envelope_materials: entry.envelope_materials_flag|default(false),
-                        envelope_comments: entry.envelope_comments_flag|default(false),
-                        envelope_web_url: entry.acms_web_url|default(''),
+    <div class="flex min-w-0 flex-1 items-center gap-1">
+        <a href="{{ path('vault_disk_node_show', {slug: vault.slug, nodePath: entry.disk_path}) }}"
+           class="flex min-w-0 flex-1 items-center gap-1 overflow-hidden"
+           {% if stop_propagation %}onclick="event.stopPropagation()"{% endif %}>
+            <span class="flex min-w-0 flex-1 items-center gap-1 text-xs leading-none {% if isDirRow %}text-amber-950{% else %}text-zinc-900{% endif %}">
+                <span class="inline-flex shrink-0 items-center" aria-hidden="true">
+                    {% include 'vault/_disk_listing_material_icon.html.twig' with { entry: entry } only %}
+                </span>
+                {{ row_markers.status_emoji(listingAcmsStatus, vault.slug, vault, true) }}
+                {% if listingShowIdColumn %}
+                    {{ row_markers.listing_record_id_chip(entry, vault, true, acms_id_pad_width|default(0), true) }}
+                {% endif %}
+                {% if listingShowPreviewThumb %}
+                    {% include 'vault/_avatar.html.twig' with {
+                        avatar: entry.preview|default(''),
+                        vault_slug: vault.slug,
+                        disk_node_path: entry.preview_media_disk_path|default(entry.disk_path),
+                        use_node_preview: entry.use_file_media_preview|default(false) ? false : true,
+                        use_file_media_preview: entry.use_file_media_preview|default(false),
+                        disk_media_thumb_size: entry.use_file_media_preview|default(false) ? 128 : 0,
+                        initials: entry.initials|default('?'),
+                        size: 'h-7 w-7',
+                        thumb_bg_class: 'bg-orange-50',
                     } only %}
                 {% endif %}
-                {% if not entry.is_dir|default(false) and entry.file_extension|default('') != '' and not listingShowPreviewThumb %}
-                    <span class="inline-flex h-[18px] shrink-0 items-center rounded bg-zinc-100 px-1 font-mono text-[10px] font-medium leading-none text-zinc-600">.{{ entry.file_extension }}</span>
-                {% endif %}
+                <span class="flex min-w-0 flex-1 items-center gap-1.5">
+                    <span class="min-w-0 truncate leading-[18px]{% if isDirRow %} font-semibold{% endif %}">{{ listingLabel }}{% if isDirRow %}/{% endif %}</span>
+                    {% if not isDirRow %}
+                        {% include 'vault/_disk_listing_envelope_icons_stub.html.twig' with {
+                            envelope_attachments: entry.envelope_attachments_flag|default(false),
+                            envelope_materials: entry.envelope_materials_flag|default(false),
+                            envelope_comments: entry.envelope_comments_flag|default(false),
+                            envelope_web_url: entry.acms_web_url|default(''),
+                        } only %}
+                    {% endif %}
+                    {% if not entry.is_dir|default(false) and entry.file_extension|default('') != '' and not listingShowPreviewThumb %}
+                        <span class="inline-flex h-[18px] shrink-0 items-center rounded bg-zinc-100 px-1 font-mono text-[10px] font-medium leading-none text-zinc-600">.{{ entry.file_extension }}</span>
+                    {% endif %}
+                </span>
             </span>
-        </span>
-        {% if showDiskName or (not isDirRow and entry.file_size_bytes|default(0) > 0) %}
-            <span class="ml-auto flex min-w-0 max-w-[58%] items-center justify-end gap-1.5">
-                {% if showDiskName %}
-                    <span class="disk-listing-disk-name min-w-0 truncate text-right font-mono text-[10px] {% if isDirRow %}text-amber-700/80{% else %}text-zinc-400{% endif %}" title="{{ entry.name }}">{{ entry.name }}{% if isDirRow %}/{% endif %}</span>
-                {% endif %}
-                {% if not isDirRow %}
-                    {% include 'vault/_disk_listing_file_size.html.twig' with { entry: entry } only %}
-                {% endif %}
-            </span>
+            {% if showDiskName and isDirRow %}
+                <span class="ml-auto min-w-0 max-w-[45%] shrink-0 truncate text-right font-mono text-[10px] text-amber-700/80" title="{{ entry.name }}">{{ entry.name }}/</span>
+            {% endif %}
+        </a>
+        {% if showDiskName and not isDirRow %}
+            <span class="disk-listing-disk-name ml-auto min-w-0 max-w-[32%] shrink-0 truncate text-right font-mono text-[10px] text-zinc-400" title="{{ entry.name }}">{{ entry.name }}</span>
         {% endif %}
-    </a>
+        {% if not isDirRow %}
+            {% include 'vault/_disk_listing_file_trailing.html.twig' with {
+                entry: entry,
+                vault: vault,
+                listing_trail_push_end: true,
+            } only %}
+        {% endif %}
+    </div>
 {% endmacro %}
 
 {% macro render_select_checkbox(entry) %}

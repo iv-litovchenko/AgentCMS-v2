@@ -32,6 +32,7 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\ResponseHeaderBag;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 
@@ -778,9 +779,37 @@ class VaultDiskNodeController extends AbstractController
             }
         }
 
+        $conflictPolicies = [];
+        $policyBag = $request->request->all('upload_conflict_policy');
+        if (is_array($policyBag)) {
+            foreach ($policyBag as $policyKey => $policyValue) {
+                if (!is_string($policyValue)) {
+                    continue;
+                }
+                if ($policyValue !== 'overwrite') {
+                    continue;
+                }
+                if (is_int($policyKey)) {
+                    $conflictPolicies[(string) $policyKey] = 'overwrite';
+                } elseif (is_string($policyKey)) {
+                    $conflictPolicies[$policyKey] = 'overwrite';
+                }
+            }
+        }
+
+        $isAjax = $this->isSlotUploadAjaxRequest($request);
+
         try {
-            $result = $this->vaultSlotFolderWriter->uploadFiles($vault['slug'], $folderDiskPath, $uploaded);
+            $result = $this->vaultSlotFolderWriter->uploadFiles(
+                $vault['slug'],
+                $folderDiskPath,
+                $uploaded,
+                $conflictPolicies
+            );
         } catch (\InvalidArgumentException $exception) {
+            if ($isAjax) {
+                return new JsonResponse(['error' => $exception->getMessage()], Response::HTTP_BAD_REQUEST);
+            }
             $this->addFlash('error', $exception->getMessage());
 
             return $this->redirectToRoute('vault_disk_node_show', [
@@ -788,6 +817,9 @@ class VaultDiskNodeController extends AbstractController
                 'nodePath' => $folderDiskPath,
             ]);
         } catch (\RuntimeException $exception) {
+            if ($isAjax) {
+                return new JsonResponse(['error' => $exception->getMessage()], Response::HTTP_INTERNAL_SERVER_ERROR);
+            }
             $this->addFlash('error', $exception->getMessage());
 
             return $this->redirectToRoute('vault_disk_node_show', [
@@ -796,12 +828,26 @@ class VaultDiskNodeController extends AbstractController
             ]);
         }
 
-        $this->addFlash('success', 'Загружено файлов: ' . (string) $result['count'] . '.');
+        $flashMessage = $this->buildSlotUploadFlashMessage($result);
+        $this->addFlash('success', $flashMessage);
 
-        return $this->redirectToRoute('vault_disk_node_show', [
+        $redirectUrl = $this->generateUrl('vault_disk_node_show', [
             'slug' => $slug,
             'nodePath' => $folderDiskPath,
         ]);
+
+        if ($isAjax) {
+            return new JsonResponse([
+                'ok' => true,
+                'count' => $result['count'],
+                'overwritten' => $result['overwritten'],
+                'renamed' => $result['renamed'],
+                'redirect' => $redirectUrl,
+                'message' => $flashMessage,
+            ]);
+        }
+
+        return $this->redirect($redirectUrl);
     }
 
     #[Route('/{slug}/{nodePath}', name: 'vault_disk_folder_create_category_manifest', requirements: ['slug' => '[a-z0-9](?:[a-z0-9-]*[a-z0-9])?', 'nodePath' => '.+~create-category-manifest'], methods: ['POST'], priority: 4)]
@@ -1261,7 +1307,7 @@ class VaultDiskNodeController extends AbstractController
     }
 
     #[Route('/{slug}/{nodePath}/media', name: 'vault_disk_file_media', requirements: ['slug' => '[a-z0-9](?:[a-z0-9-]*[a-z0-9])?', 'nodePath' => '.+'], methods: ['GET'], priority: 5)]
-    public function diskFileMedia(string $slug, string $nodePath): Response
+    public function diskFileMedia(string $slug, string $nodePath, Request $request): Response
     {
         $vault = $this->vaultService->findBySlug($slug);
         if ($vault === null) {
@@ -1279,9 +1325,20 @@ class VaultDiskNodeController extends AbstractController
             throw $this->createNotFoundException('Файл не найден.');
         }
 
+        $downloadName = basename($path);
+        if ($downloadName === '' || $downloadName === '.' || $downloadName === '..') {
+            $downloadName = 'file';
+        }
+
         $response = new BinaryFileResponse($path);
         $response->setPublic();
         $response->setMaxAge(3600);
+
+        $disposition = ResponseHeaderBag::DISPOSITION_INLINE;
+        if ($request->query->getString('download') === '1') {
+            $disposition = ResponseHeaderBag::DISPOSITION_ATTACHMENT;
+        }
+        $response->setContentDisposition($disposition, $downloadName);
 
         return $response;
     }
@@ -2767,7 +2824,59 @@ class VaultDiskNodeController extends AbstractController
             $viewData['disk_folder_blog_posts'] = $this->vaultBlogPostsFeedBuilder->build($vault['slug'], $entries);
         }
 
+        $uploadExistingNames = [];
+        foreach ($entries as $entry) {
+            if (!is_array($entry)) {
+                continue;
+            }
+            $isDir = false;
+            if (isset($entry['is_dir']) && $entry['is_dir'] === true) {
+                $isDir = true;
+            }
+            if ($isDir) {
+                continue;
+            }
+            $name = '';
+            if (isset($entry['name']) && is_string($entry['name'])) {
+                $name = trim($entry['name']);
+            }
+            if ($name !== '') {
+                $uploadExistingNames[] = $name;
+            }
+        }
+        $viewData['disk_folder_upload_existing_names'] = $uploadExistingNames;
+
         return $viewData;
+    }
+
+    /**
+     * @param array{count: int, overwritten: int, renamed: int} $result
+     */
+    private function buildSlotUploadFlashMessage(array $result): string
+    {
+        $message = 'Загружено файлов: ' . (string) $result['count'] . '.';
+        if ($result['overwritten'] > 0) {
+            $message = $message . ' Перезаписано: ' . (string) $result['overwritten'] . '.';
+        }
+        if ($result['renamed'] > 0) {
+            $message = $message . ' Сохранено с новым именем: ' . (string) $result['renamed'] . '.';
+        }
+
+        return $message;
+    }
+
+    private function isSlotUploadAjaxRequest(Request $request): bool
+    {
+        if ($request->isXmlHttpRequest()) {
+            return true;
+        }
+
+        $accept = $request->headers->get('Accept');
+        if (is_string($accept) && str_contains($accept, 'application/json')) {
+            return true;
+        }
+
+        return false;
     }
 
     /**

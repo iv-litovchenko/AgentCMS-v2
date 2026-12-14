@@ -1,0 +1,59 @@
+<div class="min-w-0"
+     data-acms-slot-upload
+     data-acms-slot-upload-existing-names="{{ disk_folder_upload_existing_names|default([])|json_encode|e('html_attr') }}">
+    <input type="file"
+           name="upload_files[]"
+           multiple
+           class="sr-only"
+           data-acms-slot-upload-input
+           tabindex="-1">
+    <div class="rounded-md border-2 border-dashed border-zinc-300 bg-zinc-50/80 px-3 py-4 text-center transition-colors"
+         data-acms-slot-upload-drop
+         data-acms-slot-upload-armed="0">
+        <p class="text-xs font-medium text-zinc-700">Перетащите файлы сюда</p>
+        <p class="mt-0.5 text-[11px] text-zinc-500">перетащить</p>
+        <ul class="mt-2 hidden max-h-44 space-y-1 overflow-y-auto text-left" data-acms-slot-upload-list></ul>
+        <p class="mt-2 hidden text-[11px] text-zinc-500" data-acms-slot-upload-empty>Файлы не выбраны</p>
+    </div>
+    <div class="mt-2 overflow-hidden rounded-lg border border-zinc-200 bg-white py-1 shadow-sm">
+        <button type="button"
+                class="flex w-full items-center gap-2 px-2 py-1.5 text-left text-zinc-800 hover:bg-zinc-50"
+                data-acms-slot-upload-browse>
+            <span class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-zinc-800 text-white">
+                <svg class="h-3.5 w-3.5 shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12.75V12A2.25 2.25 0 0 1 4.5 9.75h15A2.25 2.25 0 0 1 21.75 12v.75m-8.69-6.44-2.12-2.12a1.5 1.5 0 0 0-1.061-.44H4.5A2.25 2.25 0 0 0 2.25 6v12a2.25 2.25 0 0 0 2.25 2.25h15A2.25 2.25 0 0 0 21.75 18V9a2.25 2.25 0 0 0-2.25-2.25h-5.379a1.53 1.53 0 0 1-1.06-.44Z"/>
+                </svg>
+            </span>
+            <span class="min-w-0 pr-0.5 leading-snug">
+                <span class="block text-xs">Обзор</span>
+                <span class="block text-[10px] text-zinc-500">загрузить</span>
+            </span>
+        </button>
+        <button type="button"
+                class="flex w-full items-center gap-2 border-t border-zinc-100 px-2 py-1.5 text-left text-zinc-800 hover:bg-zinc-50"
+                data-acms-slot-upload-paste>
+            <span class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-zinc-800 text-white">
+                <svg class="h-3.5 w-3.5 shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12M12 16.5V3"/>
+                </svg>
+            </span>
+            <span class="min-w-0 flex-1 leading-snug">
+                <span class="block text-xs">Вставить из буфера</span>
+                <span class="block text-[10px] text-zinc-500">в зону выше</span>
+            </span>
+            <kbd class="shrink-0 rounded border border-zinc-200 bg-zinc-50 px-1.5 py-0.5 font-mono text-[10px] font-medium leading-none text-zinc-500"
+                 data-acms-slot-upload-paste-kbd>Ctrl+V</kbd>
+        </button>
+    </div>
+    <div class="mt-2 hidden" data-acms-slot-upload-progress-wrap aria-live="polite">
+        <div class="flex items-center justify-between gap-2 text-[10px] text-zinc-600">
+            <span data-acms-slot-upload-progress-label>Подготовка…</span>
+            <span data-acms-slot-upload-progress-pct>0%</span>
+        </div>
+        <div class="mt-1 h-1.5 overflow-hidden rounded-full bg-zinc-200">
+            <div class="h-full w-0 rounded-full bg-zinc-800 transition-[width] duration-150 ease-out"
+                 data-acms-slot-upload-progress-bar></div>
+        </div>
+    </div>
+    <p class="mt-1.5 hidden text-[11px] text-zinc-600" data-acms-slot-upload-hint aria-live="polite"></p>
+</div>

@@ -572,11 +572,12 @@ class VaultSlotFolderWriter
     }
 
     /**
-     * @param list<UploadedFile> $files
+     * @param list<UploadedFile>              $files
+     * @param array<string, string> $conflictPolicies ключ — индекс файла в запросе, значение rename|overwrite
      *
-     * @return array{count: int}
+     * @return array{count: int, overwritten: int, renamed: int}
      */
-    public function uploadFiles(string $vaultSlug, string $folderDiskPath, array $files): array
+    public function uploadFiles(string $vaultSlug, string $folderDiskPath, array $files, array $conflictPolicies = []): array
     {
         $this->assertStorageFolder($folderDiskPath);
         if (count($files) === 0) {
@@ -585,29 +586,50 @@ class VaultSlotFolderWriter
 
         $parentAbsolute = $this->resolveWritableDirectory($vaultSlug, $folderDiskPath);
         $saved = 0;
+        $overwritten = 0;
+        $renamed = 0;
+        $index = 0;
 
         foreach ($files as $file) {
             if (!$file instanceof UploadedFile) {
+                $index++;
                 continue;
             }
             if (!$file->isValid()) {
+                $index++;
                 continue;
             }
 
             $original = $file->getClientOriginalName();
             $safeName = $this->sanitizeUploadFilename($original);
             if ($safeName === '') {
+                $index++;
                 continue;
+            }
+
+            $existingPolicy = 'rename';
+            $policyKey = (string) $index;
+            if (isset($conflictPolicies[$policyKey]) && $conflictPolicies[$policyKey] === 'overwrite') {
+                $existingPolicy = 'overwrite';
             }
 
             $target = $parentAbsolute . '/' . $safeName;
             if (file_exists($target)) {
-                $safeName = $this->uniqueFilename($parentAbsolute, $safeName);
-                $target = $parentAbsolute . '/' . $safeName;
+                if ($existingPolicy === 'overwrite') {
+                    $overwritten++;
+                } else {
+                    $before = $safeName;
+                    $safeName = $this->uniqueFilename($parentAbsolute, $safeName);
+                    $target = $parentAbsolute . '/' . $safeName;
+                    if ($safeName !== $before) {
+                        $renamed++;
+                    }
+                }
             }
 
             $file->move($parentAbsolute, $safeName);
             $saved++;
+            $index++;
         }
 
         if ($saved === 0) {
@@ -616,6 +638,8 @@ class VaultSlotFolderWriter
 
         return [
             'count' => $saved,
+            'overwritten' => $overwritten,
+            'renamed' => $renamed,
         ];
     }
 

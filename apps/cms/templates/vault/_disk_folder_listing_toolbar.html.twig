@@ -25,8 +25,10 @@
         box-sizing: border-box;
     }
     [data-disk-listing-tiles-grid] > [data-disk-listing-tile][data-sort-dir="1"] > a,
-    [data-disk-listing-tiles-grid] > [data-disk-listing-tile][data-tile-compact="1"] > a {
+    [data-disk-listing-tiles-grid] > [data-disk-listing-tile][data-tile-compact="1"] > a,
+    [data-disk-listing-tiles-grid] > [data-disk-listing-tile][data-tile-compact="1"] > div {
         flex-direction: row;
+        align-items: center;
         min-height: 0;
         padding: 0.25rem 0.5rem;
     }
@@ -125,9 +127,15 @@
         transform: translateY(-50%);
     }
     [data-disk-listing-tiles-grid] > [data-disk-listing-tile][data-sort-dir="1"] > a,
-    [data-disk-listing-tiles-grid] > [data-disk-listing-tile][data-tile-compact="1"] > a {
+    [data-disk-listing-tiles-grid] > [data-disk-listing-tile][data-tile-compact="1"] > a,
+    [data-disk-listing-tiles-grid] > [data-disk-listing-tile][data-tile-compact="1"] > div {
         padding-left: 1.75rem;
+        padding-right: 0.375rem;
         min-height: 1.75rem;
+    }
+    [data-disk-listing-tile][data-tile-compact="1"] .disk-listing-file-trail {
+        flex-shrink: 0;
+        margin-left: 0.25rem;
     }
     [data-disk-listing-tile][data-disk-listing-tile-selected] > div {
         border-color: #16a34a;
@@ -135,7 +143,8 @@
         background-color: #f0fdf4;
     }
     [data-disk-listing-tile][data-disk-listing-tile-selected][data-sort-dir="1"] > a,
-    [data-disk-listing-tile][data-disk-listing-tile-selected][data-tile-compact="1"] > a {
+    [data-disk-listing-tile][data-disk-listing-tile-selected][data-tile-compact="1"] > a,
+    [data-disk-listing-tile][data-disk-listing-tile-selected][data-tile-compact="1"] > div {
         border-color: #16a34a;
         box-shadow: 0 0 0 2px rgba(22, 163, 74, 0.22);
         background-color: #f0fdf4;
@@ -149,8 +158,15 @@
         flex: 1 1 auto;
         flex-direction: column;
         gap: 0.125rem;
-        padding: 0.375rem;
         min-height: 0;
+        min-width: 0;
+    }
+    [data-disk-listing-tiles-grid] [data-disk-listing-tile-footer] {
+        flex-shrink: 0;
+    }
+    [data-disk-listing-tiles-grid] [data-disk-listing-tile-footer] .disk-listing-file-trail {
+        flex-shrink: 0;
+        align-self: center;
     }
     [data-disk-listing-tiles-grid][data-disk-listing-cols="1"] {
         grid-template-columns: minmax(0, 1fr);

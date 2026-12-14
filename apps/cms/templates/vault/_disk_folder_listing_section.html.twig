@@ -80,6 +80,7 @@
                         disk_folder_record_extension_groups: disk_folder_record_extension_groups|default([]),
                         disk_folder_record_create_title: disk_folder_record_create_title|default(''),
                         acms_category_choices: acms_category_choices|default([]),
+                        disk_folder_upload_existing_names: disk_folder_upload_existing_names|default([]),
                     } %}
                 {% endif %}
                 {% include 'vault/_disk_folder_listing_blog_feed.html.twig' with {
@@ -126,6 +127,7 @@
                     disk_folder_record_extension_groups: disk_folder_record_extension_groups|default([]),
                     disk_folder_record_create_title: disk_folder_record_create_title|default(''),
                     acms_category_choices: acms_category_choices|default([]),
+                    disk_folder_upload_existing_names: disk_folder_upload_existing_names|default([]),
                 } %}
             {% endif %}
             {% set _listing_items = hasListing ? disk_folder_entries|default([]) : [] %}
@@ -149,5 +151,8 @@
         <p class="mt-3 text-sm text-zinc-500">Лента постов.</p>
     {% else %}
         <p class="mt-3 text-sm text-zinc-500">Данных нет.</p>
+    {% endif %}
+    {% if showToolbar|default(false) and not _blog_feed %}
+        {% include 'partials/ui_disk_listing_file_actions_scripts.html.twig' %}
     {% endif %}
 </section>

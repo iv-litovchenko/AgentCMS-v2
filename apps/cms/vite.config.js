@@ -20,6 +20,7 @@ module.exports = defineConfig({
         'ui/prosemirror_editor': path.resolve(__dirname, 'assets/ui/prosemirror-editor.js'),
         'ui/markdown_preview': path.resolve(__dirname, 'assets/ui/markdown-preview.js'),
         'ui/vault_disk_node_preview_paste': path.resolve(__dirname, 'assets/ui/vault-disk-node-preview-paste.js'),
+        'ui/disk_listing_file_actions': path.resolve(__dirname, 'assets/ui/disk-listing-file-actions.js'),
       },
     },
   },

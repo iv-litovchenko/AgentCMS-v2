@@ -378,11 +378,646 @@ function initRecordExtensionSelects(root) {
     }
 }
 
+function acmsSlotUploadFlashHint(root, message) {
+    var hint = root.querySelector('[data-acms-slot-upload-hint]');
+    if (hint === null) {
+        return;
+    }
+    if (message === '') {
+        hint.textContent = '';
+        hint.classList.add('hidden');
+        return;
+    }
+    hint.textContent = message;
+    hint.classList.remove('hidden');
+    window.setTimeout(function () {
+        acmsSlotUploadFlashHint(root, '');
+    }, 2600);
+}
+
+function acmsSlotUploadSetStore(root, files) {
+    root._acmsSlotUploadFiles = files;
+}
+
+function acmsSlotUploadFiles(root) {
+    if (!root._acmsSlotUploadFiles) {
+        root._acmsSlotUploadFiles = [];
+    }
+    return root._acmsSlotUploadFiles;
+}
+
+function acmsSlotUploadSyncInput(root) {
+    var input = root.querySelector('[data-acms-slot-upload-input]');
+    var files = acmsSlotUploadFiles(root);
+    if (input === null) {
+        return;
+    }
+    if (typeof DataTransfer === 'undefined') {
+        return;
+    }
+    var dt = new DataTransfer();
+    var i = 0;
+    for (i = 0; i < files.length; i = i + 1) {
+        dt.items.add(files[i]);
+    }
+    input.files = dt.files;
+}
+
+function acmsSlotUploadParseExistingNames(root) {
+    var raw = root.getAttribute('data-acms-slot-upload-existing-names');
+    if (raw === null || raw === '') {
+        return [];
+    }
+    try {
+        var parsed = JSON.parse(raw);
+        if (parsed && typeof parsed.length === 'number') {
+            return parsed;
+        }
+    } catch (parseError) {
+        return [];
+    }
+    return [];
+}
+
+function acmsSlotUploadSafeBasename(name) {
+    if (typeof name !== 'string') {
+        return '';
+    }
+    name = name.replace(/\\/g, '/').trim();
+    if (name === '' || name.indexOf('..') >= 0) {
+        return '';
+    }
+    var parts = name.split('/');
+    var base = parts[parts.length - 1];
+    if (base === '' || base === '.' || base === '..') {
+        return '';
+    }
+    return base;
+}
+
+function acmsSlotUploadExistingNameSet(root) {
+    var names = acmsSlotUploadParseExistingNames(root);
+    var map = {};
+    var i = 0;
+    for (i = 0; i < names.length; i = i + 1) {
+        var item = names[i];
+        if (typeof item !== 'string') {
+            continue;
+        }
+        item = item.trim();
+        if (item !== '') {
+            map[item] = true;
+        }
+    }
+    return map;
+}
+
+function acmsSlotUploadConflictPolicies(root) {
+    if (!root._acmsSlotUploadConflictPolicies) {
+        root._acmsSlotUploadConflictPolicies = {};
+    }
+    return root._acmsSlotUploadConflictPolicies;
+}
+
+function acmsSlotUploadGetConflictPolicy(root, index) {
+    var map = acmsSlotUploadConflictPolicies(root);
+    var key = String(index);
+    if (map[key] === 'overwrite') {
+        return 'overwrite';
+    }
+    return 'rename';
+}
+
+function acmsSlotUploadSetConflictPolicy(root, index, policy) {
+    var map = acmsSlotUploadConflictPolicies(root);
+    var key = String(index);
+    if (policy === 'overwrite') {
+        map[key] = 'overwrite';
+    } else {
+        map[key] = 'rename';
+    }
+}
+
+function acmsSlotUploadStyleConflictChoice(btn, selected) {
+    if (selected) {
+        btn.className = 'rounded-sm px-1 py-px text-[9px] font-sans font-medium leading-tight bg-zinc-800 text-white';
+    } else {
+        btn.className = 'rounded-sm px-1 py-px text-[9px] font-sans font-medium leading-tight text-zinc-600 hover:bg-zinc-100';
+    }
+}
+
+function acmsSlotUploadSetPasteKbd(root, armed) {
+    var kbd = root.querySelector('[data-acms-slot-upload-paste-kbd]');
+    if (kbd === null) {
+        return;
+    }
+    if (armed) {
+        kbd.classList.remove('border-zinc-200', 'bg-zinc-50', 'text-zinc-500');
+        kbd.classList.add('border-zinc-800', 'bg-zinc-800', 'text-white');
+    } else {
+        kbd.classList.add('border-zinc-200', 'bg-zinc-50', 'text-zinc-500');
+        kbd.classList.remove('border-zinc-800', 'bg-zinc-800', 'text-white');
+    }
+}
+
+function acmsSlotUploadRefreshConflictRow(root, row, index) {
+    var policy = acmsSlotUploadGetConflictPolicy(root, index);
+    var buttons = row.querySelectorAll('[data-acms-slot-upload-conflict-choice]');
+    var b = 0;
+    for (b = 0; b < buttons.length; b = b + 1) {
+        var choice = buttons[b].getAttribute('data-acms-slot-upload-conflict-choice');
+        var active = false;
+        if (choice === policy) {
+            active = true;
+        }
+        acmsSlotUploadStyleConflictChoice(buttons[b], active);
+    }
+}
+
+function acmsSlotUploadAppendConflictPolicies(fd, root) {
+    var files = acmsSlotUploadFiles(root);
+    var existing = acmsSlotUploadExistingNameSet(root);
+    var i = 0;
+    for (i = 0; i < files.length; i = i + 1) {
+        var base = acmsSlotUploadSafeBasename(files[i].name);
+        if (base === '') {
+            continue;
+        }
+        if (!existing[base]) {
+            continue;
+        }
+        if (acmsSlotUploadGetConflictPolicy(root, i) === 'overwrite') {
+            fd.append('upload_conflict_policy[' + String(i) + ']', 'overwrite');
+        }
+    }
+}
+
+function acmsSlotUploadBuildFormData(form, root) {
+    var fd = new FormData();
+    var tokenInput = form.querySelector('input[name="_token"]');
+    if (tokenInput !== null && tokenInput.value !== '') {
+        fd.append('_token', tokenInput.value);
+    }
+    var files = acmsSlotUploadFiles(root);
+    var i = 0;
+    for (i = 0; i < files.length; i = i + 1) {
+        var file = files[i];
+        if (!acmsSlotUploadIsValidFile(file)) {
+            continue;
+        }
+        var fileName = file.name;
+        if (typeof fileName !== 'string' || fileName === '') {
+            fileName = 'upload.bin';
+        }
+        fd.append('upload_files[]', file, fileName);
+    }
+    acmsSlotUploadAppendConflictPolicies(fd, root);
+    return fd;
+}
+
+function acmsSlotUploadRenderList(root) {
+    var list = root.querySelector('[data-acms-slot-upload-list]');
+    var empty = root.querySelector('[data-acms-slot-upload-empty]');
+    var files = acmsSlotUploadFiles(root);
+    var existing = acmsSlotUploadExistingNameSet(root);
+    if (list === null) {
+        return;
+    }
+    list.innerHTML = '';
+    if (files.length === 0) {
+        list.classList.add('hidden');
+        if (empty !== null) {
+            empty.classList.remove('hidden');
+        }
+        return;
+    }
+    if (empty !== null) {
+        empty.classList.add('hidden');
+    }
+    list.classList.remove('hidden');
+    var i = 0;
+    for (i = 0; i < files.length; i = i + 1) {
+        var base = acmsSlotUploadSafeBasename(files[i].name);
+        var hasConflict = base !== '' && existing[base];
+        var li = document.createElement('li');
+        li.className = 'flex min-w-0 items-center gap-1 font-mono text-[11px] leading-tight';
+        if (hasConflict) {
+            li.className = li.className + ' rounded border border-amber-200/90 bg-amber-50/50 px-1.5 py-1';
+            li.setAttribute('data-acms-slot-upload-conflict-row', String(i));
+        }
+
+        var nameSpan = document.createElement('span');
+        nameSpan.className = 'min-w-0 flex-1 truncate text-left text-zinc-800';
+        nameSpan.textContent = files[i].name;
+        nameSpan.title = files[i].name;
+        li.appendChild(nameSpan);
+
+        if (hasConflict) {
+            var note = document.createElement('span');
+            note.className = 'shrink-0 text-[9px] font-sans font-medium uppercase tracking-wide text-amber-800';
+            note.textContent = 'есть';
+            li.appendChild(note);
+
+            var choices = document.createElement('div');
+            choices.className = 'inline-flex shrink-0 overflow-hidden rounded border border-zinc-200/90 bg-white p-px';
+
+            var renameBtn = document.createElement('button');
+            renameBtn.type = 'button';
+            renameBtn.setAttribute('data-acms-slot-upload-conflict-choice', 'rename');
+            renameBtn.textContent = 'Новое имя';
+            renameBtn.addEventListener('click', function (event) {
+                event.preventDefault();
+                var host = event.currentTarget.closest('[data-acms-slot-upload]');
+                var conflictRow = event.currentTarget.closest('[data-acms-slot-upload-conflict-row]');
+                if (host === null || conflictRow === null) {
+                    return;
+                }
+                var idx = parseInt(conflictRow.getAttribute('data-acms-slot-upload-conflict-row'), 10);
+                if (isNaN(idx)) {
+                    return;
+                }
+                acmsSlotUploadSetConflictPolicy(host, idx, 'rename');
+                acmsSlotUploadRefreshConflictRow(host, conflictRow, idx);
+            });
+
+            var overwriteBtn = document.createElement('button');
+            overwriteBtn.type = 'button';
+            overwriteBtn.setAttribute('data-acms-slot-upload-conflict-choice', 'overwrite');
+            overwriteBtn.textContent = 'Заменить';
+            overwriteBtn.addEventListener('click', function (event) {
+                event.preventDefault();
+                var host = event.currentTarget.closest('[data-acms-slot-upload]');
+                var conflictRow = event.currentTarget.closest('[data-acms-slot-upload-conflict-row]');
+                if (host === null || conflictRow === null) {
+                    return;
+                }
+                var idx = parseInt(conflictRow.getAttribute('data-acms-slot-upload-conflict-row'), 10);
+                if (isNaN(idx)) {
+                    return;
+                }
+                acmsSlotUploadSetConflictPolicy(host, idx, 'overwrite');
+                acmsSlotUploadRefreshConflictRow(host, conflictRow, idx);
+            });
+
+            choices.appendChild(renameBtn);
+            choices.appendChild(overwriteBtn);
+            li.appendChild(choices);
+            acmsSlotUploadRefreshConflictRow(root, li, i);
+        }
+
+        list.appendChild(li);
+    }
+}
+
+function acmsSlotUploadIsValidFile(file) {
+    if (!file) {
+        return false;
+    }
+    if (typeof file.size !== 'number' || file.size <= 0) {
+        return false;
+    }
+    return true;
+}
+
+function acmsSlotUploadMergeFiles(root, incoming) {
+    if (!incoming || incoming.length === 0) {
+        return 0;
+    }
+    var files = acmsSlotUploadFiles(root).slice();
+    var added = 0;
+    var i = 0;
+    for (i = 0; i < incoming.length; i = i + 1) {
+        var file = incoming[i];
+        if (!acmsSlotUploadIsValidFile(file)) {
+            continue;
+        }
+        files.push(file);
+        added = added + 1;
+    }
+    acmsSlotUploadSetStore(root, files);
+    acmsSlotUploadSyncInput(root);
+    acmsSlotUploadRenderList(root);
+    return added;
+}
+
+function acmsSlotUploadSetProgress(root, percent, label) {
+    var wrap = root.querySelector('[data-acms-slot-upload-progress-wrap]');
+    var bar = root.querySelector('[data-acms-slot-upload-progress-bar]');
+    var pctNode = root.querySelector('[data-acms-slot-upload-progress-pct]');
+    var labelNode = root.querySelector('[data-acms-slot-upload-progress-label]');
+    if (wrap === null || bar === null) {
+        return;
+    }
+    if (percent === null || percent === false) {
+        wrap.classList.remove('hidden');
+        if (labelNode !== null && typeof label === 'string' && label !== '') {
+            labelNode.textContent = label;
+        }
+        return;
+    }
+    if (percent < 0) {
+        percent = 0;
+    }
+    if (percent > 100) {
+        percent = 100;
+    }
+    wrap.classList.remove('hidden');
+    bar.style.width = String(percent) + '%';
+    if (pctNode !== null) {
+        pctNode.textContent = String(percent) + '%';
+    }
+    if (labelNode !== null && typeof label === 'string' && label !== '') {
+        labelNode.textContent = label;
+    }
+}
+
+function acmsSlotUploadHideProgress(root) {
+    var wrap = root.querySelector('[data-acms-slot-upload-progress-wrap]');
+    var bar = root.querySelector('[data-acms-slot-upload-progress-bar]');
+    var pctNode = root.querySelector('[data-acms-slot-upload-progress-pct]');
+    if (wrap !== null) {
+        wrap.classList.add('hidden');
+    }
+    if (bar !== null) {
+        bar.style.width = '0%';
+    }
+    if (pctNode !== null) {
+        pctNode.textContent = '0%';
+    }
+}
+
+function acmsSlotUploadSetBusy(root, busy) {
+    var form = root.closest('form');
+    var submit = null;
+    if (form !== null) {
+        submit = form.querySelector('[data-acms-slot-upload-submit]');
+    }
+    var controls = root.querySelectorAll('[data-acms-slot-upload-browse],[data-acms-slot-upload-paste]');
+    var input = root.querySelector('[data-acms-slot-upload-input]');
+    if (busy) {
+        root.setAttribute('data-acms-slot-upload-busy', '1');
+    } else {
+        root.removeAttribute('data-acms-slot-upload-busy');
+    }
+    if (submit !== null) {
+        submit.disabled = busy;
+    }
+    var c = 0;
+    for (c = 0; c < controls.length; c = c + 1) {
+        controls[c].disabled = busy;
+    }
+    if (input !== null) {
+        input.disabled = busy;
+    }
+}
+
+function acmsSlotUploadSubmitXhr(form, root) {
+    if (root.getAttribute('data-acms-slot-upload-busy') === '1') {
+        return;
+    }
+    if (acmsSlotUploadFiles(root).length === 0) {
+        acmsSlotUploadFlashHint(root, 'Выберите файлы');
+        return;
+    }
+    var formData = acmsSlotUploadBuildFormData(form, root);
+    acmsSlotUploadSetBusy(root, true);
+    acmsSlotUploadSetProgress(root, 0, 'Подготовка…');
+    acmsSlotUploadFlashHint(root, '');
+
+    var xhr = new XMLHttpRequest();
+    xhr.open('POST', form.action);
+    xhr.setRequestHeader('X-Requested-With', 'XMLHttpRequest');
+    xhr.setRequestHeader('Accept', 'application/json');
+
+    xhr.upload.addEventListener('progress', function (event) {
+        if (event.lengthComputable) {
+            var pct = Math.round((event.loaded / event.total) * 100);
+            acmsSlotUploadSetProgress(root, pct, 'Отправка на сервер…');
+            return;
+        }
+        acmsSlotUploadSetProgress(root, null, 'Отправка…');
+    });
+
+    xhr.addEventListener('load', function () {
+        var body = null;
+        try {
+            body = JSON.parse(xhr.responseText);
+        } catch (parseError) {
+            body = null;
+        }
+        if (xhr.status >= 200 && xhr.status < 300 && body !== null && body.ok === true) {
+            acmsSlotUploadSetProgress(root, 100, 'Готово');
+            if (typeof body.redirect === 'string' && body.redirect !== '') {
+                window.setTimeout(function () {
+                    window.location.assign(body.redirect);
+                }, 120);
+                return;
+            }
+            acmsSlotUploadSetBusy(root, false);
+            acmsSlotUploadHideProgress(root);
+            return;
+        }
+        var errMsg = 'Не удалось загрузить файлы.';
+        if (body !== null && typeof body.error === 'string' && body.error !== '') {
+            errMsg = body.error;
+        }
+        acmsSlotUploadSetBusy(root, false);
+        acmsSlotUploadHideProgress(root);
+        acmsSlotUploadFlashHint(root, errMsg);
+    });
+
+    xhr.addEventListener('error', function () {
+        acmsSlotUploadSetBusy(root, false);
+        acmsSlotUploadHideProgress(root);
+        acmsSlotUploadFlashHint(root, 'Ошибка сети');
+    });
+
+    xhr.addEventListener('abort', function () {
+        acmsSlotUploadSetBusy(root, false);
+        acmsSlotUploadHideProgress(root);
+    });
+
+    xhr.send(formData);
+}
+
+function acmsSlotUploadReset(root) {
+    root._acmsSlotUploadConflictPolicies = {};
+    acmsSlotUploadSetStore(root, []);
+    acmsSlotUploadSyncInput(root);
+    acmsSlotUploadRenderList(root);
+    acmsSlotUploadHideProgress(root);
+    acmsSlotUploadSetBusy(root, false);
+    root.setAttribute('data-acms-slot-upload-armed', '0');
+    acmsSlotUploadSetPasteKbd(root, false);
+    var drop = root.querySelector('[data-acms-slot-upload-drop]');
+    if (drop !== null) {
+        drop.classList.remove('border-zinc-500', 'bg-zinc-100');
+    }
+    var input = root.querySelector('[data-acms-slot-upload-input]');
+    if (input !== null) {
+        input.value = '';
+    }
+}
+
+function acmsSlotUploadFilesFromClipboardData(clipboardData) {
+    var out = [];
+    if (!clipboardData) {
+        return out;
+    }
+    if (clipboardData.files && clipboardData.files.length > 0) {
+        var f = 0;
+        for (f = 0; f < clipboardData.files.length; f = f + 1) {
+            var fromList = clipboardData.files[f];
+            if (acmsSlotUploadIsValidFile(fromList)) {
+                out.push(fromList);
+            }
+        }
+        if (out.length > 0) {
+            return out;
+        }
+    }
+    var items = clipboardData.items;
+    if (!items || items.length === 0) {
+        return out;
+    }
+    var i = 0;
+    for (i = 0; i < items.length; i = i + 1) {
+        var item = items[i];
+        if (!item || item.kind !== 'file') {
+            continue;
+        }
+        var asFile = item.getAsFile();
+        if (acmsSlotUploadIsValidFile(asFile)) {
+            out.push(asFile);
+        }
+    }
+    return out;
+}
+
+function acmsSlotUploadArmPaste(root) {
+    root.setAttribute('data-acms-slot-upload-armed', '1');
+    acmsSlotUploadSetPasteKbd(root, true);
+    acmsSlotUploadFlashHint(root, 'Нажмите Ctrl+V в зоне выше');
+    var drop = root.querySelector('[data-acms-slot-upload-drop]');
+    if (drop !== null && drop.focus) {
+        drop.focus();
+    }
+}
+
+function acmsSlotUploadTryPaste(root) {
+    acmsSlotUploadArmPaste(root);
+}
+
+function initSlotUploadForms(panel) {
+    if (panel === null) {
+        return;
+    }
+    var roots = panel.querySelectorAll('[data-acms-slot-upload]');
+    var b = 0;
+    for (b = 0; b < roots.length; b = b + 1) {
+        var root = roots[b];
+        if (root.getAttribute('data-acms-slot-upload-bound') === '1') {
+            continue;
+        }
+        root.setAttribute('data-acms-slot-upload-bound', '1');
+        acmsSlotUploadReset(root);
+        var input = root.querySelector('[data-acms-slot-upload-input]');
+        var browse = root.querySelector('[data-acms-slot-upload-browse]');
+        var pasteBtn = root.querySelector('[data-acms-slot-upload-paste]');
+        var drop = root.querySelector('[data-acms-slot-upload-drop]');
+        if (browse !== null && input !== null) {
+            browse.addEventListener('click', function (event) {
+                event.preventDefault();
+                input.click();
+            });
+        }
+        if (input !== null) {
+            input.addEventListener('change', function () {
+                var host = this.closest('[data-acms-slot-upload]');
+                if (host === null) {
+                    return;
+                }
+                acmsSlotUploadMergeFiles(host, this.files);
+            });
+        }
+        if (pasteBtn !== null) {
+            pasteBtn.addEventListener('click', function (event) {
+                event.preventDefault();
+                var host = this.closest('[data-acms-slot-upload]');
+                if (host === null) {
+                    return;
+                }
+                acmsSlotUploadTryPaste(host);
+            });
+        }
+        if (drop !== null) {
+            drop.setAttribute('tabindex', '0');
+            drop.addEventListener('dragenter', function (event) {
+                event.preventDefault();
+                this.classList.add('border-zinc-500', 'bg-zinc-100');
+            });
+            drop.addEventListener('dragover', function (event) {
+                event.preventDefault();
+                this.classList.add('border-zinc-500', 'bg-zinc-100');
+            });
+            drop.addEventListener('dragleave', function (event) {
+                event.preventDefault();
+                this.classList.remove('border-zinc-500', 'bg-zinc-100');
+            });
+            drop.addEventListener('drop', function (event) {
+                event.preventDefault();
+                this.classList.remove('border-zinc-500', 'bg-zinc-100');
+                var host = this.closest('[data-acms-slot-upload]');
+                if (host === null) {
+                    return;
+                }
+                var added = acmsSlotUploadMergeFiles(host, event.dataTransfer.files);
+                if (added > 0) {
+                    acmsSlotUploadFlashHint(host, 'Добавлено: ' + String(added));
+                }
+            });
+            drop.addEventListener('paste', function (event) {
+                var host = this.closest('[data-acms-slot-upload]');
+                if (host === null) {
+                    return;
+                }
+                if (host.getAttribute('data-acms-slot-upload-armed') !== '1') {
+                    return;
+                }
+                var files = acmsSlotUploadFilesFromClipboardData(event.clipboardData);
+                if (files.length === 0) {
+                    acmsSlotUploadFlashHint(host, 'В буфере нет файлов');
+                    return;
+                }
+                event.preventDefault();
+                var added = acmsSlotUploadMergeFiles(host, files);
+                host.setAttribute('data-acms-slot-upload-armed', '0');
+                acmsSlotUploadSetPasteKbd(host, false);
+                if (added > 0) {
+                    acmsSlotUploadFlashHint(host, 'Добавлено: ' + String(added));
+                }
+            });
+        }
+        var form = root.closest('form');
+        if (form !== null && form.querySelector('[data-acms-slot-upload]') === root) {
+            form.addEventListener('submit', function (event) {
+                var uploadRoot = form.querySelector('[data-acms-slot-upload]');
+                if (uploadRoot === null) {
+                    return;
+                }
+                event.preventDefault();
+                acmsSlotUploadSubmitXhr(form, uploadRoot);
+            });
+        }
+    }
+}
+
 function initDiskSlotActions(panel) {
     if (panel === null || !panel.hasAttribute('data-disk-slot-actions')) {
         return;
     }
     initRecordExtensionSelects(panel);
+    initSlotUploadForms(panel);
     var openButtons = panel.querySelectorAll('[data-disk-slot-open]');
     var i = 0;
     for (i = 0; i < openButtons.length; i = i + 1) {
@@ -396,9 +1031,12 @@ function initDiskSlotActions(panel) {
                 return;
             }
             dialog.showModal();
+            var dialogForm = dialog.querySelector('form');
+            if (dialogForm !== null) {
+                dialogForm.reset();
+            }
             var slugForm = dialog.querySelector('form.acms-slug-form');
             if (slugForm !== null) {
-                slugForm.reset();
                 var slugValue = slugForm.querySelector('.acms-slug-value');
                 var slugPreview = slugForm.querySelector('.acms-slug-preview');
                 if (slugValue !== null) {
@@ -412,6 +1050,10 @@ function initDiskSlotActions(panel) {
                 for (e = 0; e < extSelects.length; e = e + 1) {
                     acmsResetRecordExtensionSelect(extSelects[e]);
                 }
+            }
+            var uploadRoot = dialog.querySelector('[data-acms-slot-upload]');
+            if (uploadRoot !== null) {
+                acmsSlotUploadReset(uploadRoot);
             }
             var parentDetails = this.closest('details');
             if (parentDetails !== null) {
