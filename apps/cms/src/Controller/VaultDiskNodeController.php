@@ -502,6 +502,7 @@ class VaultDiskNodeController extends AbstractController
                 'disk_node_path' => $diskPath,
                 'disk_node_label' => $nodeLabel,
                 'disk_node_type_id' => $this->typeSchemaRegistry->publicTypeId($typeId),
+                'disk_node_type_label' => $this->resolveDiskNodeTypeLabel($typeId, $vault['slug']),
                 'disk_node_manifest_body_label' => $manifestBodyLabel,
                 'disk_node_edit_mode' => $editMode,
                 'disk_node_edit_csrf_id' => $csrfId,

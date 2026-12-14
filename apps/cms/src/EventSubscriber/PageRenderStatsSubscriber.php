@@ -68,7 +68,7 @@ class PageRenderStatsSubscriber implements EventSubscriberInterface
         }
 
         $content = str_replace(self::PLACEHOLDER_TIME, $this->formatDurationMs($durationMs), $content);
-        $content = str_replace(self::PLACEHOLDER_LINES, (string) $lineCount, $content);
+        $content = str_replace(self::PLACEHOLDER_LINES, $this->formatGroupedInteger($lineCount), $content);
         $content = str_replace(self::PLACEHOLDER_SIZE, $this->formatBytes(strlen($content)), $content);
 
         $response->setContent($content);
@@ -112,6 +112,11 @@ class PageRenderStatsSubscriber implements EventSubscriberInterface
         $mib = $bytes / 1048576.0;
 
         return number_format($mib, 2, '.', '') . ' MiB';
+    }
+
+    private function formatGroupedInteger(int $value): string
+    {
+        return number_format($value, 0, '.', ' ');
     }
 
     private function formatDurationMs(float $durationMs): string

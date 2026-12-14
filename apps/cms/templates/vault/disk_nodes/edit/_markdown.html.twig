@@ -1,59 +1,51 @@
 <section class="rounded-lg border border-zinc-200 bg-white px-4 py-4 shadow-sm">
     {% set hasFm = disk_node.properties|default([])|length > 0 %}
-    <form method="post" action="{{ app.request.requestUri }}" enctype="multipart/form-data" class="space-y-3 text-sm">
-        <input type="hidden" name="_token" value="{{ csrf_token(disk_node_edit_csrf_id) }}">
-        {% if hasFm %}
-            {% include 'vault/_acms_id_preview.html.twig' with {
-                compact: true,
-                field_id: 'disk-node-edit-md-acms-id',
-                preview_acms_id: preview_acms_id|default(''),
-                preview_acms_id_pending: preview_acms_id_pending|default(true),
-            } %}
-            {% include 'vault/_acms_status_field.html.twig' with {
-                field_id: 'disk-node-status-md',
-                field_name: 'disk_node_status',
-                selected_status: disk_node_form_status|default(''),
-            } %}
-            {% include 'vault/_acms_category_field.html.twig' with {
-                field_id: 'disk-node-category-md',
-                field_name: 'disk_node_category',
-                selected_category: disk_node_form_category|default(''),
-            } %}
-            {% include 'vault/_disk_node_preview_field.html.twig' with {
-                vault: vault,
-                disk_node_path: disk_node_path,
-                current_preview: disk_node_preview|default(''),
-                disk_node_preview_url: disk_node_preview_url|default(''),
-                disk_node_initials: disk_node_initials|default('?'),
-            } %}
-            {% include 'vault/_acms_web_url_field.html.twig' with {
-                field_id: 'disk-node-web-url-md',
-                field_name: 'disk_node_web_url',
-                value: disk_node_form_web_url|default(''),
-            } %}
-            {% include 'vault/_disk_node_attachments_field.html.twig' with {
-                vault: vault,
-                disk_node_path: disk_node_path,
-                record_envelope_attachments: record_envelope_attachments|default([]),
-            } %}
-            <div>
-                <label class="block text-xs font-medium text-zinc-700" for="disk-node-name-md">Имя (frontmatter)</label>
-                <input id="disk-node-name-md" name="disk_node_name" type="text" value="{{ disk_node_form_name|e('html_attr') }}"
-                       class="mt-1 w-full max-w-lg rounded-md border border-zinc-200 px-2 py-1.5 text-sm">
-            </div>
-            <div>
-                <label class="block text-xs font-medium text-zinc-700" for="disk-node-description-md">Описание</label>
-                <textarea id="disk-node-description-md" name="disk_node_description" rows="2"
-                          class="mt-1 w-full max-w-lg rounded-md border border-zinc-200 px-2 py-1.5 text-sm">{{ disk_node_form_description }}</textarea>
-            </div>
+    {% set _body_text = disk_node_form_body %}
+    {% if not hasFm %}
+        {% if _body_text == '' %}
+            {% set _body_text = disk_node_form_raw|default('') %}
         {% endif %}
-        <div>
-            <label class="block text-xs font-medium text-zinc-700" for="disk-node-body-md">{% if hasFm %}Тело{% else %}Содержимое{% endif %}</label>
-            <textarea id="disk-node-body-md" name="disk_node_body" rows="12" wrap="off"
-                      class="mt-1 w-full overflow-x-auto font-mono text-xs rounded-md border border-zinc-200 px-2 py-1.5">{% if hasFm %}{{ disk_node_form_body }}{% else %}{{ disk_node_form_body != '' ? disk_node_form_body : disk_node_form_raw }}{% endif %}</textarea>
-            {% include 'vault/_disk_node_body_asset_paths.html.twig' %}
+    {% endif %}
+    <div class="border-b border-zinc-100 pb-3">
+        <p class="text-sm font-medium text-zinc-900">Запись</p>
+        <p class="mt-0.5 text-xs text-zinc-500">
+            {% if hasFm %}Markdown с frontmatter{% else %}Текстовое содержимое файла{% endif %}
+            {% if disk_node_type_id|default('') != '' %} · <span class="font-mono text-zinc-700">{{ disk_node_type_id }}</span>{% endif %}
+        </p>
+    </div>
+    <form method="post" action="{{ app.request.requestUri }}" enctype="multipart/form-data" class="mt-4 space-y-5 text-sm">
+        <input type="hidden" name="_token" value="{{ csrf_token(disk_node_edit_csrf_id) }}">
+        {% include 'vault/disk_nodes/edit/_envelope_edit_form_layout.html.twig' with {
+            edit_id_suffix: '-md',
+            edit_field_suffix: '-md',
+            edit_name_required: false,
+            edit_body_text: _body_text,
+            edit_body_head: hasFm ? 'Тело' : 'Содержимое',
+            edit_show_name_description: hasFm,
+            edit_show_aside: hasFm,
+            vault: vault,
+            disk_node_path: disk_node_path,
+            disk_node_form_name: disk_node_form_name,
+            disk_node_form_description: disk_node_form_description,
+            disk_node_form_status: disk_node_form_status,
+            disk_node_form_category: disk_node_form_category,
+            disk_node_form_web_url: disk_node_form_web_url,
+            disk_node_show_category_field: disk_node_show_category_field|default(false),
+            acms_category_choices: acms_category_choices|default([]),
+            disk_node_preview: disk_node_preview|default(''),
+            disk_node_preview_url: disk_node_preview_url|default(''),
+            disk_node_initials: disk_node_initials|default('?'),
+            record_envelope_attachments: record_envelope_attachments|default([]),
+            preview_acms_id: preview_acms_id|default(''),
+            preview_acms_id_pending: preview_acms_id_pending|default(true),
+            disk_node_type_id: disk_node_type_id|default(''),
+            disk_node_type_label: disk_node_type_label|default(''),
+        } only %}
+        {% if hasFm %}
+            {% include 'vault/_disk_node_envelope_flags_readonly.html.twig' %}
+        {% endif %}
+        <div class="flex flex-wrap items-center gap-3 border-t border-zinc-100 pt-4">
+            <button type="submit" class="rounded-md bg-zinc-900 px-4 py-2 text-sm font-medium text-white hover:bg-zinc-800">Сохранить</button>
         </div>
-        {% include 'vault/_disk_node_envelope_flags_readonly.html.twig' %}
-        <button type="submit" class="rounded-md bg-zinc-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-zinc-800">Сохранить</button>
     </form>
 </section>

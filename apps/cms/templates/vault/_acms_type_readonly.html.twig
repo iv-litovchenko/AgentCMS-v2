@@ -1,0 +1,23 @@
+{# disk_node_type_id?, disk_node_type_label?, hide_field_label?, field_id? #}
+{% set _type_id = disk_node_type_id|default('') %}
+{% set _type_label = disk_node_type_label|default('') %}
+{% set _field_id = field_id|default('disk-node-edit-type-readonly') %}
+{% set _display_name = _type_label %}
+{% if _display_name == '' %}
+    {% set _display_name = _type_id %}
+{% endif %}
+<div>
+    {% if not hide_field_label|default(false) %}
+        <label class="acms-disk-node-edit-aside-label" for="{{ _field_id }}">Тип</label>
+    {% endif %}
+    <input type="text" id="{{ _field_id }}" disabled tabindex="-1"
+           value="{{ _display_name|e('html_attr') }}"
+           placeholder="—"
+           class="acms-disk-node-edit-aside-control acms-disk-node-edit-aside-control--centered cursor-not-allowed bg-zinc-100 text-zinc-700"
+           aria-label="Тип записи">
+    {% if _type_id != '' %}
+        <div class="acms-disk-node-edit-aside-type-badge-wrap">
+            <span class="acms-disk-node-edit-aside-type-badge" title="acms-type">{{ _type_id }}</span>
+        </div>
+    {% endif %}
+</div>
