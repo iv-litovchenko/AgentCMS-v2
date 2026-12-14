@@ -44,8 +44,16 @@
         {% endif %}
     {% endif %}
     <div class="space-y-2">
-        <input id="disk-node-preview-upload" name="disk_node_preview_upload" type="file" accept="image/jpeg,image/png,image/gif,image/webp"
-               class="{% if _compact_sidebar %}acms-disk-node-edit-aside-file{% else %}block w-full cursor-pointer rounded-lg border border-zinc-300 bg-zinc-50 text-sm text-zinc-700 file:mr-4 file:rounded-md file:border-0 file:bg-zinc-200 file:px-3 file:py-2 file:text-sm file:font-medium file:text-zinc-800 hover:file:bg-zinc-300{% endif %}">
+        {% if _compact_sidebar %}
+            <label class="acms-disk-node-edit-aside-file-label" for="disk-node-preview-upload">
+                <span class="acms-disk-node-edit-aside-file-btn">Выбрать изображение</span>
+                <input id="disk-node-preview-upload" name="disk_node_preview_upload" type="file" accept="image/jpeg,image/png,image/gif,image/webp"
+                       class="acms-disk-node-edit-aside-file-input">
+            </label>
+        {% else %}
+            <input id="disk-node-preview-upload" name="disk_node_preview_upload" type="file" accept="image/jpeg,image/png,image/gif,image/webp"
+                   class="block w-full cursor-pointer rounded-lg border border-zinc-300 bg-zinc-50 text-sm text-zinc-700 file:mr-4 file:rounded-md file:border-0 file:bg-zinc-200 file:px-3 file:py-2 file:text-sm file:font-medium file:text-zinc-800 hover:file:bg-zinc-300">
+        {% endif %}
         <div>
             <label class="{% if _compact_sidebar %}acms-disk-node-edit-aside-sublabel{% else %}mb-0.5 block text-[11px] font-medium text-zinc-600{% endif %}" for="disk-node-preview-url">URL изображения</label>
             <input id="disk-node-preview-url"

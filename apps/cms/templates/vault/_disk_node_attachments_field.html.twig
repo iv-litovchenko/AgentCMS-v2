@@ -19,8 +19,16 @@
         </ul>
         <p class="mb-2 text-[11px] text-zinc-500">Отметьте файлы, которые нужно удалить при сохранении.</p>
     {% endif %}
-    <input id="disk-node-attachment-upload" name="disk_node_attachment_upload[]" type="file" multiple
-           class="{% if _compact_sidebar %}acms-disk-node-edit-aside-file{% else %}block w-full cursor-pointer rounded-lg border border-zinc-300 bg-zinc-50 text-sm text-zinc-700 file:mr-4 file:rounded-md file:border-0 file:bg-zinc-200 file:px-3 file:py-2 file:text-sm file:font-medium file:text-zinc-800 hover:file:bg-zinc-300{% endif %}">
+    {% if _compact_sidebar %}
+        <label class="acms-disk-node-edit-aside-file-label" for="disk-node-attachment-upload">
+            <span class="acms-disk-node-edit-aside-file-btn">Добавить файлы</span>
+            <input id="disk-node-attachment-upload" name="disk_node_attachment_upload[]" type="file" multiple
+                   class="acms-disk-node-edit-aside-file-input">
+        </label>
+    {% else %}
+        <input id="disk-node-attachment-upload" name="disk_node_attachment_upload[]" type="file" multiple
+               class="block w-full cursor-pointer rounded-lg border border-zinc-300 bg-zinc-50 text-sm text-zinc-700 file:mr-4 file:rounded-md file:border-0 file:bg-zinc-200 file:px-3 file:py-2 file:text-sm file:font-medium file:text-zinc-800 hover:file:bg-zinc-300">
+    {% endif %}
     {% if not _compact_sidebar %}
     <p class="mt-1 text-xs text-zinc-500">Любые файлы, до 25 МБ каждый, можно выбрать несколько. Каталог конверта: <span class="font-mono">attachments/</span>.</p>
     {% else %}
