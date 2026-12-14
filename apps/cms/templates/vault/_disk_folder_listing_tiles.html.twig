@@ -47,12 +47,12 @@
                 </span>
                 {% if isDirRow %}
                 <a href="{{ path('vault_disk_node_show', {slug: vault.slug, nodePath: entry.disk_path}) }}"
-                   class="flex min-h-full overflow-hidden rounded-lg border border-zinc-200 bg-white transition hover:border-zinc-300 hover:shadow-sm ring-1 ring-amber-100"
+                   class="flex min-h-full items-center gap-1 overflow-hidden rounded-lg border border-zinc-200 bg-white transition hover:border-zinc-300 hover:shadow-sm ring-1 ring-amber-100"
                    title="{{ entry.disk_path|default('') }}">
+                    {{ row_markers.status_emoji(entry.acms_status|default(''), vault.slug, vault, true) }}
                     <span class="inline-flex h-[18px] w-[18px] shrink-0 items-center justify-center" aria-hidden="true">
                         {% include 'vault/_hub_tree_icon.html.twig' with { icon: 'folder', icon_class: 'text-amber-500' } %}
                     </span>
-                    {{ row_markers.status_emoji(entry.acms_status|default(''), vault.slug, vault, true) }}
                     {% if listingShowIdColumn %}
                         {{ row_markers.listing_record_id_chip(entry, vault, true, disk_folder_listing_acms_id_pad_width|default(0), true) }}
                     {% endif %}
@@ -63,19 +63,21 @@
                 </a>
                 {% elseif tileCompactFile %}
                 <a href="{{ path('vault_disk_node_show', {slug: vault.slug, nodePath: entry.disk_path}) }}"
-                   class="flex min-h-full overflow-hidden rounded-lg border border-zinc-200 bg-white transition hover:border-zinc-300 hover:shadow-sm"
+                   class="flex min-h-full items-center gap-1 overflow-hidden rounded-lg border border-zinc-200 bg-white transition hover:border-zinc-300 hover:shadow-sm"
                    title="{{ entry.disk_path|default('') }}">
+                    {{ row_markers.status_emoji(entry.acms_status|default(''), vault.slug, vault, true) }}
                     <span class="inline-flex h-[18px] w-[18px] shrink-0 items-center justify-center" aria-hidden="true">
                         {% include 'vault/_hub_tree_icon.html.twig' with { icon: 'file', icon_class: 'text-zinc-500' } %}
                     </span>
-                    {{ row_markers.status_emoji(entry.acms_status|default(''), vault.slug, vault, true) }}
                     {% if listingShowIdColumn %}
                         {{ row_markers.listing_record_id_chip(entry, vault, true, disk_folder_listing_acms_id_pad_width|default(0), true) }}
                     {% endif %}
-                    {% if entry.file_extension|default('') != '' %}
-                        <span class="inline-flex shrink-0 items-center rounded bg-zinc-100 px-1 font-mono text-[10px] text-zinc-600">.{{ entry.file_extension }}</span>
-                    {% endif %}
-                    <span class="min-w-0 truncate text-xs font-medium text-zinc-900">{{ listingLabel }}</span>
+                    <span class="flex min-w-0 flex-1 items-center gap-1.5 truncate text-xs font-medium leading-[18px] text-zinc-900">
+                        <span class="min-w-0 truncate">{{ listingLabel }}</span>
+                        {% if entry.file_extension|default('') != '' %}
+                            <span class="inline-flex h-[18px] shrink-0 items-center rounded bg-zinc-100 px-1 font-mono text-[10px] font-medium leading-none text-zinc-600">.{{ entry.file_extension }}</span>
+                        {% endif %}
+                    </span>
                     {% if showDiskName %}
                         <span class="ml-auto min-w-0 max-w-[45%] shrink-0 truncate text-right font-mono text-[10px] text-zinc-400">{{ entry.name }}</span>
                     {% endif %}
