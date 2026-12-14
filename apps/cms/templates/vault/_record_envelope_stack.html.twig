@@ -1,0 +1,41 @@
+{# Единый столбец блоков конверта записи (без разделителей между секциями) #}
+{% set _stack_wrap = 'min-w-0' %}
+<div class="min-w-0 mt-3 border-t border-zinc-100 pt-3 flex flex-col gap-1">
+    {% if envelope_stack_include_tags|default(true) %}
+    {% include 'vault/_record_tags_convention_stub.html.twig' with {
+        vault: vault,
+        wrapper_class: _stack_wrap,
+    } only %}
+    {% endif %}
+    {% include 'vault/_frontmatter_table.html.twig' with {
+        frontmatter_properties: frontmatter_properties|default([]),
+        hide_acms_type: hide_acms_type|default(false),
+        hide_acms_name: hide_acms_name|default(true),
+        hide_acms_description: hide_acms_description|default(false),
+        hide_acms_web_url: hide_acms_web_url|default(false),
+        wrapper_class: _stack_wrap,
+    } only %}
+    {% include 'vault/_record_relations_stub.html.twig' with {
+        vault: vault,
+        wrapper_class: _stack_wrap,
+    } only %}
+    {% include 'vault/_record_envelope_attachments.html.twig' with {
+        vault: vault,
+        disk_node_path: disk_node_path,
+        record_envelope_attachments: record_envelope_attachments|default([]),
+        record_envelope_attachments_enabled: record_envelope_attachments_enabled|default(false),
+        record_envelope_attachments_acms_id_pad_width: record_envelope_attachments_acms_id_pad_width|default(3),
+        record_envelope_attachment_upload_csrf_id: record_envelope_attachment_upload_csrf_id|default(''),
+        record_envelope_attachment_upload_existing_names: record_envelope_attachment_upload_existing_names|default([]),
+        wrapper_class: _stack_wrap,
+    } only %}
+    {% if envelope_stack_include_manifest_body|default(true) %}
+    {% include 'vault/_record_envelope_manifest_body.html.twig' with {
+        vault: vault,
+        manifest_body: manifest_body|default(''),
+        manifest_body_label: manifest_body_label|default(''),
+        markdown_disk_base_path: markdown_disk_base_path|default(''),
+        wrapper_class: _stack_wrap,
+    } only %}
+    {% endif %}
+</div>

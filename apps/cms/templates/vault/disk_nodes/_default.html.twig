@@ -83,65 +83,24 @@
         </div>
     </div>
     {% include 'vault/_disk_node_description_block.html.twig' %}
-    {% include 'vault/_record_tags_convention_stub.html.twig' with { vault: vault } %}
     {% set _hide_acms_description = disk_node_description|default('')|trim != '' %}
     {% set _hide_acms_web_url = disk_node_web_url|default('')|trim != '' %}
-    {% include 'vault/_frontmatter_table.html.twig' with {
-        frontmatter_properties: disk_node.properties|default([]),
-        hide_acms_type: disk_node_type_id|default('') != '',
-        hide_acms_name: true,
-        hide_acms_description: _hide_acms_description,
-        hide_acms_web_url: _hide_acms_web_url,
-    } %}
-    {% include 'vault/_record_relations_stub.html.twig' with { vault: vault } %}
-    {% include 'vault/_record_envelope_attachments.html.twig' with {
+    {% include 'vault/_record_envelope_stack.html.twig' with {
         vault: vault,
         disk_node_path: disk_node_path,
+        frontmatter_properties: disk_node.properties|default([]),
+        hide_acms_type: disk_node_type_id|default('') != '',
+        hide_acms_description: _hide_acms_description,
+        hide_acms_web_url: _hide_acms_web_url,
         record_envelope_attachments: record_envelope_attachments|default([]),
         record_envelope_attachments_enabled: record_envelope_attachments_enabled|default(false),
         record_envelope_attachments_acms_id_pad_width: record_envelope_attachments_acms_id_pad_width|default(3),
         record_envelope_attachment_upload_csrf_id: record_envelope_attachment_upload_csrf_id|default(''),
         record_envelope_attachment_upload_existing_names: record_envelope_attachment_upload_existing_names|default([]),
-    } %}
-    {% set manifest_body = disk_node.body|default('')|trim %}
-    {% set manifest_body_label = disk_node_manifest_body_label|default('') %}
-    {% if manifest_body_label != '' or manifest_body != '' %}
-        {% set _body_summary = manifest_body_label != '' ? manifest_body_label : 'Текст записи' %}
-        <div class="min-w-0 mt-3 border-t border-zinc-100 pt-3">
-            <details class="group/manifest-body min-w-0 overflow-hidden rounded-md border-2 border-teal-300 bg-teal-50 shadow-sm" open>
-                <summary class="flex cursor-pointer list-none items-center justify-between gap-3 px-3 py-2.5 text-xs font-semibold text-teal-950 hover:bg-teal-100/80 [&::-webkit-details-marker]:hidden">
-                    <span class="min-w-0 flex-1 truncate">{{ _body_summary }}</span>
-                    <span class="flex shrink-0 items-center gap-1.5">
-                        {% if manifest_body != '' %}
-                            {% include 'vault/_acms_copy_text_button.html.twig' with {
-                                acms_copy_source_selector: '.acms-markdown-source',
-                                acms_copy_label: 'Скопировать текст',
-                                acms_copy_title: 'Скопировать исходный текст (Markdown)',
-                                acms_copy_class: 'rounded border border-teal-300 bg-white/90 px-1.5 py-0.5 text-[9px] font-semibold text-teal-900 hover:bg-teal-100/80',
-                                acms_copy_icon_class: 'h-3 w-3 shrink-0',
-                            } only %}
-                            <span class="rounded bg-teal-200/80 px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wide text-teal-900 ring-1 ring-teal-300"
-                                  title="Формат">md</span>
-                        {% endif %}
-                        <svg class="h-3.5 w-3.5 shrink-0 text-teal-600 transition group-open/manifest-body:rotate-180" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5"/>
-                        </svg>
-                    </span>
-                </summary>
-                <div class="min-w-0 overflow-hidden border-t-2 border-teal-200 bg-white px-3 py-2.5">
-                    {% if manifest_body != '' %}
-                        {% include 'vault/_markdown_body_render.html.twig' with {
-                            markdown_source: manifest_body,
-                            markdown_vault_slug: vault.slug,
-                            markdown_disk_base_path: _loc|trim('/ '),
-                        } %}
-                    {% else %}
-                        <p class="text-sm text-zinc-500">Пока пусто.</p>
-                    {% endif %}
-                </div>
-            </details>
-        </div>
-    {% endif %}
+        manifest_body: disk_node.body|default(''),
+        manifest_body_label: disk_node_manifest_body_label|default(''),
+        markdown_disk_base_path: _loc|trim('/ '),
+    } only %}
     {% include 'vault/_disk_node_card_body_close.html.twig' %}
 </section>
 

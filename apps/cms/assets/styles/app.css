@@ -81,6 +81,13 @@
     border-radius: 0.5rem;
   }
 
+  [data-disk-envelope-attachments-listing] .acms-listing-thumb-hover__pop {
+    right: auto;
+    left: 100%;
+    margin-right: 0;
+    margin-left: 0.5rem;
+  }
+
   .acms-listing-thumb-hover__arrow {
     pointer-events: none;
     position: absolute;
