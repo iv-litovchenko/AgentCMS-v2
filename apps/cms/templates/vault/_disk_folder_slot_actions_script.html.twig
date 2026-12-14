@@ -60,6 +60,20 @@ function acmsClearRecordExtensionSearch(box) {
     acmsFilterRecordExtensionSelect(box, '');
 }
 
+function acmsSetRecordExtensionSpacer(box, open) {
+    var spacer = box.querySelector('[data-acms-record-ext-spacer]');
+    if (spacer === null) {
+        return;
+    }
+    if (open) {
+        spacer.classList.remove('hidden');
+        spacer.classList.add('mb-4');
+    } else {
+        spacer.classList.add('hidden');
+        spacer.classList.remove('mb-4');
+    }
+}
+
 function acmsDisableCustomExtensionMode(box) {
     var row = box.querySelector('[data-acms-record-ext-custom-row]');
     var input = box.querySelector('[data-acms-record-ext-custom-input]');
@@ -162,7 +176,7 @@ function acmsCloseRecordExtensionSelect(box) {
     var trigger = box.querySelector('[data-acms-record-ext-trigger]');
     if (panel !== null) {
         panel.classList.add('hidden');
-        panel.classList.remove('flex', 'mb-4');
+        panel.classList.remove('flex');
     }
     if (trigger !== null) {
         trigger.setAttribute('aria-expanded', 'false');
@@ -180,7 +194,7 @@ function acmsOpenRecordExtensionSelect(box) {
     }
     acmsClearRecordExtensionSearch(box);
     panel.classList.remove('hidden');
-    panel.classList.add('flex', 'mb-4');
+    panel.classList.add('flex');
     if (trigger !== null) {
         trigger.setAttribute('aria-expanded', 'true');
     }
