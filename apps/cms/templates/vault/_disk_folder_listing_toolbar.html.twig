@@ -39,7 +39,37 @@
         overflow: hidden;
         border-bottom: 1px solid #f4f4f5;
     }
-    [data-disk-listing-tile-zoom] {
+    [data-disk-listing-tiles-grid] [data-disk-listing-tile-hero-image] {
+        display: block;
+        min-height: 0;
+        background-color: #f4f4f5;
+    }
+    [data-disk-listing-tiles-grid] [data-disk-listing-tile-hero-image] img {
+        display: block;
+        width: 100%;
+        max-width: 100%;
+        height: auto;
+        vertical-align: top;
+    }
+    [data-disk-listing-tiles-grid][data-disk-listing-cols="1"] [data-disk-listing-tile-hero-image] {
+        max-height: min(70vh, 36rem);
+        overflow: hidden;
+    }
+    [data-disk-listing-tiles-grid][data-disk-listing-cols="1"] [data-disk-listing-tile-hero-image] img {
+        width: 100%;
+        height: auto;
+        object-position: top center;
+    }
+    [data-disk-listing-tiles-grid][data-disk-listing-cols="3"] [data-disk-listing-tile-hero-image] img {
+        max-height: 18rem;
+    }
+    [data-disk-listing-tiles-grid][data-disk-listing-cols="5"] [data-disk-listing-tile-hero-image] img {
+        max-height: 11rem;
+    }
+    [data-disk-listing-tile-hero-image] > a[data-fancybox] {
+        position: relative;
+    }
+    [data-disk-listing-tile-hero-image] [data-disk-listing-tile-zoom] {
         position: absolute;
         top: 0.25rem;
         right: 0.25rem;
@@ -54,9 +84,9 @@
         background: rgba(255, 255, 255, 0.92);
         color: #52525b;
         box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
-        cursor: zoom-in;
+        pointer-events: none;
     }
-    [data-disk-listing-tile-zoom]:hover {
+    [data-disk-listing-tile-hero-image] > a[data-fancybox]:hover [data-disk-listing-tile-zoom] {
         border-color: #d4d4d8;
         background: #fff;
         color: #18181b;

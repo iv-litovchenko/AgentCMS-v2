@@ -1,0 +1,140 @@
+{# Заготовка: история взаимодействия с карточкой записи. disk_node_path, disk_node_label? #}
+{% set _history_key = disk_node_path|default('node')|replace({'/': '--', '~': '--', ':': '-', '.': '-'}) %}
+{% set _history_label = disk_node_label|default(disk_node_path|default('')) %}
+{% set _history_title = 'История взаимодействия с карточкой записи' %}
+<button type="button"
+        class="inline-flex items-center justify-center gap-1.5 rounded-md border border-zinc-200 px-2.5 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-50"
+        data-disk-record-history-open="{{ _history_key }}"
+        aria-haspopup="dialog"
+        aria-controls="disk-record-history-dialog-{{ _history_key }}"
+        title="{{ _history_title }}">
+    {% include 'vault/_heroicon.html.twig' with { name: 'clock', icon_class: 'h-3.5 w-3.5 shrink-0' } only %}
+    <span>История карточки</span>
+</button>
+
+<dialog id="disk-record-history-dialog-{{ _history_key }}"
+        data-disk-record-history-dialog="{{ _history_key }}"
+        class="w-[min(32rem,calc(100vw-2rem))] max-w-xl rounded-xl border border-zinc-200 bg-white p-0 shadow-xl backdrop:bg-zinc-900/30 open:flex open:flex-col"
+        aria-labelledby="disk-record-history-title-{{ _history_key }}">
+    <div class="flex items-start justify-between gap-3 border-b border-zinc-100 px-4 py-3">
+        <div class="min-w-0">
+            <p id="disk-record-history-title-{{ _history_key }}" class="text-sm font-semibold leading-snug text-zinc-900">{{ _history_title }}</p>
+            <p class="mt-0.5 truncate font-mono text-[11px] text-zinc-500" title="{{ _history_label|e('html_attr') }}">{{ _history_label }}</p>
+            <p class="mt-1 text-xs text-zinc-500">Просмотр изменений и действий — заготовка интерфейса</p>
+        </div>
+        <button type="button"
+                class="rounded-md p-1 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700"
+                data-disk-record-history-close
+                aria-label="Закрыть">
+            <svg class="h-4 w-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12"/>
+            </svg>
+        </button>
+    </div>
+    <div class="max-h-[min(70vh,28rem)] overflow-x-auto overflow-y-auto px-4 py-3">
+        <table class="w-full min-w-[22rem] border-collapse text-left text-xs">
+            <thead>
+                <tr class="border-b border-zinc-200 text-[10px] font-semibold uppercase tracking-wide text-zinc-500">
+                    <th scope="col" class="w-[5.5rem] py-2 pr-2 font-semibold">Дата</th>
+                    <th scope="col" class="w-[5.5rem] py-2 pr-2 font-semibold">Пользователь</th>
+                    <th scope="col" class="min-w-0 py-2 font-semibold">Событие</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-zinc-100 text-zinc-700">
+                <tr>
+                    <td class="py-2 pr-2 align-top font-mono text-[10px] tabular-nums text-zinc-500">
+                        <time datetime="2026-12-14T14:22:00Z">14.12 17:22</time>
+                    </td>
+                    <td class="py-2 pr-2 align-top text-zinc-800">Вы</td>
+                    <td class="min-w-0 py-2 align-top">
+                        <span class="font-medium text-zinc-900">Редактирование содержимого</span>
+                        <span class="text-zinc-600"> · правка тела файла</span>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="py-2 pr-2 align-top font-mono text-[10px] tabular-nums text-zinc-500">
+                        <time datetime="2026-12-13T09:15:00Z">13.12 12:15</time>
+                    </td>
+                    <td class="py-2 pr-2 align-top text-zinc-800">Вы</td>
+                    <td class="min-w-0 py-2 align-top">
+                        <span class="font-medium text-zinc-900">Статус и метаданные</span>
+                        <span class="text-zinc-600"> · <span class="font-mono text-[10px]">acms_status</span>: none → active</span>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="py-2 pr-2 align-top font-mono text-[10px] tabular-nums text-zinc-500">
+                        <time datetime="2026-12-12T16:40:00Z">12.12 19:40</time>
+                    </td>
+                    <td class="py-2 pr-2 align-top text-zinc-800">Agent CMS</td>
+                    <td class="min-w-0 py-2 align-top">
+                        <span class="font-medium text-zinc-900">Коммит в репозиторий</span>
+                        <span class="text-zinc-600"> · <span class="font-mono text-[10px]">abc12f3</span> «Обновить пакет задач»</span>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="py-2 pr-2 align-top font-mono text-[10px] tabular-nums text-zinc-500">
+                        <time datetime="2026-12-10T11:05:00Z">10.12 14:05</time>
+                    </td>
+                    <td class="py-2 pr-2 align-top text-zinc-800">Вы</td>
+                    <td class="min-w-0 py-2 align-top">
+                        <span class="font-medium text-zinc-900">Комментарий к записи</span>
+                        <span class="text-zinc-600"> · добавлен комментарий в конверте</span>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="py-2 pr-2 align-top font-mono text-[10px] tabular-nums text-zinc-500">
+                        <time datetime="2026-12-08T08:30:00Z">08.12 11:30</time>
+                    </td>
+                    <td class="py-2 pr-2 align-top text-zinc-800">Вы</td>
+                    <td class="min-w-0 py-2 align-top">
+                        <span class="font-medium text-zinc-900">Создание записи</span>
+                        <span class="text-zinc-600"> · файл создан в слоте</span>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+        <p class="mt-4 rounded-md border border-dashed border-violet-200 bg-violet-50/80 px-3 py-2 text-[11px] leading-snug text-violet-950" role="note">
+            Позже: git log, правки YAML, загрузки, действия агента, откат к версии, фильтр по типу события.
+        </p>
+    </div>
+    <div class="flex flex-wrap items-center justify-end gap-2 border-t border-zinc-100 px-4 py-3">
+        <button type="button"
+                class="rounded-md border border-zinc-200 bg-white px-3 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-50"
+                data-disk-record-history-close>
+            Закрыть
+        </button>
+    </div>
+</dialog>
+<script>
+(function () {
+    if (window.__cmsDiskRecordHistoryBound === true) {
+        return;
+    }
+    window.__cmsDiskRecordHistoryBound = true;
+    document.addEventListener('click', function (event) {
+        var target = event.target;
+        if (!target || !target.closest) {
+            return;
+        }
+        var openBtn = target.closest('[data-disk-record-history-open]');
+        if (openBtn !== null) {
+            var key = openBtn.getAttribute('data-disk-record-history-open');
+            if (key === null || key === '') {
+                return;
+            }
+            var dialog = document.querySelector('[data-disk-record-history-dialog="' + key + '"]');
+            if (dialog !== null && typeof dialog.showModal === 'function') {
+                dialog.showModal();
+            }
+            return;
+        }
+        var closeBtn = target.closest('[data-disk-record-history-close]');
+        if (closeBtn !== null) {
+            var parentDialog = closeBtn.closest('dialog');
+            if (parentDialog !== null && typeof parentDialog.close === 'function') {
+                parentDialog.close();
+            }
+        }
+    });
+})();
+</script>

@@ -68,6 +68,10 @@
                 acms_copy_title: 'Скопировать название записи',
                 acms_copy_class: 'rounded-md border border-zinc-200 px-2.5 py-1.5 text-xs font-medium text-zinc-600 hover:bg-zinc-50',
             } only %}
+            {% include 'vault/_disk_record_history_stub.html.twig' with {
+                disk_node_path: disk_node_path,
+                disk_node_label: disk_node_label|default(''),
+            } only %}
             <a href="{{ path('vault_disk_node_edit', {slug: vault.slug, nodePath: disk_node_edit_path}) }}"
                class="inline-flex items-center justify-center gap-1.5 rounded-md border border-zinc-200 px-2.5 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-50">
                 {% include 'vault/_heroicon.html.twig' with { name: 'pencil', icon_class: 'h-3.5 w-3.5 shrink-0' } only %}

@@ -8,9 +8,9 @@
         <link rel="stylesheet" href="{{ href }}">
     {% endfor %}
     {% block stylesheets %}{% endblock %}
-    {% block javascripts %}{% endblock %}
 </head>
 <body class="min-h-full flex flex-col bg-zinc-50 text-zinc-900 antialiased">
 {% block body %}{% endblock %}
+{% block javascripts %}{% endblock %}
 </body>
 </html>

@@ -28,7 +28,9 @@
                     if (typeof Fancybox.unbind === 'function') {
                         Fancybox.unbind('[data-fancybox]');
                     }
-                    Fancybox.bind(document, '[data-fancybox]');
+                    Fancybox.bind('[data-fancybox]', {
+                        Carousel: { infinite: true },
+                    });
                     window.__cmsFancyboxBound = true;
                     return;
                 }
@@ -43,58 +45,4 @@
         })();
         </script>
     {% endif %}
-    <script>
-    (function () {
-        if (window.__cmsFancyboxClickDelegate === true) {
-            return;
-        }
-        window.__cmsFancyboxClickDelegate = true;
-
-        function cmsFancyboxCaption(el) {
-            var caption = el.getAttribute('data-caption');
-            if (caption !== null && caption !== '') {
-                return caption;
-            }
-            caption = el.getAttribute('title');
-            if (caption !== null && caption !== '') {
-                return caption;
-            }
-            return '';
-        }
-
-        document.addEventListener('click', function (event) {
-            var target = event.target;
-            if (!target || !target.closest) {
-                return;
-            }
-            var el = target.closest('[data-fancybox]');
-            if (!el || el.tagName !== 'A') {
-                return;
-            }
-            var href = el.getAttribute('href');
-            if (!href || href === '' || href === '#') {
-                return;
-            }
-
-            var moduleScript = document.querySelector('script[data-ui-package="fancybox"][src][type="module"]');
-            if (moduleScript && moduleScript.src) {
-                event.preventDefault();
-                event.stopPropagation();
-                var caption = cmsFancyboxCaption(el);
-                import(moduleScript.src).then(function (mod) {
-                    if (mod && mod.openFancyboxImage) {
-                        mod.openFancyboxImage(href, caption);
-                    }
-                });
-                return;
-            }
-
-            if (typeof Fancybox !== 'undefined' && typeof Fancybox.fromEvent === 'function') {
-                event.preventDefault();
-                event.stopPropagation();
-                Fancybox.fromEvent(event);
-            }
-        }, true);
-    })();
-    </script>
 {% endif %}

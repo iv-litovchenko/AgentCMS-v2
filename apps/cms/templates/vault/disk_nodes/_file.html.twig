@@ -50,6 +50,10 @@
                 disk_node_web_url_inline: true,
                 disk_node_web_url: disk_node_web_url|default(''),
             } only %}
+            {% include 'vault/_disk_record_history_stub.html.twig' with {
+                disk_node_path: disk_node_path,
+                disk_node_label: disk_node_label|default(''),
+            } only %}
             <a href="{{ path('vault_disk_node_edit', {slug: vault.slug, nodePath: disk_node_path ~ '~edit'}) }}"
                class="rounded-md border border-zinc-200 px-2.5 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-50">
                 Редактировать
