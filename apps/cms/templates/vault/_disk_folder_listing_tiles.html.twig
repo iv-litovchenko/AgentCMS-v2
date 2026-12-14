@@ -50,7 +50,7 @@
                 </span>
                 {% if isDirRow %}
                 <a href="{{ path('vault_disk_node_show', {slug: vault.slug, nodePath: entry.disk_path}) }}"
-                   class="flex min-h-full items-center gap-1 overflow-hidden rounded-lg border border-zinc-200 bg-white transition hover:border-zinc-300 hover:shadow-sm ring-1 ring-amber-100"
+                   class="flex min-h-full items-center gap-1 overflow-hidden rounded-lg border border-zinc-200 bg-white transition hover:border-zinc-300 hover:shadow-sm"
                    title="{{ entry.disk_path|default('') }}">
                     <span class="inline-flex h-[18px] w-[18px] shrink-0 items-center justify-center" aria-hidden="true">
                         {% include 'vault/_disk_listing_material_icon.html.twig' with { entry: entry } only %}

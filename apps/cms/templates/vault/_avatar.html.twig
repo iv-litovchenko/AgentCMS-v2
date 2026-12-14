@@ -40,11 +40,10 @@
     {% endif %}
 {% else %}
     {% set boxClass = size|default('h-10 w-10') %}
-    {% set thumbBgClass = thumb_bg_class|default('') %}
+    {% set thumbFitContain = thumb_object_contain|default(false) or thumb_bg_class|default('') != '' or use_file_media_preview|default(false) %}
     {% set thumbRingClass = 'ring-zinc-200' %}
     {% set thumbImgFitClass = 'object-cover' %}
-    {% if thumbBgClass != '' %}
-        {% set thumbRingClass = 'ring-orange-300/90' %}
+    {% if thumbFitContain %}
         {% set thumbImgFitClass = 'object-contain' %}
     {% endif %}
     {% if avatar or use_file_media_preview|default(false) %}
@@ -73,11 +72,8 @@
             and disk_media_thumb_size|default(0) > 0 %}
             {% set thumbHoverSrc = path('vault_disk_file_thumb', {slug: vault_slug, nodePath: disk_node_path, thumbSize: thumbHoverSize}) %}
         {% endif %}
-        {% if thumbBgClass != '' %}
-            <span class="inline-flex shrink-0 items-center justify-center {{ boxClass }} {{ roundClass }} p-0.5 ring-1 {{ thumbRingClass }} overflow-hidden"
-                  style="background-color:#fdba74;">
-                <img src="{{ thumbSrc }}" alt="" class="h-full w-full min-h-0 min-w-0 {{ roundClass }} {{ thumbImgFitClass }}"{% if previewIsExternal %} referrerpolicy="no-referrer"{% endif %}>
-            </span>
+        {% if thumbFitContain %}
+            <img src="{{ thumbSrc }}" alt="" class="{{ boxClass }} shrink-0 {{ roundClass }} {{ thumbImgFitClass }}"{% if previewIsExternal %} referrerpolicy="no-referrer"{% endif %}>
         {% else %}
             <img src="{{ thumbSrc }}" alt="" class="{{ boxClass }} shrink-0 {{ roundClass }} object-cover ring-1 {{ thumbRingClass }}"{% if previewIsExternal %} referrerpolicy="no-referrer"{% endif %}>
         {% endif %}

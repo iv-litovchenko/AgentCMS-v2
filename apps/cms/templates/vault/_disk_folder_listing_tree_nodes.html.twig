@@ -46,7 +46,7 @@
                         disk_media_thumb_hover_size: entry.use_file_media_preview|default(false) ? 1024 : 0,
                         initials: entry.initials|default('?'),
                         size: 'h-7 w-7',
-                        thumb_bg_class: 'bg-orange-50',
+                        thumb_object_contain: true,
                     } only %}
                 {% endif %}
                 <span class="flex min-w-0 flex-1 items-center gap-1.5">
