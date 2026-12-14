@@ -79,28 +79,11 @@
                class="w-full rounded-md border border-zinc-200 px-2 py-1.5 text-sm text-zinc-800">
         <input type="text" name="record_tags" placeholder="Теги (через запятую)"
                class="w-full rounded-md border border-zinc-200 px-2 py-1.5 text-sm text-zinc-800" autocomplete="off">
-        {% set record_exts = disk_folder_record_extensions|default(['md']) %}
-        {% set record_groups = disk_folder_record_extension_groups|default([]) %}
-        {% if record_exts|length > 1 %}
-            <select name="record_extension"
-                    class="w-full rounded-md border border-zinc-200 bg-white px-2 py-1.5 text-sm text-zinc-800">
-                {% if record_groups|length > 0 %}
-                    {% for group in record_groups %}
-                        <optgroup label="{{ group.label }}">
-                            {% for item in group.items %}
-                                <option value="{{ item.ext }}"{% if item.ext == 'md' %} selected{% endif %}>{{ item.option_label }}</option>
-                            {% endfor %}
-                        </optgroup>
-                    {% endfor %}
-                {% else %}
-                    {% for ext in record_exts %}
-                        <option value="{{ ext }}"{% if ext == 'md' %} selected{% endif %}>.{{ ext }}</option>
-                    {% endfor %}
-                {% endif %}
-            </select>
-        {% else %}
-            <input type="hidden" name="record_extension" value="{{ record_exts[0] }}">
-        {% endif %}
+        {% include 'vault/_disk_record_extension_select.html.twig' with {
+            record_extensions: disk_folder_record_extensions|default(['md']),
+            record_extension_groups: disk_folder_record_extension_groups|default([]),
+            field_id_prefix: 'slot-record-ext-' ~ _slot_form_key,
+        } %}
         <button type="submit"
                 class="rounded-md bg-zinc-900 px-3 py-2 text-sm font-medium text-white hover:bg-zinc-800">
             Создать

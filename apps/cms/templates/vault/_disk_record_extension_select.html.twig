@@ -1,0 +1,120 @@
+{# record_extensions?, record_extension_groups?, field_id_prefix?, default_ext? #}
+{% set _exts = record_extensions|default(['md']) %}
+{% set _groups = record_extension_groups|default([]) %}
+{% set _default = default_ext|default('md') %}
+{% set _fid = field_id_prefix|default('record-ext') %}
+{% if _exts|length <= 1 %}
+    <input type="hidden" name="record_extension" value="{{ _exts[0] }}">
+{% else %}
+    {% set _initial_ext = _default %}
+    {% set _initial_label = '.' ~ _default %}
+    {% set _initial_icon = material_file_icon_url(_default, 'file.' ~ _default, false) %}
+    {% if _groups|length > 0 %}
+        {% for group in _groups %}
+            {% for item in group.items %}
+                {% if item.ext == _default %}
+                    {% set _initial_label = item.option_label %}
+                    {% set _initial_icon = material_file_icon_url(item.ext, 'file.' ~ item.ext, false) %}
+                {% endif %}
+            {% endfor %}
+        {% endfor %}
+    {% endif %}
+    <div class="relative min-w-0 transition-[padding] duration-150 data-[acms-record-ext-open]:pb-56" data-acms-record-ext-select>
+        <input type="hidden" name="record_extension" value="{{ _initial_ext }}" data-acms-record-ext-value>
+        <button type="button"
+                id="{{ _fid }}-trigger"
+                class="flex w-full items-center gap-2 rounded-md border border-zinc-200 bg-white px-2 py-1.5 text-left text-sm text-zinc-800 shadow-sm hover:border-zinc-300"
+                data-acms-record-ext-trigger
+                aria-haspopup="listbox"
+                aria-expanded="false"
+                aria-controls="{{ _fid }}-listbox">
+            <img src="{{ _initial_icon }}"
+                 alt=""
+                 width="18"
+                 height="18"
+                 class="h-[18px] w-[18px] shrink-0 object-contain"
+                 data-acms-record-ext-trigger-icon
+                 loading="lazy"
+                 decoding="async">
+            <span class="min-w-0 flex-1 truncate" data-acms-record-ext-trigger-label>{{ _initial_label }}</span>
+            <svg class="h-3.5 w-3.5 shrink-0 text-zinc-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5"/>
+            </svg>
+        </button>
+        <div id="{{ _fid }}-listbox"
+             class="absolute left-0 right-0 top-full z-50 mt-1.5 hidden max-h-56 flex-col overflow-hidden rounded-md border border-zinc-200 bg-white pb-1 shadow-lg"
+             role="listbox"
+             tabindex="-1"
+             data-acms-record-ext-panel
+             aria-labelledby="{{ _fid }}-trigger">
+            <div class="shrink-0 border-b border-zinc-100 bg-white p-1.5">
+                <input type="search"
+                       id="{{ _fid }}-search"
+                       class="w-full rounded-md border border-zinc-200 px-2 py-1 text-xs text-zinc-800 placeholder:text-zinc-400"
+                       placeholder="Поиск типа…"
+                       autocomplete="off"
+                       data-acms-record-ext-search>
+            </div>
+            <div class="min-h-0 flex-1 overflow-y-auto py-1 pb-3" data-acms-record-ext-scroll>
+                {% if _groups|length > 0 %}
+                    {% for group in _groups %}
+                        <div data-acms-record-ext-group>
+                            <p class="sticky top-0 z-[1] border-b border-zinc-100 bg-zinc-50 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide text-zinc-500">{{ group.label }}</p>
+                            {% for item in group.items %}
+                                {% set _icon_url = material_file_icon_url(item.ext, 'file.' ~ item.ext, false) %}
+                                {% set _search_blob = (group.label ~ ' ' ~ item.ext ~ ' ' ~ item.title ~ ' ' ~ item.hint ~ ' ' ~ item.option_label)|lower %}
+                                <button type="button"
+                                        role="option"
+                                        class="flex w-full items-center gap-2 px-2.5 py-1.5 text-left text-xs text-zinc-800 hover:bg-zinc-50 data-[acms-selected]:bg-zinc-100"
+                                        data-acms-record-ext-option
+                                        data-ext="{{ item.ext }}"
+                                        data-icon="{{ _icon_url }}"
+                                        data-label="{{ item.option_label|e('html_attr') }}"
+                                        data-search="{{ _search_blob|e('html_attr') }}"
+                                        {% if item.ext == _default %}data-acms-record-ext-default="1" data-acms-selected{% endif %}
+                                        aria-selected="{% if item.ext == _default %}true{% else %}false{% endif %}">
+                                    <img src="{{ _icon_url }}"
+                                         alt=""
+                                         width="18"
+                                         height="18"
+                                         class="h-[18px] w-[18px] shrink-0 object-contain"
+                                         loading="lazy"
+                                         decoding="async">
+                                    <span class="min-w-0 truncate">{{ item.option_label }}</span>
+                                </button>
+                            {% endfor %}
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <div data-acms-record-ext-group>
+                        {% for ext in _exts %}
+                            {% set _icon_url = material_file_icon_url(ext, 'file.' ~ ext, false) %}
+                            {% set _label = '.' ~ ext %}
+                            {% set _search_blob = (ext ~ ' ' ~ _label)|lower %}
+                            <button type="button"
+                                    role="option"
+                                    class="flex w-full items-center gap-2 px-2.5 py-1.5 text-left text-xs text-zinc-800 hover:bg-zinc-50 data-[acms-selected]:bg-zinc-100"
+                                    data-acms-record-ext-option
+                                    data-ext="{{ ext }}"
+                                    data-icon="{{ _icon_url }}"
+                                    data-label="{{ _label|e('html_attr') }}"
+                                    data-search="{{ _search_blob|e('html_attr') }}"
+                                    {% if ext == _default %}data-acms-record-ext-default="1" data-acms-selected{% endif %}
+                                    aria-selected="{% if ext == _default %}true{% else %}false{% endif %}">
+                                <img src="{{ _icon_url }}"
+                                     alt=""
+                                     width="18"
+                                     height="18"
+                                     class="h-[18px] w-[18px] shrink-0 object-contain"
+                                     loading="lazy"
+                                     decoding="async">
+                                <span class="min-w-0 truncate font-mono">{{ _label }}</span>
+                            </button>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+                <p class="hidden px-2.5 py-2 text-xs text-zinc-500" data-acms-record-ext-empty>Ничего не найдено</p>
+            </div>
+        </div>
+    </div>
+{% endif %}

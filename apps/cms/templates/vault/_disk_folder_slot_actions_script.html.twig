@@ -1,8 +1,238 @@
 <script>
+function acmsFilterRecordExtensionSelect(box, query) {
+    var normalized = query;
+    if (typeof normalized !== 'string') {
+        normalized = '';
+    }
+    normalized = normalized.trim().toLowerCase();
+    var options = box.querySelectorAll('[data-acms-record-ext-option]');
+    var visibleCount = 0;
+    var i = 0;
+    for (i = 0; i < options.length; i = i + 1) {
+        var optionBtn = options[i];
+        var haystack = optionBtn.getAttribute('data-search') || '';
+        var show = true;
+        if (normalized !== '') {
+            if (haystack.indexOf(normalized) < 0) {
+                show = false;
+            }
+        }
+        if (show) {
+            optionBtn.classList.remove('hidden');
+            visibleCount = visibleCount + 1;
+        } else {
+            optionBtn.classList.add('hidden');
+        }
+    }
+    var groups = box.querySelectorAll('[data-acms-record-ext-group]');
+    var g = 0;
+    for (g = 0; g < groups.length; g = g + 1) {
+        var group = groups[g];
+        var groupOptions = group.querySelectorAll('[data-acms-record-ext-option]');
+        var groupVisible = 0;
+        var o = 0;
+        for (o = 0; o < groupOptions.length; o = o + 1) {
+            if (!groupOptions[o].classList.contains('hidden')) {
+                groupVisible = groupVisible + 1;
+            }
+        }
+        if (groupVisible === 0) {
+            group.classList.add('hidden');
+        } else {
+            group.classList.remove('hidden');
+        }
+    }
+    var empty = box.querySelector('[data-acms-record-ext-empty]');
+    if (empty !== null) {
+        if (visibleCount === 0) {
+            empty.classList.remove('hidden');
+        } else {
+            empty.classList.add('hidden');
+        }
+    }
+}
+
+function acmsClearRecordExtensionSearch(box) {
+    var search = box.querySelector('[data-acms-record-ext-search]');
+    if (search !== null) {
+        search.value = '';
+    }
+    acmsFilterRecordExtensionSelect(box, '');
+}
+
+function acmsCloseRecordExtensionSelect(box) {
+    var panel = box.querySelector('[data-acms-record-ext-panel]');
+    var trigger = box.querySelector('[data-acms-record-ext-trigger]');
+    if (panel !== null) {
+        panel.classList.add('hidden');
+        panel.classList.remove('flex');
+    }
+    if (trigger !== null) {
+        trigger.setAttribute('aria-expanded', 'false');
+    }
+    acmsClearRecordExtensionSearch(box);
+    box.removeAttribute('data-acms-record-ext-open');
+}
+
+function acmsOpenRecordExtensionSelect(box) {
+    var panel = box.querySelector('[data-acms-record-ext-panel]');
+    var trigger = box.querySelector('[data-acms-record-ext-trigger]');
+    var search = box.querySelector('[data-acms-record-ext-search]');
+    if (panel === null) {
+        return;
+    }
+    acmsClearRecordExtensionSearch(box);
+    panel.classList.remove('hidden');
+    panel.classList.add('flex');
+    if (trigger !== null) {
+        trigger.setAttribute('aria-expanded', 'true');
+    }
+    box.setAttribute('data-acms-record-ext-open', '1');
+    if (search !== null) {
+        window.setTimeout(function () {
+            search.focus();
+            search.select();
+        }, 0);
+    }
+}
+
+function acmsApplyRecordExtensionOption(box, optionBtn) {
+    var hidden = box.querySelector('[data-acms-record-ext-value]');
+    var icon = box.querySelector('[data-acms-record-ext-trigger-icon]');
+    var label = box.querySelector('[data-acms-record-ext-trigger-label]');
+    var ext = optionBtn.getAttribute('data-ext') || '';
+    var iconUrl = optionBtn.getAttribute('data-icon') || '';
+    var optionLabel = optionBtn.getAttribute('data-label') || '';
+    if (hidden !== null) {
+        hidden.value = ext;
+    }
+    if (icon !== null && iconUrl !== '') {
+        icon.setAttribute('src', iconUrl);
+    }
+    if (label !== null) {
+        label.textContent = optionLabel;
+    }
+    var options = box.querySelectorAll('[data-acms-record-ext-option]');
+    var i = 0;
+    for (i = 0; i < options.length; i = i + 1) {
+        var row = options[i];
+        if (row === optionBtn) {
+            row.setAttribute('data-acms-selected', '1');
+            row.setAttribute('aria-selected', 'true');
+        } else {
+            row.removeAttribute('data-acms-selected');
+            row.setAttribute('aria-selected', 'false');
+        }
+    }
+    acmsCloseRecordExtensionSelect(box);
+}
+
+function acmsResetRecordExtensionSelect(box) {
+    var defaultOption = box.querySelector('[data-acms-record-ext-option][data-acms-record-ext-default]');
+    if (defaultOption === null) {
+        defaultOption = box.querySelector('[data-acms-record-ext-option]');
+    }
+    if (defaultOption !== null) {
+        acmsApplyRecordExtensionOption(box, defaultOption);
+    }
+    acmsCloseRecordExtensionSelect(box);
+}
+
+function initRecordExtensionSelects(root) {
+    if (root === null) {
+        return;
+    }
+    var boxes = root.querySelectorAll('[data-acms-record-ext-select]');
+    var b = 0;
+    for (b = 0; b < boxes.length; b = b + 1) {
+        var box = boxes[b];
+        if (box.getAttribute('data-acms-record-ext-bound') === '1') {
+            continue;
+        }
+        box.setAttribute('data-acms-record-ext-bound', '1');
+        var trigger = box.querySelector('[data-acms-record-ext-trigger]');
+        if (trigger !== null) {
+            trigger.addEventListener('click', function (event) {
+                event.preventDefault();
+                event.stopPropagation();
+                var host = this.closest('[data-acms-record-ext-select]');
+                if (host === null) {
+                    return;
+                }
+                if (host.getAttribute('data-acms-record-ext-open') === '1') {
+                    acmsCloseRecordExtensionSelect(host);
+                } else {
+                    acmsOpenRecordExtensionSelect(host);
+                }
+            });
+        }
+        var optionButtons = box.querySelectorAll('[data-acms-record-ext-option]');
+        var o = 0;
+        for (o = 0; o < optionButtons.length; o = o + 1) {
+            optionButtons[o].addEventListener('click', function (event) {
+                event.preventDefault();
+                event.stopPropagation();
+                var host = this.closest('[data-acms-record-ext-select]');
+                if (host === null) {
+                    return;
+                }
+                acmsApplyRecordExtensionOption(host, this);
+            });
+        }
+        var searchInput = box.querySelector('[data-acms-record-ext-search]');
+        if (searchInput !== null) {
+            searchInput.addEventListener('input', function () {
+                var host = this.closest('[data-acms-record-ext-select]');
+                if (host === null) {
+                    return;
+                }
+                acmsFilterRecordExtensionSelect(host, this.value);
+            });
+            searchInput.addEventListener('click', function (event) {
+                event.stopPropagation();
+            });
+            searchInput.addEventListener('keydown', function (event) {
+                if (event.key === 'Escape') {
+                    event.stopPropagation();
+                }
+            });
+        }
+    }
+    if (root._acmsRecordExtDocCloseBound !== true) {
+        document.addEventListener('click', function (event) {
+            var target = event.target;
+            if (!target || !target.closest) {
+                return;
+            }
+            var inside = target.closest('[data-acms-record-ext-select]');
+            var openBoxes = document.querySelectorAll('[data-acms-record-ext-select][data-acms-record-ext-open="1"]');
+            var x = 0;
+            for (x = 0; x < openBoxes.length; x = x + 1) {
+                if (inside === openBoxes[x]) {
+                    continue;
+                }
+                acmsCloseRecordExtensionSelect(openBoxes[x]);
+            }
+        });
+        document.addEventListener('keydown', function (event) {
+            if (event.key !== 'Escape') {
+                return;
+            }
+            var openBoxes = document.querySelectorAll('[data-acms-record-ext-select][data-acms-record-ext-open="1"]');
+            var x = 0;
+            for (x = 0; x < openBoxes.length; x = x + 1) {
+                acmsCloseRecordExtensionSelect(openBoxes[x]);
+            }
+        });
+        root._acmsRecordExtDocCloseBound = true;
+    }
+}
+
 function initDiskSlotActions(panel) {
     if (panel === null || !panel.hasAttribute('data-disk-slot-actions')) {
         return;
     }
+    initRecordExtensionSelects(panel);
     var openButtons = panel.querySelectorAll('[data-disk-slot-open]');
     var i = 0;
     for (i = 0; i < openButtons.length; i = i + 1) {
@@ -26,6 +256,11 @@ function initDiskSlotActions(panel) {
                 }
                 if (slugPreview !== null) {
                     slugPreview.value = '';
+                }
+                var extSelects = slugForm.querySelectorAll('[data-acms-record-ext-select]');
+                var e = 0;
+                for (e = 0; e < extSelects.length; e = e + 1) {
+                    acmsResetRecordExtensionSelect(extSelects[e]);
                 }
             }
             var parentDetails = this.closest('details');
