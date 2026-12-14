@@ -1506,6 +1506,13 @@ class VaultNodeScanner implements ResetInterface
             if (isset($meta['has_manifest_label']) && $meta['has_manifest_label'] === true) {
                 $hasManifestLabel = true;
             }
+            $fileSizeBytes = 0;
+            if (!$isDir) {
+                $sizeRaw = @filesize($childAbsolute);
+                if ($sizeRaw !== false) {
+                    $fileSizeBytes = (int) $sizeRaw;
+                }
+            }
             $typeSort = $this->resolveDiskListingTypeSort($vaultSlug, $meta, $isDir, $isListingCategory, $childAbsolute);
             $entries[] = [
                 'name' => $name,
@@ -1527,6 +1534,7 @@ class VaultNodeScanner implements ResetInterface
                 'use_file_media_preview' => false,
                 'initials' => $meta['initials'],
                 'file_extension' => $fileExtension,
+                'file_size_bytes' => $fileSizeBytes,
                 'sidecar_disk_path' => $sidecarDiskPath,
                 'sidecar_label' => $sidecarLabel,
                 'sidecar_acms_id' => $sidecarAcmsId,

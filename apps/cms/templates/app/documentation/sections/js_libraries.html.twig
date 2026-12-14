@@ -15,9 +15,10 @@
     {% for sheet in demo_assets.stylesheets %}
         <link href="{{ sheet }}" rel="stylesheet" data-ui-package="js_libraries_demo" />
     {% endfor %}
-    {% for src in demo_assets.scripts %}
-        <script src="{{ src }}" defer data-ui-package="js_libraries_demo"></script>
-    {% endfor %}
+    {% include 'partials/vite_module_scripts.html.twig' with {
+        vite_module_scripts: demo_assets.scripts,
+        vite_module_package: 'js_libraries_demo',
+    } only %}
 {% endblock %}
 
 {% block doc_content %}

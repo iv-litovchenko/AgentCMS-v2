@@ -1,0 +1,5 @@
+{# entry — только файлы с file_size_bytes > 0 #}
+{% if not entry.is_dir|default(false) and entry.file_size_bytes|default(0) > 0 %}
+    <span class="disk-listing-file-size inline-flex shrink-0 items-center font-mono text-[10px] tabular-nums leading-none text-zinc-400{% if extra_class|default('') != '' %} {{ extra_class }}{% endif %}"
+          title="Размер: {{ entry.file_size_bytes }} байт">{{ entry.file_size_bytes|acms_file_size }}</span>
+{% endif %}

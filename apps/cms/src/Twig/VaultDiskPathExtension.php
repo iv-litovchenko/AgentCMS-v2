@@ -14,7 +14,30 @@ class VaultDiskPathExtension extends AbstractExtension
     {
         return [
             new TwigFilter('vault_disk_path', [$this, 'formatVaultDiskPath']),
+            new TwigFilter('acms_file_size', [$this, 'formatFileSize']),
         ];
+    }
+
+    public function formatFileSize(mixed $bytes): string
+    {
+        if (!is_int($bytes) && !is_float($bytes) && !is_string($bytes)) {
+            return '';
+        }
+        $bytes = (int) $bytes;
+        if ($bytes < 0) {
+            $bytes = 0;
+        }
+        if ($bytes < 1024) {
+            return $bytes . ' B';
+        }
+        if ($bytes < 1048576) {
+            $kb = round($bytes / 1024, 1);
+
+            return $kb . ' KB';
+        }
+        $mb = round($bytes / 1048576, 2);
+
+        return $mb . ' MB';
     }
 
     public function formatVaultDiskPath(mixed $diskPath, string $vaultSlug = ''): string

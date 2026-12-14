@@ -82,8 +82,13 @@
                             <span class="inline-flex h-[18px] shrink-0 items-center rounded bg-zinc-100 px-1 font-mono text-[10px] font-medium leading-none text-zinc-600">.{{ entry.file_extension }}</span>
                         {% endif %}
                     </span>
-                    {% if showDiskName %}
-                        <span class="ml-auto min-w-0 max-w-[45%] shrink-0 truncate text-right font-mono text-[10px] text-zinc-400">{{ entry.name }}</span>
+                    {% if showDiskName or entry.file_size_bytes|default(0) > 0 %}
+                        <span class="ml-auto flex min-w-0 max-w-[58%] items-center justify-end gap-1">
+                            {% if showDiskName %}
+                                <span class="disk-listing-disk-name min-w-0 truncate text-right font-mono text-[10px] text-zinc-400" title="{{ entry.name }}">{{ entry.name }}</span>
+                            {% endif %}
+                            {% include 'vault/_disk_listing_file_size.html.twig' with { entry: entry } only %}
+                        </span>
                     {% endif %}
                 </a>
                 {% else %}
@@ -157,6 +162,7 @@
                             {% if entry.file_extension|default('') != '' %}
                                 <span class="inline-flex shrink-0 items-center rounded bg-zinc-100 px-1 font-mono text-[10px] text-zinc-600">.{{ entry.file_extension }}</span>
                             {% endif %}
+                            {% include 'vault/_disk_listing_file_size.html.twig' with { entry: entry } only %}
                         </div>
                         <p class="line-clamp-2 text-xs font-medium leading-tight text-zinc-900">{{ listingLabel }}</p>
                         {% if showDiskName %}

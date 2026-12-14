@@ -242,7 +242,7 @@ function runProsemirror() {
   });
 }
 
-document.addEventListener('DOMContentLoaded', function () {
+function bootJsLibrariesDemo() {
   bindButton('mammoth', runMammoth);
   bindButton('xlsx', runXlsx);
   bindButton('fancybox', runFancybox);
@@ -253,4 +253,10 @@ document.addEventListener('DOMContentLoaded', function () {
   bindButton('highlight_preview', runHighlightPreview);
   bindButton('highlight_github', runHighlightGithub);
   bindButton('prosemirror', runProsemirror);
-});
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', bootJsLibrariesDemo);
+} else {
+  bootJsLibrariesDemo();
+}
