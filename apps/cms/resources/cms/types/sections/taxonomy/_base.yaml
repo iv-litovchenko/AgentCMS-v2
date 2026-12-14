@@ -5,7 +5,6 @@ extends: sections/_base
 tree-ui:
   icon: tag
   icon-class: text-emerald-600
-description: 'Справочник в taxonomies/ — один файл main.csv'
+description: 'Секция в taxonomies/'
 storage-slots:
-  - main-csv
   - sessions

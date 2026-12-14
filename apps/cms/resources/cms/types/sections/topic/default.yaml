@@ -11,7 +11,6 @@ disk-default-open-slot-listings:
 storage-slots:
   - main
   - main-md
-  - main-csv
   - inbox
   - notes
   - references

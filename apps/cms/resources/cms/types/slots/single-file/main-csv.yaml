@@ -3,7 +3,7 @@ status: active
 extends: slots/_base
 slot-category: single-file
 storage-driver: tabular
-description: 'Табличная память топика — main.csv'
+description: 'Одна таблица main.csv в инфоблоке (collection-csv-main)'
 path: slot--main.csv
 allowed-content:
   - content/document-csv
