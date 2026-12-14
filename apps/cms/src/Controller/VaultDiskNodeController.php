@@ -2731,11 +2731,16 @@ class VaultDiskNodeController extends AbstractController
         $slotFolderCsrfId = '';
         $recordExtensions = ['md'];
         $recordExtensionGroups = [];
+        $recordAllowCustomExtension = false;
         $categoryChoices = [];
         if ($slotActionsEnabled) {
             $slotFolderCsrfId = $this->slotFolderCsrfId($folderDiskPath);
             $recordExtensions = $this->vaultSlotFolderWriter->listRecordCreateExtensions($vault['slug'], $folderDiskPath);
             $recordExtensionGroups = $this->vaultSlotFolderWriter->listRecordCreateExtensionGroups(
+                $vault['slug'],
+                $folderDiskPath
+            );
+            $recordAllowCustomExtension = $this->vaultSlotFolderWriter->allowsArbitraryRecordCreateExtension(
                 $vault['slug'],
                 $folderDiskPath
             );
@@ -2753,6 +2758,7 @@ class VaultDiskNodeController extends AbstractController
             'disk_folder_slot_csrf_id' => $slotFolderCsrfId,
             'disk_folder_record_extensions' => $recordExtensions,
             'disk_folder_record_extension_groups' => $recordExtensionGroups,
+            'disk_folder_record_allow_custom_extension' => $recordAllowCustomExtension,
             'acms_category_choices' => $categoryChoices,
             'disk_folder_blog_posts' => [],
         ], $listingOptions);

@@ -82,9 +82,16 @@ class VaultSlotFolderWriter
         return $this->typeSchemaRegistry->listRecordCreateExtensionGroups($acceptFiles);
     }
 
-  /**
-   * @return array{disk_path: string}
-   */
+    public function allowsArbitraryRecordCreateExtension(string $vaultSlug, string $folderDiskPath): bool
+    {
+        $acceptFiles = $this->resolveAcceptFilesForFolder($vaultSlug, $folderDiskPath);
+
+        return $this->typeSchemaRegistry->allowsArbitraryRecordCreateExtension($acceptFiles);
+    }
+
+    /**
+     * @return array{disk_path: string}
+     */
     public function createCategory(
         string $vaultSlug,
         string $folderDiskPath,

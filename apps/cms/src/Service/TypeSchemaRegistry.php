@@ -2112,8 +2112,12 @@ class TypeSchemaRegistry
     public function isRecordCreateExtensionAllowed(string $extension, array $acceptFiles): bool
     {
         $extension = strtolower(trim($extension));
-        if ($extension === '' || !preg_match('/^[a-z0-9]+$/', $extension)) {
+        if ($extension === '' || !preg_match('/^[a-z0-9]{1,16}$/', $extension)) {
             return false;
+        }
+
+        if ($this->recordCreateExtensionCatalog->allowsArbitraryRecordExtension($acceptFiles)) {
+            return true;
         }
 
         if (!$this->recordCreateExtensionCatalog->isKnownExtension($extension)) {
@@ -2123,6 +2127,14 @@ class TypeSchemaRegistry
         $allowed = $this->listRecordCreateExtensions($acceptFiles);
 
         return in_array($extension, $allowed, true);
+    }
+
+    /**
+     * @param list<string> $acceptFiles
+     */
+    public function allowsArbitraryRecordCreateExtension(array $acceptFiles): bool
+    {
+        return $this->recordCreateExtensionCatalog->allowsArbitraryRecordExtension($acceptFiles);
     }
 
     public function resolveRecordContentTypeIdForExtension(string $extension): string

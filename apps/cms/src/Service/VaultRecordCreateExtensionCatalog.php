@@ -235,6 +235,14 @@ class VaultRecordCreateExtensionCatalog
     /**
      * @param list<string> $acceptFiles
      */
+    public function allowsArbitraryRecordExtension(array $acceptFiles): bool
+    {
+        return $this->acceptFilesWildcard($acceptFiles);
+    }
+
+    /**
+     * @param list<string> $acceptFiles
+     */
     private function acceptFilesWildcard(array $acceptFiles): bool
     {
         if (count($acceptFiles) === 0) {

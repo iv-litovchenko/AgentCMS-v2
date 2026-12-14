@@ -1,9 +1,11 @@
-{# record_extensions?, record_extension_groups?, field_id_prefix?, default_ext? #}
+{# record_extensions?, record_extension_groups?, field_id_prefix?, default_ext?, record_allow_custom_extension? #}
 {% set _exts = record_extensions|default(['md']) %}
 {% set _groups = record_extension_groups|default([]) %}
 {% set _default = default_ext|default('md') %}
 {% set _fid = field_id_prefix|default('record-ext') %}
-{% if _exts|length <= 1 %}
+{% set _allow_custom = record_allow_custom_extension|default(false) %}
+{% set _custom_icon = material_file_icon_url('', 'file', false) %}
+{% if _exts|length <= 1 and not _allow_custom %}
     <input type="hidden" name="record_extension" value="{{ _exts[0] }}">
 {% else %}
     {% set _initial_ext = _default %}
@@ -19,7 +21,9 @@
             {% endfor %}
         {% endfor %}
     {% endif %}
-    <div class="relative min-w-0 transition-[padding] duration-150 data-[acms-record-ext-open]:pb-56" data-acms-record-ext-select>
+    <div class="min-w-0"
+         data-acms-record-ext-select
+         data-acms-record-ext-fallback-icon="{{ _custom_icon|e('html_attr') }}">
         <input type="hidden" name="record_extension" value="{{ _initial_ext }}" data-acms-record-ext-value>
         <button type="button"
                 id="{{ _fid }}-trigger"
@@ -42,7 +46,7 @@
             </svg>
         </button>
         <div id="{{ _fid }}-listbox"
-             class="absolute left-0 right-0 top-full z-50 mt-1.5 hidden max-h-56 flex-col overflow-hidden rounded-md border border-zinc-200 bg-white pb-1 shadow-lg"
+             class="mt-1.5 hidden max-h-56 flex-col overflow-hidden rounded-md border border-zinc-200 bg-white shadow-sm"
              role="listbox"
              tabindex="-1"
              data-acms-record-ext-panel
@@ -55,7 +59,7 @@
                        autocomplete="off"
                        data-acms-record-ext-search>
             </div>
-            <div class="min-h-0 flex-1 overflow-y-auto py-1 pb-3" data-acms-record-ext-scroll>
+            <div class="min-h-0 flex-1 overflow-y-auto py-1" data-acms-record-ext-scroll>
                 {% if _groups|length > 0 %}
                     {% for group in _groups %}
                         <div data-acms-record-ext-group>
@@ -113,8 +117,44 @@
                         {% endfor %}
                     </div>
                 {% endif %}
+                <div data-acms-record-ext-group>
+                    <p class="sticky top-0 z-[1] border-b border-zinc-100 bg-zinc-50 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide text-zinc-500">Своё</p>
+                    <button type="button"
+                            role="option"
+                            class="flex w-full items-center gap-2 px-2.5 py-1.5 text-left text-xs text-zinc-800 hover:bg-zinc-50 data-[acms-selected]:bg-zinc-100"
+                            data-acms-record-ext-option
+                            data-acms-record-ext-custom-option=""
+                            data-ext=""
+                            data-icon="{{ _custom_icon }}"
+                            data-label="Свой формат"
+                            data-search="свой формат custom расширение">
+                        <img src="{{ _custom_icon }}"
+                             alt=""
+                             width="18"
+                             height="18"
+                             class="h-[18px] w-[18px] shrink-0 object-contain"
+                             loading="lazy"
+                             decoding="async">
+                        <span class="min-w-0 truncate">Свой формат…</span>
+                    </button>
+                </div>
                 <p class="hidden px-2.5 py-2 text-xs text-zinc-500" data-acms-record-ext-empty>Ничего не найдено</p>
             </div>
+        </div>
+        <div class="mt-2 hidden rounded-md border border-zinc-200 bg-zinc-50/80 px-2.5 py-2" data-acms-record-ext-custom-row>
+            <label class="mb-1 block text-[11px] font-medium text-zinc-700" for="{{ _fid }}-custom">Свой формат</label>
+            <div class="flex items-center gap-1">
+                <span class="font-mono text-sm text-zinc-500">.</span>
+                <input id="{{ _fid }}-custom"
+                       type="text"
+                       class="min-w-0 flex-1 rounded-md border border-zinc-200 bg-white px-2 py-1 font-mono text-xs text-zinc-800"
+                       placeholder="например, md или lua"
+                       inputmode="latin"
+                       maxlength="16"
+                       autocomplete="off"
+                       data-acms-record-ext-custom-input>
+            </div>
+            <p class="mt-1 text-[10px] text-zinc-500">Латиница и цифры, до 16 символов{% if not _allow_custom %} — из списка слота{% endif %}</p>
         </div>
     </div>
 {% endif %}
