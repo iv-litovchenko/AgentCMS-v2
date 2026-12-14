@@ -34,13 +34,13 @@
 {% set life_timeline_days = life_timeline_acc.days %}
 
 <section
-    class="-mx-4 w-[calc(100%+2rem)] bg-gradient-to-b from-white via-white to-zinc-50/90 sm:-mx-6 sm:w-[calc(100%+3rem)]"
+    class="w-full bg-gradient-to-b from-white via-white to-zinc-50/90"
     aria-label="Лента движения в жизни на ближайшие две недели"
     data-life-movement-timeline="stub">
     <div class="overflow-x-auto [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-            <div class="relative min-w-[44rem]">
-                <div class="pointer-events-none absolute inset-y-0 left-[calc(50%-1px)] z-10 w-px bg-amber-300/60" aria-hidden="true"></div>
-                <div class="grid gap-px overflow-hidden rounded-t-none border-b border-l border-r border-zinc-200/80 bg-zinc-200/80 px-px pb-px pt-0" style="grid-template-columns: repeat(15, minmax(0, 1fr)); border-bottom-left-radius: 0.5rem; border-bottom-right-radius: 0.5rem;">
+        <div class="relative min-w-[44rem]">
+            <div class="pointer-events-none absolute inset-y-0 left-[calc(50%-1px)] z-10 w-px bg-amber-300/60" aria-hidden="true"></div>
+            <div class="grid gap-px overflow-hidden rounded-t-none rounded-b-lg border-b border-l border-r border-zinc-200/80 bg-zinc-200/80" style="grid-template-columns: repeat(15, minmax(0, 1fr));">
                     {% for day in life_timeline_days %}
                         <div class="flex min-w-0 flex-col {% if day.is_today %}relative z-[1] bg-amber-50/90 shadow-[0_0_0_1px] shadow-amber-200/80{% elseif day.is_past %}bg-zinc-50/80{% else %}bg-white{% endif %}">
                             <div class="border-b px-1 py-1.5 text-center {% if day.is_today %}border-amber-200/60{% else %}border-zinc-100{% endif %}">
@@ -105,7 +105,7 @@
                             </div>
                         </div>
                     {% endfor %}
-                </div>
             </div>
         </div>
+    </div>
 </section>
