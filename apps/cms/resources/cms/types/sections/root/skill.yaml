@@ -1,5 +1,5 @@
 name: SKILL
-status: active
+status: inactive
 hub: root
 extends: sections/root/_file
 manifest-pattern: SKILL.md

@@ -231,7 +231,7 @@ class TypeSchemaRegistry
             if (!is_array($hubDef)) {
                 continue;
             }
-            if (isset($hubDef['status']) && is_string($hubDef['status']) && $hubDef['status'] === 'draft') {
+            if ($this->isHiddenTypeYamlStatus($hubDef)) {
                 continue;
             }
             $groups[$family] = $this->buildHubTreeGroupShell($family, $hubDef);
@@ -251,7 +251,7 @@ class TypeSchemaRegistry
             }
 
             $def = $this->resolveType($id, $vaultSlug);
-            if (is_array($def) && isset($def['status']) && is_string($def['status']) && $def['status'] === 'draft') {
+            if ($this->isHiddenTypeYamlStatus(is_array($def) ? $def : null)) {
                 continue;
             }
 
@@ -283,7 +283,7 @@ class TypeSchemaRegistry
                     if (!is_array($hubDef)) {
                         continue;
                     }
-                    if (isset($hubDef['status']) && is_string($hubDef['status']) && $hubDef['status'] === 'draft') {
+                    if ($this->isHiddenTypeYamlStatus($hubDef)) {
                         continue;
                     }
                     $groups[$hubKey] = $this->buildHubTreeGroupShell($hubKey, $hubDef);
@@ -353,7 +353,7 @@ class TypeSchemaRegistry
             if (!is_array($def)) {
                 continue;
             }
-            if (isset($def['status']) && is_string($def['status']) && $def['status'] === 'draft') {
+            if ($this->isHiddenTypeYamlStatus($def)) {
                 continue;
             }
 
@@ -612,7 +612,7 @@ class TypeSchemaRegistry
                 continue;
             }
 
-            if (isset($def['status']) && is_string($def['status']) && $def['status'] === 'draft') {
+            if ($this->isHiddenTypeYamlStatus($def)) {
                 continue;
             }
 
@@ -2752,6 +2752,28 @@ class TypeSchemaRegistry
         }
 
         return $normalized;
+    }
+
+    /**
+     * @param array<string, mixed>|null $def
+     */
+    private function isHiddenTypeYamlStatus(?array $def): bool
+    {
+        if (!is_array($def)) {
+            return false;
+        }
+        if (!isset($def['status']) || !is_string($def['status'])) {
+            return false;
+        }
+        $status = $def['status'];
+        if ($status === 'draft') {
+            return true;
+        }
+        if ($status === 'inactive') {
+            return true;
+        }
+
+        return false;
     }
 
     /**
