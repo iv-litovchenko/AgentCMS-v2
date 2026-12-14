@@ -1,5 +1,6 @@
 var PASTE_ROOT_SELECTOR = '[data-acms-disk-node-preview-paste]';
 var PASTE_ACTION_SELECTOR = '[data-acms-preview-paste-action]';
+var COPY_ACTION_SELECTOR = '[data-acms-preview-copy-action]';
 var UPLOAD_FIELD = 'disk_node_preview_upload';
 var ARMED_ATTR = 'data-acms-preview-paste-armed';
 
@@ -195,6 +196,7 @@ function uploadPreviewFromFile(zone, file) {
       }
       var bust = src.indexOf('?') >= 0 ? '&' : '?';
       applyPreviewImage(zone, src + bust + 't=' + String(Date.now()));
+      syncCopyButtonState(zone);
       flashHint(zone, 'Готово');
     })
     .catch(function () {
@@ -227,16 +229,108 @@ function tryPasteFromAction(zone, actionBtn) {
   });
 }
 
+function syncCopyButtonState(zone) {
+  var copyBtn = zone.querySelector(COPY_ACTION_SELECTOR);
+  if (!copyBtn) {
+    return;
+  }
+  var slot = zone.querySelector('[data-acms-preview-avatar-slot]');
+  var hasImg = false;
+  if (slot) {
+    var img = slot.querySelector('img');
+    if (img) {
+      var src = img.getAttribute('src') || '';
+      if (src !== '') {
+        hasImg = true;
+      }
+    }
+  }
+  copyBtn.disabled = !hasImg;
+}
+
+function copyPreviewImageToClipboard(zone) {
+  var slot = zone.querySelector('[data-acms-preview-avatar-slot]');
+  if (!slot) {
+    flashHint(zone, 'Нет превью');
+    return;
+  }
+  var img = slot.querySelector('img');
+  if (!img) {
+    flashHint(zone, 'Нет превью');
+    syncCopyButtonState(zone);
+    return;
+  }
+  var src = img.getAttribute('src') || '';
+  if (src === '') {
+    flashHint(zone, 'Нет превью');
+    return;
+  }
+  if (!navigator.clipboard || !navigator.clipboard.write || typeof ClipboardItem === 'undefined') {
+    flashHint(zone, 'Буфер недоступен');
+    return;
+  }
+  setHint(zone, 'Копируем…');
+  fetch(src, { credentials: 'same-origin' })
+    .then(function (response) {
+      if (!response.ok) {
+        return null;
+      }
+      return response.blob();
+    })
+    .then(function (blob) {
+      if (!blob) {
+        flashHint(zone, 'Не удалось прочитать');
+        return null;
+      }
+      var type = blob.type;
+      if (!type || type === '') {
+        type = 'image/png';
+      }
+      var payload = {};
+      payload[type] = blob;
+      return navigator.clipboard.write([new ClipboardItem(payload)]);
+    })
+    .then(function (written) {
+      if (written === null) {
+        return;
+      }
+      flashHint(zone, 'Скопировано');
+    })
+    .catch(function () {
+      flashHint(zone, 'Не удалось скопировать');
+    });
+}
+
+function tryCopyFromAction(zone) {
+  if (zone.getAttribute('data-acms-preview-paste-busy') === '1') {
+    return;
+  }
+  copyPreviewImageToClipboard(zone);
+}
+
 function bindZone(zone) {
   var actionBtn = zone.querySelector(PASTE_ACTION_SELECTOR);
+  var copyBtn = zone.querySelector(COPY_ACTION_SELECTOR);
   if (!actionBtn) {
     return;
   }
+  syncCopyButtonState(zone);
   actionBtn.addEventListener('click', function (event) {
     event.preventDefault();
     event.stopPropagation();
     tryPasteFromAction(zone, actionBtn);
   });
+  if (copyBtn) {
+    copyBtn.addEventListener('click', function (event) {
+      event.preventDefault();
+      event.stopPropagation();
+      if (copyBtn.disabled) {
+        flashHint(zone, 'Нет превью');
+        return;
+      }
+      tryCopyFromAction(zone);
+    });
+  }
   zone.addEventListener('paste', function (event) {
     if (zone.getAttribute(ARMED_ATTR) !== '1') {
       return;

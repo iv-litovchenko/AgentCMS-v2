@@ -22,16 +22,37 @@
         <span class="pointer-events-none absolute left-1/2 top-full z-50 w-max -translate-x-1/2 pt-1.5 opacity-0 transition group-hover/preview:pointer-events-auto group-hover/preview:opacity-100 group-focus-within/preview:pointer-events-auto group-focus-within/preview:opacity-100"
               role="menu"
               aria-label="Превью">
-            <span class="block overflow-hidden rounded-lg border border-zinc-200 bg-white py-1 shadow-lg">
+            <span class="block min-w-[10.5rem] overflow-hidden rounded-lg border border-zinc-200 bg-white py-1 shadow-lg">
                 <button type="button"
                         role="menuitem"
                         data-acms-preview-paste-action
-                        class="flex w-full items-center gap-2 px-2 py-1.5 text-left text-xs text-zinc-800 hover:bg-zinc-50"
-                        title="Вставить изображение из буфера">
+                        class="flex w-full items-center gap-2 px-2 py-1.5 text-left text-zinc-800 hover:bg-zinc-50"
+                        title="Загрузить превью из буфера">
                     <span class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-zinc-800 text-white">
-                        {% include 'vault/_heroicon.html.twig' with { name: 'clipboard', icon_class: 'h-3.5 w-3.5 shrink-0' } only %}
+                        <svg class="h-3.5 w-3.5 shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12M12 16.5V3"/>
+                        </svg>
                     </span>
-                    <span class="whitespace-nowrap pr-0.5 leading-snug">Из буфера</span>
+                    <span class="min-w-0 pr-0.5 leading-snug">
+                        <span class="block text-xs">Вставить из буфера</span>
+                        <span class="block text-[10px] text-zinc-500">загрузить</span>
+                    </span>
+                </button>
+                <button type="button"
+                        role="menuitem"
+                        data-acms-preview-copy-action
+                        class="flex w-full items-center gap-2 border-t border-zinc-100 px-2 py-1.5 text-left text-zinc-800 hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-45"
+                        title="Скопировать превью в буфер"
+                        {% if avatar|default('') == '' %}disabled{% endif %}>
+                    <span class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-zinc-800 text-white">
+                        <svg class="h-3.5 w-3.5 shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M7.5 7.5 12 3m0 0 4.5 4.5M12 3v13.5"/>
+                        </svg>
+                    </span>
+                    <span class="min-w-0 pr-0.5 leading-snug">
+                        <span class="block text-xs">Скопировать в буфер</span>
+                        <span class="block text-[10px] text-zinc-500">получить</span>
+                    </span>
                 </button>
                 <span class="hidden border-t border-zinc-100 px-2 py-1 text-center text-[10px] text-zinc-600"
                       data-acms-preview-paste-hint
