@@ -194,6 +194,17 @@
   color: #a1a1aa;
 }
 
+.acms-markdown-output .acms-md-preview-figure[data-acms-md-label]::before {
+  content: attr(data-acms-md-label);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  color: #52525b;
+  line-height: 1.35;
+  word-break: break-word;
+}
+
 .acms-markdown-output .acms-md-preview-figure__footer {
   display: flex;
   flex-wrap: wrap;

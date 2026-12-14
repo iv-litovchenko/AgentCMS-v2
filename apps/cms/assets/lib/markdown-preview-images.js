@@ -21,6 +21,78 @@ function figureImage(figure) {
   return figure.querySelector('img.' + IMG_CLASS);
 }
 
+function basenameFromImageSrc(src) {
+  var path = src || '';
+  if (path === '') {
+    return '';
+  }
+  var q = path.indexOf('?');
+  if (q !== -1) {
+    path = path.substring(0, q);
+  }
+  var hash = path.indexOf('#');
+  if (hash !== -1) {
+    path = path.substring(0, hash);
+  }
+  var slash = path.lastIndexOf('/');
+  if (slash !== -1 && slash < path.length - 1) {
+    path = path.substring(slash + 1);
+  }
+  try {
+    path = decodeURIComponent(path);
+  } catch (error) {
+    path = path;
+  }
+
+  return path.trim();
+}
+
+function resolveImageSlug(img) {
+  if (!img) {
+    return '';
+  }
+
+  return basenameFromImageSrc(img.getAttribute('src') || '');
+}
+
+function resolveImageCopyName(img) {
+  if (!img) {
+    return '';
+  }
+  var alt = img.getAttribute('alt') || '';
+  alt = alt.trim();
+  if (alt !== '') {
+    return alt;
+  }
+
+  return resolveImageSlug(img);
+}
+
+function resolveFigureHeaderLabel(img) {
+  if (!img) {
+    return '';
+  }
+  var alt = img.getAttribute('alt') || '';
+  alt = alt.trim();
+  if (alt !== '') {
+    return alt;
+  }
+
+  return '';
+}
+
+function applyFigureHeaderLabel(figure, img) {
+  if (!figure || !img) {
+    return;
+  }
+  var label = resolveFigureHeaderLabel(img);
+  if (label !== '') {
+    figure.setAttribute('data-acms-md-label', label);
+  } else {
+    figure.removeAttribute('data-acms-md-label');
+  }
+}
+
 function wrapPreviewFigure(img) {
   if (img.closest('.acms-md-preview-figure')) {
     return;
@@ -73,6 +145,7 @@ function buildFigureFooters(host) {
     var actions = document.createElement('span');
     actions.className = 'acms-md-preview-figure__actions';
     actions.appendChild(createActionButton('Zoom', 'zoom'));
+    actions.appendChild(createActionButton('Копировать имя', 'copy-slug'));
     actions.appendChild(createActionButton('Копировать оригинал', 'copy'));
 
     footer.appendChild(counter);
@@ -94,6 +167,8 @@ function markPreviewImages(host) {
     if (!img.getAttribute('title')) {
       img.setAttribute('title', 'Клик — увеличить в блоке; Zoom — полный экран');
     }
+    var figure = img.closest('.acms-md-preview-figure');
+    applyFigureHeaderLabel(figure, img);
   }
   buildFigureFooters(host);
 }
@@ -154,6 +229,21 @@ function copyImageFileToClipboard(img) {
     });
 }
 
+function copyImageSlugToClipboard(img) {
+  var name = resolveImageCopyName(img);
+  if (name === '') {
+    return Promise.resolve(false);
+  }
+  if (!navigator.clipboard || !navigator.clipboard.writeText) {
+    return Promise.resolve(false);
+  }
+  return navigator.clipboard.writeText(name).then(function () {
+    return true;
+  }).catch(function () {
+    return false;
+  });
+}
+
 function flashCopyButton(btn) {
   if (!btn) {
     return;
@@ -178,6 +268,14 @@ function onHostClick(event) {
     var action = actionBtn.getAttribute('data-acms-md-action');
     if (action === 'zoom') {
       openFancyboxForImage(img);
+      return;
+    }
+    if (action === 'copy-slug') {
+      copyImageSlugToClipboard(img).then(function (ok) {
+        if (ok) {
+          flashCopyButton(actionBtn);
+        }
+      });
       return;
     }
     if (action === 'copy') {
