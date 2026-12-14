@@ -60,11 +60,6 @@
 ]) %}
 
 {% set relation_link_count = 0 %}
-{% for group in relation_groups %}
-    {% for item in group.items|default([]) %}
-        {% set relation_link_count = relation_link_count + 1 %}
-    {% endfor %}
-{% endfor %}
 
 <div class="min-w-0 {{ wrapper_class|default('mt-3 border-t border-zinc-100 pt-3') }}">
     <details class="group/relations min-w-0 overflow-hidden {{ envelope_section.relations_shell() }}">

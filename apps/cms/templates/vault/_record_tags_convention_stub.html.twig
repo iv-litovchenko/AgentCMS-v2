@@ -56,7 +56,7 @@
         instruction: 'Метаданные фильма; не смешивать с #task. Ссылка на карточку медиатеки, если есть id.',
     },
 ] %}
-{% set tag_stub_summary_count = tag_stub_simple|length + tag_stub_typed|length %}
+{% set tag_stub_summary_count = 0 %}
 
 <div class="min-w-0 {{ wrapper_class|default('mt-3 border-t border-zinc-100 pt-3') }}">
     <details class="group/tagconv min-w-0 overflow-hidden {{ envelope_section.tags_shell() }}">
