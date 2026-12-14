@@ -1480,9 +1480,6 @@ class VaultNodeScanner implements ResetInterface
                 if (VaultRecordSidecarPaths::isSidecarFilename($name)) {
                     continue;
                 }
-                if ($this->omitJunkFileFromDiskListing($name)) {
-                    continue;
-                }
             }
             $fileExtension = '';
             $isListingCategory = false;
@@ -2536,18 +2533,6 @@ class VaultNodeScanner implements ResetInterface
     private function isListingImageExtension(string $extension): bool
     {
         return VaultDiskPlainMediaPaths::isMediaExtension($extension);
-    }
-
-    private function omitJunkFileFromDiskListing(string $name): bool
-    {
-        if (strcasecmp($name, '.DS_Store') === 0) {
-            return true;
-        }
-        if (strcasecmp($name, 'Thumbs.db') === 0) {
-            return true;
-        }
-
-        return false;
     }
 
     private function resolveDiskListingFileExtension(string $filename): string

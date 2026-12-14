@@ -66,7 +66,7 @@
                         filename: entry.preview,
                     }) %}
                 {% endif %}
-                <div class="flex min-h-full flex-col overflow-hidden rounded-lg border border-zinc-200 bg-white transition hover:border-zinc-300 hover:shadow-sm">
+                <div class="flex min-h-full w-full min-w-0 flex-col overflow-hidden rounded-lg border border-zinc-200 bg-white transition hover:border-zinc-300 hover:shadow-sm">
                     {% if tileHasHero %}
                         <div data-disk-listing-tile-hero class="flex items-center justify-center bg-zinc-100">
                             {% if tileUsesMediaUrl %}
@@ -107,7 +107,7 @@
                     </div>
                     {% endif %}
                     <a href="{{ path('vault_disk_node_show', {slug: vault.slug, nodePath: entry.disk_path}) }}"
-                       class="flex flex-1 flex-col gap-0.5 p-1.5 text-inherit hover:no-underline"
+                       class="flex w-full min-w-0 flex-1 flex-col gap-0.5 p-1.5 text-inherit hover:no-underline"
                        data-disk-listing-tile-body
                        title="{{ entry.disk_path|default('') }}">
                         <div class="flex flex-wrap items-center gap-1">
