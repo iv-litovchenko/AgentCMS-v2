@@ -2001,6 +2001,9 @@ class VaultDiskNodeController extends AbstractController
         }
 
         $listingView = $this->buildFolderListingViewData($vault, $folderDiskPath, $folderListing);
+        if (is_string($folderLabel) && $folderLabel !== '') {
+            $listingView['disk_folder_listing_title'] = $folderLabel;
+        }
 
         $folderView = $this->contentFileViewResolver->resolvePlainDirectory($vault['slug']);
         $neighborNavContext = $this->vaultDiskNeighborNavService->buildViewContext($vault['slug'], $folderDiskPath);
@@ -3099,6 +3102,14 @@ class VaultDiskNodeController extends AbstractController
             'disk_folder_record_create_title' => '',
             'disk_folder_listing_view' => '',
         ];
+
+        if ($this->vaultRecordMaterialsStorage->isDiskPathUnderRecordMaterialsFolder($folderDiskPath)) {
+            $defaults['disk_folder_listing_show_prefix_idea'] = false;
+            $defaults['disk_folder_listing_icon'] = 'materials';
+            $defaults['disk_folder_listing_icon_class'] = 'text-emerald-600';
+
+            return $defaults;
+        }
 
         $split = VaultNodeStorage::splitFolderDiskPath($folderDiskPath);
         if ($split['folder_suffix'] === '') {

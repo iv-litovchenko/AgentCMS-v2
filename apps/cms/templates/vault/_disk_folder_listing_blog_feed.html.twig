@@ -38,9 +38,17 @@
                                 variant: 'title',
                                 id_pad_width: _id_pad,
                             } only %}
-                            <a href="{{ path('vault_disk_node_show', {slug: vault.slug, nodePath: post.disk_path}) }}"
-                               class="min-w-0 flex-1 truncate text-inherit hover:text-violet-900 hover:underline"
-                               title="{{ post.title }}">{{ post.title }}</a>
+                            <span class="flex min-w-0 flex-1 items-center gap-1.5">
+                                <a href="{{ path('vault_disk_node_show', {slug: vault.slug, nodePath: post.disk_path}) }}"
+                                   class="min-w-0 truncate text-inherit hover:text-violet-900 hover:underline"
+                                   title="{{ post.title }}">{{ post.title }}</a>
+                                {% include 'vault/_disk_listing_envelope_icons_stub.html.twig' with {
+                                    envelope_attachments: post.envelope_attachments_flag|default(false),
+                                    envelope_materials: post.envelope_materials_flag|default(false),
+                                    envelope_comments: post.envelope_comments_flag|default(false),
+                                    envelope_web_url: post.acms_web_url|default(''),
+                                } only %}
+                            </span>
                         </h3>
                         <div class="flex max-w-[40%] shrink-0 flex-col items-end gap-1.5 text-right sm:max-w-none sm:flex-row sm:items-center sm:gap-2">
                             {% if post.date_label|default('') != '' %}

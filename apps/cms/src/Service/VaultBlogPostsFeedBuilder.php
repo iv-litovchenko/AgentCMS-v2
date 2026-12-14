@@ -10,20 +10,28 @@ class VaultBlogPostsFeedBuilder
 
     private VaultRecordPreviewStorage $vaultRecordPreviewStorage;
 
+    private VaultRecordMaterialsStorage $vaultRecordMaterialsStorage;
+
+    private VaultRecordAttachmentStorage $vaultRecordAttachmentStorage;
+
     public function __construct(
         VaultNodeScanner $vaultNodeScanner,
         AcmsManifestPropertyBridge $acmsManifestPropertyBridge,
-        VaultRecordPreviewStorage $vaultRecordPreviewStorage
+        VaultRecordPreviewStorage $vaultRecordPreviewStorage,
+        VaultRecordMaterialsStorage $vaultRecordMaterialsStorage,
+        VaultRecordAttachmentStorage $vaultRecordAttachmentStorage
     ) {
         $this->vaultNodeScanner = $vaultNodeScanner;
         $this->acmsManifestPropertyBridge = $acmsManifestPropertyBridge;
         $this->vaultRecordPreviewStorage = $vaultRecordPreviewStorage;
+        $this->vaultRecordMaterialsStorage = $vaultRecordMaterialsStorage;
+        $this->vaultRecordAttachmentStorage = $vaultRecordAttachmentStorage;
     }
 
     /**
      * @param list<array<string, mixed>> $entries
      *
-     * @return list<array{title: string, excerpt: string, body: string, date_label: string, sort_ts: int, disk_path: string, acms_status: string, acms_category: string, acms_id: int, preview: string, initials: string, use_file_media_preview: bool}>
+     * @return list<array<string, mixed>>
      */
     public function build(string $vaultSlug, array $entries): array
     {
@@ -175,6 +183,8 @@ class VaultBlogPostsFeedBuilder
                 $preview = $this->resolvePostPreviewBasename($vaultSlug, $diskPath, $diskNode);
             }
 
+            $envelope = $this->resolvePostEnvelopeIndicators($vaultSlug, $diskPath, $entry, $diskNode);
+
             $posts[] = [
                 'title' => $title,
                 'excerpt' => $excerpt,
@@ -188,8 +198,103 @@ class VaultBlogPostsFeedBuilder
                 'preview' => $preview,
                 'initials' => $initials,
                 'use_file_media_preview' => $useFileMediaPreview,
+                'envelope_attachments_flag' => $envelope['envelope_attachments_flag'],
+                'envelope_materials_flag' => $envelope['envelope_materials_flag'],
+                'envelope_comments_flag' => $envelope['envelope_comments_flag'],
+                'acms_web_url' => $envelope['acms_web_url'],
             ];
         }
+    }
+
+    /**
+     * @param array<string, mixed> $entry
+     * @param array<string, mixed>|null $diskNode
+     *
+     * @return array{
+     *     envelope_attachments_flag: bool,
+     *     envelope_materials_flag: bool,
+     *     envelope_comments_flag: bool,
+     *     acms_web_url: string
+     * }
+     */
+    private function resolvePostEnvelopeIndicators(
+        string $vaultSlug,
+        string $diskPath,
+        array $entry,
+        ?array $diskNode
+    ): array {
+        $attachmentsFlag = false;
+        if (isset($entry['envelope_attachments_flag']) && $entry['envelope_attachments_flag'] === true) {
+            $attachmentsFlag = true;
+        }
+        $materialsFlag = false;
+        if (isset($entry['envelope_materials_flag']) && $entry['envelope_materials_flag'] === true) {
+            $materialsFlag = true;
+        }
+        $commentsFlag = false;
+        if (isset($entry['envelope_comments_flag']) && $entry['envelope_comments_flag'] === true) {
+            $commentsFlag = true;
+        }
+        $webUrl = '';
+        if (isset($entry['acms_web_url']) && is_string($entry['acms_web_url'])) {
+            $webUrl = trim($entry['acms_web_url']);
+        }
+
+        $manifestFile = basename($diskPath);
+        if (is_array($diskNode) && isset($diskNode['manifest_file']) && is_string($diskNode['manifest_file'])) {
+            $fromNode = trim($diskNode['manifest_file']);
+            if ($fromNode !== '') {
+                $manifestFile = $fromNode;
+            }
+        }
+
+        if (!$materialsFlag) {
+            if ($this->vaultRecordMaterialsStorage->materialsFolderExists($vaultSlug, $diskPath)) {
+                $materialsFlag = true;
+            }
+        }
+        if (!$attachmentsFlag) {
+            $attachmentItems = $this->vaultRecordAttachmentStorage->listItems($vaultSlug, $diskPath, $manifestFile);
+            if (count($attachmentItems) > 0) {
+                $attachmentsFlag = true;
+            }
+        }
+
+        if ($webUrl === '' && is_array($diskNode)) {
+            $properties = [];
+            if (isset($diskNode['properties']) && is_array($diskNode['properties'])) {
+                $properties = $diskNode['properties'];
+            }
+            $fromProps = $this->acmsManifestPropertyBridge->stringProperty($properties, 'acms-web-url');
+            if ($fromProps !== '') {
+                $webUrl = $fromProps;
+            }
+            if (!$attachmentsFlag) {
+                $attachmentsFlag = $this->acmsManifestPropertyBridge->boolProperty(
+                    $properties,
+                    AcmsManifestPropertyBridge::PROP_ATTACHMENTS_FLAG
+                );
+            }
+            if (!$materialsFlag) {
+                $materialsFlag = $this->acmsManifestPropertyBridge->boolProperty(
+                    $properties,
+                    AcmsManifestPropertyBridge::PROP_MATERIALS_FLAG
+                );
+            }
+            if (!$commentsFlag) {
+                $commentsFlag = $this->acmsManifestPropertyBridge->boolProperty(
+                    $properties,
+                    AcmsManifestPropertyBridge::PROP_COMMENTS_FLAG
+                );
+            }
+        }
+
+        return [
+            'envelope_attachments_flag' => $attachmentsFlag,
+            'envelope_materials_flag' => $materialsFlag,
+            'envelope_comments_flag' => $commentsFlag,
+            'acms_web_url' => $webUrl,
+        ];
     }
 
     /**

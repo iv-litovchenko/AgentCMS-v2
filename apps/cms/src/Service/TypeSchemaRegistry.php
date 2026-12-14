@@ -2097,7 +2097,12 @@ class TypeSchemaRegistry
             if ($folderSuffix === $relative) {
                 $matches = true;
             } elseif (str_starts_with($folderSuffix, $relative . '/')) {
-                $matches = true;
+                $tail = substr($folderSuffix, strlen($relative) + 1);
+                if ($tail !== '' && self::folderSuffixTailIsRecordMaterialsPath($tail)) {
+                    $matches = false;
+                } else {
+                    $matches = true;
+                }
             }
 
             if (!$matches) {
@@ -2112,6 +2117,21 @@ class TypeSchemaRegistry
         }
 
         return $best;
+    }
+
+    private static function folderSuffixTailIsRecordMaterialsPath(string $tail): bool
+    {
+        $tail = trim(str_replace('\\', '/', $tail), '/');
+        if ($tail === '') {
+            return false;
+        }
+
+        $segments = explode('/', $tail);
+        if (count($segments) === 0) {
+            return false;
+        }
+
+        return VaultRecordMaterialsStorage::isMaterialsSiblingDirectoryName($segments[0]);
     }
 
     public function resolveStorageSlotCreatePreset(string $slotFolderKey, string $vaultSlug = ''): string

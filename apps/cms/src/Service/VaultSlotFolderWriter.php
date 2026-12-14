@@ -57,6 +57,10 @@ class VaultSlotFolderWriter
             return false;
         }
 
+        if ($this->vaultRecordMaterialsStorage->isDiskPathUnderRecordMaterialsFolder($folderDiskPath)) {
+            return false;
+        }
+
         $split = VaultNodeStorage::splitFolderDiskPath($folderDiskPath);
 
         return $split['folder_suffix'] !== '';
