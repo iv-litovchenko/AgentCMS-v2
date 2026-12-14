@@ -349,6 +349,38 @@
     text-align: center;
   }
 
+  .acms-disk-node-section-type-picker__filter {
+    min-height: 1.75rem;
+  }
+
+  .acms-disk-node-section-type-picker__filter input {
+    padding-top: 0.15rem;
+    padding-bottom: 0.15rem;
+    font-size: 10px;
+  }
+
+  .acms-disk-node-section-type-picker__list {
+    max-height: 10.5rem;
+    font-size: 10px;
+    line-height: 1.25;
+  }
+
+  .acms-disk-node-section-type-picker__option {
+    gap: 0.3rem;
+    padding: 0.12rem 0.3rem;
+  }
+
+  .acms-disk-node-section-type-picker__option svg {
+    width: 0.75rem;
+    height: 0.75rem;
+  }
+
+  .acms-disk-node-section-type-picker__option span {
+    font-size: 10px;
+    font-weight: 500;
+    line-height: 1.25;
+  }
+
   .acms-disk-node-edit-aside-type-badge-wrap {
     margin-top: 0.35rem;
     width: 100%;

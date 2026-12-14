@@ -12,17 +12,17 @@
             input_id: _filter_id,
             placeholder: 'Фильтр…',
             icon_size: 'sm',
-            wrapper_class: 'h-8',
+            wrapper_class: 'h-7 acms-disk-node-section-type-picker__filter',
             input_class: 'text-xs text-zinc-900 placeholder:text-zinc-400',
         } %}
-        <ul id="{{ _list_id }}" class="mt-1.5 max-h-52 space-y-0.5 overflow-y-auto text-xs leading-snug" role="radiogroup" aria-label="Тип секции">
+        <ul id="{{ _list_id }}" class="acms-disk-node-section-type-picker__list mt-1 space-y-0 overflow-y-auto" role="radiogroup" aria-label="Тип секции">
             {% for group in _groups %}
                 {% for typeRow in group.types|default([]) %}
                     {% set _public = typeRow.id|default('')|trim %}
                     {% if _public != '' %}
                         {% set _filter = (typeRow.name ~ ' ' ~ group.label ~ ' ' ~ typeRow.id)|lower %}
                         <li role="none" data-acms-section-type-item data-filter-text="{{ _filter|e('html_attr') }}">
-                            <label class="flex min-w-0 cursor-pointer items-center gap-1.5 rounded-md px-1.5 py-1.5 text-zinc-700 transition-colors hover:bg-zinc-50 has-[:checked]:border has-[:checked]:border-zinc-300 has-[:checked]:bg-zinc-100 has-[:checked]:text-zinc-900">
+                            <label class="acms-disk-node-section-type-picker__option flex min-w-0 cursor-pointer items-center rounded-md text-zinc-700 transition-colors hover:bg-zinc-50 has-[:checked]:border has-[:checked]:border-zinc-300 has-[:checked]:bg-zinc-100 has-[:checked]:text-zinc-900">
                                 <input type="radio"
                                        name="{{ _name }}"
                                        value="{{ typeRow.id|acms_public_type_id }}"
