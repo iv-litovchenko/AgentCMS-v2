@@ -1,0 +1,13 @@
+{# entry — строка листинга; size_class по умолчанию 18px #}
+{% set isDirRow = entry.is_dir|default(false) %}
+{% set iconUrl = material_file_icon_url(entry.file_extension|default(''), entry.name|default(''), isDirRow) %}
+{% set boxClass = size_class|default('h-[18px] w-[18px]') %}
+<span class="inline-flex shrink-0 items-center justify-center {{ boxClass }}" aria-hidden="true">
+    <img src="{{ iconUrl }}"
+         alt=""
+         width="18"
+         height="18"
+         class="{{ boxClass }} object-contain"
+         loading="lazy"
+         decoding="async" />
+</span>

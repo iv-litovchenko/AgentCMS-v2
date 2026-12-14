@@ -1,12 +1,14 @@
-import { cpSync, mkdirSync, existsSync } from 'fs';
+import { cpSync, mkdirSync, existsSync, readdirSync } from 'fs';
 import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const materialRoot = join(root, 'public', 'material-file-icons');
 const channelRoot = join(root, 'public', 'channel-preset-icons');
+const materialManifestDest = join(root, 'resources', 'cms', 'ui', 'material-file-icons.json');
 
 const materialSrc = join(root, 'node_modules', 'material-icon-theme', 'icons');
+const materialManifestSrc = join(root, 'node_modules', 'material-icon-theme', 'dist', 'material-icons.json');
 const lucideSrc = join(root, 'node_modules', 'lucide-static', 'icons');
 const simpleSrc = join(root, 'node_modules', 'simple-icons', 'icons');
 
@@ -16,19 +18,19 @@ function copyFile(src, dest) {
 }
 
 mkdirSync(materialRoot, { recursive: true });
-const materialFiles = [
-  ['pdf.svg', 'pdf.svg'],
-  ['table.svg', 'xlsx.svg'],
-  ['javascript.svg', 'javascript.svg'],
-  ['markdown.svg', 'markdown.svg'],
-  ['folder.svg', 'folder.svg'],
-];
-for (const pair of materialFiles) {
-  const from = join(materialSrc, pair[0]);
-  if (!existsSync(from)) {
-    throw new Error('material-icon-theme: нет ' + pair[0]);
+if (!existsSync(materialManifestSrc)) {
+  throw new Error('material-icon-theme: нет dist/material-icons.json');
+}
+copyFile(materialManifestSrc, materialManifestDest);
+for (const name of readdirSync(materialSrc)) {
+  if (!name.endsWith('.svg')) {
+    continue;
   }
-  copyFile(from, join(materialRoot, pair[1]));
+  copyFile(join(materialSrc, name), join(materialRoot, name));
+}
+const tableIcon = join(materialRoot, 'table.svg');
+if (existsSync(tableIcon)) {
+  copyFile(tableIcon, join(materialRoot, 'xlsx.svg'));
 }
 
 const lucideFiles = ['message-circle.svg', 'hash.svg'];

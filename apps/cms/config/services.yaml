@@ -111,6 +111,10 @@ services:
         arguments:
             $projectDir: '%kernel.project_dir%'
 
+    App\Service\MaterialFileIconService:
+        arguments:
+            $projectDir: '%kernel.project_dir%'
+
     App\Service\ViteManifestService:
         arguments:
             $manifestPath: '%app.vite_manifest_file%'
