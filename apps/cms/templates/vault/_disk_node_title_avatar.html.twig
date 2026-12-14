@@ -1,0 +1,51 @@
+{# avatar vars as in _avatar.html.twig; disk_node_preview_paste_* from view context #}
+{% set _box = size|default('h-10 w-10') %}
+{% if disk_node_preview_paste_enabled|default(false) and disk_node_path|default('') != '' %}
+    <span class="group/preview relative z-10 inline-flex shrink-0 hover:z-50 focus-within:z-50"
+       data-acms-disk-node-preview-paste
+       data-upload-url="{{ path('ajax_vault_disk_node_preview_upload') }}"
+       data-csrf-token="{{ csrf_token(disk_node_preview_paste_csrf_id) }}"
+       data-vault-slug="{{ vault.slug|e('html_attr') }}"
+       data-disk-node-path="{{ disk_node_path|e('html_attr') }}"
+       data-avatar-size="{{ _box }}">
+        <span class="relative flex {{ _box }} items-center justify-center overflow-hidden rounded-md ring-1 ring-transparent transition group-hover/preview:ring-zinc-300"
+              data-acms-preview-avatar-slot>
+            {% include 'vault/_avatar.html.twig' with {
+                avatar: avatar|default(''),
+                vault_slug: vault_slug|default(vault.slug),
+                disk_node_path: disk_node_path,
+                use_node_preview: use_node_preview|default(false),
+                initials: initials|default('?'),
+                size: _box,
+            } only %}
+        </span>
+        <span class="pointer-events-none absolute left-1/2 top-full z-50 w-max -translate-x-1/2 pt-1.5 opacity-0 transition group-hover/preview:pointer-events-auto group-hover/preview:opacity-100 group-focus-within/preview:pointer-events-auto group-focus-within/preview:opacity-100"
+              role="menu"
+              aria-label="Превью">
+            <span class="block overflow-hidden rounded-lg border border-zinc-200 bg-white py-1 shadow-lg">
+                <button type="button"
+                        role="menuitem"
+                        data-acms-preview-paste-action
+                        class="flex w-full items-center gap-2 px-2 py-1.5 text-left text-xs text-zinc-800 hover:bg-zinc-50"
+                        title="Вставить изображение из буфера">
+                    <span class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-zinc-800 text-white">
+                        {% include 'vault/_heroicon.html.twig' with { name: 'clipboard', icon_class: 'h-3.5 w-3.5 shrink-0' } only %}
+                    </span>
+                    <span class="whitespace-nowrap pr-0.5 leading-snug">Из буфера</span>
+                </button>
+                <span class="hidden border-t border-zinc-100 px-2 py-1 text-center text-[10px] text-zinc-600"
+                      data-acms-preview-paste-hint
+                      aria-live="polite"></span>
+            </span>
+        </span>
+    </span>
+{% else %}
+    {% include 'vault/_avatar.html.twig' with {
+        avatar: avatar|default(''),
+        vault_slug: vault_slug|default(vault.slug),
+        disk_node_path: disk_node_path,
+        use_node_preview: use_node_preview|default(false),
+        initials: initials|default('?'),
+        size: _box,
+    } only %}
+{% endif %}

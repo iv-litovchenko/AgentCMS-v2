@@ -19,6 +19,7 @@ module.exports = defineConfig({
         'ui/highlight_github': path.resolve(__dirname, 'assets/ui/highlight-github.css.js'),
         'ui/prosemirror_editor': path.resolve(__dirname, 'assets/ui/prosemirror-editor.js'),
         'ui/markdown_preview': path.resolve(__dirname, 'assets/ui/markdown-preview.js'),
+        'ui/vault_disk_node_preview_paste': path.resolve(__dirname, 'assets/ui/vault-disk-node-preview-paste.js'),
       },
     },
   },

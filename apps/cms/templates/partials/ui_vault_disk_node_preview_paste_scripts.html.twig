@@ -1,0 +1,7 @@
+{% if disk_node_preview_paste_enabled|default(false) %}
+    {% set preview_paste_assets = vite_entry_assets('ui/vault_disk_node_preview_paste') %}
+    {% include 'partials/vite_module_scripts.html.twig' with {
+        vite_module_scripts: preview_paste_assets.scripts,
+        vite_module_package: 'vault_disk_node_preview_paste',
+    } only %}
+{% endif %}

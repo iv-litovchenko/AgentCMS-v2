@@ -3160,10 +3160,23 @@ class VaultDiskNodeController extends AbstractController
             );
         }
 
+        $previewPasteEnabled = false;
+        $previewPasteCsrfId = '';
+        if ($manifestFile !== '') {
+            $editMode = $this->vaultDiskNodeEditService->resolveEditMode($diskNode);
+            if ($editMode === VaultDiskNodeEditService::MODE_NODE_MANIFEST
+                || $editMode === VaultDiskNodeEditService::MODE_MARKDOWN) {
+                $previewPasteEnabled = true;
+                $previewPasteCsrfId = $this->vaultDiskNodeEditService->resolveCsrfTokenId($diskPath);
+            }
+        }
+
         return [
             'disk_node_preview' => $preview,
             'disk_node_preview_url' => $previewUrl,
             'disk_node_initials' => $this->vaultService->initialsFromName($nodeLabel),
+            'disk_node_preview_paste_enabled' => $previewPasteEnabled,
+            'disk_node_preview_paste_csrf_id' => $previewPasteCsrfId,
         ];
     }
 

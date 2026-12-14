@@ -526,6 +526,54 @@ class VaultDiskNodeEditService
     }
 
     /**
+     * Загрузка превью с диска (paste / ajax) без правки остальных полей записи.
+     *
+     * @param array<string, mixed> $diskNode
+     *
+     * @return string basename файла в preview/
+     */
+    public function uploadPreviewImage(
+        string $vaultSlug,
+        string $diskPath,
+        array $diskNode,
+        UploadedFile $previewFile
+    ): string {
+        $validationError = $this->validatePreviewUpload($previewFile);
+        if ($validationError !== null) {
+            throw new \InvalidArgumentException($validationError);
+        }
+
+        $basename = $this->applyPreviewUpload($vaultSlug, $diskPath, $diskNode, $previewFile);
+
+        $properties = [];
+        if (isset($diskNode['properties']) && is_array($diskNode['properties'])) {
+            $properties = $diskNode['properties'];
+        }
+
+        $properties['acms-preview'] = $basename;
+        unset($properties['awn-preview']);
+        $this->acmsManifestPropertyBridge->stampUpdated($properties);
+
+        $body = '';
+        if (isset($diskNode['body']) && is_string($diskNode['body'])) {
+            $body = $diskNode['body'];
+        }
+
+        $absolutePath = $this->vaultNodeScanner->resolveDiskNodeAbsolutePath($vaultSlug, $diskPath);
+        if ($absolutePath === null) {
+            throw new \InvalidArgumentException('Файл узла не найден.');
+        }
+
+        $content = $this->manifestReader->buildFileContent($properties, $body);
+        $this->vaultService->writeFileAtomicPublic($absolutePath, $content);
+
+        $this->vaultNodeScanner->forgetDiskNodeRead($vaultSlug, $diskPath);
+        $this->vaultNodeScanner->forgetDiskDirectoryListing($vaultSlug, $diskPath);
+
+        return $basename;
+    }
+
+    /**
      * @param array<string, mixed> $properties
      *
      * @return array<string, mixed>
