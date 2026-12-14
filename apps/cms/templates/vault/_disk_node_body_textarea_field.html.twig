@@ -1,0 +1,12 @@
+{# field_suffix, edit_body_text; paste — disk_node_body_paste_enabled, vault, disk_node_path, disk_node_edit_csrf_id #}
+{% set _paste = disk_node_body_paste_enabled|default(false) %}
+{% if _paste %}
+    <div class="acms-disk-node-body-field">
+        <textarea id="disk-node-body{{ field_suffix|default('') }}" name="disk_node_body" rows="14" wrap="off"
+                  class="acms-disk-node-edit-input-body acms-disk-node-body-field__input block w-full overflow-x-auto bg-white text-zinc-900">{{ edit_body_text|default('') }}</textarea>
+        {% include 'vault/_disk_node_body_paste_hint.html.twig' %}
+    </div>
+{% else %}
+    <textarea id="disk-node-body{{ field_suffix|default('') }}" name="disk_node_body" rows="14" wrap="off"
+              class="acms-disk-node-edit-input-body block w-full overflow-x-auto rounded-md border border-zinc-200 bg-white text-zinc-900">{{ edit_body_text|default('') }}</textarea>
+{% endif %}

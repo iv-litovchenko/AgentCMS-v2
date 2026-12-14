@@ -1,8 +1,9 @@
-{# Подсказка под полем тела при включённой вставке из буфера #}
+{# Подвал поля тела — вставка из буфера (внутри .acms-disk-node-body-field) #}
 {% if disk_node_body_paste_enabled|default(false) %}
-    <p class="acms-disk-node-body-paste-hint mt-1.5 text-[11px] leading-snug text-rose-600/90"
-       data-acms-body-paste-hint>
-        Доступна вставка из буфера (Ctrl+V): файл уйдёт в <span class="font-mono">pasted/</span>,
-        в текст — Markdown в стиле GitHub. Изображение до 5&nbsp;МБ, документ до 20&nbsp;МБ. Дубликат имени — отказ.
-    </p>
+    <div class="acms-disk-node-body-paste-foot" data-acms-body-paste-foot>
+        <span class="acms-disk-node-body-paste-foot__spinner" data-acms-body-paste-spinner aria-hidden="true"></span>
+        <p class="acms-disk-node-body-paste-foot__text" data-acms-body-paste-hint>
+            Ctrl+V — файл в <span class="font-mono">pasted/</span>, ссылка Markdown (GitHub). До 5&nbsp;МБ изображение, 20&nbsp;МБ файл.
+        </p>
+    </div>
 {% endif %}

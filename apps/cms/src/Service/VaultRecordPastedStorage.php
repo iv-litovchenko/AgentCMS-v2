@@ -68,7 +68,8 @@ class VaultRecordPastedStorage
 
         $relativePath = $this->resolveRelativePathFromOwner($vaultSlug, $nodeDiskPath, $manifestFile, $basename);
         $isImage = $this->isImageBasename($basename);
-        $markdown = $this->buildGithubMarkdown($relativePath, $basename, $isImage);
+        $displayName = $this->resolveOriginalDisplayName($file, $basename);
+        $markdown = $this->buildGithubMarkdown($relativePath, $displayName, $isImage);
 
         return [
             'basename' => $basename,
@@ -116,17 +117,11 @@ class VaultRecordPastedStorage
         }
     }
 
-    private function buildGithubMarkdown(string $relativePath, string $basename, bool $isImage): string
+    private function buildGithubMarkdown(string $relativePath, string $displayName, bool $isImage): string
     {
-        $label = $basename;
-        $dot = strrpos($basename, '.');
-        if ($dot !== false) {
-            $label = substr($basename, 0, $dot);
-        }
-        $label = str_replace('-', ' ', $label);
-        $label = trim($label);
+        $label = trim($displayName);
         if ($label === '') {
-            $label = $basename;
+            $label = basename($relativePath);
         }
 
         if ($isImage) {
@@ -134,6 +129,27 @@ class VaultRecordPastedStorage
         }
 
         return '[' . $this->escapeMarkdownLabel($label) . '](' . $relativePath . ')';
+    }
+
+    private function resolveOriginalDisplayName(UploadedFile $file, string $fallbackBasename): string
+    {
+        $name = $file->getClientOriginalName();
+        if (!is_string($name) || trim($name) === '') {
+            return $fallbackBasename;
+        }
+
+        $name = str_replace('\\', '/', $name);
+        $name = basename($name);
+        $name = trim($name);
+        if ($name === '' || $name === '.' || $name === '..') {
+            return $fallbackBasename;
+        }
+
+        if (mb_strlen($name) > 160) {
+            $name = mb_substr($name, 0, 160);
+        }
+
+        return $name;
     }
 
     private function escapeMarkdownLabel(string $label): string

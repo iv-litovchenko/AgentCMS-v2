@@ -206,6 +206,107 @@
     box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.06);
   }
 
+  .acms-disk-node-body-field {
+    overflow: hidden;
+    border-radius: 0.375rem;
+    border: 1px solid rgb(161 161 170);
+    background-color: rgb(255 255 255);
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.03);
+  }
+
+  .acms-disk-node-body-field__input {
+    display: block;
+    width: 100%;
+    min-height: 18rem;
+    resize: vertical;
+    border: none;
+    border-radius: 0;
+    box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.05);
+    transition: opacity 0.2s ease;
+  }
+
+  .acms-disk-node-body-field__input:focus {
+    outline: none;
+    box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.05);
+  }
+
+  .acms-disk-node-body-paste-foot {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.4rem;
+    border-top: 1px solid rgb(244 244 245);
+    background-color: rgb(255 251 251);
+    padding: 0.35rem 0.55rem;
+    transition: background-color 0.25s ease;
+  }
+
+  .acms-disk-node-body-paste-foot__text {
+    margin: 0;
+    flex: 1;
+    font-size: 10px;
+    line-height: 1.4;
+    color: rgb(190 18 60);
+    opacity: 0.92;
+  }
+
+  .acms-disk-node-body-paste-foot__spinner {
+    display: none;
+    margin-top: 0.1rem;
+    width: 0.75rem;
+    height: 0.75rem;
+    flex-shrink: 0;
+    border-radius: 9999px;
+    border: 2px solid rgb(254 202 202);
+    border-top-color: rgb(225 29 72);
+    animation: acms-body-paste-spin 0.65s linear infinite;
+  }
+
+  .acms-disk-node-body-paste-foot--error {
+    background-color: rgb(254 242 242);
+  }
+
+  .acms-disk-node-body-paste-foot--error .acms-disk-node-body-paste-foot__text {
+    color: rgb(159 18 57);
+    font-weight: 600;
+    opacity: 1;
+  }
+
+  .acms-disk-node-body-paste-foot--ok .acms-disk-node-body-paste-foot__text {
+    color: rgb(21 128 61);
+    font-weight: 600;
+    opacity: 1;
+  }
+
+  [data-acms-disk-node-body-paste][data-acms-body-paste-busy] .acms-disk-node-body-field__input {
+    opacity: 0.5;
+    pointer-events: none;
+  }
+
+  [data-acms-disk-node-body-paste][data-acms-body-paste-busy] .acms-disk-node-body-paste-foot {
+    background-color: rgb(254 226 226);
+    animation: acms-body-paste-pulse 1.1s ease-in-out infinite;
+  }
+
+  [data-acms-disk-node-body-paste][data-acms-body-paste-busy] .acms-disk-node-body-paste-foot__spinner {
+    display: block;
+  }
+
+  @keyframes acms-body-paste-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  @keyframes acms-body-paste-pulse {
+    0%,
+    100% {
+      background-color: rgb(254 226 226);
+    }
+    50% {
+      background-color: rgb(254 205 211);
+    }
+  }
+
   .acms-disk-node-edit-aside-label {
     display: block;
     margin: 0 0 0.45rem;

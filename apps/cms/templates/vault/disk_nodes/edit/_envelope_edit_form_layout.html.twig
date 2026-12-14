@@ -31,10 +31,11 @@
                              data-disk-node-path="{{ disk_node_path|default('') }}"
                              data-csrf-token="{{ csrf_token(disk_node_edit_csrf_id) }}"
                              {% endif %}>
-                            <textarea id="disk-node-body{{ _field_suffix }}" name="disk_node_body" rows="14" wrap="off"
-                                      class="acms-disk-node-edit-input-body block w-full overflow-x-auto rounded-md border border-zinc-200 bg-white text-zinc-900">{{ edit_body_text|default('') }}</textarea>
+                            {% include 'vault/_disk_node_body_textarea_field.html.twig' with {
+                                field_suffix: _field_suffix,
+                                edit_body_text: edit_body_text|default(''),
+                            } %}
                             {% include 'vault/_disk_node_body_asset_paths.html.twig' %}
-                            {% include 'vault/_disk_node_body_paste_hint.html.twig' %}
                         </div>
                     </div>
                 </div>
@@ -147,10 +148,11 @@
                      data-disk-node-path="{{ disk_node_path|default('') }}"
                      data-csrf-token="{{ csrf_token(disk_node_edit_csrf_id) }}"
                      {% endif %}>
-                    <textarea id="disk-node-body{{ _field_suffix }}" name="disk_node_body" rows="14" wrap="off"
-                              class="acms-disk-node-edit-input-body block w-full overflow-x-auto rounded-md border border-zinc-200 bg-white text-zinc-900">{{ edit_body_text|default('') }}</textarea>
+                    {% include 'vault/_disk_node_body_textarea_field.html.twig' with {
+                        field_suffix: _field_suffix,
+                        edit_body_text: edit_body_text|default(''),
+                    } %}
                     {% include 'vault/_disk_node_body_asset_paths.html.twig' %}
-                    {% include 'vault/_disk_node_body_paste_hint.html.twig' %}
                 </div>
             </div>
         </div>

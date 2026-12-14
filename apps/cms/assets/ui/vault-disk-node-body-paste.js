@@ -1,6 +1,10 @@
 var PASTE_ROOT_SELECTOR = '[data-acms-disk-node-body-paste]';
 var UPLOAD_FIELD = 'disk_node_body_paste_upload';
 var HINT_SELECTOR = '[data-acms-body-paste-hint]';
+var FOOT_SELECTOR = '[data-acms-body-paste-foot]';
+
+var DEFAULT_HINT_HTML =
+  'Ctrl+V — файл в <span class="font-mono">pasted/</span>, ссылка Markdown (GitHub). До 5 МБ изображение, 20 МБ файл.';
 
 function collectClipboardFile(clipboardData) {
   if (!clipboardData) {
@@ -34,32 +38,37 @@ function collectClipboardFile(clipboardData) {
   return null;
 }
 
-function setHint(root, message, isError) {
+function setFootState(root, state) {
+  var foot = root.querySelector(FOOT_SELECTOR);
+  if (!foot) {
+    return;
+  }
+  foot.classList.remove('acms-disk-node-body-paste-foot--error', 'acms-disk-node-body-paste-foot--ok');
+  if (state === 'error') {
+    foot.classList.add('acms-disk-node-body-paste-foot--error');
+  }
+  if (state === 'ok') {
+    foot.classList.add('acms-disk-node-body-paste-foot--ok');
+  }
+}
+
+function setHint(root, message, state) {
   var hint = root.querySelector(HINT_SELECTOR);
   if (!hint) {
     return;
   }
+  setFootState(root, state || '');
   if (message === '') {
-    hint.textContent =
-      'Доступна вставка из буфера (Ctrl+V): файл уйдёт в pasted/, в текст — Markdown в стиле GitHub. Изображение до 5 МБ, документ до 20 МБ. Дубликат имени — отказ.';
-    hint.classList.remove('text-rose-700', 'font-medium');
-    hint.classList.add('text-rose-600/90');
+    hint.innerHTML = DEFAULT_HINT_HTML;
     return;
   }
   hint.textContent = message;
-  if (isError) {
-    hint.classList.add('text-rose-700', 'font-medium');
-    hint.classList.remove('text-rose-600/90');
-  } else {
-    hint.classList.remove('text-rose-700', 'font-medium');
-    hint.classList.add('text-rose-600/90');
-  }
 }
 
-function flashHint(root, message, isError) {
-  setHint(root, message, isError);
+function flashHint(root, message, state) {
+  setHint(root, message, state);
   window.setTimeout(function () {
-    setHint(root, '', false);
+    setHint(root, '', '');
   }, 4200);
 }
 
@@ -105,7 +114,7 @@ function uploadPastedFile(root, file) {
   formData.append(UPLOAD_FIELD, file, file.name || 'pasted-file');
 
   root.setAttribute('data-acms-body-paste-busy', '1');
-  setHint(root, 'Загрузка в pasted/…', false);
+  setHint(root, 'Загрузка в pasted/…', '');
 
   return fetch(uploadUrl, {
     method: 'POST',
@@ -133,7 +142,7 @@ function uploadPastedFile(root, file) {
         throw new Error('Пустой ответ сервера.');
       }
       insertMarkdownAtCursor(textarea, payload.markdown);
-      flashHint(root, 'Вставлено: ' + payload.relative_path, false);
+      flashHint(root, 'Вставлено: ' + payload.relative_path, 'ok');
     })
     .finally(function () {
       root.removeAttribute('data-acms-body-paste-busy');
@@ -155,7 +164,7 @@ function onPaste(root, event) {
     if (err && err.message) {
       text = err.message;
     }
-    flashHint(root, text, true);
+    flashHint(root, text, 'error');
   });
 }
 
