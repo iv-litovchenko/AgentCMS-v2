@@ -102,11 +102,31 @@
           class="mt-3 border-t border-zinc-100 pt-3">
         <input type="hidden" name="_token" value="{{ csrf_token(record_envelope_comments_csrf_id) }}">
         <label for="record-envelope-comment-body" class="mb-1 block text-xs font-medium text-zinc-700">Новый комментарий</label>
-        <textarea id="record-envelope-comment-body"
-                  name="comment_body"
-                  rows="3"
-                  required
-                  class="w-full rounded-md border border-zinc-200 bg-white px-3 py-2 text-sm text-zinc-900 shadow-sm placeholder:text-zinc-400 focus:border-zinc-400 focus:outline-none focus:ring-1 focus:ring-zinc-300"></textarea>
+        {% set _comment_paste = disk_node_body_paste_enabled|default(false) %}
+        {% if _comment_paste %}
+            <div class="acms-disk-node-body-field"
+                 data-acms-disk-node-body-paste
+                 data-textarea-name="comment_body"
+                 data-upload-url="{{ path('ajax_vault_disk_node_body_paste') }}"
+                 data-vault-slug="{{ vault.slug }}"
+                 data-disk-node-path="{{ disk_node_body_paste_disk_path|default(disk_node_path|default('')) }}"
+                 data-csrf-token="{{ csrf_token(disk_node_edit_csrf_id) }}">
+                <textarea id="record-envelope-comment-body"
+                          name="comment_body"
+                          rows="3"
+                          required
+                          class="acms-disk-node-body-field__input acms-disk-node-body-field__input--compact block w-full bg-white px-3 py-2 text-sm text-zinc-900 placeholder:text-zinc-400"></textarea>
+                {% include 'vault/_disk_node_body_paste_hint.html.twig' with {
+                    disk_node_body_paste_enabled: true,
+                } only %}
+            </div>
+        {% else %}
+            <textarea id="record-envelope-comment-body"
+                      name="comment_body"
+                      rows="3"
+                      required
+                      class="w-full rounded-md border border-zinc-200 bg-white px-3 py-2 text-sm text-zinc-900 shadow-sm placeholder:text-zinc-400 focus:border-zinc-400 focus:outline-none focus:ring-1 focus:ring-zinc-300"></textarea>
+        {% endif %}
         <div class="mt-2 flex justify-end">
             <button type="submit"
                     class="rounded-md bg-zinc-900 px-2.5 py-1.5 text-xs font-medium text-white hover:bg-zinc-800">

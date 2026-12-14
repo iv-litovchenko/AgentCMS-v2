@@ -102,7 +102,7 @@ function uploadPastedFile(root, file) {
   var vaultSlug = root.getAttribute('data-vault-slug');
   var diskPath = root.getAttribute('data-disk-node-path');
   var token = root.getAttribute('data-csrf-token');
-  var textarea = root.querySelector('textarea[name="disk_node_body"]');
+  var textarea = findPasteTextarea(root);
   if (!uploadUrl || !vaultSlug || !textarea) {
     return Promise.reject(new Error('Нет параметров вставки.'));
   }
@@ -168,8 +168,16 @@ function onPaste(root, event) {
   });
 }
 
+function findPasteTextarea(root) {
+  var fieldName = root.getAttribute('data-textarea-name');
+  if (!fieldName || fieldName === '') {
+    fieldName = 'disk_node_body';
+  }
+  return root.querySelector('textarea[name="' + fieldName + '"]');
+}
+
 function bindRoot(root) {
-  var textarea = root.querySelector('textarea[name="disk_node_body"]');
+  var textarea = findPasteTextarea(root);
   if (!textarea) {
     return;
   }

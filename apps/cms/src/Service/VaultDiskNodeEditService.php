@@ -91,6 +91,54 @@ class VaultDiskNodeEditService
     /**
      * @param array<string, mixed> $diskNode
      */
+    public function resolveBodyPasteEnabled(array $diskNode): bool
+    {
+        $editMode = $this->resolveEditMode($diskNode);
+        if ($editMode !== self::MODE_NODE_MANIFEST && $editMode !== self::MODE_MARKDOWN) {
+            return false;
+        }
+        $manifestFile = '';
+        if (isset($diskNode['manifest_file']) && is_string($diskNode['manifest_file'])) {
+            $manifestFile = trim($diskNode['manifest_file']);
+        }
+        if ($manifestFile === '') {
+            return false;
+        }
+
+        return true;
+    }
+
+    /**
+     * @param array<string, mixed> $diskNode
+     *
+     * @return array{
+     *     disk_node_body_paste_enabled: bool,
+     *     disk_node_edit_csrf_id: string,
+     *     disk_node_body_paste_disk_path: string
+     * }
+     */
+    public function buildBodyPasteViewContext(string $diskPath, array $diskNode): array
+    {
+        $diskPath = trim(str_replace('\\', '/', $diskPath), '/');
+        $disabled = [
+            'disk_node_body_paste_enabled' => false,
+            'disk_node_edit_csrf_id' => '',
+            'disk_node_body_paste_disk_path' => '',
+        ];
+        if (!$this->resolveBodyPasteEnabled($diskNode)) {
+            return $disabled;
+        }
+
+        return [
+            'disk_node_body_paste_enabled' => true,
+            'disk_node_edit_csrf_id' => $this->resolveCsrfTokenId($diskPath),
+            'disk_node_body_paste_disk_path' => $diskPath,
+        ];
+    }
+
+    /**
+     * @param array<string, mixed> $diskNode
+     */
     public function save(
         string $vaultSlug,
         string $diskPath,

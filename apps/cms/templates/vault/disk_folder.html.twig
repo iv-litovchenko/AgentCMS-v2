@@ -8,6 +8,7 @@
 {% block javascripts %}
     {{ parent() }}
     {% include 'partials/ui_markdown_preview_scripts.html.twig' %}
+    {% include 'partials/ui_vault_disk_node_body_paste_scripts.html.twig' %}
     {% include 'partials/ui_fancybox_assets.html.twig' with { fancybox_part: 'scripts' } only %}
 {% endblock %}
 

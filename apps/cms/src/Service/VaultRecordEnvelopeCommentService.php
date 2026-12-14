@@ -22,6 +22,8 @@ class VaultRecordEnvelopeCommentService
 
     private VaultRecordEnvelopeFlagService $vaultRecordEnvelopeFlagService;
 
+    private VaultDiskNodeEditService $vaultDiskNodeEditService;
+
     public function __construct(
         VaultService $vaultService,
         VaultManifestReader $manifestReader,
@@ -30,7 +32,8 @@ class VaultRecordEnvelopeCommentService
         AcmsIdIncrementService $acmsIdIncrementService,
         VaultNodeScanner $vaultNodeScanner,
         UiMenuService $uiMenuService,
-        VaultRecordEnvelopeFlagService $vaultRecordEnvelopeFlagService
+        VaultRecordEnvelopeFlagService $vaultRecordEnvelopeFlagService,
+        VaultDiskNodeEditService $vaultDiskNodeEditService
     ) {
         $this->vaultService = $vaultService;
         $this->manifestReader = $manifestReader;
@@ -40,6 +43,7 @@ class VaultRecordEnvelopeCommentService
         $this->vaultNodeScanner = $vaultNodeScanner;
         $this->uiMenuService = $uiMenuService;
         $this->vaultRecordEnvelopeFlagService = $vaultRecordEnvelopeFlagService;
+        $this->vaultDiskNodeEditService = $vaultDiskNodeEditService;
     }
 
     /**
@@ -85,13 +89,32 @@ class VaultRecordEnvelopeCommentService
             $manifestFile
         );
 
-        return [
-            'record_envelope_comments_enabled' => true,
-            'record_envelope_comments' => $this->listComments($vaultDir, $commentsRelative),
-            'record_envelope_comments_storage_path' => $commentsRelative,
-            'record_envelope_base_storage_path' => $envelopeBaseRelative,
-            'record_envelope_comments_action_suffix' => '~add-comment',
+        $pasteContext = [
+            'disk_node_body_paste_enabled' => false,
+            'disk_node_edit_csrf_id' => '',
+            'disk_node_body_paste_disk_path' => '',
         ];
+        $pasteDiskPath = $envelopeContext['owner_node_disk_path'];
+        if ($envelopeContext['record_disk_path'] !== '') {
+            $pasteDiskPath = $envelopeContext['record_disk_path'];
+        }
+        if ($pasteDiskPath !== '') {
+            $pasteNode = $this->vaultNodeScanner->readDiskNode($vaultSlug, $pasteDiskPath);
+            if ($pasteNode !== null) {
+                $pasteContext = $this->vaultDiskNodeEditService->buildBodyPasteViewContext($pasteDiskPath, $pasteNode);
+            }
+        }
+
+        return array_merge(
+            [
+                'record_envelope_comments_enabled' => true,
+                'record_envelope_comments' => $this->listComments($vaultDir, $commentsRelative),
+                'record_envelope_comments_storage_path' => $commentsRelative,
+                'record_envelope_base_storage_path' => $envelopeBaseRelative,
+                'record_envelope_comments_action_suffix' => '~add-comment',
+            ],
+            $pasteContext
+        );
     }
 
     /**
