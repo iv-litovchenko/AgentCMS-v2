@@ -32,6 +32,7 @@
                     disk_node_path: entry.preview_media_disk_path|default(entry.disk_path),
                     use_node_preview: entry.use_file_media_preview|default(false) ? false : true,
                     use_file_media_preview: entry.use_file_media_preview|default(false),
+                    disk_media_thumb_size: entry.use_file_media_preview|default(false) ? 128 : 0,
                     initials: entry.initials|default('?'),
                     size: 'h-7 w-7',
                     thumb_bg_class: 'bg-orange-50',

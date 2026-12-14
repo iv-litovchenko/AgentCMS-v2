@@ -73,6 +73,10 @@ services:
         arguments:
             $vaultsDir: '%app.vaults_dir%'
 
+    App\Service\VaultDiskMediaThumbService:
+        arguments:
+            $vaultsDir: '%app.vaults_dir%'
+
     App\Service\VaultRecordAttachmentStorage:
         arguments:
             $vaultsDir: '%app.vaults_dir%'

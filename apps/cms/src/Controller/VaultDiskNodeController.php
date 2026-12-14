@@ -10,6 +10,7 @@ use App\Service\TypeViewResolver;
 use App\Service\VaultBlogPostsFeedBuilder;
 use App\Service\VaultBreadcrumbBuilder;
 use App\Service\VaultCategoriesCsvReader;
+use App\Service\VaultDiskMediaThumbService;
 use App\Service\VaultDiskNeighborNavService;
 use App\Service\VaultDiskNodeEditService;
 use App\Service\VaultNodeCreator;
@@ -80,6 +81,8 @@ class VaultDiskNodeController extends AbstractController
 
     private VaultBlogPostsFeedBuilder $vaultBlogPostsFeedBuilder;
 
+    private VaultDiskMediaThumbService $vaultDiskMediaThumbService;
+
     public function __construct(
         VaultService $vaultService,
         VaultNodeScanner $vaultNodeScanner,
@@ -102,7 +105,8 @@ class VaultDiskNodeController extends AbstractController
         ContentFileViewResolver $contentFileViewResolver,
         VaultDiskNeighborNavService $vaultDiskNeighborNavService,
         VaultCategoriesCsvReader $vaultCategoriesCsvReader,
-        VaultBlogPostsFeedBuilder $vaultBlogPostsFeedBuilder
+        VaultBlogPostsFeedBuilder $vaultBlogPostsFeedBuilder,
+        VaultDiskMediaThumbService $vaultDiskMediaThumbService
     ) {
         $this->vaultService = $vaultService;
         $this->vaultNodeScanner = $vaultNodeScanner;
@@ -126,6 +130,7 @@ class VaultDiskNodeController extends AbstractController
         $this->vaultDiskNeighborNavService = $vaultDiskNeighborNavService;
         $this->vaultCategoriesCsvReader = $vaultCategoriesCsvReader;
         $this->vaultBlogPostsFeedBuilder = $vaultBlogPostsFeedBuilder;
+        $this->vaultDiskMediaThumbService = $vaultDiskMediaThumbService;
     }
 
     /** @var list<string> */
@@ -1188,6 +1193,69 @@ class VaultDiskNodeController extends AbstractController
         $response = new BinaryFileResponse($path);
         $response->setPublic();
         $response->setMaxAge(3600);
+
+        return $response;
+    }
+
+    #[Route(
+        '/{slug}/{nodePath}/thumb/{thumbSize}',
+        name: 'vault_disk_file_thumb',
+        requirements: [
+            'slug' => '[a-z0-9](?:[a-z0-9-]*[a-z0-9])?',
+            'nodePath' => '.+',
+            'thumbSize' => '128|1024',
+        ],
+        methods: ['GET'],
+        priority: 5
+    )]
+    public function diskFileThumb(string $slug, string $nodePath, string $thumbSize): Response
+    {
+        $vault = $this->vaultService->findBySlug($slug);
+        if ($vault === null) {
+            throw $this->createNotFoundException('Хранилище не найдено.');
+        }
+
+        $nodePath = trim(str_replace('\\', '/', $nodePath), '/');
+        $this->assertDiskPathAllowed($nodePath);
+
+        $sourcePath = $this->vaultNodeScanner->resolveAbsoluteDiskPath($vault['slug'], $nodePath);
+        if ($sourcePath === null || !is_file($sourcePath)) {
+            $sourcePath = $this->vaultNodeScanner->resolveDiskNodeAbsolutePath($vault['slug'], $nodePath);
+        }
+        if ($sourcePath === null || !is_file($sourcePath)) {
+            throw $this->createNotFoundException('Файл не найден.');
+        }
+
+        $size = VaultDiskMediaThumbService::SIZE_LISTING;
+        if ($thumbSize === '1024') {
+            $size = VaultDiskMediaThumbService::SIZE_MEDIUM;
+        }
+
+        $thumbPath = $this->vaultDiskMediaThumbService->ensureThumb(
+            $vault['slug'],
+            $nodePath,
+            $sourcePath,
+            $size
+        );
+        $cacheKey = $this->vaultDiskMediaThumbService->buildCacheKey($vault['slug'], $nodePath, $sourcePath);
+        $expectedPath = $this->vaultDiskMediaThumbService->resolveThumbCachePath($cacheKey, $size);
+
+        if ($thumbPath === null || !is_file($thumbPath)) {
+            $fallback = $this->redirectToRoute('vault_disk_file_media', [
+                'slug' => $slug,
+                'nodePath' => $nodePath,
+            ]);
+            $fallback->headers->set('X-Agent-Cms-Thumb-Expected', $expectedPath);
+            $fallback->headers->set('X-Agent-Cms-Thumb-Status', 'fallback-media');
+
+            return $fallback;
+        }
+
+        $response = new BinaryFileResponse($thumbPath);
+        $response->setPublic();
+        $response->setMaxAge(86400);
+        $response->headers->set('Content-Type', 'image/webp');
+        $response->headers->set('X-Agent-Cms-Thumb-Cache', $thumbPath);
 
         return $response;
     }

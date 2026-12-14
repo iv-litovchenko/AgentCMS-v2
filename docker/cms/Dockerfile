@@ -15,7 +15,9 @@ RUN npm ci && npm run build
 
 FROM php:8.2-fpm-alpine
 RUN apk add --no-cache icu-dev postgresql-dev git bash openssh-client curl \
-    && docker-php-ext-install intl opcache pdo_pgsql
+    freetype-dev libjpeg-turbo-dev libpng-dev libwebp-dev \
+    && docker-php-ext-configure gd --with-freetype --with-jpeg --with-webp \
+    && docker-php-ext-install intl opcache pdo_pgsql gd
 RUN apk add --no-cache $PHPIZE_DEPS \
     && pecl install redis \
     && docker-php-ext-enable redis \
