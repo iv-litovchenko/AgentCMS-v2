@@ -851,9 +851,13 @@ function initDiskListingPanel(panel) {
             window.localStorage.setItem(diskListingViewStorageKey(panel), mode);
         } catch (e) {
         }
-        try {
-            document.dispatchEvent(new CustomEvent('cms:fancybox-bind'));
-        } catch (e2) {
+        if (window.cmsFancybox && typeof window.cmsFancybox.bindFancybox === 'function') {
+            window.cmsFancybox.bindFancybox();
+        } else {
+            try {
+                document.dispatchEvent(new CustomEvent('cms:fancybox-bind'));
+            } catch (e2) {
+            }
         }
         syncListingSelectAll();
     }

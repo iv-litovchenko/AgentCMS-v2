@@ -20,28 +20,33 @@
         <script src="https://cdn.jsdelivr.net/npm/@fancyapps/ui@5.0.36/dist/fancybox/fancybox.umd.js" defer data-ui-package="fancybox"></script>
         <script>
         (function () {
-            function bindCmsFancybox(attempt) {
-                if (window.__cmsFancyboxBound === true) {
-                    return;
+            function bindCmsFancybox() {
+                if (typeof Fancybox === 'undefined') {
+                    return false;
                 }
-                if (typeof Fancybox !== 'undefined') {
-                    if (typeof Fancybox.unbind === 'function') {
-                        Fancybox.unbind('[data-fancybox]');
-                    }
-                    Fancybox.bind('[data-fancybox]', {
-                        Carousel: { infinite: true },
-                    });
-                    window.__cmsFancyboxBound = true;
+                if (typeof Fancybox.unbind === 'function') {
+                    Fancybox.unbind('[data-fancybox]');
+                }
+                Fancybox.bind('[data-fancybox]', {
+                    Carousel: { infinite: true },
+                });
+                return true;
+            }
+            function tryBindCmsFancybox(attempt) {
+                if (bindCmsFancybox()) {
                     return;
                 }
                 if (attempt > 60) {
                     return;
                 }
                 window.setTimeout(function () {
-                    bindCmsFancybox(attempt + 1);
+                    tryBindCmsFancybox(attempt + 1);
                 }, 50);
             }
-            bindCmsFancybox(0);
+            tryBindCmsFancybox(0);
+            document.addEventListener('cms:fancybox-bind', function () {
+                bindCmsFancybox();
+            });
         })();
         </script>
     {% endif %}
