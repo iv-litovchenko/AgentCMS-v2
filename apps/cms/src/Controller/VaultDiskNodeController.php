@@ -3510,17 +3510,19 @@ class VaultDiskNodeController extends AbstractController
             $properties = $diskNode['properties'];
         }
 
-        $typeRaw = $this->acmsManifestPropertyBridge->stringProperty($properties, 'acms-type');
-        $canonical = $this->typeSchemaRegistry->normalizeTypeId($typeRaw);
         $isSidecarFile = VaultRecordSidecarPaths::isSidecarFilename(basename($nodePath));
-        if (!$isSidecarFile && $canonical !== 'content/sidecar') {
+        if (!$isSidecarFile) {
             return '';
         }
+
+        $nodePathNormalized = trim(str_replace('\\', '/', $nodePath), '/');
 
         $fromProperty = $this->acmsManifestPropertyBridge->stringProperty($properties, 'awn-ocr-source');
         if ($fromProperty !== '') {
             $fromProperty = trim(str_replace('\\', '/', $fromProperty), '/');
-            if ($fromProperty !== '' && !str_contains($fromProperty, '..')) {
+            if ($fromProperty !== ''
+                && $fromProperty !== $nodePathNormalized
+                && !str_contains($fromProperty, '..')) {
                 if ($this->resolveAbsolutePathForDiskFile($vaultSlug, $fromProperty) !== null) {
                     return $fromProperty;
                 }
@@ -3528,7 +3530,7 @@ class VaultDiskNodeController extends AbstractController
         }
 
         $fromName = VaultRecordSidecarPaths::sourceDiskPathForSidecar($nodePath);
-        if ($fromName === '') {
+        if ($fromName === '' || $fromName === $nodePathNormalized) {
             return '';
         }
 

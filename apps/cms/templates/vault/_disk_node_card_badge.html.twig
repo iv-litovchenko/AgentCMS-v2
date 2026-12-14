@@ -1,10 +1,10 @@
 {% import 'vault/_disk_node_card_action_icons.html.twig' as card_actions %}
 
-<div class="border-b border-zinc-300 px-4 py-3"
+<div class="relative z-30 border-b border-zinc-300 px-4 py-3"
      style="background:linear-gradient(180deg,#c4c4c8 0%,#e4e4e7 38%,#f4f4f5 72%,#ffffff 100%);"
      id="disk-node-card-actions-mock">
     <div class="flex flex-col items-center">
-        <details class="group/card-menu relative z-10">
+        <details class="group/card-menu relative z-40">
             <summary class="inline-flex max-w-full cursor-pointer list-none items-center gap-1 rounded-full border border-zinc-300 bg-white py-0.5 pl-3 pr-2 text-[11px] font-semibold uppercase tracking-wider text-zinc-600 shadow-sm hover:bg-zinc-50 [&::-webkit-details-marker]:hidden">
                 <span class="shrink-0">Карточка</span>
                 <span id="disk-node-card-action-markers"
@@ -37,7 +37,7 @@
                     <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5"/>
                 </svg>
             </summary>
-            <div class="absolute left-1/2 top-full z-20 mt-1.5 w-[min(100vw-2rem,17rem)] -translate-x-1/2 overflow-hidden rounded-lg border border-zinc-200 bg-white py-1 shadow-lg">
+            <div class="absolute left-1/2 top-full z-50 mt-1.5 w-[min(100vw-2rem,17rem)] -translate-x-1/2 overflow-hidden rounded-lg border border-zinc-200 bg-white py-1 shadow-lg">
                 <div class="flex items-center justify-between gap-2 border-b border-zinc-100 px-2.5 py-1.5">
                     <span class="text-[10px] font-semibold uppercase tracking-wider text-zinc-500">Действия</span>
                     <span class="rounded bg-zinc-100 px-1.5 py-0.5 text-[9px] font-semibold uppercase text-zinc-500 ring-1 ring-zinc-200">mock</span>
