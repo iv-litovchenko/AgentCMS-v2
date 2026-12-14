@@ -26,4 +26,47 @@
       height: 10.5rem;
     }
   }
+
+  /* Листинг: превью 1024 при наведении (без group-hover — twig не попадает в scan) */
+  .acms-listing-thumb-hover {
+    position: relative;
+    z-index: 20;
+    display: inline-flex;
+    flex-shrink: 0;
+  }
+
+  .acms-listing-thumb-hover__pop {
+    pointer-events: none;
+    position: absolute;
+    left: 100%;
+    top: 50%;
+    z-index: 50;
+    margin-left: 0.5rem;
+    display: none;
+    transform: translateY(-50%);
+  }
+
+  .acms-listing-thumb-hover:hover .acms-listing-thumb-hover__pop,
+  .acms-listing-thumb-hover:focus-within .acms-listing-thumb-hover__pop {
+    display: block;
+  }
+
+  .acms-listing-thumb-hover__frame {
+    display: block;
+    overflow: hidden;
+    border-radius: 0.375rem;
+    border: 1px solid rgb(228 228 231);
+    background: #fff;
+    padding: 2px;
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
+  }
+
+  .acms-listing-thumb-hover__img {
+    display: block;
+    max-height: 16rem;
+    max-width: min(20rem, calc(100vw - 2rem));
+    width: auto;
+    height: auto;
+    object-fit: contain;
+  }
 }

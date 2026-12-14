@@ -18,7 +18,7 @@
     {% set listingShowPreviewThumb = entry.use_file_media_preview|default(false) or (listingPreviewBasename != '' and listingPreviewIsImage) %}
     <div class="flex min-w-0 flex-1 items-center gap-1">
         <a href="{{ path('vault_disk_node_show', {slug: vault.slug, nodePath: entry.disk_path}) }}"
-           class="flex min-w-0 flex-1 items-center gap-1 overflow-hidden"
+           class="flex min-w-0 flex-1 items-center gap-1"
            {% if stop_propagation %}onclick="event.stopPropagation()"{% endif %}>
             <span class="flex min-w-0 flex-1 items-center gap-1 text-xs leading-none {% if isDirRow %}text-amber-950{% else %}text-zinc-900{% endif %}">
                 <span class="inline-flex shrink-0 items-center" aria-hidden="true">
@@ -36,6 +36,7 @@
                         use_node_preview: entry.use_file_media_preview|default(false) ? false : true,
                         use_file_media_preview: entry.use_file_media_preview|default(false),
                         disk_media_thumb_size: entry.use_file_media_preview|default(false) ? 128 : 0,
+                        disk_media_thumb_hover_size: entry.use_file_media_preview|default(false) ? 1024 : 0,
                         initials: entry.initials|default('?'),
                         size: 'h-7 w-7',
                         thumb_bg_class: 'bg-orange-50',

@@ -64,11 +64,35 @@
         {% else %}
             {% set thumbSrc = path('vault_avatar', {filename: avatar}) %}
         {% endif %}
+        {% set thumbHoverSize = disk_media_thumb_hover_size|default(0) %}
+        {% set thumbHoverSrc = '' %}
+        {% if thumbHoverSize > 0
+            and use_file_media_preview|default(false)
+            and disk_node_path|default('') != ''
+            and vault_slug|default('') != ''
+            and disk_media_thumb_size|default(0) > 0 %}
+            {% set thumbHoverSrc = path('vault_disk_file_thumb', {slug: vault_slug, nodePath: disk_node_path, thumbSize: thumbHoverSize}) %}
+        {% endif %}
         {% if thumbBgClass != '' %}
+            {% if thumbHoverSrc != '' %}
+                <span class="acms-listing-thumb-hover">
+            {% endif %}
             <span class="inline-flex shrink-0 items-center justify-center {{ boxClass }} {{ roundClass }} p-0.5 ring-1 {{ thumbRingClass }} overflow-hidden"
                   style="background-color:#fdba74;">
                 <img src="{{ thumbSrc }}" alt="" class="h-full w-full min-h-0 min-w-0 {{ roundClass }} {{ thumbImgFitClass }}"{% if previewIsExternal %} referrerpolicy="no-referrer"{% endif %}>
             </span>
+            {% if thumbHoverSrc != '' %}
+                    <span class="acms-listing-thumb-hover__pop" role="presentation">
+                        <span class="acms-listing-thumb-hover__frame">
+                            <img src="{{ thumbHoverSrc }}"
+                                 alt=""
+                                 class="acms-listing-thumb-hover__img"
+                                 loading="lazy"
+                                 decoding="async">
+                        </span>
+                    </span>
+                </span>
+            {% endif %}
         {% else %}
             <img src="{{ thumbSrc }}" alt="" class="{{ boxClass }} shrink-0 {{ roundClass }} object-cover ring-1 {{ thumbRingClass }}"{% if previewIsExternal %} referrerpolicy="no-referrer"{% endif %}>
         {% endif %}
