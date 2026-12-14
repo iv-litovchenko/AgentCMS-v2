@@ -71,12 +71,21 @@
                     <div class="acms-disk-node-edit-field-panel__segment">
                         <p class="acms-disk-node-edit-field-panel__head">Тип</p>
                         <div class="acms-disk-node-edit-field-panel__body">
-                            {% include 'vault/_acms_type_readonly.html.twig' with {
-                                hide_field_label: true,
-                                field_id: 'disk-node-edit' ~ _id_suffix ~ '-acms-type',
-                                disk_node_type_id: disk_node_type_id|default(''),
-                                disk_node_type_label: disk_node_type_label|default(''),
-                            } %}
+                            {% if disk_node_section_type_editable|default(false) and disk_node_section_type_groups|default([])|length > 0 %}
+                                {% include 'vault/_acms_section_type_field.html.twig' with {
+                                    disk_node_type_id: disk_node_type_id|default(''),
+                                    disk_node_section_type_groups: disk_node_section_type_groups,
+                                    filter_input_id: 'disk-node-edit' ~ _id_suffix ~ '-section-type-filter',
+                                    list_id: 'disk-node-edit' ~ _id_suffix ~ '-section-type-list',
+                                } only %}
+                            {% else %}
+                                {% include 'vault/_acms_type_readonly.html.twig' with {
+                                    hide_field_label: true,
+                                    field_id: 'disk-node-edit' ~ _id_suffix ~ '-acms-type',
+                                    disk_node_type_id: disk_node_type_id|default(''),
+                                    disk_node_type_label: disk_node_type_label|default(''),
+                                } %}
+                            {% endif %}
                         </div>
                     </div>
                     {% if disk_node_show_category_field|default(false) and acms_category_choices|default([])|length > 0 %}

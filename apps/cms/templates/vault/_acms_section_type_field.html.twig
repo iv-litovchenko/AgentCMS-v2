@@ -1,0 +1,94 @@
+{# disk_node_section_type_groups, disk_node_type_id, field_name, filter_input_id?, list_id? #}
+{% set _groups = disk_node_section_type_groups|default([]) %}
+{% if _groups|length > 0 %}
+    {% set _name = field_name|default('disk_node_acms_type') %}
+    {% set _selected = disk_node_type_id|default('') %}
+    {% set _filter_id = filter_input_id|default('disk-node-section-type-filter') %}
+    {% set _list_id = list_id|default('disk-node-section-type-list') %}
+    {% set _empty_id = _list_id ~ '-empty' %}
+    <div class="acms-disk-node-section-type-picker" data-acms-section-type-picker>
+        <label class="sr-only" for="{{ _filter_id }}">Фильтр типов секции</label>
+        {% include 'partials/_search_input_with_icon.html.twig' with {
+            input_id: _filter_id,
+            placeholder: 'Фильтр…',
+            icon_size: 'sm',
+            wrapper_class: 'h-8',
+            input_class: 'text-xs text-zinc-900 placeholder:text-zinc-400',
+        } %}
+        <ul id="{{ _list_id }}" class="mt-1.5 max-h-52 space-y-0.5 overflow-y-auto text-xs leading-snug" role="radiogroup" aria-label="Тип секции">
+            {% for group in _groups %}
+                {% for typeRow in group.types|default([]) %}
+                    {% set _public = typeRow.id|default('')|trim %}
+                    {% if _public != '' %}
+                        {% set _filter = (typeRow.name ~ ' ' ~ group.label ~ ' ' ~ typeRow.id)|lower %}
+                        <li role="none" data-acms-section-type-item data-filter-text="{{ _filter|e('html_attr') }}">
+                            <label class="flex min-w-0 cursor-pointer items-center gap-1.5 rounded-md px-1.5 py-1.5 text-zinc-700 transition-colors hover:bg-zinc-50 has-[:checked]:border has-[:checked]:border-zinc-300 has-[:checked]:bg-zinc-100 has-[:checked]:text-zinc-900">
+                                <input type="radio"
+                                       name="{{ _name }}"
+                                       value="{{ typeRow.id|acms_public_type_id }}"
+                                       class="sr-only"
+                                       {% if typeRow.id|acms_public_type_id == _selected %}checked{% endif %}>
+                                {% include 'vault/_hub_tree_icon.html.twig' with {
+                                    icon: typeRow.tree_icon|default(group.tree_icon|default('folder')),
+                                    icon_class: typeRow.tree_icon_class|default(group.tree_icon_class|default('text-amber-500')),
+                                } %}
+                                <span class="min-w-0 flex-1 truncate font-medium text-zinc-800">{{ typeRow.name }}</span>
+                            </label>
+                        </li>
+                    {% endif %}
+                {% endfor %}
+            {% endfor %}
+        </ul>
+        <p id="{{ _empty_id }}" class="mt-2 hidden text-center text-[10px] text-zinc-500">Ничего не найдено</p>
+        {% if _selected != '' %}
+            <div class="acms-disk-node-edit-aside-type-badge-wrap mt-1.5">
+                <span class="acms-disk-node-edit-aside-type-badge" title="acms-type">{{ _selected }}</span>
+            </div>
+        {% endif %}
+    </div>
+    <script>
+    document.addEventListener('DOMContentLoaded', function () {
+        var root = document.querySelector('[data-acms-section-type-picker]');
+        if (root === null) {
+            return;
+        }
+        var input = document.getElementById('{{ _filter_id|e('html_attr') }}');
+        var list = document.getElementById('{{ _list_id|e('html_attr') }}');
+        var empty = document.getElementById('{{ _empty_id|e('html_attr') }}');
+        if (input === null || list === null) {
+            return;
+        }
+        function normalize(value) {
+            if (typeof value !== 'string') {
+                return '';
+            }
+            return value.trim().toLowerCase();
+        }
+        function applySectionTypeFilter() {
+            var query = normalize(input.value);
+            var items = list.querySelectorAll('[data-acms-section-type-item]');
+            var visible = 0;
+            var i = 0;
+            for (i = 0; i < items.length; i = i + 1) {
+                var item = items[i];
+                var text = normalize(item.getAttribute('data-filter-text'));
+                var match = query === '' || text.indexOf(query) !== -1;
+                if (match) {
+                    item.classList.remove('hidden');
+                    visible = visible + 1;
+                } else {
+                    item.classList.add('hidden');
+                }
+            }
+            if (empty !== null) {
+                if (query !== '' && visible === 0) {
+                    empty.classList.remove('hidden');
+                } else {
+                    empty.classList.add('hidden');
+                }
+            }
+        }
+        input.addEventListener('input', applySectionTypeFilter);
+    });
+    </script>
+{% endif %}

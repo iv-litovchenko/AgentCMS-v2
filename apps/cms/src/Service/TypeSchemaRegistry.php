@@ -819,6 +819,144 @@ class TypeSchemaRegistry
     }
 
     /**
+     * Варианты acms-type внутри одной семьи секции (sections/topic/* и т.п.) для формы редактирования.
+     *
+     * @return list<array{canonical_id: string, public_id: string, name: string, sort: int}>
+     */
+    public function listEditableSectionTypeChoices(string $typeId, string $vaultSlug = ''): array
+    {
+        $canonicalId = $this->normalizeTypeId($typeId);
+        if ($canonicalId === '') {
+            return [];
+        }
+        if (!str_starts_with($canonicalId, 'sections/')) {
+            return [];
+        }
+        if ($canonicalId === 'sections/_base' || str_ends_with($canonicalId, '/_base')) {
+            return [];
+        }
+        if (str_starts_with($canonicalId, 'sections/root/')) {
+            return [];
+        }
+
+        $parts = explode('/', $canonicalId);
+        if (count($parts) < 3) {
+            return [];
+        }
+
+        $familyPrefix = $parts[0] . '/' . $parts[1] . '/';
+        $choices = [];
+
+        foreach ($this->listResolvedTypeIds($vaultSlug) as $candidateId) {
+            if (!str_starts_with($candidateId, $familyPrefix)) {
+                continue;
+            }
+            if (str_ends_with($candidateId, '/_base')) {
+                continue;
+            }
+
+            $def = $this->resolveType($candidateId, $vaultSlug);
+            if ($this->isHiddenTypeYamlStatus(is_array($def) ? $def : null)) {
+                continue;
+            }
+
+            $name = $candidateId;
+            if (is_array($def)) {
+                if (isset($def['name']) && is_string($def['name'])) {
+                    $nameCandidate = trim($def['name']);
+                    if ($nameCandidate !== '') {
+                        $name = $nameCandidate;
+                    }
+                } elseif (isset($def['label']) && is_string($def['label'])) {
+                    $labelCandidate = trim($def['label']);
+                    if ($labelCandidate !== '') {
+                        $name = $labelCandidate;
+                    }
+                }
+            }
+
+            $sort = 100;
+            if (is_array($def) && isset($def['sort'])) {
+                $sort = (int) $def['sort'];
+            }
+
+            $choices[] = [
+                'canonical_id' => $candidateId,
+                'public_id' => $this->publicTypeId($candidateId),
+                'name' => $name,
+                'sort' => $sort,
+            ];
+        }
+
+        usort($choices, function (array $a, array $b): int {
+            if ($a['sort'] !== $b['sort']) {
+                if ($a['sort'] < $b['sort']) {
+                    return -1;
+                }
+
+                return 1;
+            }
+
+            return strcmp($a['name'], $b['name']);
+        });
+
+        return $choices;
+    }
+
+    /**
+     * Секция vault (manifest.sec.md и т.п.), не root/*.md — тип можно менять в форме.
+     */
+    public function isVaultSectionManifestType(string $typeId): bool
+    {
+        $canonicalId = $this->normalizeTypeId($typeId);
+        if ($canonicalId === '') {
+            return false;
+        }
+        if (!str_starts_with($canonicalId, 'sections/')) {
+            return false;
+        }
+        if ($canonicalId === 'sections/_base' || str_ends_with($canonicalId, '/_base')) {
+            return false;
+        }
+        if (str_starts_with($canonicalId, 'sections/root/')) {
+            return false;
+        }
+
+        return true;
+    }
+
+    /**
+     * Публичные acms-type из мастера «Создать» (все секции).
+     *
+     * @return list<string>
+     */
+    public function listCreateWizardSectionPublicTypeIds(string $vaultSlug = ''): array
+    {
+        $result = [];
+        foreach ($this->listCreateWizardTypeGroups($vaultSlug) as $group) {
+            if (!isset($group['types']) || !is_array($group['types'])) {
+                continue;
+            }
+            foreach ($group['types'] as $typeRow) {
+                if (!isset($typeRow['id']) || !is_string($typeRow['id'])) {
+                    continue;
+                }
+                $canonical = trim($typeRow['id']);
+                if ($canonical === '') {
+                    continue;
+                }
+                $public = $this->publicTypeId($canonical);
+                if ($public === '') {
+                    continue;
+                }
+                $result[] = $public;
+            }
+        }
+
+        return $result;
+    }
+
+    /**
      * Сортировка как в мастере «Создать»: контейнеры → sort типа → tie-break.
      *
      * @param array<string, mixed> $a

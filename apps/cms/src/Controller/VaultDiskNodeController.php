@@ -358,6 +358,12 @@ class VaultDiskNodeController extends AbstractController
         $formCategory = $this->acmsManifestPropertyBridge->stringProperty($properties, 'acms-category');
         $formWebUrl = $this->acmsManifestPropertyBridge->stringProperty($properties, 'acms-web-url');
         $showCategoryField = $this->resolveDiskNodeCategoryFieldVisible($editMode, $typeId, $diskNode);
+        $sectionTypeEditContext = $this->buildDiskNodeSectionTypeEditContext($typeId, $vault['slug']);
+        $sectionTypeEditable = false;
+        if (isset($sectionTypeEditContext['disk_node_section_type_editable'])
+            && $sectionTypeEditContext['disk_node_section_type_editable'] === true) {
+            $sectionTypeEditable = true;
+        }
 
         if ($request->isMethod('POST')) {
             $token = $request->request->getString('_token');
@@ -435,6 +441,25 @@ class VaultDiskNodeController extends AbstractController
                     return $this->redirect($request->getRequestUri());
                 }
                 $removeAttachmentBasenames = $this->collectAttachmentRemoveBasenames($request);
+            }
+
+            if ($sectionTypeEditable) {
+                $postAcmsType = trim($request->request->getString('disk_node_acms_type'));
+                if ($postAcmsType === '') {
+                    $this->addFlash('error', 'Выберите тип секции.');
+
+                    return $this->redirect($request->getRequestUri());
+                }
+                if (!$this->isAllowedDiskNodeSectionTypeChoice($typeId, $postAcmsType, $vault['slug'])) {
+                    $this->addFlash('error', 'Недопустимый тип секции.');
+
+                    return $this->redirect($request->getRequestUri());
+                }
+                if (!isset($diskNode['properties']) || !is_array($diskNode['properties'])) {
+                    $diskNode['properties'] = [];
+                }
+                $diskNode['properties']['acms-type'] = $postAcmsType;
+                unset($diskNode['properties']['awn-type']);
             }
 
             try {
@@ -528,6 +553,7 @@ class VaultDiskNodeController extends AbstractController
                 'vault_toolbar' => $this->vaultBreadcrumbBuilder->buildToolbarForDiskNode($vault, $diskPath),
                 'disk_node_body_paste_enabled' => $bodyPasteEnabled,
             ],
+            $sectionTypeEditContext,
             $this->acmsIdIncrementService->formAcmsIdContext($formAcmsId)
         ));
     }
@@ -2240,6 +2266,58 @@ class VaultDiskNodeController extends AbstractController
         }
 
         return $this->typeSchemaRegistry->publicTypeId($typeId);
+    }
+
+    /**
+     * @return array{disk_node_section_type_editable: bool, disk_node_section_type_groups: list<array<string, mixed>>}
+     */
+    private function buildDiskNodeSectionTypeEditContext(string $typeId, string $vaultSlug): array
+    {
+        if (!$this->typeSchemaRegistry->isVaultSectionManifestType($typeId)) {
+            return [
+                'disk_node_section_type_editable' => false,
+                'disk_node_section_type_groups' => [],
+            ];
+        }
+
+        $groups = $this->typeSchemaRegistry->listCreateWizardTypeGroups($vaultSlug);
+        $typeCount = 0;
+        foreach ($groups as $group) {
+            if (!isset($group['types']) || !is_array($group['types'])) {
+                continue;
+            }
+            $typeCount = $typeCount + count($group['types']);
+        }
+
+        $editable = false;
+        if ($typeCount > 1) {
+            $editable = true;
+        }
+
+        return [
+            'disk_node_section_type_editable' => $editable,
+            'disk_node_section_type_groups' => $groups,
+        ];
+    }
+
+    private function isAllowedDiskNodeSectionTypeChoice(string $currentTypeId, string $postedPublicId, string $vaultSlug): bool
+    {
+        $postedPublicId = trim($postedPublicId);
+        if ($postedPublicId === '') {
+            return false;
+        }
+        if (!$this->typeSchemaRegistry->isVaultSectionManifestType($currentTypeId)) {
+            return false;
+        }
+
+        $allowed = $this->typeSchemaRegistry->listCreateWizardSectionPublicTypeIds($vaultSlug);
+        foreach ($allowed as $publicId) {
+            if ($publicId === $postedPublicId) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private function resolveNodeLabel(string $nodePath, array $properties): string
