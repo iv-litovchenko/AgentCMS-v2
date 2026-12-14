@@ -3,77 +3,51 @@ var COPY_SELECTOR = '[data-acms-listing-copy]';
 var DOWNLOAD_SELECTOR = '[data-acms-listing-download]';
 var SHORTLINK_SELECTOR = '[data-acms-listing-shortlink]';
 var MAX_COPY_BYTES = 20971520;
-var COPY_OK_CLASSES = ['bg-emerald-100', 'text-emerald-800'];
-var COPY_ERR_CLASSES = ['bg-rose-100', 'text-rose-800'];
-var COPY_LOADING_CLASSES = ['bg-zinc-100', 'text-zinc-500'];
+var ACTION_OK_CLASSES = ['bg-emerald-100', 'text-emerald-800'];
+var ACTION_ERR_CLASSES = ['bg-rose-100', 'text-rose-800'];
+var ACTION_LOADING_CLASSES = ['bg-zinc-100', 'text-zinc-500'];
+var listingClickBound = false;
 
-function flashListingActionButton(btn, message) {
-  if (!btn) {
-    return;
-  }
-  var prevTitle = btn.getAttribute('data-acms-listing-copy-title-default');
-  if (prevTitle === null) {
-    prevTitle = btn.getAttribute('title');
-    if (prevTitle !== null) {
-      btn.setAttribute('data-acms-listing-copy-title-default', prevTitle);
-    }
-  }
-  if (typeof message === 'string' && message !== '') {
-    btn.setAttribute('title', message);
-    btn.setAttribute('aria-label', message);
-  }
-  window.setTimeout(function () {
-    var baseTitle = btn.getAttribute('data-acms-listing-copy-title-default');
-    if (baseTitle !== null) {
-      btn.setAttribute('title', baseTitle);
-      btn.setAttribute('aria-label', baseTitle);
-    }
-  }, 2200);
-}
-
-function clearCopyButtonVisual(btn) {
+function clearActionButtonVisual(btn) {
   var c = 0;
-  for (c = 0; c < COPY_OK_CLASSES.length; c = c + 1) {
-    btn.classList.remove(COPY_OK_CLASSES[c]);
+  for (c = 0; c < ACTION_OK_CLASSES.length; c = c + 1) {
+    btn.classList.remove(ACTION_OK_CLASSES[c]);
   }
-  for (c = 0; c < COPY_ERR_CLASSES.length; c = c + 1) {
-    btn.classList.remove(COPY_ERR_CLASSES[c]);
+  for (c = 0; c < ACTION_ERR_CLASSES.length; c = c + 1) {
+    btn.classList.remove(ACTION_ERR_CLASSES[c]);
   }
-  for (c = 0; c < COPY_LOADING_CLASSES.length; c = c + 1) {
-    btn.classList.remove(COPY_LOADING_CLASSES[c]);
+  for (c = 0; c < ACTION_LOADING_CLASSES.length; c = c + 1) {
+    btn.classList.remove(ACTION_LOADING_CLASSES[c]);
   }
 }
 
-function setCopyButtonVisual(btn, state, message) {
-  clearCopyButtonVisual(btn);
+function setActionButtonVisual(btn, state) {
+  clearActionButtonVisual(btn);
   if (state === 'loading') {
     var i = 0;
-    for (i = 0; i < COPY_LOADING_CLASSES.length; i = i + 1) {
-      btn.classList.add(COPY_LOADING_CLASSES[i]);
+    for (i = 0; i < ACTION_LOADING_CLASSES.length; i = i + 1) {
+      btn.classList.add(ACTION_LOADING_CLASSES[i]);
     }
-    flashListingActionButton(btn, message || 'Копирование…');
     return;
   }
   if (state === 'ok') {
     var o = 0;
-    for (o = 0; o < COPY_OK_CLASSES.length; o = o + 1) {
-      btn.classList.add(COPY_OK_CLASSES[o]);
+    for (o = 0; o < ACTION_OK_CLASSES.length; o = o + 1) {
+      btn.classList.add(ACTION_OK_CLASSES[o]);
     }
-    flashListingActionButton(btn, message || 'Скопировано в буфер');
     window.setTimeout(function () {
-      clearCopyButtonVisual(btn);
-    }, 2200);
+      clearActionButtonVisual(btn);
+    }, 1400);
     return;
   }
   if (state === 'err') {
     var e = 0;
-    for (e = 0; e < COPY_ERR_CLASSES.length; e = e + 1) {
-      btn.classList.add(COPY_ERR_CLASSES[e]);
+    for (e = 0; e < ACTION_ERR_CLASSES.length; e = e + 1) {
+      btn.classList.add(ACTION_ERR_CLASSES[e]);
     }
-    flashListingActionButton(btn, message || 'Не удалось скопировать');
     window.setTimeout(function () {
-      clearCopyButtonVisual(btn);
-    }, 2200);
+      clearActionButtonVisual(btn);
+    }, 1400);
   }
 }
 
@@ -149,31 +123,99 @@ function resolveCopyMime(blob, fileName) {
   return mime;
 }
 
-function copyOriginalFileToClipboard(blob, fileName) {
-  if (!blob) {
-    return Promise.reject(new Error('empty'));
-  }
+function fetchOriginalBlob(url) {
+  return fetch(url, { credentials: 'same-origin' }).then(function (response) {
+    if (!response.ok) {
+      throw new Error('http');
+    }
+    return response.blob();
+  });
+}
+
+function loadOriginalBlobForClipboard(url, fileName) {
+  return fetchOriginalBlob(url).then(function (blob) {
+    if (blob.size > MAX_COPY_BYTES) {
+      throw new Error('size');
+    }
+    var mime = resolveCopyMime(blob, fileName);
+    if (blob.type === mime) {
+      return blob;
+    }
+    return new Blob([blob], { type: mime });
+  });
+}
+
+function clipboardWriteWithMime(mime, blobPromise) {
+  var record = {};
+  record[mime] = blobPromise;
+  return navigator.clipboard.write([new ClipboardItem(record)]);
+}
+
+function imageBlobToPngBlob(blob) {
+  return new Promise(function (resolve, reject) {
+    var objectUrl = URL.createObjectURL(blob);
+    var img = new Image();
+    img.onload = function () {
+      var canvas = document.createElement('canvas');
+      canvas.width = img.naturalWidth;
+      canvas.height = img.naturalHeight;
+      var ctx = canvas.getContext('2d');
+      URL.revokeObjectURL(objectUrl);
+      if (ctx === null) {
+        reject(new Error('canvas'));
+        return;
+      }
+      ctx.drawImage(img, 0, 0);
+      canvas.toBlob(function (pngBlob) {
+        if (pngBlob === null) {
+          reject(new Error('png'));
+          return;
+        }
+        resolve(pngBlob);
+      }, 'image/png');
+    };
+    img.onerror = function () {
+      URL.revokeObjectURL(objectUrl);
+      reject(new Error('img'));
+    };
+    img.src = objectUrl;
+  });
+}
+
+function copyOriginalFromUrl(url, fileName) {
   if (!navigator.clipboard || !navigator.clipboard.write || typeof ClipboardItem === 'undefined') {
     return Promise.reject(new Error('clipboard'));
   }
-  var name = fileName;
-  if (typeof name !== 'string' || name === '') {
-    name = 'file';
+  var mime = guessMimeFromFilename(fileName);
+  if (mime === '') {
+    mime = 'application/octet-stream';
   }
-  var mime = resolveCopyMime(blob, name);
-  var file = new File([blob], name, { type: mime });
-  var payload = {};
-  payload[mime] = file;
-  return navigator.clipboard.write([new ClipboardItem(payload)]);
+  var blobPromise = loadOriginalBlobForClipboard(url, fileName);
+  return clipboardWriteWithMime(mime, blobPromise).catch(function () {
+    return blobPromise.then(function (blob) {
+      var resolvedMime = resolveCopyMime(blob, fileName);
+      if (resolvedMime.indexOf('image/') !== 0) {
+        return Promise.reject(new Error('clipboard'));
+      }
+      if (resolvedMime === 'image/png') {
+        return Promise.reject(new Error('clipboard'));
+      }
+      var pngPromise = imageBlobToPngBlob(blob);
+      return clipboardWriteWithMime('image/png', pngPromise);
+    });
+  });
 }
 
 function handleListingCopyClick(btn) {
-  if (btn.disabled) {
+  if (btn.getAttribute('data-acms-listing-copy-blocked') === '1') {
+    return;
+  }
+  if (btn.getAttribute('data-acms-listing-copy-busy') === '1') {
     return;
   }
   var url = btn.getAttribute('data-acms-listing-copy-url');
   if (url === null || url === '') {
-    setCopyButtonVisual(btn, 'err', 'Нет адреса файла');
+    setActionButtonVisual(btn, 'err');
     return;
   }
   var fileName = btn.getAttribute('data-acms-listing-copy-name');
@@ -182,104 +224,108 @@ function handleListingCopyClick(btn) {
   }
   var sizeHint = parseInt(btn.getAttribute('data-acms-listing-copy-size'), 10);
   if (!isNaN(sizeHint) && sizeHint > MAX_COPY_BYTES) {
-    setCopyButtonVisual(btn, 'err', 'Файл больше 20 МБ');
     return;
   }
-  btn.disabled = true;
-  setCopyButtonVisual(btn, 'loading', 'Загрузка файла…');
-  fetch(url, { credentials: 'same-origin' })
-    .then(function (response) {
-      if (!response.ok) {
-        throw new Error('http');
-      }
-      return response.blob();
+  btn.setAttribute('data-acms-listing-copy-busy', '1');
+  setActionButtonVisual(btn, 'loading');
+  copyOriginalFromUrl(url, fileName)
+    .then(function () {
+      setActionButtonVisual(btn, 'ok');
     })
-    .then(function (blob) {
-      if (blob.size > MAX_COPY_BYTES) {
-        throw new Error('size');
-      }
-      setCopyButtonVisual(btn, 'loading', 'Копирование…');
-      return copyOriginalFileToClipboard(blob, fileName);
+    .catch(function () {
+      setActionButtonVisual(btn, 'err');
     })
     .then(function () {
-      var okMsg = 'Скопировано: ' + fileName;
-      if (fileName === '') {
-        okMsg = 'Оригинал файла в буфере';
-      }
-      setCopyButtonVisual(btn, 'ok', okMsg);
-    })
-    .catch(function (err) {
-      var msg = 'Не удалось скопировать';
-      if (err && err.message === 'size') {
-        msg = 'Файл больше 20 МБ';
-      }
-      if (err && err.message === 'clipboard') {
-        msg = 'Буфер недоступен в браузере';
-      }
-      setCopyButtonVisual(btn, 'err', msg);
-    })
-    .then(function () {
-      var sizeAgain = parseInt(btn.getAttribute('data-acms-listing-copy-size'), 10);
-      if (!isNaN(sizeAgain) && sizeAgain > MAX_COPY_BYTES) {
-        btn.disabled = true;
-      } else {
-        btn.disabled = false;
-      }
+      btn.removeAttribute('data-acms-listing-copy-busy');
     });
 }
 
-function handleListingShortlinkClick(btn) {
-  flashListingActionButton(btn, 'Короткая ссылка — скоро');
+function triggerBlobDownload(blob, fileName) {
+  var name = fileName;
+  if (typeof name !== 'string' || name === '') {
+    name = 'download';
+  }
+  var objectUrl = URL.createObjectURL(blob);
+  var anchor = document.createElement('a');
+  anchor.href = objectUrl;
+  anchor.download = name;
+  anchor.rel = 'noopener';
+  anchor.style.display = 'none';
+  document.body.appendChild(anchor);
+  anchor.click();
+  document.body.removeChild(anchor);
+  window.setTimeout(function () {
+    URL.revokeObjectURL(objectUrl);
+  }, 2000);
 }
 
 function handleListingDownloadClick(btn) {
+  if (btn.getAttribute('data-acms-listing-download-busy') === '1') {
+    return;
+  }
   var url = btn.getAttribute('data-acms-listing-download-url');
   if (url === null || url === '') {
-    flashListingActionButton(btn, 'Нет URL');
+    setActionButtonVisual(btn, 'err');
     return;
   }
-  window.location.assign(url);
+  var fileName = btn.getAttribute('data-acms-listing-download-name');
+  if (fileName === null) {
+    fileName = '';
+  }
+  btn.setAttribute('data-acms-listing-download-busy', '1');
+  setActionButtonVisual(btn, 'loading');
+  fetchOriginalBlob(url)
+    .then(function (blob) {
+      triggerBlobDownload(blob, fileName);
+      setActionButtonVisual(btn, 'ok');
+    })
+    .catch(function () {
+      setActionButtonVisual(btn, 'err');
+    })
+    .then(function () {
+      btn.removeAttribute('data-acms-listing-download-busy');
+    });
 }
 
-function bindPanel(panel) {
-  if (panel.getAttribute('data-disk-listing-file-actions-bound') === '1') {
+function handleListingTrailClick(event) {
+  var target = event.target;
+  if (!target || !target.closest) {
     return;
   }
-  panel.setAttribute('data-disk-listing-file-actions-bound', '1');
-  panel.addEventListener('click', function (event) {
-    var target = event.target;
-    if (!target || !target.closest) {
-      return;
-    }
-    var copyBtn = target.closest(COPY_SELECTOR);
-    if (copyBtn !== null) {
-      event.preventDefault();
-      event.stopPropagation();
-      handleListingCopyClick(copyBtn);
-      return;
-    }
-    var downloadBtn = target.closest(DOWNLOAD_SELECTOR);
-    if (downloadBtn !== null) {
-      event.preventDefault();
-      event.stopPropagation();
-      handleListingDownloadClick(downloadBtn);
-      return;
-    }
-    var shortBtn = target.closest(SHORTLINK_SELECTOR);
-    if (shortBtn !== null) {
-      event.preventDefault();
-      event.stopPropagation();
-      handleListingShortlinkClick(shortBtn);
-    }
-  });
+  var trail = target.closest('.disk-listing-file-trail');
+  if (trail === null) {
+    return;
+  }
+  if (trail.closest(PANEL_SELECTOR) === null) {
+    return;
+  }
+  var copyBtn = target.closest(COPY_SELECTOR);
+  if (copyBtn !== null) {
+    event.preventDefault();
+    event.stopPropagation();
+    handleListingCopyClick(copyBtn);
+    return;
+  }
+  var downloadBtn = target.closest(DOWNLOAD_SELECTOR);
+  if (downloadBtn !== null) {
+    event.preventDefault();
+    event.stopPropagation();
+    handleListingDownloadClick(downloadBtn);
+    return;
+  }
+  var shortBtn = target.closest(SHORTLINK_SELECTOR);
+  if (shortBtn !== null) {
+    event.preventDefault();
+    event.stopPropagation();
+  }
 }
 
 function init() {
-  var panels = document.querySelectorAll(PANEL_SELECTOR);
-  var i;
-  for (i = 0; i < panels.length; i = i + 1) {
-    bindPanel(panels[i]);
+  if (listingClickBound) {
+    return;
   }
+  listingClickBound = true;
+  document.addEventListener('click', handleListingTrailClick, true);
 }
 
 if (document.readyState === 'loading') {

@@ -148,28 +148,25 @@
                             </span>
                     </div>
                     {% endif %}
-                    <div class="flex w-full min-w-0 items-center gap-1.5 border-t border-zinc-100 p-1.5"
-                         data-disk-listing-tile-footer>
-                        <a href="{{ path('vault_disk_node_show', {slug: vault.slug, nodePath: entry.disk_path}) }}"
-                           class="flex min-w-0 flex-1 flex-col gap-0.5 text-inherit hover:no-underline"
-                           data-disk-listing-tile-body
-                           title="{{ entry.disk_path|default('') }}">
-                            <div class="flex flex-wrap items-center gap-1">
-                                {{ row_markers.status_emoji(entry.acms_status|default(''), vault.slug, vault, true) }}
-                                {% if listingShowIdColumn %}
-                                    {{ row_markers.listing_record_id_chip(entry, vault, true, disk_folder_listing_acms_id_pad_width|default(0), true) }}
-                                {% endif %}
-                                {% if entry.file_extension|default('') != '' %}
-                                    <span class="inline-flex shrink-0 items-center rounded bg-zinc-100 px-1 font-mono text-[10px] text-zinc-600">.{{ entry.file_extension }}</span>
-                                {% endif %}
-                            </div>
-                            <p class="line-clamp-2 text-xs font-medium leading-tight text-zinc-900">{{ listingLabel }}</p>
-                            {% if showDiskName %}
-                                <p class="truncate font-mono text-[10px] leading-tight text-zinc-400">{{ entry.name }}</p>
+                    <a href="{{ path('vault_disk_node_show', {slug: vault.slug, nodePath: entry.disk_path}) }}"
+                       class="flex w-full min-w-0 flex-1 flex-col gap-0.5 p-1.5 text-inherit hover:no-underline"
+                       data-disk-listing-tile-body
+                       title="{{ entry.disk_path|default('') }}">
+                        <div class="flex flex-wrap items-center gap-1">
+                            {{ row_markers.status_emoji(entry.acms_status|default(''), vault.slug, vault, true) }}
+                            {% if listingShowIdColumn %}
+                                {{ row_markers.listing_record_id_chip(entry, vault, true, disk_folder_listing_acms_id_pad_width|default(0), true) }}
                             {% endif %}
-                        </a>
-                        {% include 'vault/_disk_listing_file_trailing.html.twig' with { entry: entry, vault: vault } only %}
-                    </div>
+                            {% if entry.file_extension|default('') != '' %}
+                                <span class="inline-flex shrink-0 items-center rounded bg-zinc-100 px-1 font-mono text-[10px] text-zinc-600">.{{ entry.file_extension }}</span>
+                            {% endif %}
+                            {% include 'vault/_disk_listing_file_size.html.twig' with { entry: entry } only %}
+                        </div>
+                        <p class="line-clamp-2 text-xs font-medium leading-tight text-zinc-900">{{ listingLabel }}</p>
+                        {% if showDiskName %}
+                            <p class="truncate font-mono text-[10px] leading-tight text-zinc-400">{{ entry.name }}</p>
+                        {% endif %}
+                    </a>
                 </div>
                 {% endif %}
             </article>

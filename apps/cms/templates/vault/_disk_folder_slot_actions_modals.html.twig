@@ -110,17 +110,30 @@
         {% include 'vault/_disk_slot_upload_field.html.twig' with {
             disk_folder_upload_existing_names: disk_folder_upload_existing_names|default([]),
         } %}
-        <label class="flex cursor-not-allowed items-start gap-2 rounded-md border border-dashed border-zinc-200 bg-zinc-50/80 px-2.5 py-2 text-zinc-500">
-            <input type="checkbox"
-                   name="upload_create_sidecars"
-                   value="1"
-                   disabled
-                   class="mt-0.5 h-3.5 w-3.5 shrink-0 rounded border-zinc-300 text-zinc-900 disabled:opacity-60">
-            <span class="min-w-0 text-[11px] leading-snug">
-                <span class="font-medium text-zinc-700">Создать сайдкары</span>
-                <span class="block text-[10px] text-zinc-500">скоро — для подходящих типов записей</span>
-            </span>
-        </label>
+        <div class="flex flex-col gap-2">
+            <label class="flex cursor-not-allowed items-start gap-2 rounded-md border border-dashed border-zinc-200 bg-zinc-50/80 px-2.5 py-2 text-zinc-500">
+                <input type="checkbox"
+                       name="upload_create_sidecars"
+                       value="1"
+                       disabled
+                       class="mt-0.5 h-3.5 w-3.5 shrink-0 rounded border-zinc-300 text-zinc-900 disabled:opacity-60">
+                <span class="min-w-0 text-[11px] leading-snug">
+                    <span class="font-medium text-zinc-700">Создать сайдкары</span>
+                    <span class="block text-[10px] text-zinc-500">скоро — для подходящих типов записей</span>
+                </span>
+            </label>
+            <label class="flex cursor-not-allowed items-start gap-2 rounded-md border border-dashed border-zinc-200 bg-zinc-50/80 px-2.5 py-2 text-zinc-500">
+                <input type="checkbox"
+                       name="upload_optimize_images"
+                       value="1"
+                       disabled
+                       class="mt-0.5 h-3.5 w-3.5 shrink-0 rounded border-zinc-300 text-zinc-900 disabled:opacity-60">
+                <span class="min-w-0 text-[11px] leading-snug">
+                    <span class="font-medium text-zinc-700">Оптимизировать размер изображений</span>
+                    <span class="block text-[10px] text-zinc-500">скоро — сжатие при загрузке</span>
+                </span>
+            </label>
+        </div>
         <button type="submit"
                 class="rounded-md bg-zinc-900 px-3 py-2 text-sm font-medium text-white hover:bg-zinc-800 disabled:cursor-not-allowed disabled:bg-zinc-400"
                 data-acms-slot-upload-submit>

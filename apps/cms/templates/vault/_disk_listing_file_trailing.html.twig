@@ -4,10 +4,6 @@
     {% set _size_bytes = entry.file_size_bytes|default(0) %}
     {% set _max_copy_bytes = 20971520 %}
     {% set _copy_too_large = _size_bytes > _max_copy_bytes %}
-    {% set _copy_title = 'Скопировать оригинал файла в буфер обмена (максимум 20 МБ)' %}
-    {% if _copy_too_large %}
-        {% set _copy_title = 'Больше 20 МБ — в буфер обмена не копируется' %}
-    {% endif %}
     <span class="disk-listing-file-trail inline-flex h-[18px] shrink-0 items-stretch overflow-hidden rounded-md border border-zinc-200/90 bg-white shadow-sm ring-1 ring-inset ring-zinc-100{% if listing_trail_push_end|default(false) %} ml-auto{% endif %}"
           onclick="event.stopPropagation()"
           role="group"
@@ -17,31 +13,32 @@
                   title="Размер: {{ _size_bytes }} байт">{{ _size_bytes|acms_file_size }}</span>
         {% endif %}
         <button type="button"
-                class="inline-flex w-[22px] shrink-0 items-center justify-center border-l border-zinc-200/90 text-zinc-600 hover:bg-zinc-50 hover:text-zinc-900 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent"
-                title="{{ _copy_title }}"
-                aria-label="{{ _copy_title }}"
-                data-acms-listing-copy-title-default="{{ _copy_title|e('html_attr') }}"
+                class="inline-flex w-[22px] shrink-0 items-center justify-center border-l border-zinc-200/90 {% if _copy_too_large %}cursor-not-allowed bg-rose-50 text-rose-600{% else %}text-zinc-600 hover:bg-zinc-50 hover:text-zinc-900{% endif %}"
+                onmousedown="event.stopPropagation()"
+                {% if _copy_too_large %}title="Размер файла больше 20 МБ"{% endif %}
+                aria-label="{% if _copy_too_large %}Размер файла больше 20 МБ{% else %}Скопировать в буфер{% endif %}"
                 data-acms-listing-copy
                 data-acms-listing-copy-url="{{ _media_url|e('html_attr') }}"
                 data-acms-listing-copy-size="{{ _size_bytes }}"
                 data-acms-listing-copy-name="{{ entry.name|default('')|e('html_attr') }}"
-                {% if _copy_too_large %}disabled{% endif %}>
+                {% if _copy_too_large %}disabled data-acms-listing-copy-blocked="1"{% endif %}>
             {% include 'vault/_heroicon.html.twig' with { name: 'clipboard', icon_class: 'h-3 w-3' } only %}
         </button>
         <button type="button"
                 class="inline-flex w-[22px] shrink-0 items-center justify-center border-l border-zinc-200/90 text-zinc-600 hover:bg-zinc-50 hover:text-zinc-900"
-                title="Скачать файл"
                 aria-label="Скачать"
+                onmousedown="event.stopPropagation()"
                 data-acms-listing-download
-                data-acms-listing-download-url="{{ (_media_url ~ '?download=1')|e('html_attr') }}">
+                data-acms-listing-download-url="{{ _media_url|e('html_attr') }}"
+                data-acms-listing-download-name="{{ entry.name|default('file')|e('html_attr') }}">
             <svg class="h-3 w-3" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor" aria-hidden="true">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12M12 16.5V3"/>
             </svg>
         </button>
         <button type="button"
-                class="inline-flex w-[22px] shrink-0 items-center justify-center border-l border-zinc-200/90 text-zinc-500 hover:bg-zinc-50 hover:text-zinc-800"
-                title="Короткая ссылка (скоро)"
-                aria-label="Создать короткую ссылку"
+                class="inline-flex w-[22px] shrink-0 cursor-not-allowed items-center justify-center border-l border-zinc-200/90 text-zinc-400 opacity-60"
+                aria-label="Короткая ссылка — скоро"
+                disabled
                 data-acms-listing-shortlink
                 data-acms-listing-disk-path="{{ entry.disk_path|e('html_attr') }}">
             <svg class="h-3 w-3" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor" aria-hidden="true">
