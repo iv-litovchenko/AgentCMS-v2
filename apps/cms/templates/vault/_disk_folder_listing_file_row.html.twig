@@ -24,15 +24,17 @@
 {% if entry.envelope_attachment_view_node_path|default('') != '' %}
     {% set listingRowRoute = 'vault_disk_node_attachment_view' %}
 {% endif %}
+{% set _hoverOnThumb = listing_hover_on_thumb|default(false) and listingShowPreviewThumb and listingHoverPreviewUrl != '' %}
+{% set _hoverOnIcon = listingHoverPreviewUrl != '' and not _hoverOnThumb %}
 <div class="flex min-w-0 flex-1 items-center gap-1">
     <a href="{{ path(listingRowRoute, {slug: vault.slug, nodePath: listingRowHrefPath}) }}"
        class="flex min-w-0 flex-1 items-center gap-1"
        {% if listing_link_stop_propagation|default(false) %}onclick="event.stopPropagation()"{% endif %}>
         <span class="flex min-w-0 flex-1 items-center gap-1 text-xs leading-none {% if isDirRow %}text-amber-950{% else %}text-zinc-900{% endif %}">
-            <span class="inline-flex shrink-0 items-center{% if listingHoverPreviewUrl != '' %} acms-listing-preview-anchor{% endif %}"
+            <span class="inline-flex shrink-0 items-center{% if _hoverOnIcon %} acms-listing-preview-anchor{% endif %}"
                   aria-hidden="true">
                 {% include 'vault/_disk_listing_material_icon.html.twig' with { entry: entry } only %}
-                {% if listingHoverPreviewUrl != '' %}
+                {% if _hoverOnIcon %}
                     {% include 'vault/_disk_listing_row_hover_preview.html.twig' with {
                         hover_preview_url: listingHoverPreviewUrl,
                     } only %}
@@ -41,18 +43,25 @@
             {{ row_markers.status_emoji(listingAcmsStatus, vault.slug, vault, true) }}
             {{ row_markers.listing_record_id_chip(entry, vault, true, acms_id_pad_width|default(3), true) }}
             {% if listingShowPreviewThumb %}
-                {% include 'vault/_avatar.html.twig' with {
-                    avatar: entry.preview|default(''),
-                    vault_slug: vault.slug,
-                    disk_node_path: entry.preview_media_disk_path|default(entry.disk_path),
-                    use_node_preview: entry.use_file_media_preview|default(false) ? false : true,
-                    use_file_media_preview: entry.use_file_media_preview|default(false),
-                    disk_media_thumb_size: entry.use_file_media_preview|default(false) ? 128 : 0,
-                    disk_media_thumb_hover_size: entry.use_file_media_preview|default(false) ? 1024 : 0,
-                    initials: entry.initials|default('?'),
-                    size: 'h-7 w-7',
-                    thumb_object_contain: true,
-                } only %}
+                <span class="inline-flex shrink-0 items-center{% if _hoverOnThumb %} acms-listing-preview-anchor{% endif %}">
+                    {% include 'vault/_avatar.html.twig' with {
+                        avatar: entry.preview|default(''),
+                        vault_slug: vault.slug,
+                        disk_node_path: entry.preview_media_disk_path|default(entry.disk_path),
+                        use_node_preview: entry.use_file_media_preview|default(false) ? false : true,
+                        use_file_media_preview: entry.use_file_media_preview|default(false),
+                        disk_media_thumb_size: entry.use_file_media_preview|default(false) ? 128 : 0,
+                        disk_media_thumb_hover_size: entry.use_file_media_preview|default(false) ? 1024 : 0,
+                        initials: entry.initials|default('?'),
+                        size: 'h-7 w-7',
+                        thumb_object_contain: true,
+                    } only %}
+                    {% if _hoverOnThumb %}
+                        {% include 'vault/_disk_listing_row_hover_preview.html.twig' with {
+                            hover_preview_url: listingHoverPreviewUrl,
+                        } only %}
+                    {% endif %}
+                </span>
             {% endif %}
             <span class="flex min-w-0 flex-1 items-center gap-1.5">
                 <span class="min-w-0 truncate leading-[18px]{% if isDirRow %} font-semibold{% endif %}">{{ listingLabel }}{% if isDirRow %}/{% endif %}</span>

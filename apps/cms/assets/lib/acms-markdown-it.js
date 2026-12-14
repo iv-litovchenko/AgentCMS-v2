@@ -100,7 +100,7 @@ export function createAcmsMarkdownIt() {
   var md = new MarkdownIt({
     html: true,
     linkify: true,
-    breaks: false,
+    breaks: true,
     typographer: false,
   });
   ensureMarkdownItUtilsAssign(md);
@@ -122,8 +122,32 @@ export function getAcmsMarkdownIt() {
   return markdownItInstance;
 }
 
+function stripLeadingBlankLines(source) {
+  var text = source || '';
+  var i = 0;
+  while (i < text.length) {
+    if (text.charAt(i) === '\n') {
+      i = i + 1;
+      continue;
+    }
+    if (text.charAt(i) === '\r') {
+      i = i + 1;
+      if (i < text.length && text.charAt(i) === '\n') {
+        i = i + 1;
+      }
+      continue;
+    }
+    break;
+  }
+  if (i === 0) {
+    return text;
+  }
+  return text.slice(i);
+}
+
 export function renderAcmsMarkdownToHtml(source) {
   var md = getAcmsMarkdownIt();
   var prepared = prepareMarkdownSource(source);
+  prepared = stripLeadingBlankLines(prepared);
   return md.render(prepared);
 }

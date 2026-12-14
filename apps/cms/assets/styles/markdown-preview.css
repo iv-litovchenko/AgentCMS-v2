@@ -161,6 +161,15 @@
   border-radius: 0.375rem;
 }
 
+/* breaks: true даёт <br> между картинками в одном <p> — убираем только там */
+.acms-markdown-output p:has(.acms-md-preview-figure) br {
+  display: none;
+}
+
+.acms-markdown-output .acms-md-preview-figure + .acms-md-preview-figure {
+  margin-top: 0.35rem;
+}
+
 .acms-markdown-output .acms-md-preview-figure {
   margin: 0.85rem auto;
   width: 50%;
@@ -352,4 +361,17 @@
 .acms-markdown-output .task-list-item input {
   margin-right: 0.35em;
   vertical-align: middle;
+}
+
+/* Верх превью: без двойного margin у первого блока */
+.acms-markdown-output > :first-child {
+  margin-top: 0;
+}
+
+.acms-markdown-output > p:first-child:empty {
+  display: none;
+}
+
+.acms-markdown-output > p:first-child .acms-md-preview-figure:first-child {
+  margin-top: 0;
 }
