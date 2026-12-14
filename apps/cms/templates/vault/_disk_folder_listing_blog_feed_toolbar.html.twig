@@ -1,0 +1,45 @@
+{# Фильтр слева; сортировка и «Создать» справа #}
+{% set _blog_feed_panel_key = disk_folder_path|default('posts')|replace({'/': '--', '~': '--', ':': '-', '.': '-'}) %}
+{% set _show_filter = blog_feed_show_filter|default(false) %}
+{% set _slot_create_label = disk_folder_record_create_title|default('')|trim %}
+{% if _slot_create_label == '' %}
+    {% set _slot_create_label = 'Создать' %}
+{% endif %}
+<div class="mt-2 flex flex-wrap items-center gap-2">
+    {% if _show_filter %}
+        <div class="min-w-0 flex-1">
+            <label class="sr-only" for="acms-blog-feed-filter-{{ _blog_feed_panel_key }}">Фильтр по названию</label>
+            {% include 'partials/_search_input_with_icon.html.twig' with {
+                input_id: 'acms-blog-feed-filter-' ~ _blog_feed_panel_key,
+                input_attrs: 'data-acms-blog-feed-filter',
+                placeholder: 'Название или ID…',
+                icon_size: 'sm',
+                wrapper_class: 'h-8 w-full',
+                input_class: 'text-xs text-zinc-900 placeholder:text-zinc-400',
+            } %}
+        </div>
+    {% elseif disk_folder_slot_actions|default(false) %}
+        <div class="min-w-0 flex-1"></div>
+    {% endif %}
+    <div class="flex shrink-0 flex-wrap items-center justify-end gap-2">
+        {% if _show_filter %}
+            {% include 'vault/_disk_folder_listing_blog_feed_sort.html.twig' %}
+        {% endif %}
+        {% if disk_folder_slot_actions|default(false) %}
+        <button type="button"
+                data-disk-slot-open="record"
+                class="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-md border border-zinc-200 bg-white px-2.5 text-xs font-semibold text-zinc-800 shadow-sm hover:border-emerald-200 hover:bg-emerald-50/60 focus:outline-none focus:ring-2 focus:ring-emerald-500/40 focus:ring-offset-1"
+                title="{{ _slot_create_label }}">
+            <span class="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-emerald-100 text-emerald-700 ring-1 ring-emerald-200/90" aria-hidden="true">
+                <svg class="h-3 w-3" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
+                </svg>
+            </span>
+            <span>{{ _slot_create_label }}</span>
+        </button>
+        {% endif %}
+    </div>
+</div>
+<p class="mt-2 hidden py-4 text-center text-sm text-zinc-500" data-acms-blog-feed-empty-filter role="status">
+    По фильтру ничего не найдено.
+</p>

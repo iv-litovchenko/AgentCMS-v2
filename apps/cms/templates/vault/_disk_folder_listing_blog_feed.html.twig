@@ -5,10 +5,14 @@
 {% if _posts|length == 0 %}
     <p class="mt-3 py-6 text-center text-sm text-zinc-500">Пока нет постов. Нажмите «Создать» — подставится шаблон .md.</p>
 {% else %}
-    <div class="mt-3 divide-y divide-zinc-100 overflow-hidden rounded-lg border border-zinc-200">
+    <div class="mt-3 divide-y divide-zinc-100 overflow-hidden rounded-lg border border-zinc-200" data-acms-blog-feed-list>
         {% for post in _posts %}
             {% set _has_cover = post.preview|default('')|trim != '' or post.use_file_media_preview|default(false) %}
-            <article class="overflow-hidden bg-white last:border-b-0">
+            <article class="overflow-hidden bg-white last:border-b-0"
+                     data-acms-blog-feed-item
+                     data-sort-ts="{{ post.sort_ts|default(0) }}"
+                     data-acms-id="{{ post.acms_id|default(0) }}"
+                     data-title-key="{{ post.title|default('')|lower }}">
                 {% if _has_cover %}
                     <a href="{{ path('vault_disk_node_show', {slug: vault.slug, nodePath: post.disk_path}) }}"
                        class="acms-blog-feed-cover block w-full border-b border-zinc-200 bg-violet-50"

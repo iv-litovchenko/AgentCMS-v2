@@ -29,41 +29,38 @@
         {% set listingStatusSortKeys = acms_status_sort_keys(vault.slug) %}
         <div class="overflow-visible" data-disk-listing-panel
              data-disk-folder-path="{{ disk_folder_path|default('')|e('html_attr') }}"
+             {% if _blog_feed and _blog_posts_count > 0 %}data-acms-blog-feed-sort="date-desc"{% endif %}
              {% if disk_folder_slot_actions|default(false) %}data-disk-slot-actions="1"{% endif %}
              {% if listingStatusSortKeys|length > 0 and not _blog_feed %} data-disk-listing-status-order="{{ listingStatusSortKeys|join(',')|e('html_attr') }}"{% endif %}>
             {% if _blog_feed %}
+                {% if disk_folder_listing_title|default('') != '' or _blog_posts_count > 0 %}
                 {% if disk_folder_listing_title|default('') != '' %}
-                <div class="flex items-start justify-between gap-3">
-                    <div class="flex min-w-0 flex-1 items-start gap-2">
-                        <span class="mt-0.5 shrink-0">
-                            {% include 'vault/_hub_tree_icon.html.twig' with {
-                                icon: disk_folder_listing_icon|default('folder'),
-                                icon_class: disk_folder_listing_icon_class|default('text-zinc-500'),
-                            } %}
-                        </span>
-                        <div class="min-w-0 flex-1">
-                            <h2 class="text-sm font-medium text-zinc-900">
-                                <a href="{{ path('vault_disk_node_show', {slug: vault.slug, nodePath: disk_folder_path}) }}"
-                                   class="text-inherit hover:text-zinc-800 hover:underline">{{ disk_folder_listing_title }}</a>
-                            </h2>
-                            {% if disk_folder_listing_display_path|default('') != '' %}
-                                <p class="mt-0.5 font-mono text-[11px] text-zinc-500">{{ disk_folder_listing_display_path|vault_disk_path(vault.slug) }}</p>
-                            {% endif %}
-                        </div>
-                    </div>
-                    <div class="flex shrink-0 flex-wrap items-center justify-end gap-2">
-                        <span class="text-[11px] text-zinc-500">{{ _blog_posts_count }}
-                            {% if _blog_posts_count == 1 %}пост{% elseif _blog_posts_count >= 2 and _blog_posts_count <= 4 %}поста{% else %}постов{% endif %}
-                        </span>
-                        {% if disk_folder_slot_actions|default(false) %}
-                            <button type="button"
-                                    data-disk-slot-open="record"
-                                    class="rounded-md border border-zinc-200 px-2.5 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-50">
-                                Создать
-                            </button>
+                <div class="flex items-start gap-2">
+                    <span class="mt-0.5 shrink-0">
+                        {% include 'vault/_hub_tree_icon.html.twig' with {
+                            icon: disk_folder_listing_icon|default('folder'),
+                            icon_class: disk_folder_listing_icon_class|default('text-zinc-500'),
+                        } %}
+                    </span>
+                    <div class="min-w-0 flex-1">
+                        <h2 class="text-sm font-medium text-zinc-900">
+                            <a href="{{ path('vault_disk_node_show', {slug: vault.slug, nodePath: disk_folder_path}) }}"
+                               class="text-inherit hover:text-zinc-800 hover:underline">{{ disk_folder_listing_title }}</a>
+                        </h2>
+                        {% if disk_folder_listing_display_path|default('') != '' %}
+                            <p class="mt-0.5 font-mono text-[11px] text-zinc-500">{{ disk_folder_listing_display_path|vault_disk_path(vault.slug) }}</p>
                         {% endif %}
                     </div>
                 </div>
+                {% endif %}
+                {% if _blog_posts_count > 0 or disk_folder_slot_actions|default(false) %}
+                    {% include 'vault/_disk_folder_listing_blog_feed_toolbar.html.twig' with {
+                        disk_folder_path: disk_folder_path|default(''),
+                        blog_feed_show_filter: _blog_posts_count > 0,
+                        disk_folder_slot_actions: disk_folder_slot_actions|default(false),
+                        disk_folder_record_create_title: disk_folder_record_create_title|default(''),
+                    } only %}
+                {% endif %}
                 {% endif %}
                 {% if disk_folder_listing_hint|default('')|trim != '' %}
                 <div class="mb-2 mt-3 rounded-md border border-violet-200 bg-violet-50 px-3 py-2 text-[11px] leading-snug text-violet-950" role="note">
@@ -89,6 +86,9 @@
                     disk_folder_listing_acms_id_pad_width: disk_folder_listing_acms_id_pad_width|default(0),
                 } only %}
                 {% include 'vault/_disk_folder_slot_actions_script.html.twig' %}
+                {% if _blog_posts_count > 0 %}
+                    {% include 'partials/ui_disk_blog_feed_listing_scripts.html.twig' %}
+                {% endif %}
                 <script>
                 document.addEventListener('DOMContentLoaded', function () {
                     var panels = document.querySelectorAll('[data-disk-listing-panel][data-disk-folder-path="{{ disk_folder_path|default('')|e('js') }}"]');

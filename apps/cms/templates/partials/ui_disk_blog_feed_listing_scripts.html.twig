@@ -1,0 +1,8 @@
+{% if app.request.attributes.get('acms_disk_blog_feed_listing') != '1' %}
+{% do app.request.attributes.set('acms_disk_blog_feed_listing', '1') %}
+{% set disk_blog_feed_listing_assets = vite_entry_assets('ui/disk_blog_feed_listing') %}
+{% include 'partials/vite_module_scripts.html.twig' with {
+    vite_module_scripts: disk_blog_feed_listing_assets.scripts,
+    vite_module_package: 'disk_blog_feed_listing',
+} only %}
+{% endif %}
