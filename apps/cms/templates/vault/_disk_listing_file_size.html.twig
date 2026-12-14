@@ -1,5 +1,6 @@
-{# entry — только файлы с file_size_bytes > 0 #}
+{# entry — только файлы с file_size_bytes > 0; цвет бейджа по порогу размера #}
 {% if not entry.is_dir|default(false) and entry.file_size_bytes|default(0) > 0 %}
-    <span class="disk-listing-file-size inline-flex shrink-0 items-center font-mono text-[10px] tabular-nums leading-none text-zinc-400{% if extra_class|default('') != '' %} {{ extra_class }}{% endif %}"
-          title="Размер: {{ entry.file_size_bytes }} байт">{{ entry.file_size_bytes|acms_file_size }}</span>
+    {% set sizeBytes = entry.file_size_bytes %}
+    <span class="disk-listing-file-size inline-flex h-[18px] shrink-0 items-center rounded px-1.5 font-mono text-[10px] font-medium tabular-nums leading-none {{ acms_file_size_badge_class(sizeBytes) }}{% if extra_class|default('') != '' %} {{ extra_class }}{% endif %}"
+          title="Размер: {{ sizeBytes }} байт">{{ sizeBytes|acms_file_size }}</span>
 {% endif %}
