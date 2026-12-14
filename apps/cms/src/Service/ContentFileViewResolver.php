@@ -13,6 +13,8 @@ class ContentFileViewResolver
 
     public const MODE_MARKDOWN_PLAIN = 'markdown_plain';
 
+    public const MODE_CODE = 'code';
+
     public const MODE_CSV = 'csv';
 
     public const MODE_IMAGE = 'image';
@@ -89,13 +91,73 @@ class ContentFileViewResolver
             return $this->defaultCsvView($mime);
         }
         if ($extension === '.yml' || $extension === '.yaml') {
-            return $this->defaultYamlPlainView($mime);
+            return $this->defaultCodeView($mime);
         }
         if ($extension === '.env' || $extension === '.ini' || $extension === '.json') {
-            return $this->defaultYamlPlainView($mime);
+            return $this->defaultCodeView($mime);
+        }
+        if ($this->mimeStartsWith($mime, 'text/')) {
+            if ($extension === '.csv') {
+                return $this->defaultCsvView($mime);
+            }
+
+            return $this->defaultCodeView($mime);
         }
 
         return $this->defaultBinaryView($mime);
+    }
+
+    public function resolveHighlightLanguage(string $filename, string $contentPreview = ''): string
+    {
+        $snippet = trim($contentPreview);
+        if ($snippet !== '') {
+            if (strlen($snippet) > 4096) {
+                $snippet = substr($snippet, 0, 4096);
+            }
+            if (preg_match('/^\/\/@version=/', $snippet) === 1) {
+                return 'javascript';
+            }
+        }
+
+        $extension = $this->fileExtension($filename);
+        if ($extension === '.js' || $extension === '.mjs' || $extension === '.cjs') {
+            return 'javascript';
+        }
+        if ($extension === '.ts' || $extension === '.tsx') {
+            return 'typescript';
+        }
+        if ($extension === '.py') {
+            return 'python';
+        }
+        if ($extension === '.php') {
+            return 'php';
+        }
+        if ($extension === '.json' || $extension === '.jsonl') {
+            return 'json';
+        }
+        if ($extension === '.yaml' || $extension === '.yml') {
+            return 'yaml';
+        }
+        if ($extension === '.sql') {
+            return 'sql';
+        }
+        if ($extension === '.sh' || $extension === '.bash') {
+            return 'bash';
+        }
+        if ($extension === '.css') {
+            return 'css';
+        }
+        if ($extension === '.md' || $extension === '.markdown') {
+            return 'markdown';
+        }
+        if ($extension === '.xml' || $extension === '.html' || $extension === '.htm' || $extension === '.twig' || $extension === '.svg') {
+            return 'xml';
+        }
+        if ($extension === '.pine' || $extension === '.pinescript') {
+            return 'javascript';
+        }
+
+        return 'plaintext';
     }
 
     /**
@@ -520,11 +582,11 @@ class ContentFileViewResolver
      *     show_body: bool
      * }
      */
-    private function defaultYamlPlainView(string $mime): array
+    private function defaultCodeView(string $mime): array
     {
         return [
-            'template' => 'vault/disk_files/_markdown.html.twig',
-            'mode' => self::MODE_MARKDOWN_PLAIN,
+            'template' => 'vault/disk_files/_source_code.html.twig',
+            'mode' => self::MODE_CODE,
             'mime' => $mime,
             'content_type_id' => 'acms.content.mime-type-text',
             'show_frontmatter' => false,

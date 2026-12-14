@@ -6,8 +6,8 @@ description: |
 record-history: true
 record-sidecar: true
 file-view:
-  mode: markdown_plain
-  template: vault/disk_files/_markdown.html.twig
+  mode: code
+  template: vault/disk_files/_source_code.html.twig
   show-frontmatter: false
   show-body: true
   mime-prefixes:

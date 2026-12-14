@@ -282,6 +282,7 @@ class VaultDiskNodeController extends AbstractController
                 'disk_file_edit_mode' => $editMode,
                 'disk_file_view_template' => $fileView['template'],
                 'disk_file_view_mode' => $fileView['mode'],
+                'disk_file_highlight_lang' => $this->contentFileViewResolver->resolveHighlightLanguage($fileLabel, $rawText),
                 'disk_file_mime' => $fileView['mime'],
                 'disk_file_content_type_id' => $fileView['content_type_id'],
                 'disk_file_show_frontmatter' => $fileView['show_frontmatter'],
@@ -1580,6 +1581,7 @@ class VaultDiskNodeController extends AbstractController
                 'disk_file_raw' => $rawText,
                 'disk_file_view_template' => $fileView['template'],
                 'disk_file_view_mode' => $fileView['mode'],
+                'disk_file_highlight_lang' => $this->contentFileViewResolver->resolveHighlightLanguage($filename, $rawText),
                 'disk_file_mime' => $fileView['mime'],
                 'disk_file_content_type_id' => $fileView['content_type_id'],
                 'disk_file_show_frontmatter' => $fileView['show_frontmatter'],
@@ -3985,6 +3987,10 @@ class VaultDiskNodeController extends AbstractController
         $context['disk_file_raw'] = $rawText;
         $context['disk_file_view_template'] = $fileView['template'];
         $context['disk_file_view_mode'] = $fileView['mode'];
+        $context['disk_file_highlight_lang'] = $this->contentFileViewResolver->resolveHighlightLanguage(
+            basename($fileDiskPath),
+            $rawText
+        );
         $context['disk_file_mime'] = $fileView['mime'];
         $context['disk_file_content_type_id'] = $fileView['content_type_id'];
         $showFrontmatter = $fileView['show_frontmatter'];
@@ -4225,6 +4231,7 @@ class VaultDiskNodeController extends AbstractController
         }
         if ($viewMode !== ContentFileViewResolver::MODE_MARKDOWN
             && $viewMode !== ContentFileViewResolver::MODE_MARKDOWN_PLAIN
+            && $viewMode !== ContentFileViewResolver::MODE_CODE
             && $viewMode !== ContentFileViewResolver::MODE_CSV
             && $viewMode !== VaultDiskNodeEditService::MODE_TEXT) {
             return '';

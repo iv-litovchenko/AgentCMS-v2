@@ -37,8 +37,30 @@ class ViteManifestService
 
         $stylesheets = [];
         $scripts = [];
+        $visitedImportKeys = [];
 
-        if (isset($chunk['file']) && is_string($chunk['file']) && $chunk['file'] !== '') {
+        $this->collectChunkAssets($chunk, $stylesheets, $scripts, $visitedImportKeys, true);
+
+        return [
+            'stylesheets' => array_values(array_unique($stylesheets)),
+            'scripts' => array_values(array_unique($scripts)),
+        ];
+    }
+
+    /**
+     * @param list<string> $stylesheets
+     * @param list<string> $scripts
+     * @param array<string, bool> $visitedImportKeys
+     * @param array<string, mixed> $chunk
+     */
+    private function collectChunkAssets(
+        array $chunk,
+        array &$stylesheets,
+        array &$scripts,
+        array &$visitedImportKeys,
+        bool $isEntryRoot
+    ): void {
+        if ($isEntryRoot && isset($chunk['file']) && is_string($chunk['file']) && $chunk['file'] !== '') {
             if ($this->isStylePath($chunk['file'])) {
                 $stylesheets[] = $this->publicUrl($chunk['file']);
             } else {
@@ -55,7 +77,30 @@ class ViteManifestService
             }
         }
 
-        return ['stylesheets' => $stylesheets, 'scripts' => $scripts];
+        if (!isset($chunk['imports']) || !is_array($chunk['imports'])) {
+            return;
+        }
+
+        $manifest = $this->loadManifest();
+        if ($manifest === null) {
+            return;
+        }
+
+        foreach ($chunk['imports'] as $importKey) {
+            if (!is_string($importKey) || $importKey === '') {
+                continue;
+            }
+            if (isset($visitedImportKeys[$importKey])) {
+                continue;
+            }
+            $visitedImportKeys[$importKey] = true;
+
+            if (!isset($manifest[$importKey]) || !is_array($manifest[$importKey])) {
+                continue;
+            }
+
+            $this->collectChunkAssets($manifest[$importKey], $stylesheets, $scripts, $visitedImportKeys, false);
+        }
     }
 
     /**

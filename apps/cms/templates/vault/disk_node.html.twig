@@ -22,7 +22,11 @@
 
 {% block javascripts %}
     {{ parent() }}
-    {% include 'partials/ui_markdown_preview_scripts.html.twig' %}
+    {% if disk_file_view_mode|default('') == 'code' %}
+        {% include 'partials/ui_highlight_preview_scripts.html.twig' %}
+    {% else %}
+        {% include 'partials/ui_markdown_preview_scripts.html.twig' %}
+    {% endif %}
     {% include 'partials/ui_vault_disk_node_preview_paste_scripts.html.twig' %}
     {% include 'partials/ui_vault_disk_node_body_paste_scripts.html.twig' %}
     {% if cms_use_fancybox %}

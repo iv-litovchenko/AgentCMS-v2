@@ -127,10 +127,13 @@
                     </div>
                 {% endif %}
                 {% if lib.id == 'highlight_preview' %}
-                    <div id="lib-highlight-preview" class="mt-4 hidden overflow-hidden rounded-md border border-zinc-200" data-acms-highlight-preview data-acms-highlight-lazy>
-                        <pre class="hljs p-3 text-xs"><code data-highlight-lang="javascript">function hello(name) {
+                    <div id="lib-highlight-preview" class="mt-4 hidden overflow-auto rounded-md border border-zinc-200" data-acms-highlight-preview data-acms-highlight-lazy>
+                        <div class="acms-code-with-lines">
+                            <div class="acms-code-line-gutter" data-acms-code-line-gutter aria-hidden="true"></div>
+                            <pre class="hljs p-3 text-xs leading-relaxed"><code data-highlight-lang="javascript">function hello(name) {
   return 'Hello, ' + name;
 }</code></pre>
+                        </div>
                     </div>
                 {% endif %}
                 {% if lib.id == 'highlight_github' %}

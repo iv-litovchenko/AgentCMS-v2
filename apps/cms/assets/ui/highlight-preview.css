@@ -1,0 +1,32 @@
+.acms-code-with-lines {
+  display: flex;
+  min-width: min-content;
+}
+
+.acms-code-line-gutter {
+  flex-shrink: 0;
+  padding: 0.75rem 0.5rem 0.75rem 0.75rem;
+  text-align: right;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
+  font-size: 0.75rem;
+  line-height: 1.625;
+  color: #a1a1aa;
+  background: #fafafa;
+  border-right: 1px solid #e4e4e7;
+  user-select: none;
+  white-space: pre;
+}
+
+.acms-code-with-lines pre.hljs {
+  margin: 0;
+  min-width: 0;
+  flex: 1 1 auto;
+  overflow: visible;
+  border-radius: 0;
+  background: transparent;
+}
+
+[data-acms-highlight-preview] code.hljs {
+  display: block;
+  background: #ffffff;
+}
