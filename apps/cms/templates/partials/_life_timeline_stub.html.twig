@@ -5,6 +5,7 @@
     '-1': [{ label: 'Отчёт' }],
     '0': [{ label: 'Силовая' }, { label: 'Созвон' }, { label: 'Вода 2 л' }],
     '1': [{ label: 'Стретчинг' }, { label: 'Почта' }],
+    '2': [{ label: 'Силовая' }, { label: 'Созвон' }],
     '3': [{ label: 'Врач' }],
     '6': [{ label: 'Забег 5 км' }],
 } %}
@@ -36,24 +37,7 @@
     aria-label="Лента движения в жизни на ближайшие две недели"
     data-life-movement-timeline="stub">
     <div class="mx-auto max-w-6xl px-4 sm:px-6">
-        <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 py-1.5">
-            <div class="min-w-0">
-                <p class="text-[11px] font-medium tracking-wide text-zinc-700">
-                    Лента движения в жизни
-                    <span class="ml-1.5 rounded-full border border-amber-200 bg-amber-50 px-1.5 py-px text-[10px] font-medium text-amber-800">заготовка</span>
-                </p>
-                <p class="text-[10px] text-zinc-400">журнал событий · план · теги</p>
-            </div>
-            <p class="text-[10px] text-zinc-400">
-                <span class="text-zinc-500">← прошлое</span>
-                <span class="mx-2 text-zinc-300">·</span>
-                <span class="font-medium text-amber-800/90">сейчас</span>
-                <span class="mx-2 text-zinc-300">·</span>
-                <span class="text-zinc-500">будущее →</span>
-            </p>
-        </div>
-
-        <div class="overflow-x-auto pb-3 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <div class="overflow-x-auto pb-3 pt-1.5 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             <div class="relative min-w-[44rem]">
                 <div class="pointer-events-none absolute inset-y-0 left-[calc(50%-1px)] z-10 w-px bg-amber-300/60" aria-hidden="true"></div>
                 <div class="grid gap-px rounded-lg border border-zinc-200/80 bg-zinc-200/80 p-px shadow-sm" style="grid-template-columns: repeat(15, minmax(0, 1fr));">
@@ -75,6 +59,7 @@
                             {% set day_events_title = day_events_title_acc.text|join(' · ') %}
                             <div class="flex min-h-[2.75rem] flex-1 flex-col items-stretch justify-start gap-0.5 p-1"
                                  {% if day_events_title != '' %}title="{{ day_events_title }}"{% endif %}>
+                                {% set meta_chip_class = 'border-amber-200 bg-white text-amber-950' %}
                                 {% if day.is_past %}
                                     {% set chip_class = 'border-zinc-200 bg-zinc-100 text-zinc-600' %}
                                 {% elseif day.is_today %}
@@ -82,12 +67,37 @@
                                 {% else %}
                                     {% set chip_class = 'border-sky-200 bg-sky-50 text-sky-900' %}
                                 {% endif %}
-                                {% for ev in day_events_visible %}
-                                    <span class="block truncate rounded border px-1 py-0.5 text-center text-[9px] font-medium leading-tight {{ chip_class }}"
-                                          title="{{ ev.label }}">{{ ev.label }}</span>
+                                {% if day.dom == '7' and not day.is_today %}
+                                    <span class="block truncate rounded border px-1 py-0.5 text-center text-[9px] font-medium leading-tight border-zinc-200 bg-zinc-100 text-zinc-600"
+                                          title="прошлое">← прошлое</span>
+                                {% elseif day.dom == '14' and not day.is_today %}
+                                    <span class="block truncate rounded border px-1 py-0.5 text-center text-[9px] font-semibold leading-tight {{ meta_chip_class }}"
+                                          title="сейчас">сейчас</span>
+                                {% elseif day.dom == '21' and not day.is_today %}
+                                    <span class="block truncate rounded border px-1 py-0.5 text-center text-[9px] font-medium leading-tight border-zinc-200 bg-zinc-100 text-zinc-600"
+                                          title="будущее">будущее →</span>
+                                {% elseif day.dom == '8' and not day.is_today %}
+                                    <span class="block truncate rounded border px-1 py-0.5 text-center text-[9px] font-medium leading-tight {{ meta_chip_class }}"
+                                          title="Лента движения в жизни">Лента движения в жизни</span>
+                                    <span class="block truncate rounded border px-1 py-0.5 text-center text-[9px] font-medium leading-tight {{ meta_chip_class }}"
+                                          title="заготовка">заготовка</span>
+                                {% elseif day.dom == '9' and not day.is_today %}
+                                    <span class="block truncate rounded border px-1 py-0.5 text-center text-[9px] font-medium leading-tight {{ meta_chip_class }}"
+                                          title="журнал событий">журнал событий</span>
+                                {% elseif day.dom == '10' and not day.is_today %}
+                                    <span class="block truncate rounded border px-1 py-0.5 text-center text-[9px] font-medium leading-tight {{ meta_chip_class }}"
+                                          title="план">план</span>
+                                {% elseif day.dom == '11' and not day.is_today %}
+                                    <span class="block truncate rounded border px-1 py-0.5 text-center text-[9px] font-medium leading-tight {{ meta_chip_class }}"
+                                          title="теги">теги</span>
                                 {% else %}
-                                    <span class="block flex-1" aria-hidden="true"></span>
-                                {% endfor %}
+                                    {% for ev in day_events_visible %}
+                                        <span class="block truncate rounded border px-1 py-0.5 text-center text-[9px] font-medium leading-tight {{ chip_class }}"
+                                              title="{{ ev.label }}">{{ ev.label }}</span>
+                                    {% else %}
+                                        <span class="block flex-1" aria-hidden="true"></span>
+                                    {% endfor %}
+                                {% endif %}
                                 {% if day_events_hidden_count > 0 %}
                                     <span class="block rounded border border-dashed border-zinc-200 bg-zinc-50 px-1 py-0.5 text-center text-[9px] font-medium text-zinc-500"
                                           title="{{ day_events_title }}">+{{ day_events_hidden_count }}</span>
@@ -98,8 +108,5 @@
                 </div>
             </div>
         </div>
-        <p class="pb-2 text-[10px] leading-snug text-zinc-400">
-            Демо: в день несколько событий — в ячейке до {{ life_timeline_stub_events_max_visible }}, остальное «+N»; полный список в подсказке. Данные позже из журнала и плана.
-        </p>
     </div>
 </section>
