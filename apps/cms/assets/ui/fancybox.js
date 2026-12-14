@@ -2,7 +2,10 @@ import { Fancybox } from '@fancyapps/ui';
 import '@fancyapps/ui/dist/fancybox/fancybox.css';
 
 export function bindFancybox() {
-  Fancybox.bind('[data-fancybox]');
+  if (typeof Fancybox.unbind === 'function') {
+    Fancybox.unbind('[data-fancybox]');
+  }
+  Fancybox.bind(document, '[data-fancybox]');
 }
 
 export function openFancyboxImage(src, caption) {
@@ -22,8 +25,14 @@ export function openFancyboxImage(src, caption) {
   ]);
 }
 
-if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', bindFancybox);
-} else {
+function scheduleBindFancybox() {
   bindFancybox();
 }
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', scheduleBindFancybox);
+} else {
+  scheduleBindFancybox();
+}
+window.addEventListener('load', scheduleBindFancybox);
+document.addEventListener('cms:fancybox-bind', scheduleBindFancybox);

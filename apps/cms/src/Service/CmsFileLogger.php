@@ -44,8 +44,10 @@ class CmsFileLogger
 
         try {
             if (flock($handle, LOCK_EX)) {
-                fwrite($handle, $line);
-                fflush($handle);
+                $written = @fwrite($handle, $line);
+                if ($written !== false) {
+                    @fflush($handle);
+                }
                 flock($handle, LOCK_UN);
             }
         } finally {

@@ -1,8 +1,14 @@
 {% extends 'layouts/app.html.twig' %}
 
+{% block stylesheets %}
+    {{ parent() }}
+    {% include 'partials/ui_fancybox_assets.html.twig' with { fancybox_part: 'styles' } only %}
+{% endblock %}
+
 {% block javascripts %}
     {{ parent() }}
     {% include 'partials/ui_markdown_preview_scripts.html.twig' %}
+    {% include 'partials/ui_fancybox_assets.html.twig' with { fancybox_part: 'scripts' } only %}
 {% endblock %}
 
 {% block title %}{{ disk_folder_label }} — {{ vault.name }} — {{ cms_site_title }}{% endblock %}

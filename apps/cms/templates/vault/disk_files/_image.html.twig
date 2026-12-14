@@ -5,6 +5,7 @@
     <a href="{{ _media_url }}"
        class="inline-block max-w-full cursor-zoom-in"
        data-fancybox="disk-file-image"
+       data-type="image"
        {% if _caption != '' %}data-caption="{{ _caption|e('html_attr') }}"{% endif %}
        title="{% if _caption != '' %}{{ _caption }} — {% endif %}увеличить">
         <img src="{{ _media_url }}"

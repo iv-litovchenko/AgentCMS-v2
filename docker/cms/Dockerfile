@@ -14,14 +14,14 @@ WORKDIR /work/apps/cms
 RUN npm ci && npm run build
 
 FROM php:8.2-fpm-alpine
-RUN apk add --no-cache icu-dev postgresql-dev git bash openssh-client curl \
-    freetype-dev libjpeg-turbo-dev libpng-dev libwebp-dev \
+RUN apk add --no-cache --virtual .php-ext-deps $PHPIZE_DEPS \
+    icu-dev libpq-dev freetype-dev libjpeg-turbo-dev libpng-dev libwebp-dev \
     && docker-php-ext-configure gd --with-freetype --with-jpeg --with-webp \
-    && docker-php-ext-install intl opcache pdo_pgsql gd
-RUN apk add --no-cache $PHPIZE_DEPS \
+    && docker-php-ext-install intl opcache pdo_pgsql gd \
     && pecl install redis \
     && docker-php-ext-enable redis \
-    && apk del $PHPIZE_DEPS
+    && apk del .php-ext-deps \
+    && apk add --no-cache icu-libs libpq freetype libjpeg-turbo libpng libwebp git bash openssh-client curl
 
 WORKDIR /var/www/cms
 COPY --from=vendor /app/vendor ./vendor

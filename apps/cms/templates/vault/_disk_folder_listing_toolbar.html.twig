@@ -754,6 +754,10 @@ function initDiskListingPanel(panel) {
             window.localStorage.setItem(diskListingViewStorageKey(panel), mode);
         } catch (e) {
         }
+        try {
+            document.dispatchEvent(new CustomEvent('cms:fancybox-bind'));
+        } catch (e2) {
+        }
     }
 
     applyListingView(viewMode);

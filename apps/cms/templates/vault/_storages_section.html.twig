@@ -6,7 +6,8 @@
     {% set storages_sections_by_slug = storages_sections_by_slug|merge({ (catalog_group.vault_slug): catalog_group }) %}
 {% endfor %}
 <div class="flex w-full flex-col gap-4 lg:flex-row lg:items-start">
-<section class="min-w-0 flex-1 rounded-lg border border-zinc-200 bg-white shadow-sm" aria-labelledby="storages-heading" data-storages-panel>
+{% set _storages_id_pad = storages_acms_id_pad_width|default(0) %}
+<section class="min-w-0 flex-1 rounded-lg border border-zinc-200 bg-white shadow-sm" aria-labelledby="storages-heading" data-storages-panel data-storages-acms-id-pad-width="{{ _storages_id_pad }}">
     <div class="flex items-center justify-between gap-2 border-b border-zinc-100 {{ is_compact ? 'px-3 py-2' : 'px-4 py-3' }}">
         <h2 id="storages-heading" class="{{ is_compact ? 'text-xs' : 'text-sm' }} min-w-0 shrink font-semibold text-zinc-900">
             <span class="font-normal text-zinc-500">2 уровень |</span> Хранилище
@@ -84,7 +85,7 @@
                                         <path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5"/>
                                     </svg>
                                     <span class="rounded bg-zinc-100 px-1.5 py-px font-mono text-[10px] tabular-nums text-zinc-600"
-                                          data-storage-section-vault-count>{{ storage_sections|length }}</span>
+                                          data-storage-section-vault-count>{{ storage_sections|length|acms_id_padded(_storages_id_pad) }}</span>
                                 </span>
                                 <a href="{{ path('vault_show', {slug: storage.slug}) }}"
                                    class="flex min-w-0 flex-1 items-center gap-2 text-inherit"
@@ -156,7 +157,7 @@
                                         <path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5"/>
                                     </svg>
                                 </span>
-                                <span class="rounded bg-zinc-100 px-1.5 py-px font-mono text-[10px] tabular-nums text-zinc-400">0</span>
+                                <span class="rounded bg-zinc-100 px-1.5 py-px font-mono text-[10px] tabular-nums text-zinc-400">{{ 0|acms_id_padded(_storages_id_pad, true) }}</span>
                             </span>
                             <a href="{{ path('vault_show', {slug: storage.slug}) }}"
                                class="flex min-w-0 flex-1 items-center gap-2 text-inherit">
@@ -230,6 +231,31 @@
             }
             return value.trim().toLowerCase();
         }
+        var storagesCountPadWidth = 0;
+        var padWidthRaw = panel.getAttribute('data-storages-acms-id-pad-width');
+        if (padWidthRaw !== null && padWidthRaw !== '') {
+            storagesCountPadWidth = parseInt(padWidthRaw, 10);
+            if (isNaN(storagesCountPadWidth)) {
+                storagesCountPadWidth = 0;
+            }
+        }
+        function formatStorageSectionCount(count) {
+            var n = count;
+            if (typeof n !== 'number' || isNaN(n)) {
+                n = 0;
+            }
+            if (n < 0) {
+                n = 0;
+            }
+            if (storagesCountPadWidth < 1) {
+                return String(n);
+            }
+            var text = String(n);
+            while (text.length < storagesCountPadWidth) {
+                text = '0' + text;
+            }
+            return text;
+        }
         function applyStoragesFilter() {
             var query = normalize(input.value);
             var visible = 0;
@@ -266,9 +292,9 @@
                 var countBadge = item.querySelector('[data-storage-section-vault-count]');
                 if (countBadge !== null) {
                     if (query === '') {
-                        countBadge.textContent = String(sectionRows.length);
+                        countBadge.textContent = formatStorageSectionCount(sectionRows.length);
                     } else {
-                        countBadge.textContent = String(rowVisible);
+                        countBadge.textContent = formatStorageSectionCount(rowVisible);
                     }
                 }
                 var vaultMatch = query === '' || vaultText.indexOf(query) !== -1 || fullText.indexOf(query) !== -1;
