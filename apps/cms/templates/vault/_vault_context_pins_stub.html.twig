@@ -1,52 +1,238 @@
-{# Заготовка: закреплённые и недавние записи в контексте vault (session / pin). #}
+{# Заготовка: «Закрепы на виду» — свёрнуто: resume · развёрнуто: таблица + поиск. #}
+{% import 'vault/_record_envelope_summary_macros.html.twig' as envelope_summary %}
+{% import 'vault/_record_envelope_section_styles.html.twig' as envelope_section %}
 {% set _pinned = [
-    { title: 'Главная — черновик баннера', meta: 'note', pinned: true },
-    { title: 'Код виджета каталога', meta: 'md', pinned: true },
+    { title: 'Главная — черновик баннера', meta: 'note', path: '…/home/banner' },
+    { title: 'Код виджета каталога', meta: 'md', path: '…/widgets/catalog' },
 ] %}
 {% set _recent = [
-    { title: 'designteh.ru — robots.txt', meta: '2 ч', pinned: false },
-    { title: 'Схема деплоя WEB', meta: 'вчера', pinned: false },
-    { title: 'index.md раздела', meta: '3 дн', pinned: false },
+    { title: 'designteh.ru — robots.txt', meta: '2 ч', path: 'WEB/designteh.ru' },
+    { title: 'Схема деплоя WEB', meta: 'вчера', path: '…/deploy/schema' },
+    { title: 'index.md раздела', meta: '3 дн', path: 'Конструкции/index.md' },
 ] %}
-<section class="rounded-lg border border-zinc-200 bg-white px-3 py-2 shadow-sm"
-         aria-label="На виду и недавние"
+{% set _total_count = _pinned|length + _recent|length %}
+{% if _recent|length > 0 %}
+    {% set _last = _recent[0] %}
+{% elseif _pinned|length > 0 %}
+    {% set _last = _pinned[0] %}
+{% else %}
+    {% set _last = null %}
+{% endif %}
+
+<details class="group/vault-pins {{ envelope_section.properties_shell() }}"
          data-vault-context-pins-stub>
-    <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
-        <div class="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
-            <span class="inline-flex shrink-0 items-center gap-1 text-[10px] font-medium uppercase tracking-wide text-zinc-500"
-                  title="Закреплённые в этом контексте">
-                <svg class="h-3 w-3 text-amber-600" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+    <summary class="flex cursor-pointer list-none items-center justify-between gap-3 px-3 py-2.5 text-xs font-semibold {{ envelope_section.properties_summary() }} [&::-webkit-details-marker]:hidden">
+        <span class="flex min-w-0 flex-1 items-center gap-2 overflow-hidden">
+            <span class="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded bg-white text-sky-800 ring-1 ring-sky-200" aria-hidden="true">
+                <svg class="h-3 w-3" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
                     <path fill-rule="evenodd" d="m9.69 18.933.003.001C9.89 19.02 10 19 10 19s.11.02.308-.066l.002-.001.006-.003.018-.008a5.741 5.741 0 0 0 .281-.14c.186-.096.474-.247.857-.566.883-.708 2.14-1.954 3.31-3.74a23.879 23.879 0 0 0 1.88-3.465c.739-1.78 1.216-3.619 1.216-5.396 0-3.615-2.916-6.55-6.516-6.55S4.24 2.867 4.24 6.482c0 1.777.477 3.616 1.216 5.396a23.877 23.877 0 0 0 1.88 3.465 30.23 30.23 0 0 0 3.31 3.74c.383.319.671.47.857.566a5.71 5.71 0 0 0 .281.14l.019.008ZM10 8.25a2.25 2.25 0 1 0 0-4.5 2.25 2.25 0 0 0 0 4.5Z" clip-rule="evenodd"/>
                 </svg>
-                На виду
             </span>
-            {% for item in _pinned %}
-                <button type="button"
-                        class="inline-flex max-w-[11rem] cursor-not-allowed items-center gap-1 rounded-md border border-amber-200/80 bg-amber-50/80 px-2 py-0.5 text-left text-[11px] font-medium text-amber-950/90"
-                        disabled
-                        title="Заготовка — {{ item.title }}">
-                    <span class="truncate">{{ item.title }}</span>
-                    <span class="shrink-0 font-mono text-[9px] font-normal text-amber-700/70">{{ item.meta }}</span>
-                </button>
-            {% endfor %}
-            <span class="hidden h-4 w-px shrink-0 bg-zinc-200 sm:inline" aria-hidden="true"></span>
-            <span class="inline-flex shrink-0 items-center gap-1 text-[10px] font-medium uppercase tracking-wide text-zinc-500">
-                <svg class="h-3 w-3 text-zinc-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/>
-                </svg>
-                Недавно
+            <span class="min-w-0 truncate">
+                <span>Закрепы на виду</span>
+                {% if _last %}
+                    <span class="font-normal text-sky-800/70">
+                        · Остановились на {{ _last.title }}
+                        {% if _pinned|length > 0 %}
+                            · pin:
+                            {% for item in _pinned %}
+                                {{ item.title }}{% if not loop.last %}, {% endif %}
+                            {% endfor %}
+                        {% endif %}
+                    </span>
+                {% endif %}
             </span>
-            {% for item in _recent %}
+        </span>
+        <span class="flex shrink-0 items-center gap-1">
+            <span class="{{ envelope_summary.chip_count() }} {{ envelope_section.properties_chip_border() }} bg-white text-sky-800"
+                  data-vault-pins-count
+                  title="Всего записей">{{ _total_count }}</span>
+            <span class="{{ envelope_summary.chip_text() }} border-amber-200 bg-amber-50 text-amber-900" title="Заготовка">mock</span>
+            <svg class="h-3.5 w-3.5 shrink-0 {{ envelope_section.properties_chevron() }} transition group-open/vault-pins:rotate-180" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5"/>
+            </svg>
+        </span>
+    </summary>
+
+    <div class="bg-white px-3 py-2 {{ envelope_section.properties_divider() }}" data-vault-pins-panel onclick="event.stopPropagation();">
+        <div class="flex flex-col gap-2 sm:flex-row sm:items-center">
+            <div class="min-w-0 flex-1" onclick="event.stopPropagation();">
+                <label class="sr-only" for="vault-pins-filter-input">Поиск по закрепам</label>
+                <div class="flex h-8 w-full min-w-0 items-center gap-1.5 rounded-md border border-zinc-200 bg-white px-2 hover:border-zinc-300 focus-within:border-blue-500 focus-within:ring-1 focus-within:ring-blue-500">
+                    <span class="shrink-0 text-zinc-400" aria-hidden="true">
+                        {% include 'partials/_icon_search.html.twig' with { size: 'sm' } %}
+                    </span>
+                    <input id="vault-pins-filter-input"
+                           type="search"
+                           data-vault-pins-filter
+                           placeholder="Поиск по названию или пути…"
+                           autocomplete="off"
+                           class="min-h-0 min-w-0 flex-1 border-0 bg-transparent p-0 text-xs text-zinc-900 shadow-none outline-none ring-0 placeholder:text-zinc-400 focus:border-0 focus:outline-none focus:ring-0 appearance-none"
+                           onclick="event.stopPropagation();">
+                    <span class="shrink-0 border-l border-zinc-100 pl-1.5 text-[10px] tabular-nums text-zinc-400"
+                          data-vault-pins-count-filtered-wrap
+                          role="status"
+                          title="Показано записей">
+                        <span data-vault-pins-count-filtered>{{ _total_count }}</span>
+                        <span class="text-zinc-300">/</span>
+                        <span data-vault-pins-count-total>{{ _total_count }}</span>
+                    </span>
+                </div>
+            </div>
+            <div class="flex shrink-0 flex-wrap items-center gap-1" role="group" aria-label="Фильтр списка" onclick="event.stopPropagation();">
                 <button type="button"
-                        class="inline-flex max-w-[10rem] cursor-not-allowed items-center gap-1 rounded-md border border-zinc-200 bg-zinc-50 px-2 py-0.5 text-left text-[11px] text-zinc-700"
-                        disabled
-                        title="Заготовка — {{ item.title }}">
-                    <span class="truncate">{{ item.title }}</span>
-                    <span class="shrink-0 text-[9px] text-zinc-400">{{ item.meta }}</span>
-                </button>
-            {% endfor %}
+                        class="vault-pins-scope-btn inline-flex h-8 items-center rounded-md border border-zinc-900 bg-zinc-900 px-2.5 text-xs font-medium text-white"
+                        data-vault-pins-scope="all"
+                        aria-pressed="true">Все</button>
+                <button type="button"
+                        class="vault-pins-scope-btn inline-flex h-8 items-center rounded-md border border-zinc-200 bg-white px-2.5 text-xs font-medium text-zinc-600 hover:bg-zinc-50"
+                        data-vault-pins-scope="pin"
+                        aria-pressed="false">Pin</button>
+                <button type="button"
+                        class="vault-pins-scope-btn inline-flex h-8 items-center rounded-md border border-zinc-200 bg-white px-2.5 text-xs font-medium text-zinc-600 hover:bg-zinc-50"
+                        data-vault-pins-scope="recent"
+                        aria-pressed="false">Недавно</button>
+            </div>
         </div>
-        <span class="shrink-0 rounded border border-amber-200 bg-amber-50 px-1 py-px text-[9px] font-medium text-amber-800"
-              title="Данные mock, позже session_state / pin в sidecar">заготовка</span>
+
+        <div class="mt-2 overflow-x-auto rounded-md border border-zinc-100">
+            <table class="w-full min-w-[20rem] text-left text-[11px]">
+                <thead class="bg-zinc-50 text-[9px] font-medium uppercase tracking-wide text-zinc-500">
+                    <tr>
+                        <th class="px-3 py-1 font-medium" scope="col">Запись</th>
+                        <th class="hidden px-2 py-1 font-medium sm:table-cell" scope="col">Путь</th>
+                        <th class="px-3 py-1 text-right font-medium" scope="col">Когда</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-zinc-100" data-vault-pins-rows>
+                    {% for item in _pinned %}
+                        {% set _ft = (item.title ~ ' ' ~ item.path ~ ' ' ~ item.meta ~ ' pin')|lower %}
+                        <tr data-vault-pins-row data-vault-pins-kind="pin" data-filter-text="{{ _ft|e('html_attr') }}"
+                            class="cursor-not-allowed bg-amber-50/30">
+                            <td class="px-3 py-1.5 font-medium text-zinc-900">
+                                <span class="mr-1 rounded bg-amber-100 px-1 py-px text-[9px] font-semibold uppercase text-amber-800">pin</span>{{ item.title }}
+                            </td>
+                            <td class="hidden truncate px-2 py-1.5 font-mono text-[10px] text-zinc-400 sm:table-cell">{{ item.path }}</td>
+                            <td class="px-3 py-1.5 text-right text-[10px] text-zinc-500">{{ item.meta }}</td>
+                        </tr>
+                    {% endfor %}
+                    {% for item in _recent %}
+                        {% set _ft = (item.title ~ ' ' ~ item.path ~ ' ' ~ item.meta ~ ' недавно')|lower %}
+                        <tr data-vault-pins-row data-vault-pins-kind="recent" data-filter-text="{{ _ft|e('html_attr') }}"
+                            class="cursor-not-allowed">
+                            <td class="px-3 py-1.5 text-zinc-700">{{ item.title }}</td>
+                            <td class="hidden truncate px-2 py-1.5 font-mono text-[10px] text-zinc-400 sm:table-cell">{{ item.path }}</td>
+                            <td class="px-3 py-1.5 text-right text-[10px] text-zinc-400">{{ item.meta }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            <p class="hidden px-3 py-4 text-center text-[11px] text-zinc-500" data-vault-pins-empty role="status">Ничего не найдено</p>
+        </div>
     </div>
-</section>
+</details>
+
+<script>
+(function () {
+    var root = document.querySelector('[data-vault-context-pins-stub]');
+    if (!root) {
+        return;
+    }
+    var input = root.querySelector('[data-vault-pins-filter]');
+    var rows = root.querySelectorAll('[data-vault-pins-row]');
+    var emptyEl = root.querySelector('[data-vault-pins-empty]');
+    var countFiltered = root.querySelector('[data-vault-pins-count-filtered]');
+    var countTotal = root.querySelector('[data-vault-pins-count-total]');
+    var countFilteredWrap = root.querySelector('[data-vault-pins-count-filtered-wrap]');
+    var scopeButtons = root.querySelectorAll('[data-vault-pins-scope]');
+    var scope = 'all';
+
+    function normalize(text) {
+        if (!text) {
+            return '';
+        }
+        return String(text).toLowerCase();
+    }
+
+    function setScopeButtonState(btn, active) {
+        if (active) {
+            btn.className = 'vault-pins-scope-btn inline-flex h-8 items-center rounded-md border border-zinc-900 bg-zinc-900 px-2.5 text-xs font-medium text-white';
+            btn.setAttribute('aria-pressed', 'true');
+        } else {
+            btn.className = 'vault-pins-scope-btn inline-flex h-8 items-center rounded-md border border-zinc-200 bg-white px-2.5 text-xs font-medium text-zinc-600 hover:bg-zinc-50';
+            btn.setAttribute('aria-pressed', 'false');
+        }
+    }
+
+    function applyFilter() {
+        var q = normalize(input ? input.value : '');
+        var visible = 0;
+        var i;
+        for (i = 0; i < rows.length; i = i + 1) {
+            var row = rows[i];
+            var kind = row.getAttribute('data-vault-pins-kind') || '';
+            var text = normalize(row.getAttribute('data-filter-text'));
+            var scopeOk = true;
+            if (scope === 'pin') {
+                scopeOk = kind === 'pin';
+            } else if (scope === 'recent') {
+                scopeOk = kind === 'recent';
+            }
+            var textOk = q === '' || text.indexOf(q) !== -1;
+            var show = scopeOk && textOk;
+            if (show) {
+                row.classList.remove('hidden');
+                visible = visible + 1;
+            } else {
+                row.classList.add('hidden');
+            }
+        }
+        if (emptyEl) {
+            if (visible === 0) {
+                emptyEl.classList.remove('hidden');
+            } else {
+                emptyEl.classList.add('hidden');
+            }
+        }
+        if (countFiltered) {
+            countFiltered.textContent = String(visible);
+        }
+        if (countFilteredWrap) {
+            countFilteredWrap.setAttribute('title', 'Показано ' + String(visible) + ' из ' + String(rows.length));
+        }
+    }
+
+    if (input) {
+        input.addEventListener('input', applyFilter);
+        input.addEventListener('click', function (e) {
+            e.stopPropagation();
+        });
+    }
+
+    var j;
+    for (j = 0; j < scopeButtons.length; j = j + 1) {
+        (function (btn) {
+            btn.addEventListener('click', function (e) {
+                e.preventDefault();
+                e.stopPropagation();
+                scope = btn.getAttribute('data-vault-pins-scope') || 'all';
+                var k;
+                for (k = 0; k < scopeButtons.length; k = k + 1) {
+                    setScopeButtonState(scopeButtons[k], scopeButtons[k] === btn);
+                }
+                applyFilter();
+            });
+        })(scopeButtons[j]);
+    }
+
+    root.addEventListener('toggle', function () {
+        if (root.open) {
+            applyFilter();
+        }
+    });
+
+    if (countTotal && rows.length > 0) {
+        countTotal.textContent = String(rows.length);
+    }
+})();
+</script>
