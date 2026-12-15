@@ -16,13 +16,16 @@ class VaultNodeCreator
 
     private AcmsIdIncrementService $acmsIdIncrementService;
 
+    private AcmsIdDirectoryMarkerService $acmsIdDirectoryMarkerService;
+
     public function __construct(
         VaultService $vaultService,
         TypeSchemaRegistry $typeSchemaRegistry,
         VaultManifestReader $manifestReader,
         VaultNodeScanner $vaultNodeScanner,
         AcmsManifestPropertyBridge $acmsManifestPropertyBridge,
-        AcmsIdIncrementService $acmsIdIncrementService
+        AcmsIdIncrementService $acmsIdIncrementService,
+        AcmsIdDirectoryMarkerService $acmsIdDirectoryMarkerService
     ) {
         $this->vaultService = $vaultService;
         $this->typeSchemaRegistry = $typeSchemaRegistry;
@@ -30,6 +33,7 @@ class VaultNodeCreator
         $this->vaultNodeScanner = $vaultNodeScanner;
         $this->acmsManifestPropertyBridge = $acmsManifestPropertyBridge;
         $this->acmsIdIncrementService = $acmsIdIncrementService;
+        $this->acmsIdDirectoryMarkerService = $acmsIdDirectoryMarkerService;
     }
 
     public function bootstrapStorageSlotDirectory(string $vaultSlug, string $nodeDiskPath, string $slotFolder, string $typeId): void
@@ -89,11 +93,12 @@ class VaultNodeCreator
                 'acms-name' => $slotDisplayName,
             ];
             $this->acmsManifestPropertyBridge->stampNewEntity($properties);
-            $this->acmsIdIncrementService->applyNextIdToProperties($properties);
+            $acmsId = $this->acmsIdIncrementService->applyNextIdToProperties($properties);
             $this->vaultService->writeFileAtomicPublic(
                 $manifestPath,
                 $this->manifestReader->buildFileContent($properties, "\n")
             );
+            $this->acmsIdDirectoryMarkerService->ensureForDirectory($slotDir, $acmsId);
         }
 
         $slotDiskPath = $nodeDiskPath . '/' . $slotRelativeDir;
@@ -249,7 +254,7 @@ class VaultNodeCreator
             $properties['acms-status'] = $status;
         }
         $this->acmsManifestPropertyBridge->stampNewEntity($properties);
-        $this->acmsIdIncrementService->applyNextIdToProperties($properties);
+        $acmsId = $this->acmsIdIncrementService->applyNextIdToProperties($properties);
         $this->acmsManifestPropertyBridge->applyTagsProperty(
             $properties,
             $this->acmsManifestPropertyBridge->parseTagsFromInput($tagsInput)
@@ -257,6 +262,7 @@ class VaultNodeCreator
 
         $manifestPath = $nodeDir . '/' . NodeDiskManifestRegistry::HUB_SECTION_MANIFEST;
         $this->vaultService->writeFileAtomicPublic($manifestPath, $this->manifestReader->buildFileContent($properties, "\n"));
+        $this->acmsIdDirectoryMarkerService->ensureForDirectory($nodeDir, $acmsId);
 
         $diskPath = $this->relativeDiskPath($base, $nodeDir);
 

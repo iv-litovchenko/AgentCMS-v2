@@ -22,6 +22,8 @@ class VaultSlotFolderWriter
 
     private AcmsIdIncrementService $acmsIdIncrementService;
 
+    private AcmsIdDirectoryMarkerService $acmsIdDirectoryMarkerService;
+
     private VaultRecordMaterialsStorage $vaultRecordMaterialsStorage;
 
     private VaultRecordEnvelopeFlagService $vaultRecordEnvelopeFlagService;
@@ -35,6 +37,7 @@ class VaultSlotFolderWriter
         SlugGenerator $slugGenerator,
         AcmsManifestPropertyBridge $acmsManifestPropertyBridge,
         AcmsIdIncrementService $acmsIdIncrementService,
+        AcmsIdDirectoryMarkerService $acmsIdDirectoryMarkerService,
         VaultRecordMaterialsStorage $vaultRecordMaterialsStorage,
         VaultRecordEnvelopeFlagService $vaultRecordEnvelopeFlagService
     ) {
@@ -46,6 +49,7 @@ class VaultSlotFolderWriter
         $this->slugGenerator = $slugGenerator;
         $this->acmsManifestPropertyBridge = $acmsManifestPropertyBridge;
         $this->acmsIdIncrementService = $acmsIdIncrementService;
+        $this->acmsIdDirectoryMarkerService = $acmsIdDirectoryMarkerService;
         $this->vaultRecordMaterialsStorage = $vaultRecordMaterialsStorage;
         $this->vaultRecordEnvelopeFlagService = $vaultRecordEnvelopeFlagService;
     }
@@ -135,7 +139,7 @@ class VaultSlotFolderWriter
         }
         $this->applyOptionalAcmsStatus($properties, $status);
         $this->acmsManifestPropertyBridge->stampNewEntity($properties);
-        $this->acmsIdIncrementService->applyNextIdToProperties($properties);
+        $acmsId = $this->acmsIdIncrementService->applyNextIdToProperties($properties);
         $this->acmsManifestPropertyBridge->applyTagsProperty(
             $properties,
             $this->acmsManifestPropertyBridge->parseTagsFromInput($tagsInput)
@@ -146,6 +150,7 @@ class VaultSlotFolderWriter
             $manifestPath,
             $this->manifestReader->buildFileContent($properties, "\n")
         );
+        $this->acmsIdDirectoryMarkerService->ensureForDirectory($targetDir, $acmsId);
 
         $diskPath = $folderDiskPath . '/' . $slug;
 
@@ -230,7 +235,7 @@ class VaultSlotFolderWriter
         }
         $this->applyOptionalAcmsStatus($properties, $status);
         $this->acmsManifestPropertyBridge->stampNewEntity($properties);
-        $this->acmsIdIncrementService->applyNextIdToProperties($properties);
+        $acmsId = $this->acmsIdIncrementService->applyNextIdToProperties($properties);
         $this->acmsManifestPropertyBridge->applyTagsProperty(
             $properties,
             $this->acmsManifestPropertyBridge->parseTagsFromInput($tagsInput)
@@ -240,6 +245,7 @@ class VaultSlotFolderWriter
             $manifestPath,
             $this->manifestReader->buildFileContent($properties, "\n")
         );
+        $this->acmsIdDirectoryMarkerService->ensureForDirectory($absolute, $acmsId);
 
         $this->vaultNodeScanner->forgetDiskNodeRead($vaultSlug, $finalDiskPath);
         $this->vaultNodeScanner->forgetDiskDirectoryListing($vaultSlug, $finalDiskPath);
@@ -473,12 +479,13 @@ class VaultSlotFolderWriter
             'acms-name' => $materialsName,
         ];
         $this->acmsManifestPropertyBridge->stampNewEntity($properties);
-        $this->acmsIdIncrementService->applyNextIdToProperties($properties);
+        $acmsId = $this->acmsIdIncrementService->applyNextIdToProperties($properties);
 
         $this->vaultService->writeFileAtomicPublic(
             $manifestPath,
             $this->manifestReader->buildFileContent($properties, "\n")
         );
+        $this->acmsIdDirectoryMarkerService->ensureForDirectory($materialsAbsolute, $acmsId);
 
         $materialsDiskPath = $this->vaultRecordMaterialsStorage->resolveMaterialsFolderDiskPath($vaultSlug, $sourceDiskPath);
 

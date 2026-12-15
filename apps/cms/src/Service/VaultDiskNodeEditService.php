@@ -22,6 +22,8 @@ class VaultDiskNodeEditService
 
     private AcmsIdIncrementService $acmsIdIncrementService;
 
+    private AcmsIdDirectoryMarkerService $acmsIdDirectoryMarkerService;
+
     private VaultRecordPreviewStorage $vaultRecordPreviewStorage;
 
     private VaultRecordAttachmentStorage $vaultRecordAttachmentStorage;
@@ -38,6 +40,7 @@ class VaultDiskNodeEditService
         VaultService $vaultService,
         AcmsManifestPropertyBridge $acmsManifestPropertyBridge,
         AcmsIdIncrementService $acmsIdIncrementService,
+        AcmsIdDirectoryMarkerService $acmsIdDirectoryMarkerService,
         VaultRecordPreviewStorage $vaultRecordPreviewStorage,
         VaultRecordAttachmentStorage $vaultRecordAttachmentStorage,
         VaultRecordPastedStorage $vaultRecordPastedStorage,
@@ -49,6 +52,7 @@ class VaultDiskNodeEditService
         $this->vaultService = $vaultService;
         $this->acmsManifestPropertyBridge = $acmsManifestPropertyBridge;
         $this->acmsIdIncrementService = $acmsIdIncrementService;
+        $this->acmsIdDirectoryMarkerService = $acmsIdDirectoryMarkerService;
         $this->vaultRecordPreviewStorage = $vaultRecordPreviewStorage;
         $this->vaultRecordAttachmentStorage = $vaultRecordAttachmentStorage;
         $this->vaultRecordPastedStorage = $vaultRecordPastedStorage;
@@ -224,6 +228,7 @@ class VaultDiskNodeEditService
         }
 
         $this->vaultService->writeFileAtomicPublic($absolutePath, $content);
+        $this->ensureFolderIdMarkerAfterManifestWrite($absolutePath);
 
         $this->vaultNodeScanner->forgetDiskNodeRead($vaultSlug, $diskPath);
         $this->vaultNodeScanner->forgetDiskDirectoryListing($vaultSlug, $diskPath);
@@ -784,5 +789,44 @@ class VaultDiskNodeEditService
         unset($properties['awn-category']);
 
         return $properties;
+    }
+
+    private function ensureFolderIdMarkerAfterManifestWrite(string $manifestAbsolutePath): void
+    {
+        if (!$this->isFolderEntityManifestPath($manifestAbsolutePath)) {
+            return;
+        }
+
+        $parts = $this->manifestReader->parseFile($manifestAbsolutePath);
+        if ($parts === null) {
+            return;
+        }
+
+        $acmsId = $this->acmsManifestPropertyBridge->intProperty($parts['properties'], 'acms-id');
+        if ($acmsId < 1) {
+            return;
+        }
+
+        $folder = dirname($manifestAbsolutePath);
+        $this->acmsIdDirectoryMarkerService->ensureForDirectory($folder, $acmsId);
+    }
+
+    private function isFolderEntityManifestPath(string $absolutePath): bool
+    {
+        $basename = basename($absolutePath);
+        if ($basename === NodeDiskManifestRegistry::HUB_SECTION_MANIFEST) {
+            return true;
+        }
+        if ($basename === VaultService::ROOT_MANIFEST_FILENAME) {
+            return true;
+        }
+        if ($basename === NodeDiskManifestRegistry::CATEGORY_MANIFEST) {
+            return true;
+        }
+        if (str_ends_with($basename, '.section.md')) {
+            return true;
+        }
+
+        return false;
     }
 }

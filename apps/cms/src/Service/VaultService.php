@@ -20,6 +20,8 @@ class VaultService
 
     private AcmsIdIncrementService $acmsIdIncrementService;
 
+    private AcmsIdDirectoryMarkerService $acmsIdDirectoryMarkerService;
+
     private VaultVaultRootPreviewStorage $vaultRootPreviewStorage;
 
     public function __construct(
@@ -28,6 +30,7 @@ class VaultService
         TypeSchemaRegistry $typeSchemaRegistry,
         AcmsManifestPropertyBridge $acmsManifestPropertyBridge,
         AcmsIdIncrementService $acmsIdIncrementService,
+        AcmsIdDirectoryMarkerService $acmsIdDirectoryMarkerService,
         VaultVaultRootPreviewStorage $vaultRootPreviewStorage
     ) {
         $this->vaultsDir = rtrim($vaultsDir, '/');
@@ -35,6 +38,7 @@ class VaultService
         $this->typeSchemaRegistry = $typeSchemaRegistry;
         $this->acmsManifestPropertyBridge = $acmsManifestPropertyBridge;
         $this->acmsIdIncrementService = $acmsIdIncrementService;
+        $this->acmsIdDirectoryMarkerService = $acmsIdDirectoryMarkerService;
         $this->vaultRootPreviewStorage = $vaultRootPreviewStorage;
     }
 
@@ -279,7 +283,8 @@ class VaultService
         }
         $properties['acms-status'] = $status;
         $this->acmsManifestPropertyBridge->stampNewEntity($properties);
-        $this->acmsIdIncrementService->applyNextIdToProperties($properties);
+        $acmsId = $this->acmsIdIncrementService->applyNextIdToProperties($properties);
+        $this->acmsIdDirectoryMarkerService->ensureForDirectory($this->vaultPath($slug), $acmsId);
 
         if ($previewFile !== null) {
             $basename = $this->vaultRootPreviewStorage->storeUploaded($slug, $previewFile);
@@ -347,7 +352,7 @@ class VaultService
             $properties['acms-status'] = $status;
             unset($properties['awn-status']);
         }
-        $this->acmsIdIncrementService->ensureAssignedToProperties($properties, $this->acmsManifestPropertyBridge);
+        $acmsId = $this->acmsIdIncrementService->ensureAssignedToProperties($properties, $this->acmsManifestPropertyBridge);
         $this->acmsManifestPropertyBridge->stampUpdated($properties);
 
         $typeRaw = $this->acmsManifestPropertyBridge->stringProperty($properties, 'acms-type');
@@ -405,6 +410,10 @@ class VaultService
             if (!rename($oldPath, $newPath)) {
                 throw new \RuntimeException('Не удалось переименовать папку хранилища.');
             }
+        }
+
+        if ($acmsId > 0) {
+            $this->acmsIdDirectoryMarkerService->ensureForDirectory($this->vaultPath($newSlug), $acmsId);
         }
 
         return $this->readVaultDir($newSlug);
