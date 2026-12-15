@@ -17,6 +17,7 @@
     <div class="w-full px-2 sm:px-1">
         {% include 'vault/_disk_image_variants_table.html.twig' with {
             disk_image_variants_node_path: _file_node_path,
+            disk_file_download_url: _download_url,
         } %}
     </div>
     <div class="flex flex-wrap items-center justify-center gap-2">
