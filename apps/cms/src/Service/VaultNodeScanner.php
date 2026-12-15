@@ -3043,6 +3043,10 @@ class VaultNodeScanner implements ResetInterface
             return true;
         }
 
+        if (!$isDir && AcmsIdDirectoryMarkerService::isMarkerBasename($basename)) {
+            return true;
+        }
+
         $lowerBase = strtolower($basename);
         if ($lowerBase === 'index.md' || $basename === 'INDEX.md') {
             return true;

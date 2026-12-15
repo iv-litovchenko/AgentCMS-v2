@@ -7,6 +7,15 @@ namespace App\Service;
  */
 class AcmsIdDirectoryMarkerService
 {
+    public static function isMarkerBasename(string $basename): bool
+    {
+        if ($basename === '') {
+            return false;
+        }
+
+        return preg_match('/^\d+\.id$/', $basename) === 1;
+    }
+
     public function markerFilename(int $acmsId): string
     {
         if ($acmsId < 1) {
