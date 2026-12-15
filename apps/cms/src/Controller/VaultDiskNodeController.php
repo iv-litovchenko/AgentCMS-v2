@@ -16,6 +16,7 @@ use App\Service\VaultDiskMediaDimensionsService;
 use App\Service\VaultDiskMediaThumbService;
 use App\Service\VaultDiskNeighborNavService;
 use App\Service\VaultDiskNodeEditService;
+use App\Service\VaultShieldSecretService;
 use App\Service\VaultNodeCreator;
 use App\Service\VaultNodeScanner;
 use App\Service\VaultNodeStorage;
@@ -93,6 +94,8 @@ class VaultDiskNodeController extends AbstractController
 
     private VaultDiskFileRecordSidecarListingSupport $diskFileRecordSidecarListingSupport;
 
+    private VaultShieldSecretService $vaultShieldSecretService;
+
     public function __construct(
         VaultService $vaultService,
         VaultNodeScanner $vaultNodeScanner,
@@ -119,7 +122,8 @@ class VaultDiskNodeController extends AbstractController
         VaultDiskMediaThumbService $vaultDiskMediaThumbService,
         VaultDiskImageDerivativeService $vaultDiskImageDerivativeService,
         VaultDiskMediaDimensionsService $vaultDiskMediaDimensionsService,
-        VaultDiskFileRecordSidecarListingSupport $diskFileRecordSidecarListingSupport
+        VaultDiskFileRecordSidecarListingSupport $diskFileRecordSidecarListingSupport,
+        VaultShieldSecretService $vaultShieldSecretService
     ) {
         $this->vaultService = $vaultService;
         $this->vaultNodeScanner = $vaultNodeScanner;
@@ -147,6 +151,7 @@ class VaultDiskNodeController extends AbstractController
         $this->vaultDiskImageDerivativeService = $vaultDiskImageDerivativeService;
         $this->vaultDiskMediaDimensionsService = $vaultDiskMediaDimensionsService;
         $this->diskFileRecordSidecarListingSupport = $diskFileRecordSidecarListingSupport;
+        $this->vaultShieldSecretService = $vaultShieldSecretService;
     }
 
     /** @var list<string> */
@@ -340,6 +345,7 @@ class VaultDiskNodeController extends AbstractController
             $diskPath,
             $diskNode
         );
+        $diskNode = $this->vaultShieldSecretService->revealDiskNodeForUi($vault['slug'], $diskNode);
 
         $vault['initials'] = $this->vaultService->initialsFromName($vault['name']);
 
@@ -1819,6 +1825,7 @@ class VaultDiskNodeController extends AbstractController
             $nodePath,
             $diskNode
         );
+        $diskNode = $this->vaultShieldSecretService->revealDiskNodeForUi($vault['slug'], $diskNode);
 
         $sourceDiskPathForSidecar = $this->resolveSourceDiskPathForSidecarView($vault['slug'], $nodePath, $diskNode);
         if ($sourceDiskPathForSidecar !== '') {
@@ -4063,7 +4070,7 @@ class VaultDiskNodeController extends AbstractController
             return '';
         }
 
-        return $content;
+        return $this->vaultShieldSecretService->revealFileContentForUi($vaultSlug, $content);
     }
 
     /**
@@ -4081,6 +4088,7 @@ class VaultDiskNodeController extends AbstractController
     ): array {
         $fileView = $this->contentFileViewResolver->resolve($vaultSlug, $diskNode, $absolutePath);
         $rawText = $this->readDiskFileRawText($absolutePath, $fileView['mode']);
+        $rawText = $this->vaultShieldSecretService->revealFileContentForUi($vaultSlug, $rawText);
 
         $body = '';
         if (isset($diskNode['body']) && is_string($diskNode['body'])) {

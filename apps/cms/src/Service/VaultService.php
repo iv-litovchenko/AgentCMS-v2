@@ -646,6 +646,11 @@ class VaultService
         return $path;
     }
 
+    public function getVaultsRootDirectory(): string
+    {
+        return $this->vaultsDir;
+    }
+
     /**
      * @return list<string>
      */

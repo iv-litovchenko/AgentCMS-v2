@@ -34,6 +34,8 @@ class VaultDiskNodeEditService
 
     private VaultCategoriesCsvReader $vaultCategoriesCsvReader;
 
+    private VaultShieldSecretService $vaultShieldSecretService;
+
     public function __construct(
         VaultNodeScanner $vaultNodeScanner,
         VaultManifestReader $manifestReader,
@@ -45,7 +47,8 @@ class VaultDiskNodeEditService
         VaultRecordAttachmentStorage $vaultRecordAttachmentStorage,
         VaultRecordPastedStorage $vaultRecordPastedStorage,
         VaultRecordHistoryService $vaultRecordHistoryService,
-        VaultCategoriesCsvReader $vaultCategoriesCsvReader
+        VaultCategoriesCsvReader $vaultCategoriesCsvReader,
+        VaultShieldSecretService $vaultShieldSecretService
     ) {
         $this->vaultNodeScanner = $vaultNodeScanner;
         $this->manifestReader = $manifestReader;
@@ -58,6 +61,7 @@ class VaultDiskNodeEditService
         $this->vaultRecordPastedStorage = $vaultRecordPastedStorage;
         $this->vaultRecordHistoryService = $vaultRecordHistoryService;
         $this->vaultCategoriesCsvReader = $vaultCategoriesCsvReader;
+        $this->vaultShieldSecretService = $vaultShieldSecretService;
     }
 
     /**
@@ -206,13 +210,15 @@ class VaultDiskNodeEditService
             $content = $rawText;
         }
 
+        $contentForDisk = $this->vaultShieldSecretService->sealFileContentForDisk($vaultSlug, $content);
+
         $nextVersion = $this->vaultRecordHistoryService->archiveBeforeWriteIfNeeded(
             $vaultSlug,
             $diskPath,
             $diskNode,
             $absolutePath,
             $previousFileContent,
-            $content
+            $contentForDisk
         );
         if ($nextVersion > 0) {
             if (!isset($diskNode['properties']) || !is_array($diskNode['properties'])) {
@@ -225,9 +231,10 @@ class VaultDiskNodeEditService
             } elseif ($mode === self::MODE_MARKDOWN) {
                 $content = $this->buildMarkdownContent($diskNode, $name, $description, $body, $status, $category);
             }
+            $contentForDisk = $this->vaultShieldSecretService->sealFileContentForDisk($vaultSlug, $content);
         }
 
-        $this->vaultService->writeFileAtomicPublic($absolutePath, $content);
+        $this->vaultService->writeFileAtomicPublic($absolutePath, $contentForDisk);
         $this->ensureFolderIdMarkerAfterManifestWrite($absolutePath);
 
         $this->vaultNodeScanner->forgetDiskNodeRead($vaultSlug, $diskPath);
@@ -572,6 +579,7 @@ class VaultDiskNodeEditService
         }
 
         $content = $this->manifestReader->buildFileContent($properties, $body);
+        $content = $this->vaultShieldSecretService->sealFileContentForDisk($vaultSlug, $content);
         $this->vaultService->writeFileAtomicPublic($absolutePath, $content);
 
         $this->vaultNodeScanner->forgetDiskNodeRead($vaultSlug, $diskPath);
@@ -622,6 +630,7 @@ class VaultDiskNodeEditService
         }
 
         $content = $this->manifestReader->buildFileContent($properties, $body);
+        $content = $this->vaultShieldSecretService->sealFileContentForDisk($vaultSlug, $content);
         $this->vaultService->writeFileAtomicPublic($absolutePath, $content);
 
         $this->vaultNodeScanner->forgetDiskNodeRead($vaultSlug, $diskPath);

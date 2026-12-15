@@ -294,13 +294,24 @@ function maskedSecretDisplay(secret) {
   return out;
 }
 
-function setSecretAnchorLabel(anchor, secretValue) {
+function isMarkdownSecretsVisibleOnHost(host) {
+  if (!host) {
+    return false;
+  }
+  return host.getAttribute('data-acms-markdown-secrets-visible') === '1';
+}
+
+function setSecretAnchorLabel(anchor, secretValue, showPlain) {
   var value = trimString(secretValue);
   if (value === '') {
     return;
   }
   anchor.setAttribute('data-acms-md-secret', value);
-  anchor.setAttribute('title', 'Скопировать секрет');
+  if (showPlain) {
+    anchor.setAttribute('title', 'Скопировать: ' + value);
+  } else {
+    anchor.setAttribute('title', 'Скопировать секрет');
+  }
   var i;
   var nodes = anchor.childNodes;
   for (i = nodes.length - 1; i >= 0; i--) {
@@ -308,15 +319,19 @@ function setSecretAnchorLabel(anchor, secretValue) {
       anchor.removeChild(nodes[i]);
     }
   }
-  anchor.appendChild(document.createTextNode(maskedSecretDisplay(value)));
+  if (showPlain) {
+    anchor.appendChild(document.createTextNode(value));
+  } else {
+    anchor.appendChild(document.createTextNode(maskedSecretDisplay(value)));
+  }
 }
 
-function createSecretLinkElement(secretValue) {
+function createSecretLinkElement(secretValue, showPlain) {
   var anchor = document.createElement('a');
   anchor.setAttribute('href', '#');
   applyMarkdownLinkClasses(anchor, 'secret');
   anchor.setAttribute('role', 'button');
-  setSecretAnchorLabel(anchor, secretValue);
+  setSecretAnchorLabel(anchor, secretValue, showPlain);
   return anchor;
 }
 
@@ -325,7 +340,7 @@ function textContainsShieldSecret(text) {
   return SHIELD_SECRET_PATTERN.test(text);
 }
 
-function wrapShieldSecretsInTextNode(textNode) {
+function wrapShieldSecretsInTextNode(textNode, showPlain) {
   var text = textNode.textContent;
   if (!text || !textContainsShieldSecret(text)) {
     return;
@@ -342,7 +357,7 @@ function wrapShieldSecretsInTextNode(textNode) {
     if (match.index > lastIndex) {
       frag.appendChild(document.createTextNode(text.slice(lastIndex, match.index)));
     }
-    frag.appendChild(createSecretLinkElement(match[1]));
+    frag.appendChild(createSecretLinkElement(match[1], showPlain));
     lastIndex = match.index + match[0].length;
   }
   if (lastIndex < text.length) {
@@ -383,10 +398,11 @@ function enhanceMarkdownPreviewShieldSecretsInText(host) {
   if (!root) {
     return;
   }
+  var showPlain = isMarkdownSecretsVisibleOnHost(host);
   var textNodes = collectInlinePatternTextNodes(root);
   var i;
   for (i = 0; i < textNodes.length; i++) {
-    wrapShieldSecretsInTextNode(textNodes[i]);
+    wrapShieldSecretsInTextNode(textNodes[i], showPlain);
   }
 }
 
