@@ -11,6 +11,7 @@ use App\Service\VaultBlogPostsFeedBuilder;
 use App\Service\VaultBreadcrumbBuilder;
 use App\Service\VaultCategoriesCsvReader;
 use App\Service\VaultDiskFileRecordSidecarListingSupport;
+use App\Service\VaultDiskImageDerivativeService;
 use App\Service\VaultDiskMediaDimensionsService;
 use App\Service\VaultDiskMediaThumbService;
 use App\Service\VaultDiskNeighborNavService;
@@ -86,6 +87,8 @@ class VaultDiskNodeController extends AbstractController
 
     private VaultDiskMediaThumbService $vaultDiskMediaThumbService;
 
+    private VaultDiskImageDerivativeService $vaultDiskImageDerivativeService;
+
     private VaultDiskMediaDimensionsService $vaultDiskMediaDimensionsService;
 
     private VaultDiskFileRecordSidecarListingSupport $diskFileRecordSidecarListingSupport;
@@ -114,6 +117,7 @@ class VaultDiskNodeController extends AbstractController
         VaultCategoriesCsvReader $vaultCategoriesCsvReader,
         VaultBlogPostsFeedBuilder $vaultBlogPostsFeedBuilder,
         VaultDiskMediaThumbService $vaultDiskMediaThumbService,
+        VaultDiskImageDerivativeService $vaultDiskImageDerivativeService,
         VaultDiskMediaDimensionsService $vaultDiskMediaDimensionsService,
         VaultDiskFileRecordSidecarListingSupport $diskFileRecordSidecarListingSupport
     ) {
@@ -140,6 +144,7 @@ class VaultDiskNodeController extends AbstractController
         $this->vaultCategoriesCsvReader = $vaultCategoriesCsvReader;
         $this->vaultBlogPostsFeedBuilder = $vaultBlogPostsFeedBuilder;
         $this->vaultDiskMediaThumbService = $vaultDiskMediaThumbService;
+        $this->vaultDiskImageDerivativeService = $vaultDiskImageDerivativeService;
         $this->vaultDiskMediaDimensionsService = $vaultDiskMediaDimensionsService;
         $this->diskFileRecordSidecarListingSupport = $diskFileRecordSidecarListingSupport;
     }
@@ -268,6 +273,16 @@ class VaultDiskNodeController extends AbstractController
 
         $neighborNavContext = $this->vaultDiskNeighborNavService->buildViewContext($vault['slug'], $fileDiskPath);
 
+        $diskImageWidth = 0;
+        $diskImageHeight = 0;
+        if ($fileView['mode'] === ContentFileViewResolver::MODE_IMAGE) {
+            $imageDimensions = $this->vaultDiskMediaDimensionsService->ensureDimensions($vault['slug'], $fileDiskPath, $absolutePath);
+            if ($imageDimensions !== null) {
+                $diskImageWidth = $imageDimensions['width'];
+                $diskImageHeight = $imageDimensions['height'];
+            }
+        }
+
         return $this->render('vault/disk_file_view.html.twig', array_merge(
             $this->vaultViewAssembler->buildViewContext($vault, $fileDiskPath),
             $slotPartition,
@@ -298,6 +313,8 @@ class VaultDiskNodeController extends AbstractController
                 'vault_breadcrumbs' => $crumbs,
                 'vault_toolbar' => $this->vaultBreadcrumbBuilder->buildToolbarForDiskNode($vault, $parentDiskPath),
                 'disk_node_storage_slots_visible' => $this->resolveDiskNodeStorageSlotsVisible($vault['slug'], $fileDiskPath, $diskNode),
+                'disk_image_width' => $diskImageWidth,
+                'disk_image_height' => $diskImageHeight,
             ]
         ));
     }
@@ -1459,6 +1476,86 @@ class VaultDiskNodeController extends AbstractController
         return $response;
     }
 
+    #[Route(
+        '/{slug}/{nodePath}/derivative/{maxEdge}/{format}',
+        name: 'vault_disk_file_derivative',
+        requirements: [
+            'slug' => '[a-z0-9](?:[a-z0-9-]*[a-z0-9])?',
+            'nodePath' => '.+',
+            'maxEdge' => '0|\d{2,4}',
+            'format' => 'webp|jpeg|png',
+        ],
+        methods: ['GET'],
+        priority: 5
+    )]
+    public function diskFileDerivative(string $slug, string $nodePath, string $maxEdge, string $format, Request $request): Response
+    {
+        $vault = $this->vaultService->findBySlug($slug);
+        if ($vault === null) {
+            throw $this->createNotFoundException('Хранилище не найдено.');
+        }
+
+        $nodePath = trim(str_replace('\\', '/', $nodePath), '/');
+        $this->assertDiskPathAllowed($nodePath);
+
+        $sourcePath = $this->vaultNodeScanner->resolveAbsoluteDiskPath($vault['slug'], $nodePath);
+        if ($sourcePath === null || !is_file($sourcePath)) {
+            $sourcePath = $this->vaultNodeScanner->resolveDiskNodeAbsolutePath($vault['slug'], $nodePath);
+        }
+        if ($sourcePath === null || !is_file($sourcePath)) {
+            throw $this->createNotFoundException('Файл не найден.');
+        }
+
+        $edge = (int) $maxEdge;
+        if ($edge < 0) {
+            $edge = 0;
+        }
+
+        $format = $this->vaultDiskImageDerivativeService->normalizeExportFormat($format);
+        $derivativePath = $this->vaultDiskImageDerivativeService->ensureDerivative(
+            $vault['slug'],
+            $nodePath,
+            $sourcePath,
+            $edge,
+            $format
+        );
+
+        if ($derivativePath === null || !is_file($derivativePath)) {
+            $fallback = $this->redirectToRoute('vault_disk_file_media', [
+                'slug' => $slug,
+                'nodePath' => $nodePath,
+            ]);
+            $fallback->headers->set('X-Agent-Cms-Derivative-Status', 'fallback-media');
+
+            return $fallback;
+        }
+
+        $basenameParts = VaultRecordSidecarPaths::splitSourceBasename(basename($sourcePath));
+        $stem = $basenameParts['stem'];
+        if ($stem === '') {
+            $stem = 'image';
+        }
+        $ext = $this->vaultDiskImageDerivativeService->fileExtensionForFormat($format);
+        if ($edge === 0) {
+            $downloadName = $stem . '-original.' . $ext;
+        } else {
+            $downloadName = $stem . '-' . (string) $edge . '.' . $ext;
+        }
+
+        $response = new BinaryFileResponse($derivativePath);
+        $response->setPublic();
+        $response->setMaxAge(86400);
+        $response->headers->set('Content-Type', $this->vaultDiskImageDerivativeService->contentTypeForFormat($format));
+
+        $disposition = ResponseHeaderBag::DISPOSITION_INLINE;
+        if ($request->query->getString('download') === '1') {
+            $disposition = ResponseHeaderBag::DISPOSITION_ATTACHMENT;
+        }
+        $response->setContentDisposition($disposition, $downloadName);
+
+        return $response;
+    }
+
     #[Route('/{slug}/{nodePath}/media', name: 'vault_disk_file_media', requirements: ['slug' => '[a-z0-9](?:[a-z0-9-]*[a-z0-9])?', 'nodePath' => '.+'], methods: ['GET'], priority: 5)]
     public function diskFileMedia(string $slug, string $nodePath, Request $request): Response
     {
@@ -1603,6 +1700,19 @@ class VaultDiskNodeController extends AbstractController
         $attachmentViewContext['disk_file_basename_stem'] = $basenameParts['stem'];
         $attachmentViewContext['disk_node_path'] = $attachmentFileDiskPath;
         $attachmentViewContext['disk_node_label'] = $filename;
+        $attachmentViewContext['disk_image_width'] = 0;
+        $attachmentViewContext['disk_image_height'] = 0;
+        if ($fileView['mode'] === ContentFileViewResolver::MODE_IMAGE) {
+            $imageDimensions = $this->vaultDiskMediaDimensionsService->ensureDimensions(
+                $vault['slug'],
+                $attachmentFileDiskPath,
+                $absolutePath
+            );
+            if ($imageDimensions !== null) {
+                $attachmentViewContext['disk_image_width'] = $imageDimensions['width'];
+                $attachmentViewContext['disk_image_height'] = $imageDimensions['height'];
+            }
+        }
 
         $attachmentViewContext = $this->appendDiskFileSidecarViewContext(
             $attachmentViewContext,
@@ -4004,6 +4114,16 @@ class VaultDiskNodeController extends AbstractController
         $context['disk_file_show_frontmatter'] = $showFrontmatter;
         if (isset($context['disk_node']) && is_array($context['disk_node'])) {
             $context['disk_node']['body'] = $body;
+        }
+
+        $context['disk_image_width'] = 0;
+        $context['disk_image_height'] = 0;
+        if ($fileView['mode'] === ContentFileViewResolver::MODE_IMAGE) {
+            $dimensions = $this->vaultDiskMediaDimensionsService->ensureDimensions($vaultSlug, $fileDiskPath, $absolutePath);
+            if ($dimensions !== null) {
+                $context['disk_image_width'] = $dimensions['width'];
+                $context['disk_image_height'] = $dimensions['height'];
+            }
         }
 
         return $context;

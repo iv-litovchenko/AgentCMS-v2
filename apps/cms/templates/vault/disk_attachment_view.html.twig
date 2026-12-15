@@ -1,11 +1,22 @@
+{% set cms_use_fancybox = disk_file_view_template|default('') == 'vault/disk_files/_image.html.twig' %}
 {% extends 'layouts/app.html.twig' %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    {% if cms_use_fancybox %}
+        {% include 'partials/ui_fancybox_assets.html.twig' with { fancybox_part: 'styles' } only %}
+    {% endif %}
+{% endblock %}
 
 {% block javascripts %}
     {{ parent() }}
     {% if disk_file_view_mode|default('') == 'code' %}
         {% include 'partials/ui_highlight_preview_scripts.html.twig' %}
-    {% elseif disk_file_view_mode|default('') == 'markdown' or disk_file_view_mode|default('') == 'markdown_plain' %}
+    {% elseif not cms_use_fancybox and (disk_file_view_mode|default('') == 'markdown' or disk_file_view_mode|default('') == 'markdown_plain') %}
         {% include 'partials/ui_markdown_preview_scripts.html.twig' %}
+    {% endif %}
+    {% if cms_use_fancybox %}
+        {% include 'partials/ui_fancybox_assets.html.twig' with { fancybox_part: 'scripts' } only %}
     {% endif %}
 {% endblock %}
 
@@ -54,7 +65,7 @@
                 {% include 'vault/_disk_node_card_body_close.html.twig' %}
             </section>
 
-            <section class="rounded-lg border border-zinc-200 bg-white px-4 py-3 shadow-sm">
+            <section class="rounded-lg border border-zinc-200 bg-white px-4 py-3 shadow-sm{% if disk_file_view_template|default('') == 'vault/disk_files/_image.html.twig' %} !px-2 sm:!px-3{% endif %}">
                 {% include disk_file_view_template|default('vault/disk_files/_binary.html.twig') %}
             </section>
 

@@ -1,0 +1,135 @@
+{# Таблица скачивания/копирования URL для растровых изображений на карточке файла #}
+{% set _node_path = disk_image_variants_node_path|default('')|trim('/') %}
+{% set _src_w = disk_image_width|default(0) %}
+{% set _src_h = disk_image_height|default(0) %}
+{% set _mime = disk_file_mime|default('') %}
+{% set _stem = disk_file_basename_stem|default(disk_file_label|default('image')) %}
+{% set _preset_edges = [2560, 1920, 1280, 1024, 768, 480, 128] %}
+{% set _formats = [
+    { id: 'webp', label: 'WebP' },
+    { id: 'jpeg', label: 'JPEG' },
+    { id: 'png', label: 'PNG' },
+] %}
+{% if _src_w > 0 and _src_h > 0 %}
+    {% set _longest = _src_w > _src_h ? _src_w : _src_h %}
+    {% set _edges = [0] %}
+    {% for _edge in _preset_edges %}
+        {% if _edge < _longest %}
+            {% set _edges = _edges|merge([_edge]) %}
+        {% endif %}
+    {% endfor %}
+{% else %}
+    {% set _edges = [0]|merge(_preset_edges) %}
+{% endif %}
+<div class="disk-image-variants-table mt-1 w-full min-w-0 self-stretch border-t border-zinc-100 pt-3">
+    <div class="mb-2 flex flex-wrap items-baseline justify-between gap-2">
+        <p class="text-[10px] font-semibold uppercase tracking-wide text-zinc-500">Экспорт изображения</p>
+        <p class="font-mono text-[10px] text-zinc-500">
+            {% if _src_w > 0 and _src_h > 0 %}
+                <span class="tabular-nums">{{ _src_w }}×{{ _src_h }}</span>
+                {% if _mime != '' %}<span class="mx-1 text-zinc-300">·</span>{% endif %}
+            {% endif %}
+            {% if _mime != '' %}<span>{{ _mime }}</span>{% endif %}
+        </p>
+    </div>
+    <div class="overflow-x-auto rounded-md border border-zinc-200">
+        <table class="w-full min-w-[28rem] border-collapse text-left text-[11px] text-zinc-700">
+            <thead>
+                <tr class="border-b border-zinc-200 bg-zinc-50 text-[10px] font-semibold uppercase tracking-wide text-zinc-500">
+                    <th scope="col" class="px-2 py-1.5 font-semibold">Размер</th>
+                    {% for _fmt in _formats %}
+                        <th scope="col" class="w-10 px-1 py-1.5 text-center font-semibold" title="Скопировать URL">{{ _fmt.label }}</th>
+                    {% endfor %}
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-zinc-100 bg-white">
+                {% for _edge in _edges %}
+                    {% if _edge == 0 %}
+                        {% set _row_label = 'Оригинал' %}
+                        {% if _src_w > 0 and _src_h > 0 %}
+                            {% set _tw = _src_w %}
+                            {% set _th = _src_h %}
+                        {% else %}
+                            {% set _tw = 0 %}
+                            {% set _th = 0 %}
+                        {% endif %}
+                    {% else %}
+                        {% set _row_label = 'max ' ~ _edge ~ ' px' %}
+                        {% if _src_w > 0 and _src_h > 0 %}
+                            {% set _longest_src = _src_w > _src_h ? _src_w : _src_h %}
+                            {% if _longest_src > _edge %}
+                                {% set _scale = _edge / _longest_src %}
+                                {% set _tw = (_src_w * _scale)|round(0, 'common') %}
+                                {% set _th = (_src_h * _scale)|round(0, 'common') %}
+                                {% if _tw < 1 %}{% set _tw = 1 %}{% endif %}
+                                {% if _th < 1 %}{% set _th = 1 %}{% endif %}
+                            {% else %}
+                                {% set _tw = _src_w %}
+                                {% set _th = _src_h %}
+                            {% endif %}
+                        {% else %}
+                            {% set _tw = 0 %}
+                            {% set _th = 0 %}
+                        {% endif %}
+                    {% endif %}
+                    <tr class="hover:bg-zinc-50/80">
+                        <td class="px-2 py-1.5 align-middle">
+                            <div class="flex min-w-0 items-center gap-2">
+                                <div class="flex shrink-0 items-center gap-0.5" role="group" aria-label="Скачать">
+                                    {% for _fmt in _formats %}
+                                        {% set _deriv_dl = url('vault_disk_file_derivative', {
+                                            slug: vault.slug,
+                                            nodePath: _node_path,
+                                            maxEdge: _edge,
+                                            format: _fmt.id,
+                                        }) %}
+                                        {% set _dl_url = _deriv_dl ~ '?download=1' %}
+                                        {% if _edge == 0 %}
+                                            {% set _suffix = 'original.' ~ (_fmt.id == 'jpeg' ? 'jpg' : _fmt.id) %}
+                                        {% else %}
+                                            {% set _suffix = _edge ~ '.' ~ (_fmt.id == 'jpeg' ? 'jpg' : _fmt.id) %}
+                                        {% endif %}
+                                        <a href="{{ _dl_url }}"
+                                           download="{{ _stem ~ '-' ~ _suffix }}"
+                                           class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded border border-zinc-200 bg-white text-zinc-600 hover:bg-zinc-50"
+                                           title="Скачать {{ _fmt.label }}{% if _edge == 0 %}, оригинальный размер{% else %}, max {{ _edge }} px{% endif %}">
+                                            {% include 'vault/_heroicon.html.twig' with { name: 'arrow-down-tray', icon_class: 'h-3.5 w-3.5 shrink-0' } only %}
+                                            <span class="sr-only">Скачать {{ _fmt.label }}</span>
+                                        </a>
+                                    {% endfor %}
+                                </div>
+                                <div class="min-w-0">
+                                    <span class="font-medium text-zinc-800">{{ _row_label }}</span>
+                                    {% if _tw > 0 and _th > 0 %}
+                                        <span class="mt-0.5 block font-mono text-[10px] tabular-nums text-zinc-500">{{ _tw }}×{{ _th }}</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </td>
+                        {% for _fmt in _formats %}
+                            {% set _deriv_url = url('vault_disk_file_derivative', {
+                                slug: vault.slug,
+                                nodePath: _node_path,
+                                maxEdge: _edge,
+                                format: _fmt.id,
+                            }) %}
+                            <td class="px-1 py-1 text-center align-middle">
+                                <div class="flex justify-center">
+                                    {% include 'vault/_acms_copy_text_button.html.twig' with {
+                                        acms_copy_plain_text: _deriv_url,
+                                        acms_copy_label: 'Скопировать',
+                                        acms_copy_icon_only: true,
+                                        acms_copy_title: 'Скопировать URL ' ~ _fmt.label,
+                                        acms_copy_class: 'rounded border border-zinc-200 bg-white text-zinc-600 hover:bg-zinc-50',
+                                        acms_copy_icon_class: 'h-3.5 w-3.5 shrink-0',
+                                    } only %}
+                                </div>
+                            </td>
+                        {% endfor %}
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <p class="mt-1.5 text-[10px] leading-snug text-zinc-400">Кэш на сервере при первом запросе; JPEG — на белом фоне. SVG и вектор здесь не конвертируются.</p>
+</div>
