@@ -99,6 +99,7 @@
                 <li><span style="color:rgba(255,255,255,0.75);">[ ]</span> comment_read</li>
                 <li><span style="color:rgba(255,255,255,0.75);">[ ]</span> comment_update</li>
                 <li><span style="color:rgba(255,255,255,0.75);">[ ]</span> comment_delete</li>
+                <li class="mt-1.5 pt-1.5" style="border-top:1px solid rgba(255,255,255,0.2);"><span style="color:rgba(255,255,255,0.75);">[ ]</span> password_get <span style="color:rgba(255,255,255,0.65);">// получить зашифрованный пароль с учетом мастер пароля</span></li>
                 <li class="mt-1.5 pt-1.5" style="border-top:1px solid rgba(255,255,255,0.2);"><span style="color:rgba(255,255,255,0.75);">[ ]</span> incidents_list</li>
                 <li><span style="color:rgba(255,255,255,0.75);">[ ]</span> incident_create</li>
                 <li><span style="color:rgba(255,255,255,0.75);">[ ]</span> incident_read</li>
@@ -127,6 +128,9 @@ comment_*   vault_slug, target_disk_path (manifest узла или файл за
             + body на create/update; comment_id (имя файла) на read/update/delete
             comments_list → target_disk_path
 
+password_get  // получить зашифрованный пароль с учетом мастер пароля
+            vault_slug, disk_path (запись с полем password); master_password?
+
 list        vault_slug, parent_disk_path ('' = корень vault)
 sections_search   vault_slug, query, parent_disk_path?, hub?, limit?
 contents_search   vault_slug, query, parent_disk_path?, include_archive?, limit?
@@ -151,7 +155,7 @@ exists/read/update/delete/move/copy/rename
   • vaults_list / vaults_indexmap_* — вне vault_slug (каталог хранилищ)
   • vault_indexmap_* — только INDEX.md внутри выбранного vault_slug
 
-incident_*  сумка багов (после comment_* в списке tools)
+incident_*  сумка багов (после password_get в списке tools)
             incidents_list     vault_slug?, session_id?, status?, limit?
             incident_create    summary, detail?, tool?, vault_slug?, disk_path?, severity?
             incident_read      vault_slug, incident_id (файл / id)
