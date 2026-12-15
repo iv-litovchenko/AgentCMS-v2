@@ -5,6 +5,37 @@
 {% block javascripts %}
     {{ parent() }}
     {% include 'partials/ui_vault_disk_node_body_paste_scripts.html.twig' %}
+    <script>
+    (function () {
+        function syncDiskNodeEditStatusHead(selectEl) {
+            if (!selectEl) {
+                return;
+            }
+            var id = selectEl.getAttribute('id') || '';
+            var suffix = id.replace('disk-node-status', '');
+            var head = document.querySelector('[data-acms-disk-node-edit-status-head="' + suffix + '"]');
+            if (!head) {
+                return;
+            }
+            var opt = selectEl.options[selectEl.selectedIndex];
+            var text = '';
+            if (opt) {
+                text = (opt.textContent || '').trim();
+            }
+            if (text === '') {
+                head.textContent = '⚪';
+                return;
+            }
+            var parts = text.split(/\s+/);
+            head.textContent = parts[0] || '⚪';
+        }
+        document.querySelectorAll('[data-acms-disk-node-edit-status-select]').forEach(function (selectEl) {
+            selectEl.addEventListener('change', function () {
+                syncDiskNodeEditStatusHead(selectEl);
+            });
+        });
+    })();
+    </script>
 {% endblock %}
 
 {% block main %}

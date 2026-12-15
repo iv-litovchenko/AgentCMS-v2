@@ -1,4 +1,5 @@
 {# edit_id_suffix: '' | '-md'; edit_field_suffix; edit_name_required; edit_body_text; edit_body_head; edit_show_name_description; edit_show_aside #}
+{% import 'vault/_acms_row_markers.html.twig' as row_markers %}
 {% set _id_suffix = edit_id_suffix|default('') %}
 {% set _field_suffix = edit_field_suffix|default('') %}
 {% if edit_show_aside|default(true) %}
@@ -56,18 +57,28 @@
                             } %}
                         </div>
                     </div>
+                    {% if acms_status_choices|default([])|length > 0 %}
                     <div class="acms-disk-node-edit-field-panel__segment">
-                        <p class="acms-disk-node-edit-field-panel__head">Статус</p>
+                        <p class="acms-disk-node-edit-field-panel__head flex items-center justify-between gap-2">
+                            <span>Статус</span>
+                            <span class="normal-case font-normal tracking-normal"
+                                  data-acms-disk-node-edit-status-head="{{ _field_suffix }}">
+                                {{ row_markers.status_emoji(disk_node_form_status|default(''), vault.slug, vault, true) }}
+                            </span>
+                        </p>
                         <div class="acms-disk-node-edit-field-panel__body">
                             {% include 'vault/_acms_status_field.html.twig' with {
                                 field_id: 'disk-node-status' ~ _field_suffix,
                                 field_name: 'disk_node_status',
                                 selected_status: disk_node_form_status|default(''),
+                                acms_status_choices: acms_status_choices,
+                                acms_status_default: acms_status_default|default('open'),
                                 compact_sidebar: true,
                                 hide_field_label: true,
                             } %}
                         </div>
                     </div>
+                    {% endif %}
                     <div class="acms-disk-node-edit-field-panel__segment">
                         <p class="acms-disk-node-edit-field-panel__head">Тип</p>
                         <div class="acms-disk-node-edit-field-panel__body">

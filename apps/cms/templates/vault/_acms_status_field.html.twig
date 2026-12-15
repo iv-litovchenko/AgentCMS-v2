@@ -12,6 +12,7 @@
         <label class="{% if _compact_sidebar %}acms-disk-node-edit-aside-label{% else %}mb-1 block text-sm font-medium text-zinc-700{% endif %}" for="{{ _id }}">Статус</label>
         {% endif %}
         <select id="{{ _id }}" name="{{ _name }}"
+                data-acms-disk-node-edit-status-select="{{ _id }}"
                 class="{% if _compact_sidebar %}acms-disk-node-edit-aside-control{% else %}block w-full max-w-lg rounded-md border border-zinc-200 bg-white px-2 py-1.5 text-sm text-zinc-900{% endif %}">
             {% for choice in acms_status_choices %}
                 <option value="{{ choice.key }}"{% if choice.key == _selected %} selected{% endif %}>{{ choice.name }}</option>
