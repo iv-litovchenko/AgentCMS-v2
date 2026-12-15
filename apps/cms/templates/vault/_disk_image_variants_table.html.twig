@@ -26,6 +26,15 @@
     {% set _edges = [0]|merge(_preset_edges) %}
 {% endif %}
 <div class="disk-image-variants-table mt-1 w-full min-w-0 self-stretch border-t border-zinc-100 pt-3">
+    <style>
+        .disk-image-variants-table .acms-image-variants-fmt-col {
+            width: 1px;
+            white-space: nowrap;
+            text-align: right;
+            vertical-align: middle;
+            padding: 0.25rem 0.375rem;
+        }
+    </style>
     <div class="mb-2 flex flex-wrap items-baseline justify-between gap-2">
         <p class="text-[10px] font-semibold uppercase tracking-wide text-zinc-500">Экспорт изображения</p>
         <p class="font-mono text-[10px] text-zinc-500">
@@ -42,7 +51,7 @@
                 <tr class="border-b border-zinc-200 bg-zinc-50 text-[10px] font-semibold uppercase tracking-wide text-zinc-500">
                     <th scope="col" class="min-w-0 px-2 py-1.5 text-left font-semibold">Размер</th>
                     {% for _fmt in _formats %}
-                        <th scope="col" class="w-[1%] whitespace-nowrap px-2 py-1.5 text-right font-semibold">{{ _fmt.label }}</th>
+                        <th scope="col" class="acms-image-variants-fmt-col font-semibold">{{ _fmt.label }}</th>
                     {% endfor %}
                 </tr>
             </thead>
@@ -105,7 +114,7 @@
                             {% else %}
                                 {% set _suffix = _edge ~ '.' ~ (_fmt.id == 'jpeg' ? 'jpg' : _fmt.id) %}
                             {% endif %}
-                            <td class="w-[1%] whitespace-nowrap px-2 py-1 text-right align-middle">
+                            <td class="acms-image-variants-fmt-col">
                                 <div class="inline-flex shrink-0 items-center justify-end gap-1">
                                     <a href="{{ _dl_url }}"
                                        download="{{ _stem ~ '-' ~ _suffix }}"

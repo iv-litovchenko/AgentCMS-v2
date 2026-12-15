@@ -17,6 +17,7 @@
 <button type="button"
         class="{{ _btn_class }}"
         title="{{ _title }}"
+        {% if acms_copy_icon_only|default(false) %}aria-label="{{ _title|e('html_attr') }}"{% endif %}
         {% if _plain != '' %}data-acms-copy-plain="{{ _plain|e('html_attr') }}"{% endif %}
         {% if _source != '' %}data-acms-copy-source="{{ _source|e('html_attr') }}"{% endif %}
         onclick="(function(b,e){e.preventDefault();e.stopPropagation();var t=b.getAttribute('data-acms-copy-plain')||'';if(t===''){var sel=b.getAttribute('data-acms-copy-source');if(sel){var scope=b.closest('details');var el=scope?scope.querySelector(sel):null;if(el){t=el.value||el.textContent||'';}}}var labelEl=b.querySelector('[data-acms-copy-label]');var prev=labelEl?labelEl.textContent:'';function flash(msg){if(labelEl){labelEl.textContent=msg;}window.setTimeout(function(){if(labelEl){labelEl.textContent=prev;}},1400);}if(t===''){flash('Пусто');return;}function legacy(){var x=document.createElement('textarea');x.value=t;x.setAttribute('readonly','readonly');x.style.position='fixed';x.style.left='-9999px';document.body.appendChild(x);x.focus();x.select();var ok=false;try{ok=document.execCommand('copy');}catch(err){ok=false;}document.body.removeChild(x);return ok;}if(navigator.clipboard&amp;&amp;navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){flash('Скопировано');}).catch(function(){if(legacy()){flash('Скопировано');}else{flash('Не удалось');}});}else{if(legacy()){flash('Скопировано');}else{flash('Не удалось');}}})(this,event)">
@@ -31,7 +32,5 @@
         {% else %}
         <span class="leading-none" data-acms-copy-label>{{ _label }}</span>
         {% endif %}
-    {% else %}
-        <span class="sr-only" data-acms-copy-label>{{ _label }}</span>
     {% endif %}
 </button>
