@@ -32,13 +32,251 @@ function isExternalSchemeHref(href) {
   if (href.indexOf('https://') === 0) {
     return true;
   }
-  if (href.indexOf('mailto:') === 0) {
-    return true;
+  return false;
+}
+
+function isMailtoHref(href) {
+  if (!href || href === '') {
+    return false;
   }
-  if (href.indexOf('tel:') === 0) {
-    return true;
+  return href.indexOf('mailto:') === 0;
+}
+
+function emailFromMailtoHref(href) {
+  if (!isMailtoHref(href)) {
+    return '';
+  }
+  var raw = href.slice('mailto:'.length);
+  var q = raw.indexOf('?');
+  if (q !== -1) {
+    raw = raw.slice(0, q);
+  }
+  try {
+    raw = decodeURIComponent(raw);
+  } catch (error) {
+    raw = raw;
+  }
+  return trimString(raw);
+}
+
+function copyTextToClipboard(text) {
+  if (!text || text === '') {
+    return Promise.reject(new Error('empty'));
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    return navigator.clipboard.writeText(text);
+  }
+  return new Promise(function (resolve, reject) {
+    var area = document.createElement('textarea');
+    area.value = text;
+    area.setAttribute('readonly', 'readonly');
+    area.style.position = 'fixed';
+    area.style.left = '-9999px';
+    document.body.appendChild(area);
+    area.select();
+    var ok = false;
+    try {
+      ok = document.execCommand('copy');
+    } catch (error) {
+      ok = false;
+    }
+    document.body.removeChild(area);
+    if (ok) {
+      resolve();
+    } else {
+      reject(new Error('copy'));
+    }
+  });
+}
+
+var RU_PHONE_PATTERN = /(?:\+7|8)\s*\(?\d{3}\)?[\s\-]*\d{3}[\s\-]*\d{2}[\s\-]*\d{2}/g;
+
+function flashContactCopied(anchor, kind) {
+  var cls = 'acms-md-link--email-copied';
+  if (kind === 'phone') {
+    cls = 'acms-md-link--phone-copied';
+  }
+  anchor.classList.add(cls);
+  window.setTimeout(function () {
+    anchor.classList.remove(cls);
+  }, 1400);
+}
+
+function onMarkdownContactCopyClick(event) {
+  var emailAnchor = null;
+  var phoneAnchor = null;
+  if (event.target && event.target.closest) {
+    emailAnchor = event.target.closest('a.acms-md-link--email');
+    phoneAnchor = event.target.closest('a.acms-md-link--phone');
+  }
+  if (!emailAnchor && !phoneAnchor) {
+    return;
+  }
+  event.preventDefault();
+  if (phoneAnchor) {
+    var phone = trimString(phoneAnchor.getAttribute('data-acms-md-phone') || '');
+    if (phone === '') {
+      phone = trimString(phoneAnchor.textContent || '');
+    }
+    if (phone === '') {
+      return;
+    }
+    copyTextToClipboard(phone).then(function () {
+      flashContactCopied(phoneAnchor, 'phone');
+    }).catch(function () {
+      flashContactCopied(phoneAnchor, 'phone');
+    });
+    return;
+  }
+  var email = trimString(emailAnchor.getAttribute('data-acms-md-email') || '');
+  if (email === '') {
+    email = trimString(emailAnchor.textContent || '');
+  }
+  if (email === '') {
+    return;
+  }
+  copyTextToClipboard(email).then(function () {
+    flashContactCopied(emailAnchor, 'email');
+  }).catch(function () {
+    flashContactCopied(emailAnchor, 'email');
+  });
+}
+
+function ensureContactCopyHandler(host) {
+  if (!host || host.getAttribute('data-acms-md-contact-copy-bound') === '1') {
+    return;
+  }
+  host.addEventListener('click', onMarkdownContactCopyClick);
+  host.setAttribute('data-acms-md-contact-copy-bound', '1');
+}
+
+function isTelHref(href) {
+  if (!href || href === '') {
+    return false;
+  }
+  return href.indexOf('tel:') === 0;
+}
+
+function phoneFromTelHref(href) {
+  if (!isTelHref(href)) {
+    return '';
+  }
+  var raw = href.slice('tel:'.length);
+  try {
+    raw = decodeURIComponent(raw);
+  } catch (error) {
+    raw = raw;
+  }
+  return trimString(raw);
+}
+
+function isTextNodePhoneWrappable(textNode) {
+  if (!textNode || !textNode.parentElement) {
+    return false;
+  }
+  var parent = textNode.parentElement;
+  while (parent) {
+    var tag = parent.tagName;
+    if (tag === 'A' || tag === 'CODE' || tag === 'PRE' || tag === 'SCRIPT' || tag === 'STYLE') {
+      return false;
+    }
+    if (parent.classList && parent.classList.contains('acms-markdown-output')) {
+      return true;
+    }
+    parent = parent.parentElement;
   }
   return false;
+}
+
+function textContainsPhone(text) {
+  RU_PHONE_PATTERN.lastIndex = 0;
+  return RU_PHONE_PATTERN.test(text);
+}
+
+function formatPhoneDisplay(phone) {
+  var value = trimString(phone);
+  if (value === '') {
+    return '';
+  }
+  value = value.replace(/\s*\(/g, ' (');
+  value = value.replace(/\)\s*/g, ') ');
+  value = value.replace(/  +/g, ' ');
+  return trimString(value);
+}
+
+function setPhoneAnchorLabel(anchor, rawPhone) {
+  var formatted = formatPhoneDisplay(rawPhone);
+  if (formatted === '') {
+    return;
+  }
+  anchor.setAttribute('data-acms-md-phone', formatted);
+  anchor.setAttribute('title', 'Скопировать номер: ' + formatted);
+  var i;
+  var nodes = anchor.childNodes;
+  for (i = nodes.length - 1; i >= 0; i--) {
+    if (nodes[i].nodeType === Node.TEXT_NODE) {
+      anchor.removeChild(nodes[i]);
+    }
+  }
+  anchor.appendChild(document.createTextNode(formatted));
+}
+
+function createPhoneLinkElement(rawText) {
+  var anchor = document.createElement('a');
+  anchor.setAttribute('href', '#');
+  anchor.appendChild(document.createTextNode(rawText));
+  applyMarkdownLinkClasses(anchor, 'phone');
+  anchor.setAttribute('role', 'button');
+  setPhoneAnchorLabel(anchor, rawText);
+  return anchor;
+}
+
+function wrapPhonesInTextNode(textNode) {
+  var text = textNode.textContent;
+  if (!text || !textContainsPhone(text)) {
+    return;
+  }
+  var frag = document.createDocumentFragment();
+  var lastIndex = 0;
+  var match = null;
+  RU_PHONE_PATTERN.lastIndex = 0;
+  while (true) {
+    match = RU_PHONE_PATTERN.exec(text);
+    if (match === null) {
+      break;
+    }
+    if (match.index > lastIndex) {
+      frag.appendChild(document.createTextNode(text.slice(lastIndex, match.index)));
+    }
+    frag.appendChild(createPhoneLinkElement(match[0]));
+    lastIndex = match.index + match[0].length;
+  }
+  if (lastIndex < text.length) {
+    frag.appendChild(document.createTextNode(text.slice(lastIndex)));
+  }
+  if (textNode.parentNode) {
+    textNode.parentNode.replaceChild(frag, textNode);
+  }
+}
+
+function enhanceMarkdownPreviewPhonesInText(host) {
+  var root = host.querySelector('.acms-markdown-output');
+  if (!root) {
+    return;
+  }
+  var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+  var textNodes = [];
+  var node = walker.nextNode();
+  while (node) {
+    if (isTextNodePhoneWrappable(node)) {
+      textNodes.push(node);
+    }
+    node = walker.nextNode();
+  }
+  var i;
+  for (i = 0; i < textNodes.length; i++) {
+    wrapPhonesInTextNode(textNodes[i]);
+  }
 }
 
 function wikilinkTargetFromTitle(title) {
@@ -270,6 +508,14 @@ function classifyMarkdownAnchor(anchor, vaultSlug, routerBase) {
     return 'internal';
   }
 
+  if (isMailtoHref(href)) {
+    return 'email';
+  }
+
+  if (isTelHref(href)) {
+    return 'phone';
+  }
+
   var vaultRelative = vaultRelativePathFromHref(href, vaultSlug, routerBase);
   if (vaultRelative !== null) {
     return classifyVaultDiskPath(vaultRelative);
@@ -355,6 +601,31 @@ function applyMarkdownLinkClasses(anchor, kind) {
       anchor.setAttribute('data-acms-md-wikilink', wikilinkTarget);
     }
   }
+  if (kind === 'email') {
+    var emailHref = trimString(anchor.getAttribute('href') || '');
+    var email = emailFromMailtoHref(emailHref);
+    if (email === '') {
+      email = trimString(anchor.textContent || '');
+    }
+    if (email !== '') {
+      anchor.setAttribute('data-acms-md-email', email);
+      anchor.setAttribute('href', '#');
+      anchor.setAttribute('role', 'button');
+      anchor.setAttribute('title', 'Скопировать адрес: ' + email);
+    }
+  }
+  if (kind === 'phone') {
+    var phoneHref = trimString(anchor.getAttribute('href') || '');
+    var phone = phoneFromTelHref(phoneHref);
+    if (phone === '') {
+      phone = trimString(anchor.textContent || '');
+    }
+    if (phone !== '') {
+      anchor.setAttribute('href', '#');
+      anchor.setAttribute('role', 'button');
+      setPhoneAnchorLabel(anchor, phone);
+    }
+  }
 }
 
 export function enhanceMarkdownPreviewLinks(host) {
@@ -370,4 +641,6 @@ export function enhanceMarkdownPreviewLinks(host) {
     var kind = classifyMarkdownAnchor(anchor, vaultSlug, routerBase);
     applyMarkdownLinkClasses(anchor, kind);
   }
+  enhanceMarkdownPreviewPhonesInText(host);
+  ensureContactCopyHandler(host);
 }
