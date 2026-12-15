@@ -8,7 +8,9 @@ class VaultShieldSecretService
 
     public const FRONTMATTER_FLAG = 'acms-shield-secrets';
 
-    private const PAYLOAD_PREFIX = 'acms1:';
+    public const PAYLOAD_PREFIX = 'acms-encrypt-v1:';
+
+    private const LEGACY_PAYLOAD_PREFIX = 'acms1:';
 
     private const SHIELD_PATTERN = '/\x{1F6E1}\x{FE0F}?\s*\(([^)]+)\)/u';
 
@@ -150,7 +152,19 @@ class VaultShieldSecretService
 
     private function isSealedPayload(string $inner): bool
     {
-        return str_starts_with($inner, self::PAYLOAD_PREFIX);
+        return $this->sealedPayloadPrefixLength($inner) > 0;
+    }
+
+    private function sealedPayloadPrefixLength(string $inner): int
+    {
+        if (str_starts_with($inner, self::PAYLOAD_PREFIX)) {
+            return strlen(self::PAYLOAD_PREFIX);
+        }
+        if (str_starts_with($inner, self::LEGACY_PAYLOAD_PREFIX)) {
+            return strlen(self::LEGACY_PAYLOAD_PREFIX);
+        }
+
+        return 0;
     }
 
     private function encryptPayload(string $plaintext, string $master): string
@@ -167,10 +181,11 @@ class VaultShieldSecretService
 
     private function decryptPayload(string $sealed, string $master): ?string
     {
-        if (!$this->isSealedPayload($sealed)) {
+        $prefixLen = $this->sealedPayloadPrefixLength($sealed);
+        if ($prefixLen === 0) {
             return null;
         }
-        $encoded = substr($sealed, strlen(self::PAYLOAD_PREFIX));
+        $encoded = substr($sealed, $prefixLen);
         $raw = base64_decode($encoded, true);
         if ($raw === false || strlen($raw) < 17) {
             return null;

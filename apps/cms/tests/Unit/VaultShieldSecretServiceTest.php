@@ -23,7 +23,7 @@ final class VaultShieldSecretServiceTest extends TestCase
         $plain = "mail@test.ru\n\u{1F6E1}\u{FE0F}(s3cret-pass)";
         $sealed = $service->sealFileContentForDisk('demo', $plain);
         $this->assertStringNotContainsString('s3cret-pass', $sealed);
-        $this->assertStringContainsString('acms1:', $sealed);
+        $this->assertStringContainsString('acms-encrypt-v1:', $sealed);
 
         $revealed = $service->revealFileContentForUi('demo', $sealed);
         $this->assertSame($plain, $revealed);
