@@ -90,11 +90,15 @@ function copyTextToClipboard(text) {
 }
 
 var RU_PHONE_PATTERN = /(?:\+7|8)\s*\(?\d{3}\)?[\s\-]*\d{3}[\s\-]*\d{2}[\s\-]*\d{2}/g;
+var SHIELD_SECRET_PATTERN = /\uD83D\uDEE1\uFE0F?\s*\(([^)]+)\)/g;
 
 function flashContactCopied(anchor, kind) {
   var cls = 'acms-md-link--email-copied';
   if (kind === 'phone') {
     cls = 'acms-md-link--phone-copied';
+  }
+  if (kind === 'secret') {
+    cls = 'acms-md-link--secret-copied';
   }
   anchor.classList.add(cls);
   window.setTimeout(function () {
@@ -105,14 +109,28 @@ function flashContactCopied(anchor, kind) {
 function onMarkdownContactCopyClick(event) {
   var emailAnchor = null;
   var phoneAnchor = null;
+  var secretAnchor = null;
   if (event.target && event.target.closest) {
     emailAnchor = event.target.closest('a.acms-md-link--email');
     phoneAnchor = event.target.closest('a.acms-md-link--phone');
+    secretAnchor = event.target.closest('a.acms-md-link--secret');
   }
-  if (!emailAnchor && !phoneAnchor) {
+  if (!emailAnchor && !phoneAnchor && !secretAnchor) {
     return;
   }
   event.preventDefault();
+  if (secretAnchor) {
+    var secret = trimString(secretAnchor.getAttribute('data-acms-md-secret') || '');
+    if (secret === '') {
+      return;
+    }
+    copyTextToClipboard(secret).then(function () {
+      flashContactCopied(secretAnchor, 'secret');
+    }).catch(function () {
+      flashContactCopied(secretAnchor, 'secret');
+    });
+    return;
+  }
   if (phoneAnchor) {
     var phone = trimString(phoneAnchor.getAttribute('data-acms-md-phone') || '');
     if (phone === '') {
@@ -170,7 +188,7 @@ function phoneFromTelHref(href) {
   return trimString(raw);
 }
 
-function isTextNodePhoneWrappable(textNode) {
+function isTextNodeInlinePatternWrappable(textNode) {
   if (!textNode || !textNode.parentElement) {
     return false;
   }
@@ -259,23 +277,116 @@ function wrapPhonesInTextNode(textNode) {
   }
 }
 
+function maskedSecretDisplay(secret) {
+  var len = secret.length;
+  var dots = 8;
+  if (len > 0 && len < 12) {
+    dots = len;
+  }
+  if (len >= 12) {
+    dots = 10;
+  }
+  var i;
+  var out = '';
+  for (i = 0; i < dots; i++) {
+    out = out + '\u2022';
+  }
+  return out;
+}
+
+function setSecretAnchorLabel(anchor, secretValue) {
+  var value = trimString(secretValue);
+  if (value === '') {
+    return;
+  }
+  anchor.setAttribute('data-acms-md-secret', value);
+  anchor.setAttribute('title', 'Скопировать секрет');
+  var i;
+  var nodes = anchor.childNodes;
+  for (i = nodes.length - 1; i >= 0; i--) {
+    if (nodes[i].nodeType === Node.TEXT_NODE) {
+      anchor.removeChild(nodes[i]);
+    }
+  }
+  anchor.appendChild(document.createTextNode(maskedSecretDisplay(value)));
+}
+
+function createSecretLinkElement(secretValue) {
+  var anchor = document.createElement('a');
+  anchor.setAttribute('href', '#');
+  applyMarkdownLinkClasses(anchor, 'secret');
+  anchor.setAttribute('role', 'button');
+  setSecretAnchorLabel(anchor, secretValue);
+  return anchor;
+}
+
+function textContainsShieldSecret(text) {
+  SHIELD_SECRET_PATTERN.lastIndex = 0;
+  return SHIELD_SECRET_PATTERN.test(text);
+}
+
+function wrapShieldSecretsInTextNode(textNode) {
+  var text = textNode.textContent;
+  if (!text || !textContainsShieldSecret(text)) {
+    return;
+  }
+  var frag = document.createDocumentFragment();
+  var lastIndex = 0;
+  var match = null;
+  SHIELD_SECRET_PATTERN.lastIndex = 0;
+  while (true) {
+    match = SHIELD_SECRET_PATTERN.exec(text);
+    if (match === null) {
+      break;
+    }
+    if (match.index > lastIndex) {
+      frag.appendChild(document.createTextNode(text.slice(lastIndex, match.index)));
+    }
+    frag.appendChild(createSecretLinkElement(match[1]));
+    lastIndex = match.index + match[0].length;
+  }
+  if (lastIndex < text.length) {
+    frag.appendChild(document.createTextNode(text.slice(lastIndex)));
+  }
+  if (textNode.parentNode) {
+    textNode.parentNode.replaceChild(frag, textNode);
+  }
+}
+
+function collectInlinePatternTextNodes(root) {
+  var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+  var textNodes = [];
+  var node = walker.nextNode();
+  while (node) {
+    if (isTextNodeInlinePatternWrappable(node)) {
+      textNodes.push(node);
+    }
+    node = walker.nextNode();
+  }
+  return textNodes;
+}
+
 function enhanceMarkdownPreviewPhonesInText(host) {
   var root = host.querySelector('.acms-markdown-output');
   if (!root) {
     return;
   }
-  var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
-  var textNodes = [];
-  var node = walker.nextNode();
-  while (node) {
-    if (isTextNodePhoneWrappable(node)) {
-      textNodes.push(node);
-    }
-    node = walker.nextNode();
-  }
+  var textNodes = collectInlinePatternTextNodes(root);
   var i;
   for (i = 0; i < textNodes.length; i++) {
     wrapPhonesInTextNode(textNodes[i]);
+  }
+}
+
+function enhanceMarkdownPreviewShieldSecretsInText(host) {
+  var root = host.querySelector('.acms-markdown-output');
+  if (!root) {
+    return;
+  }
+  var textNodes = collectInlinePatternTextNodes(root);
+  var i;
+  for (i = 0; i < textNodes.length; i++) {
+    wrapShieldSecretsInTextNode(textNodes[i]);
   }
 }
 
@@ -642,5 +753,6 @@ export function enhanceMarkdownPreviewLinks(host) {
     applyMarkdownLinkClasses(anchor, kind);
   }
   enhanceMarkdownPreviewPhonesInText(host);
+  enhanceMarkdownPreviewShieldSecretsInText(host);
   ensureContactCopyHandler(host);
 }
