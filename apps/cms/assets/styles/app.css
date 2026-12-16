@@ -270,6 +270,24 @@
     opacity: 0.95;
   }
 
+  .acms-disk-node-body-shield-foot__list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 10px;
+    line-height: 1.5;
+    color: rgb(146 64 14);
+    opacity: 0.95;
+  }
+
+  .acms-disk-node-body-shield-foot__list li {
+    margin: 0;
+  }
+
+  .acms-disk-node-body-shield-foot__list li + li {
+    margin-top: 0.1rem;
+  }
+
   .acms-disk-node-body-field--hints-only .acms-disk-node-body-field__input {
     border-bottom-left-radius: 0;
     border-bottom-right-radius: 0;
