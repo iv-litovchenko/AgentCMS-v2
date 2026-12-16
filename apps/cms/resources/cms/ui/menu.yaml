@@ -94,6 +94,8 @@ zones:
     items:
       - label: Профиль
         enabled: false
+      - label: Слайдер
+        enabled: false
       - label: Настройки
         enabled: false
       - divider: true
