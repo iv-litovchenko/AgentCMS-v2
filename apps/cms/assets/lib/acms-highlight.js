@@ -23,6 +23,14 @@ hljs.registerLanguage('typescript', typescript);
 hljs.registerLanguage('xml', xml);
 hljs.registerLanguage('yaml', yaml);
 
+function isMermaidCodeBlock(block) {
+  var lang = resolveCodeBlockLanguage(block);
+  if (lang === 'mermaid') {
+    return true;
+  }
+  return false;
+}
+
 function resolveCodeBlockLanguage(block) {
   if (!block) {
     return '';
@@ -41,6 +49,9 @@ function resolveCodeBlockLanguage(block) {
 
 function applySyntaxHighlight(block) {
   if (!block || block.dataset.highlighted === 'yes') {
+    return;
+  }
+  if (isMermaidCodeBlock(block)) {
     return;
   }
   var source = block.textContent;

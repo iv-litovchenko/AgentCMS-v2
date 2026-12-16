@@ -1,8 +1,8 @@
 {# description или disk_node_description — acms-description #}
 {% set _text = description|default(disk_node_description|default(''))|trim %}
 {% if _text != '' %}
-    <div class="mt-3 rounded-md border border-sky-200 bg-sky-50/90 px-3 py-2.5 shadow-sm">
-        <p class="text-[10px] font-semibold uppercase tracking-wide text-sky-900/80">Описание</p>
+    <div class="mt-3 rounded-md border border-orange-300 bg-orange-50 px-3 py-2.5 shadow-sm border-l-4 border-l-orange-500">
+        <p class="text-[10px] font-semibold uppercase tracking-wide text-orange-950">Описание</p>
         <p class="mt-1.5 whitespace-pre-wrap text-sm leading-relaxed text-zinc-800">{{ _text }}</p>
     </div>
 {% endif %}

@@ -1,6 +1,7 @@
 import './../styles/markdown-preview.css';
 import 'highlight.js/styles/github.css';
 import { acmsHighlightCodeBlocks } from './../lib/acms-highlight.js';
+import { acmsRenderMermaidBlocks } from './../lib/acms-mermaid.js';
 import { renderAcmsMarkdownToHtml } from './../lib/acms-markdown-it.js';
 import { rewriteMarkdownVaultMedia } from './../lib/markdown-vault-media.js';
 import { enhanceMarkdownPreviewLinks } from './../lib/markdown-preview-links.js';
@@ -36,11 +37,24 @@ export function initMarkdownRenderHost(host) {
   var raw = readMarkdownSourceEl(sourceEl);
   try {
     outEl.innerHTML = renderAcmsMarkdownToHtml(raw);
-    acmsHighlightCodeBlocks(outEl);
-    rewriteMarkdownVaultMedia(host);
-    enhanceMarkdownPreviewLinks(host);
-    initMarkdownPreviewImages(host);
-    host.setAttribute('data-acms-markdown-ready', '1');
+    acmsRenderMermaidBlocks(outEl)
+      .then(function () {
+        acmsHighlightCodeBlocks(outEl);
+        rewriteMarkdownVaultMedia(host);
+        enhanceMarkdownPreviewLinks(host);
+        initMarkdownPreviewImages(host);
+        host.setAttribute('data-acms-markdown-ready', '1');
+      })
+      .catch(function (mermaidError) {
+        acmsHighlightCodeBlocks(outEl);
+        rewriteMarkdownVaultMedia(host);
+        enhanceMarkdownPreviewLinks(host);
+        initMarkdownPreviewImages(host);
+        host.setAttribute('data-acms-markdown-ready', '1');
+        if (typeof console !== 'undefined' && console.error) {
+          console.error('acms mermaid preview', mermaidError);
+        }
+      });
   } catch (error) {
     host.setAttribute('data-acms-markdown-ready', 'error');
     outEl.innerHTML = '';
