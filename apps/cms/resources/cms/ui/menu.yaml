@@ -75,6 +75,18 @@ instances:
       id: syn
       initial: С
       acms_id: 6
+    - label: Бухгалтерия
+      id: buhgalteriya
+      initial: Б
+      acms_id: 7
+    - label: ИТ-отдел
+      id: it-otdel
+      initial: И
+      acms_id: 8
+    - label: Склад
+      id: sklad
+      initial: С
+      acms_id: 9
 
 # Сервисы на поддоменах: {subdomain}.{PUBLIC_BASE_DOMAIN}
 services:
