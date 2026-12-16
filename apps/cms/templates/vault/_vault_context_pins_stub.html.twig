@@ -18,10 +18,17 @@
 {% else %}
     {% set _last = null %}
 {% endif %}
+{% set in_context_strip = in_context_strip|default(false) %}
 
+{% if in_context_strip %}
+<details class="group/vault-pins w-full border-t border-zinc-200"
+         data-vault-context-pins-stub>
+    <summary class="flex cursor-pointer list-none items-center justify-between gap-3 px-3 py-2 text-xs font-semibold text-zinc-800 hover:bg-zinc-50 [&::-webkit-details-marker]:hidden">
+{% else %}
 <details class="group/vault-pins {{ envelope_section.properties_shell() }}"
          data-vault-context-pins-stub>
     <summary class="flex cursor-pointer list-none items-center justify-between gap-3 px-3 py-2.5 text-xs font-semibold {{ envelope_section.properties_summary() }} [&::-webkit-details-marker]:hidden">
+{% endif %}
         <span class="flex min-w-0 flex-1 items-center gap-2 overflow-hidden">
             <span class="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded bg-white text-sky-800 ring-1 ring-sky-200" aria-hidden="true">
                 <svg class="h-3 w-3" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
@@ -48,13 +55,13 @@
                   data-vault-pins-count
                   title="Всего записей">{{ _total_count }}</span>
             <span class="{{ envelope_summary.chip_text() }} border-amber-200 bg-amber-50 text-amber-900" title="Заготовка">mock</span>
-            <svg class="h-3.5 w-3.5 shrink-0 {{ envelope_section.properties_chevron() }} transition group-open/vault-pins:rotate-180" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true">
+            <svg class="h-3.5 w-3.5 shrink-0 {% if in_context_strip %}text-zinc-500{% else %}{{ envelope_section.properties_chevron() }}{% endif %} transition group-open/vault-pins:rotate-180" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true">
                 <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5"/>
             </svg>
         </span>
     </summary>
 
-    <div class="bg-white px-3 py-2 {{ envelope_section.properties_divider() }}" data-vault-pins-panel onclick="event.stopPropagation();">
+    <div class="bg-white px-3 py-2 {% if in_context_strip %}border-t border-zinc-100{% else %}{{ envelope_section.properties_divider() }}{% endif %}" data-vault-pins-panel onclick="event.stopPropagation();">
         <div class="flex flex-col gap-2 sm:flex-row sm:items-center">
             <div class="min-w-0 flex-1" onclick="event.stopPropagation();">
                 <label class="sr-only" for="vault-pins-filter-input">Поиск по закрепам</label>
