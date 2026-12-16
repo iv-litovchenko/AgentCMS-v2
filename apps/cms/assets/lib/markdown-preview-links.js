@@ -78,6 +78,7 @@ var RU_PHONE_PATTERN = /(?:\+7|8)\s*\(?\d{3}\)?[\s\-]*\d{3}[\s\-]*\d{2}[\s\-]*\d
 var SHIELD_SECRET_PATTERN = /\uD83D\uDEE1\uFE0F?\s*\(([^)]+)\)/g;
 var USER_LOGIN_PATTERN = /\uD83D\uDC64\uFE0F?\s*\(([^)]+)\)/g;
 var ALIAS_MARKER_PATTERN = /\uD83C\uDFAD\uFE0F?\s*\(([^)]+)\)/g;
+var COPY_MARKER_PATTERN = /\uD83D\uDCCB\uFE0F?\s*\(([^)]+)\)/g;
 
 function flashContactCopied(anchor, kind) {
   var cls = 'acms-md-link--email-copied';
@@ -92,6 +93,9 @@ function flashContactCopied(anchor, kind) {
   }
   if (kind === 'alias') {
     cls = 'acms-md-link--alias-copied';
+  }
+  if (kind === 'copy') {
+    cls = 'acms-md-link--copy-copied';
   }
   anchor.classList.add(cls);
   window.setTimeout(function () {
@@ -186,6 +190,52 @@ function bindLoginAnchorInteraction(anchor) {
   anchor.setAttribute('data-acms-md-login-bound', '1');
 }
 
+function setCopyMarkerAnchorLabel(anchor, copyValue) {
+  var value = trimString(copyValue);
+  if (value === '') {
+    return;
+  }
+  anchor.setAttribute('data-acms-md-copy', value);
+  anchor.setAttribute('title', 'Скопировать: ' + value);
+  var i;
+  var nodes = anchor.childNodes;
+  for (i = nodes.length - 1; i >= 0; i--) {
+    if (nodes[i].nodeType === Node.TEXT_NODE) {
+      anchor.removeChild(nodes[i]);
+    }
+  }
+  anchor.appendChild(document.createTextNode(value));
+}
+
+function onCopyMarkerAnchorClick(event) {
+  event.preventDefault();
+  event.stopPropagation();
+  var anchor = event.currentTarget;
+  if (!anchor) {
+    return;
+  }
+  var copyValue = trimString(anchor.getAttribute('data-acms-md-copy') || '');
+  if (copyValue === '') {
+    copyValue = trimString(anchor.textContent || '');
+  }
+  if (copyValue === '') {
+    return;
+  }
+  copyTextToClipboard(copyValue).then(function () {
+    flashContactCopied(anchor, 'copy');
+  }).catch(function () {
+    flashContactCopied(anchor, 'copy');
+  });
+}
+
+function bindCopyMarkerAnchorInteraction(anchor) {
+  if (!anchor || anchor.getAttribute('data-acms-md-copy-bound') === '1') {
+    return;
+  }
+  anchor.addEventListener('click', onCopyMarkerAnchorClick);
+  anchor.setAttribute('data-acms-md-copy-bound', '1');
+}
+
 function bindAllContactAnchorsInHost(host) {
   if (!host) {
     return;
@@ -202,6 +252,10 @@ function bindAllContactAnchorsInHost(host) {
   }
   for (i = 0; i < loginAnchors.length; i++) {
     bindLoginAnchorInteraction(loginAnchors[i]);
+  }
+  var copyAnchors = host.querySelectorAll('a.acms-md-link--copy');
+  for (i = 0; i < copyAnchors.length; i++) {
+    bindCopyMarkerAnchorInteraction(copyAnchors[i]);
   }
 }
 
@@ -652,6 +706,62 @@ function enhanceMarkdownPreviewUserLoginsInText(host) {
   var i;
   for (i = 0; i < textNodes.length; i++) {
     wrapUserLoginsInTextNode(textNodes[i]);
+  }
+}
+
+function createCopyMarkerLinkElement(copyInner) {
+  var anchor = document.createElement('a');
+  anchor.setAttribute('href', '#');
+  anchor.setAttribute('data-acms-md-copy-marked', '1');
+  applyMarkdownLinkClasses(anchor, 'copy');
+  anchor.setAttribute('role', 'button');
+  setCopyMarkerAnchorLabel(anchor, copyInner);
+  bindCopyMarkerAnchorInteraction(anchor);
+  return anchor;
+}
+
+function textContainsCopyMarker(text) {
+  COPY_MARKER_PATTERN.lastIndex = 0;
+  return COPY_MARKER_PATTERN.test(text);
+}
+
+function wrapCopyMarkersInTextNode(textNode) {
+  var text = textNode.textContent;
+  if (!text || !textContainsCopyMarker(text)) {
+    return;
+  }
+  var frag = document.createDocumentFragment();
+  var lastIndex = 0;
+  var match = null;
+  COPY_MARKER_PATTERN.lastIndex = 0;
+  while (true) {
+    match = COPY_MARKER_PATTERN.exec(text);
+    if (match === null) {
+      break;
+    }
+    if (match.index > lastIndex) {
+      frag.appendChild(document.createTextNode(text.slice(lastIndex, match.index)));
+    }
+    frag.appendChild(createCopyMarkerLinkElement(match[1]));
+    lastIndex = match.index + match[0].length;
+  }
+  if (lastIndex < text.length) {
+    frag.appendChild(document.createTextNode(text.slice(lastIndex)));
+  }
+  if (textNode.parentNode) {
+    textNode.parentNode.replaceChild(frag, textNode);
+  }
+}
+
+function enhanceMarkdownPreviewCopyMarkersInText(host) {
+  var root = host.querySelector('.acms-markdown-output');
+  if (!root) {
+    return;
+  }
+  var textNodes = collectInlinePatternTextNodes(root);
+  var i;
+  for (i = 0; i < textNodes.length; i++) {
+    wrapCopyMarkersInTextNode(textNodes[i]);
   }
 }
 
@@ -1296,6 +1406,7 @@ export function enhanceMarkdownPreviewLinks(host) {
   enhanceMarkdownPreviewShieldSecretsInText(host);
   enhanceMarkdownPreviewAliasMarkersInText(host);
   enhanceMarkdownPreviewUserLoginsInText(host);
+  enhanceMarkdownPreviewCopyMarkersInText(host);
   bindAllSecretAnchorsInHost(host);
   bindAllAliasAnchorsInHost(host);
   bindAllContactAnchorsInHost(host);
