@@ -235,6 +235,7 @@ class VaultController extends AbstractController
             try {
                 $this->vaultService->create([
                     'name' => $data->name,
+                    'description' => $data->description,
                     'slug' => $data->slug,
                     'location' => $data->location,
                     'access' => $data->access,
@@ -284,6 +285,7 @@ class VaultController extends AbstractController
 
         $data = new VaultData();
         $data->name = $vault['name'];
+        $data->description = $vault['description'];
         $data->slug = $vault['slug'];
         $data->location = $vault['location'];
         $data->access = $vault['access'];
@@ -301,6 +303,7 @@ class VaultController extends AbstractController
                 $removePreview = $request->request->getString('preview_remove') === '1';
                 $updated = $this->vaultService->update($id, [
                     'name' => $data->name,
+                    'description' => $data->description,
                     'slug' => $data->slug,
                     'location' => $data->location,
                     'access' => $data->access,

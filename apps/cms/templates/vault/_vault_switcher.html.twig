@@ -51,9 +51,6 @@
                         } %}
                         <span class="min-w-0 flex-1 truncate">{{ item.name }}</span>
                     </span>
-                    {% if item.description|default('') != '' %}
-                        <span class="block truncate text-xs font-normal text-zinc-500">{{ item.description }}</span>
-                    {% endif %}
                 </a>
             {% endfor %}
             <div class="my-1 border-t border-zinc-100"></div>

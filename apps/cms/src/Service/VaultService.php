@@ -238,7 +238,7 @@ class VaultService
     }
 
     /**
-     * @param array{name: string, slug: string, location: string, sort_order?: int} $input
+     * @param array{name: string, description?: string, slug: string, location: string, sort_order?: int} $input
      */
     public function create(array $input, ?UploadedFile $previewFile = null): array
     {
@@ -262,6 +262,11 @@ class VaultService
 
         $sortOrder = $this->normalizeSortOrder($input['sort_order'] ?? 0);
 
+        $description = '';
+        if (isset($input['description']) && is_string($input['description'])) {
+            $description = trim($input['description']);
+        }
+
         if (!mkdir($this->vaultPath($slug), 0775, true) && !is_dir($this->vaultPath($slug))) {
             throw new \RuntimeException('Не удалось создать каталог хранилища.');
         }
@@ -269,7 +274,7 @@ class VaultService
         $properties = [
             'acms-type' => 'acms.root.vault',
             'acms-name' => $name,
-            'acms-description' => '',
+            'acms-description' => $description,
             'cms-location' => $location,
             'acms-access' => $access,
             'acms-sort' => $sortOrder,
@@ -303,7 +308,7 @@ class VaultService
     }
 
     /**
-     * @param array{name: string, slug: string, location: string, sort_order?: int} $input
+     * @param array{name: string, description?: string, slug: string, location: string, sort_order?: int} $input
      *
      * @return array{id: string, slug: string, name: string, folder: string, location: string, description: string, avatar: string, sort_order: int, created_at: string, updated_at: string}|null
      */
@@ -366,10 +371,11 @@ class VaultService
 
         $this->acmsManifestPropertyBridge->preserveCreateTimestamp($properties);
 
-        $description = $this->acmsManifestPropertyBridge->stringProperty($properties, 'acms-description');
-        if ($description !== '' && (!isset($properties['acms-description']) || !is_string($properties['acms-description']) || trim($properties['acms-description']) === '')) {
-            $properties['acms-description'] = $description;
+        $description = '';
+        if (isset($input['description']) && is_string($input['description'])) {
+            $description = trim($input['description']);
         }
+        $properties['acms-description'] = $description;
 
         foreach (array_keys($properties) as $propKey) {
             if (is_string($propKey) && $this->acmsManifestPropertyBridge->isLegacyAwnKey($propKey)) {

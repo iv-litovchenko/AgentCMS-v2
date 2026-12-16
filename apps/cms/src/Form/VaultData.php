@@ -8,6 +8,8 @@ class VaultData
 {
     public string $name = '';
 
+    public string $description = '';
+
     public string $slug = '';
 
     public string $location = 'local';

@@ -85,7 +85,6 @@ class VaultManifestReader
         }
 
         $properties = $parsed['properties'];
-        $body = $parsed['body'];
 
         $name = $this->acmsManifestPropertyBridge->stringProperty($properties, 'acms-name');
         if ($name === '') {
@@ -95,9 +94,6 @@ class VaultManifestReader
         $description = $this->acmsManifestPropertyBridge->stringProperty($properties, 'acms-description');
         if ($description === '') {
             $description = $this->stringProperty($properties, 'description');
-        }
-        if ($description === '') {
-            $description = $this->firstParagraph($body);
         }
 
         $location = $this->stringProperty($properties, 'cms-location');
@@ -235,32 +231,6 @@ class VaultManifestReader
         }
 
         return trim($properties[$key]);
-    }
-
-    private function firstParagraph(string $body): string
-    {
-        $body = trim($body);
-        if ($body === '') {
-            return '';
-        }
-
-        $parts = preg_split("/\n\s*\n/", $body);
-        if ($parts === false || count($parts) === 0) {
-            $line = trim($body);
-        } else {
-            $line = trim($parts[0]);
-        }
-
-        $line = preg_replace('/\s+/u', ' ', $line);
-        if ($line === null) {
-            $line = '';
-        }
-
-        if (mb_strlen($line) > 240) {
-            $line = mb_substr($line, 0, 237) . '...';
-        }
-
-        return $line;
     }
 
     private function readFileHead(string $path, int $maxBytes): ?string
