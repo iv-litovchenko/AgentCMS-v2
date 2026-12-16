@@ -91,6 +91,7 @@ function copyTextToClipboard(text) {
 
 var RU_PHONE_PATTERN = /(?:\+7|8)\s*\(?\d{3}\)?[\s\-]*\d{3}[\s\-]*\d{2}[\s\-]*\d{2}/g;
 var SHIELD_SECRET_PATTERN = /\uD83D\uDEE1\uFE0F?\s*\(([^)]+)\)/g;
+var USER_LOGIN_PATTERN = /\uD83D\uDC64\uFE0F?\s*\(([^)]+)\)/g;
 
 function flashContactCopied(anchor, kind) {
   var cls = 'acms-md-link--email-copied';
@@ -99,6 +100,9 @@ function flashContactCopied(anchor, kind) {
   }
   if (kind === 'secret') {
     cls = 'acms-md-link--secret-copied';
+  }
+  if (kind === 'login') {
+    cls = 'acms-md-link--login-copied';
   }
   anchor.classList.add(cls);
   window.setTimeout(function () {
@@ -109,19 +113,36 @@ function flashContactCopied(anchor, kind) {
 function onMarkdownContactCopyClick(event) {
   var emailAnchor = null;
   var phoneAnchor = null;
+  var loginAnchor = null;
   var secretAnchor = null;
   if (event.target && event.target.closest) {
     emailAnchor = event.target.closest('a.acms-md-link--email');
     phoneAnchor = event.target.closest('a.acms-md-link--phone');
+    loginAnchor = event.target.closest('a.acms-md-link--login');
     secretAnchor = event.target.closest('a.acms-md-link--secret');
   }
-  if (!emailAnchor && !phoneAnchor && !secretAnchor) {
+  if (!emailAnchor && !phoneAnchor && !loginAnchor && !secretAnchor) {
     return;
   }
   if (secretAnchor) {
     return;
   }
   event.preventDefault();
+  if (loginAnchor) {
+    var login = trimString(loginAnchor.getAttribute('data-acms-md-login') || '');
+    if (login === '') {
+      login = trimString(loginAnchor.textContent || '');
+    }
+    if (login === '') {
+      return;
+    }
+    copyTextToClipboard(login).then(function () {
+      flashContactCopied(loginAnchor, 'login');
+    }).catch(function () {
+      flashContactCopied(loginAnchor, 'login');
+    });
+    return;
+  }
   if (phoneAnchor) {
     var phone = trimString(phoneAnchor.getAttribute('data-acms-md-phone') || '');
     if (phone === '') {
@@ -535,6 +556,77 @@ function enhanceMarkdownPreviewShieldSecretsInText(host) {
   }
 }
 
+function setLoginAnchorLabel(anchor, loginValue) {
+  var value = trimString(loginValue);
+  if (value === '') {
+    return;
+  }
+  anchor.setAttribute('data-acms-md-login', value);
+  anchor.setAttribute('title', 'Скопировать логин: ' + value);
+  var i;
+  var nodes = anchor.childNodes;
+  for (i = nodes.length - 1; i >= 0; i--) {
+    if (nodes[i].nodeType === Node.TEXT_NODE) {
+      anchor.removeChild(nodes[i]);
+    }
+  }
+  anchor.appendChild(document.createTextNode(value));
+}
+
+function createLoginLinkElement(loginInner) {
+  var anchor = document.createElement('a');
+  anchor.setAttribute('href', '#');
+  applyMarkdownLinkClasses(anchor, 'login');
+  anchor.setAttribute('role', 'button');
+  setLoginAnchorLabel(anchor, loginInner);
+  return anchor;
+}
+
+function textContainsUserLogin(text) {
+  USER_LOGIN_PATTERN.lastIndex = 0;
+  return USER_LOGIN_PATTERN.test(text);
+}
+
+function wrapUserLoginsInTextNode(textNode) {
+  var text = textNode.textContent;
+  if (!text || !textContainsUserLogin(text)) {
+    return;
+  }
+  var frag = document.createDocumentFragment();
+  var lastIndex = 0;
+  var match = null;
+  USER_LOGIN_PATTERN.lastIndex = 0;
+  while (true) {
+    match = USER_LOGIN_PATTERN.exec(text);
+    if (match === null) {
+      break;
+    }
+    if (match.index > lastIndex) {
+      frag.appendChild(document.createTextNode(text.slice(lastIndex, match.index)));
+    }
+    frag.appendChild(createLoginLinkElement(match[1]));
+    lastIndex = match.index + match[0].length;
+  }
+  if (lastIndex < text.length) {
+    frag.appendChild(document.createTextNode(text.slice(lastIndex)));
+  }
+  if (textNode.parentNode) {
+    textNode.parentNode.replaceChild(frag, textNode);
+  }
+}
+
+function enhanceMarkdownPreviewUserLoginsInText(host) {
+  var root = host.querySelector('.acms-markdown-output');
+  if (!root) {
+    return;
+  }
+  var textNodes = collectInlinePatternTextNodes(root);
+  var i;
+  for (i = 0; i < textNodes.length; i++) {
+    wrapUserLoginsInTextNode(textNodes[i]);
+  }
+}
+
 function wikilinkTargetFromTitle(title) {
   var t = trimString(title);
   if (t.indexOf('wikilink:') !== 0) {
@@ -899,6 +991,7 @@ export function enhanceMarkdownPreviewLinks(host) {
   }
   enhanceMarkdownPreviewPhonesInText(host);
   enhanceMarkdownPreviewShieldSecretsInText(host);
+  enhanceMarkdownPreviewUserLoginsInText(host);
   bindAllSecretAnchorsInHost(host);
   ensureContactCopyHandler(host);
 }
