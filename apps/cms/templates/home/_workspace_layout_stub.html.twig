@@ -126,5 +126,131 @@
                 </aside>
             </div>
         </div>
+
+        {# Группа 4 — браузер во iframe #}
+        <div>
+            <h3 class="mb-2 text-xs font-semibold uppercase tracking-wide text-zinc-500">
+                Группа 4 · Браузер в iframe
+                <span class="normal-case font-medium tracking-normal text-zinc-400">(слева вкладки и закладки по хранилищу · по центру сайт в iframe)</span>
+            </h3>
+            <div class="flex min-h-[22rem] flex-col overflow-hidden rounded-lg border border-zinc-300 bg-zinc-100 shadow-sm sm:min-h-[28rem] lg:flex-row">
+                <aside class="flex max-h-[22rem] min-h-0 w-full shrink-0 flex-col border-b border-zinc-300 bg-zinc-50 lg:max-h-none lg:w-52 lg:border-b-0 lg:border-r xl:w-56"
+                       aria-label="Вкладки и закладки по хранилищу">
+                    <div class="shrink-0 border-b border-zinc-200 px-2 py-2">
+                        <label class="sr-only" for="workspace-browser-vault-g4">Хранилище</label>
+                        <select id="workspace-browser-vault-g4"
+                                disabled
+                                class="w-full truncate rounded-md border border-zinc-300 bg-white px-2 py-1.5 font-mono text-[11px] font-medium text-zinc-800"
+                                title="Заготовка — смена хранилища">
+                            <option selected>ws--agentcms</option>
+                            <option>ws--core</option>
+                            <option>ws--demo</option>
+                        </select>
+                    </div>
+                    <div class="min-h-0 flex-1 overflow-y-auto px-1.5 py-2">
+                        <p class="mb-1 px-1.5 text-[10px] font-semibold uppercase tracking-wide text-zinc-400">Открытые сайты</p>
+                        <ul class="mb-3 space-y-0.5" role="tablist" aria-label="Открытые сайты">
+                            {% for site in [
+                                { title: 'Google — главная', host: 'google.com', active: true, tint: 'bg-blue-500' },
+                                { title: 'Wikipedia', host: 'wikipedia.org', active: false, tint: 'bg-zinc-400' },
+                                { title: 'example.local', host: 'example.local', active: false, tint: 'bg-emerald-500' },
+                            ] %}
+                                <li role="presentation">
+                                    <button type="button"
+                                            disabled
+                                            role="tab"
+                                            aria-selected="{{ site.active ? 'true' : 'false' }}"
+                                            class="flex w-full min-w-0 items-center gap-2 rounded-md px-2 py-1.5 text-left {% if site.active %}bg-white font-medium text-zinc-900 shadow-sm ring-1 ring-zinc-200{% else %}text-zinc-600{% endif %}"
+                                            title="Заготовка — вкладка · {{ site.host }}">
+                                        <span class="flex h-4 w-4 shrink-0 items-center justify-center rounded-sm {{ site.tint }} text-[8px] font-bold text-white" aria-hidden="true">{{ site.title|slice(0, 1) }}</span>
+                                        <span class="min-w-0 flex-1">
+                                            <span class="block truncate text-xs">{{ site.title }}</span>
+                                            <span class="block truncate font-mono text-[10px] text-zinc-400">{{ site.host }}</span>
+                                        </span>
+                                    </button>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                        <label class="mb-1 block px-1.5 text-[10px] font-semibold uppercase tracking-wide text-zinc-400" for="workspace-browser-bookmarks-q-g4">Закладки</label>
+                        <input id="workspace-browser-bookmarks-q-g4"
+                               type="search"
+                               placeholder="Поиск по закладкам…"
+                               autocomplete="off"
+                               class="mb-2 w-full rounded-md border border-zinc-300 bg-white px-2 py-1.5 text-xs text-zinc-900 placeholder:text-zinc-400">
+                        <ul class="space-y-0.5" aria-label="Закладки">
+                            {% for mark in [
+                                { label: 'Google — главная', host: 'https://www.google.com/' },
+                                { label: 'Документация vault', host: 'vault.local/docs' },
+                                { label: 'MCP playground', host: 'mcp.local/' },
+                                { label: 'Статус индекса', host: 'vault.local/index' },
+                            ] %}
+                                <li>
+                                    <button type="button"
+                                            disabled
+                                            class="flex w-full min-w-0 items-center gap-2 rounded-md px-2 py-1.5 text-left text-xs text-zinc-600"
+                                            title="{{ mark.host }}">
+                                        <span class="text-zinc-400" aria-hidden="true">⌁</span>
+                                        <span class="min-w-0 flex-1">
+                                            <span class="block truncate">{{ mark.label }}</span>
+                                            {% if mark.label == 'Google — главная' %}
+                                                <span class="block truncate font-mono text-[10px] text-blue-600">google.com</span>
+                                            {% endif %}
+                                        </span>
+                                    </button>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                </aside>
+                <div class="flex min-h-0 min-w-0 flex-1 flex-col bg-white">
+                    <form class="flex shrink-0 flex-wrap items-center gap-2 border-b border-zinc-300 bg-zinc-200/80 px-2 py-2"
+                          action="https://www.google.com/"
+                          method="get"
+                          target="workspace-browser-frame-g4"
+                          aria-label="Адрес открытой вкладки">
+                        <label class="sr-only" for="workspace-browser-engine-g4">Поисковик при новом поиске</label>
+                        <select id="workspace-browser-engine-g4"
+                                name="workspace_browser_engine_stub"
+                                disabled
+                                class="shrink-0 rounded-md border border-zinc-300 bg-white px-2 py-1.5 text-xs font-medium text-zinc-800"
+                                title="Заготовка — куда открывать новый запрос">
+                            <option selected>Google</option>
+                            <option>Wiki</option>
+                            <option>Youtube</option>
+                        </select>
+                        <label class="sr-only" for="workspace-browser-address-g4">Адрес</label>
+                        <input id="workspace-browser-address-g4"
+                               type="url"
+                               name="workspace_browser_address_stub"
+                               value="https://www.google.com/"
+                               readonly
+                               class="min-w-0 flex-1 rounded-md border border-zinc-300 bg-white px-2 py-1.5 font-mono text-[11px] text-zinc-700"
+                               aria-describedby="workspace-browser-address-hint-g4">
+                        <button type="submit"
+                                class="shrink-0 rounded-md border border-zinc-300 bg-zinc-800 px-2.5 py-1.5 text-xs font-medium text-white shadow-sm">
+                            Открыть
+                        </button>
+                    </form>
+                    <p id="workspace-browser-address-hint-g4" class="sr-only">Активная вкладка: Google — главная</p>
+                    <div class="relative min-h-[18rem] flex-1 bg-zinc-100">
+                        <iframe name="workspace-browser-frame-g4"
+                                src="https://www.google.com/webhp?igu=1"
+                                title="Google — главная"
+                                class="absolute inset-0 h-full w-full border-0 bg-white"
+                                referrerpolicy="no-referrer-when-downgrade"
+                                loading="lazy"></iframe>
+                        <div class="pointer-events-none absolute inset-x-0 top-0 flex justify-center p-2">
+                            <a href="https://www.google.com/"
+                               target="_blank"
+                               rel="noopener noreferrer"
+                               class="pointer-events-auto rounded-md border border-zinc-200 bg-white/95 px-2 py-1 text-[10px] font-medium text-blue-700 shadow-sm backdrop-blur-sm">
+                                Google — главная (если iframe пустой — открыть в новой вкладке)
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <p class="mt-1.5 text-[10px] text-zinc-400">Если iframe пустой — сайт (в т.ч. Google) может запрещать встраивание (X-Frame-Options).</p>
+        </div>
     </div>
 </section>
