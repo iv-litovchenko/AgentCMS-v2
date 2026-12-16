@@ -92,6 +92,7 @@ function copyTextToClipboard(text) {
 var RU_PHONE_PATTERN = /(?:\+7|8)\s*\(?\d{3}\)?[\s\-]*\d{3}[\s\-]*\d{2}[\s\-]*\d{2}/g;
 var SHIELD_SECRET_PATTERN = /\uD83D\uDEE1\uFE0F?\s*\(([^)]+)\)/g;
 var USER_LOGIN_PATTERN = /\uD83D\uDC64\uFE0F?\s*\(([^)]+)\)/g;
+var ALIAS_MARKER_PATTERN = /\uD83C\uDFAD\uFE0F?\s*\(([^)]+)\)/g;
 
 function flashContactCopied(anchor, kind) {
   var cls = 'acms-md-link--email-copied';
@@ -103,6 +104,9 @@ function flashContactCopied(anchor, kind) {
   }
   if (kind === 'login') {
     cls = 'acms-md-link--login-copied';
+  }
+  if (kind === 'alias') {
+    cls = 'acms-md-link--alias-copied';
   }
   anchor.classList.add(cls);
   window.setTimeout(function () {
@@ -665,6 +669,197 @@ function enhanceMarkdownPreviewUserLoginsInText(host) {
   }
 }
 
+function parseAliasPayload(inner) {
+  var raw = trimString(inner);
+  var pipe = raw.indexOf('|');
+  if (pipe === -1) {
+    return { value: raw, alias: '' };
+  }
+  var alias = trimString(raw.slice(pipe + 1));
+  if (alias === '') {
+    return { value: raw, alias: '' };
+  }
+  return {
+    value: raw.slice(0, pipe),
+    alias: alias,
+  };
+}
+
+function isSealedAliasValue(value) {
+  var v = trimString(value);
+  if (v === '') {
+    return false;
+  }
+  if (v.indexOf('acms-encrypt-v1:') === 0) {
+    return true;
+  }
+  if (v.indexOf('acms1:') === 0) {
+    return true;
+  }
+  return false;
+}
+
+function aliasChipLabel(parsed) {
+  if (parsed.alias !== '') {
+    return parsed.alias;
+  }
+  return '\u2022\u2022\u2022';
+}
+
+function setAliasAnchorLabel(anchor, parsed, showPlain) {
+  if (parsed.value === '' && parsed.alias === '') {
+    return;
+  }
+  anchor.setAttribute('data-acms-md-alias-real', parsed.value);
+  if (parsed.alias !== '') {
+    anchor.setAttribute('data-acms-md-alias-label', parsed.alias);
+  } else {
+    anchor.removeAttribute('data-acms-md-alias-label');
+  }
+  if (showPlain) {
+    anchor.setAttribute('title', 'Скопировать и скрыть');
+  } else if (isSealedAliasValue(parsed.value)) {
+    anchor.setAttribute('title', 'Скопировать подпись');
+    anchor.setAttribute('data-acms-md-alias-revealed', '0');
+  } else {
+    anchor.setAttribute('title', 'Показать имя');
+    anchor.setAttribute('data-acms-md-alias-revealed', '0');
+  }
+  var i;
+  var nodes = anchor.childNodes;
+  for (i = nodes.length - 1; i >= 0; i--) {
+    if (nodes[i].nodeType === Node.TEXT_NODE) {
+      anchor.removeChild(nodes[i]);
+    }
+  }
+  if (showPlain) {
+    anchor.appendChild(document.createTextNode(parsed.value));
+  } else {
+    anchor.appendChild(document.createTextNode(aliasChipLabel(parsed)));
+  }
+}
+
+function onAliasAnchorClick(event) {
+  event.preventDefault();
+  event.stopPropagation();
+  var anchor = event.currentTarget;
+  if (!anchor) {
+    return;
+  }
+  var realValue = trimString(anchor.getAttribute('data-acms-md-alias-real') || '');
+  var aliasLabel = trimString(anchor.getAttribute('data-acms-md-alias-label') || '');
+  if (isSealedAliasValue(realValue)) {
+    var copySealed = aliasLabel;
+    if (copySealed === '') {
+      return;
+    }
+    copyTextToClipboard(copySealed).then(function () {
+      flashContactCopied(anchor, 'alias');
+    }).catch(function () {
+      flashContactCopied(anchor, 'alias');
+    });
+    return;
+  }
+  if (realValue === '') {
+    return;
+  }
+  var revealed = anchor.getAttribute('data-acms-md-alias-revealed') === '1';
+  var parsed = { value: realValue, alias: aliasLabel };
+  if (!revealed) {
+    anchor.setAttribute('data-acms-md-alias-revealed', '1');
+    anchor.classList.add('acms-md-link--alias-revealed');
+    setAliasAnchorLabel(anchor, parsed, true);
+    anchor.setAttribute('title', 'Скопировать и скрыть');
+    return;
+  }
+  copyTextToClipboard(realValue).then(function () {
+    flashContactCopied(anchor, 'alias');
+    anchor.setAttribute('data-acms-md-alias-revealed', '0');
+    anchor.classList.remove('acms-md-link--alias-revealed');
+    setAliasAnchorLabel(anchor, parsed, false);
+    if (aliasLabel !== '') {
+      anchor.setAttribute('title', 'Показать имя');
+    }
+  }).catch(function () {
+    flashContactCopied(anchor, 'alias');
+  });
+}
+
+function bindAliasAnchorInteraction(anchor) {
+  if (!anchor || anchor.getAttribute('data-acms-md-alias-bound') === '1') {
+    return;
+  }
+  anchor.addEventListener('click', onAliasAnchorClick);
+  anchor.setAttribute('data-acms-md-alias-bound', '1');
+}
+
+function createAliasLinkElement(aliasInner) {
+  var parsed = parseAliasPayload(aliasInner);
+  var anchor = document.createElement('a');
+  anchor.setAttribute('href', '#');
+  applyMarkdownLinkClasses(anchor, 'alias');
+  anchor.setAttribute('role', 'button');
+  setAliasAnchorLabel(anchor, parsed, false);
+  bindAliasAnchorInteraction(anchor);
+  return anchor;
+}
+
+function textContainsAliasMarker(text) {
+  ALIAS_MARKER_PATTERN.lastIndex = 0;
+  return ALIAS_MARKER_PATTERN.test(text);
+}
+
+function wrapAliasMarkersInTextNode(textNode) {
+  var text = textNode.textContent;
+  if (!text || !textContainsAliasMarker(text)) {
+    return;
+  }
+  var frag = document.createDocumentFragment();
+  var lastIndex = 0;
+  var match = null;
+  ALIAS_MARKER_PATTERN.lastIndex = 0;
+  while (true) {
+    match = ALIAS_MARKER_PATTERN.exec(text);
+    if (match === null) {
+      break;
+    }
+    if (match.index > lastIndex) {
+      frag.appendChild(document.createTextNode(text.slice(lastIndex, match.index)));
+    }
+    frag.appendChild(createAliasLinkElement(match[1]));
+    lastIndex = match.index + match[0].length;
+  }
+  if (lastIndex < text.length) {
+    frag.appendChild(document.createTextNode(text.slice(lastIndex)));
+  }
+  if (textNode.parentNode) {
+    textNode.parentNode.replaceChild(frag, textNode);
+  }
+}
+
+function enhanceMarkdownPreviewAliasMarkersInText(host) {
+  var root = host.querySelector('.acms-markdown-output');
+  if (!root) {
+    return;
+  }
+  var textNodes = collectInlinePatternTextNodes(root);
+  var i;
+  for (i = 0; i < textNodes.length; i++) {
+    wrapAliasMarkersInTextNode(textNodes[i]);
+  }
+}
+
+function bindAllAliasAnchorsInHost(host) {
+  if (!host) {
+    return;
+  }
+  var anchors = host.querySelectorAll('a.acms-md-link--alias');
+  var i;
+  for (i = 0; i < anchors.length; i++) {
+    bindAliasAnchorInteraction(anchors[i]);
+  }
+}
+
 function wikilinkTargetFromTitle(title) {
   var t = trimString(title);
   if (t.indexOf('wikilink:') !== 0) {
@@ -1041,7 +1236,9 @@ export function enhanceMarkdownPreviewLinks(host) {
   }
   enhanceMarkdownPreviewPhonesInText(host);
   enhanceMarkdownPreviewShieldSecretsInText(host);
+  enhanceMarkdownPreviewAliasMarkersInText(host);
   enhanceMarkdownPreviewUserLoginsInText(host);
   bindAllSecretAnchorsInHost(host);
+  bindAllAliasAnchorsInHost(host);
   bindAllContactAnchorsInHost(host);
 }

@@ -177,6 +177,35 @@
   mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%23000' d='M8 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM2.5 14c0-2.21 2.46-4 5.5-4s5.5 1.79 5.5 4v.5H2.5V14z'/%3E%3C/svg%3E");
 }
 
+.acms-markdown-output .acms-md-link__icon--alias {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%23000' d='M8 1.25a4.75 4.75 0 1 0 0 9.5 4.75 4.75 0 0 0 0-9.5ZM2.75 12.5c0-2.36 2.35-4.25 5.25-4.25s5.25 1.89 5.25 4.25V14h-10.5v-1.5z'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%23000' d='M8 1.25a4.75 4.75 0 1 0 0 9.5 4.75 4.75 0 0 0 0-9.5ZM2.75 12.5c0-2.36 2.35-4.25 5.25-4.25s5.25 1.89 5.25 4.25V14h-10.5v-1.5z'/%3E%3C/svg%3E");
+}
+
+.acms-markdown-output a.acms-md-link--alias {
+  color: #5b21b6;
+  background: #f5f3ff;
+  border-color: #c4b5fd;
+  cursor: pointer;
+}
+
+.acms-markdown-output a.acms-md-link--alias.acms-md-link--alias-revealed {
+  word-break: break-all;
+  max-width: 100%;
+}
+
+.acms-markdown-output a.acms-md-link--alias:hover {
+  color: #4c1d95;
+  background: #ede9fe;
+  border-color: #a78bfa;
+}
+
+.acms-markdown-output a.acms-md-link--alias.acms-md-link--alias-copied {
+  color: #047857;
+  background: #ecfdf5;
+  border-color: #6ee7b7;
+}
+
 .acms-markdown-output .acms-md-link--login {
   color: #3f3f46;
   background: #f4f4f5;

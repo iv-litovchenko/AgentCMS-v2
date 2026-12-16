@@ -14,6 +14,8 @@ class VaultShieldSecretService
 
     private const SHIELD_PATTERN = '/\x{1F6E1}\x{FE0F}?\s*\(([^)]+)\)/u';
 
+    private const ALIAS_PATTERN = '/\x{1F3AD}\x{FE0F}?\s*\(([^)]+)\)/u';
+
     private VaultService $vaultService;
 
     public function __construct(VaultService $vaultService)
@@ -46,6 +48,19 @@ class VaultShieldSecretService
             return $content;
         }
 
+        $content = $this->transformAliasMarkers(
+            $content,
+            function (string $inner) use ($master): string {
+                if ($this->isSealedAliasPayload($inner)) {
+                    return $inner;
+                }
+                $parsed = $this->parseAliasInner($inner);
+                $encrypted = $this->encryptPayload($parsed['value'], $master);
+
+                return $this->appendAliasToInner($encrypted, $parsed['alias']);
+            }
+        );
+
         return $this->transformShieldMarkers(
             $content,
             function (string $inner) use ($master): string {
@@ -67,6 +82,22 @@ class VaultShieldSecretService
             return $content;
         }
 
+        $content = $this->transformAliasMarkers(
+            $content,
+            function (string $inner) use ($master): string {
+                if (!$this->isSealedAliasPayload($inner)) {
+                    return $inner;
+                }
+                $parsed = $this->parseAliasInner($inner);
+                $plain = $this->decryptPayload($parsed['value'], $master);
+                if ($plain === null) {
+                    return $inner;
+                }
+
+                return $this->appendAliasToInner($plain, $parsed['alias']);
+            }
+        );
+
         return $this->transformShieldMarkers(
             $content,
             function (string $inner) use ($master): string {
@@ -82,6 +113,30 @@ class VaultShieldSecretService
                 return $this->appendMaskToInner($plain, $parsed['s'], $parsed['e']);
             }
         );
+    }
+
+    /**
+     * Контекст для AI: 🎭(…|подпись) → только подпись (реальное имя не отдаётся).
+     */
+    public function substituteAliasMarkersForContext(string $content): string
+    {
+        $result = preg_replace_callback(
+            self::ALIAS_PATTERN,
+            function (array $matches): string {
+                $parsed = $this->parseAliasInner($matches[1]);
+                if ($parsed['alias'] !== '') {
+                    return $parsed['alias'];
+                }
+
+                return '•••';
+            },
+            $content
+        );
+        if ($result === null) {
+            return $content;
+        }
+
+        return $result;
     }
 
     /**
@@ -128,6 +183,37 @@ class VaultShieldSecretService
     /**
      * @param callable(string): string $mapInner
      */
+    /**
+     * @param callable(string): string $mapInner
+     */
+    private function transformAliasMarkers(string $content, callable $mapInner): string
+    {
+        $result = preg_replace_callback(
+            self::ALIAS_PATTERN,
+            function (array $matches) use ($mapInner): string {
+                $full = $matches[0];
+                $inner = $matches[1];
+                $mapped = $mapInner($inner);
+                $openPos = mb_strpos($full, '(');
+                if ($openPos === false) {
+                    return $full;
+                }
+                $prefix = mb_substr($full, 0, $openPos + 1);
+
+                return $prefix . $mapped . ')';
+            },
+            $content
+        );
+        if ($result === null) {
+            return $content;
+        }
+
+        return $result;
+    }
+
+    /**
+     * @param callable(string): string $mapInner
+     */
     private function transformShieldMarkers(string $content, callable $mapInner): string
     {
         $result = preg_replace_callback(
@@ -151,6 +237,51 @@ class VaultShieldSecretService
         }
 
         return $result;
+    }
+
+    /**
+     * @return array{value: string, s: int, e: int}
+     */
+    /**
+     * @return array{value: string, alias: string}
+     */
+    private function parseAliasInner(string $inner): array
+    {
+        $pipePos = strpos($inner, '|');
+        if ($pipePos === false) {
+            return [
+                'value' => $inner,
+                'alias' => '',
+            ];
+        }
+        $alias = substr($inner, $pipePos + 1);
+        if ($alias === '') {
+            return [
+                'value' => $inner,
+                'alias' => '',
+            ];
+        }
+
+        return [
+            'value' => substr($inner, 0, $pipePos),
+            'alias' => $alias,
+        ];
+    }
+
+    private function appendAliasToInner(string $inner, string $alias): string
+    {
+        if ($alias === '') {
+            return $inner;
+        }
+
+        return $inner . '|' . $alias;
+    }
+
+    private function isSealedAliasPayload(string $inner): bool
+    {
+        $parsed = $this->parseAliasInner($inner);
+
+        return $this->sealedPayloadPrefixLength($parsed['value']) > 0;
     }
 
     /**
