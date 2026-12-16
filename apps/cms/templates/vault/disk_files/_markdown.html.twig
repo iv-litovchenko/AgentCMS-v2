@@ -5,14 +5,12 @@
         markdown_source: body,
         markdown_vault_slug: vault.slug,
         markdown_disk_base_path: disk_file_path|default(disk_node_path|default('')),
-        markdown_secrets_visible: true,
     } %}
 {% elseif raw != '' %}
     {% include 'vault/_markdown_body_render.html.twig' with {
         markdown_source: raw,
         markdown_vault_slug: vault.slug,
         markdown_disk_base_path: disk_file_path|default(disk_node_path|default('')),
-        markdown_secrets_visible: true,
     } %}
 {% else %}
     <p class="text-sm text-zinc-500">Файл пустой.</p>
