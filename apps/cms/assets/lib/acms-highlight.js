@@ -10,6 +10,11 @@ import sql from 'highlight.js/lib/languages/sql';
 import typescript from 'highlight.js/lib/languages/typescript';
 import xml from 'highlight.js/lib/languages/xml';
 import yaml from 'highlight.js/lib/languages/yaml';
+import {
+  ACMS_CLIPBOARD_ICON_SVG,
+  acmsCopyTextToClipboard,
+  acmsFlashCopyButton,
+} from './acms-clipboard-copy.js';
 
 hljs.registerLanguage('bash', bash);
 hljs.registerLanguage('css', css);
@@ -42,6 +47,74 @@ function fillLineGutter(gutter, lineCount) {
     lines.push(String(n));
   }
   gutter.textContent = lines.join('\n');
+}
+
+function bindCodeBlockCopyButton(btn, outer) {
+  if (!btn || btn.getAttribute('data-acms-code-copy-bound') === '1') {
+    return;
+  }
+  btn.setAttribute('data-acms-code-copy-bound', '1');
+  btn.addEventListener('click', function (event) {
+    event.preventDefault();
+    event.stopPropagation();
+    var text = '';
+    if (outer) {
+      var codeEl = outer.querySelector('pre code');
+      if (codeEl) {
+        text = codeEl.textContent || '';
+      }
+    }
+    if (text === '') {
+      acmsFlashCopyButton(btn, 'Скопировать код', 'Пусто');
+      return;
+    }
+    acmsCopyTextToClipboard(text).then(function () {
+      acmsFlashCopyButton(btn, 'Скопировать код', 'Скопировано');
+    }).catch(function () {
+      acmsFlashCopyButton(btn, 'Скопировать код', 'Не удалось');
+    });
+  });
+}
+
+function ensureCodeBlockLangTextEl(bar, label) {
+  if (!bar) {
+    return null;
+  }
+  var textEl = bar.querySelector('.acms-code-block__lang-text');
+  if (!textEl) {
+    textEl = document.createElement('span');
+    textEl.className = 'acms-code-block__lang-text';
+    var child = bar.firstChild;
+    if (child && child.nodeType === 3) {
+      textEl.textContent = child.textContent.replace(/^\s+|\s+$/g, '');
+      bar.removeChild(child);
+      bar.insertBefore(textEl, bar.firstChild);
+    } else {
+      bar.insertBefore(textEl, bar.firstChild);
+    }
+  }
+  if (label !== undefined && label !== null) {
+    textEl.textContent = label;
+  }
+  return textEl;
+}
+
+function ensureCodeBlockCopyButton(bar, outer) {
+  if (!bar || !outer) {
+    return;
+  }
+  var btn = bar.querySelector('[data-acms-code-copy]');
+  if (!btn) {
+    btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'acms-code-block__copy';
+    btn.setAttribute('data-acms-code-copy', '');
+    btn.setAttribute('title', 'Скопировать код');
+    btn.setAttribute('aria-label', 'Скопировать код');
+    btn.innerHTML = ACMS_CLIPBOARD_ICON_SVG;
+    bar.appendChild(btn);
+  }
+  bindCodeBlockCopyButton(btn, outer);
 }
 
 function formatLanguageLabel(lang) {
@@ -105,15 +178,10 @@ function ensureCodeBlockLangBar(outer, linesRow, displayLang) {
   if (!bar) {
     bar = document.createElement('div');
     bar.className = 'acms-code-block__lang';
-    var span = document.createElement('span');
-    span.className = 'acms-code-block__lang-text';
-    bar.appendChild(span);
     outer.insertBefore(bar, linesRow);
   }
-  var textEl = bar.querySelector('.acms-code-block__lang-text');
-  if (textEl) {
-    textEl.textContent = label;
-  }
+  ensureCodeBlockLangTextEl(bar, label);
+  ensureCodeBlockCopyButton(bar, outer);
 }
 
 function ensureCodeBlockChrome(pre, sourceText, displayLang) {
@@ -169,7 +237,18 @@ function resolveCodeBlockLanguage(block) {
 }
 
 function applySyntaxHighlight(block) {
-  if (!block || block.dataset.highlighted === 'yes') {
+  if (!block) {
+    return;
+  }
+  var preEarly = block.parentElement;
+  if (block.dataset.highlighted === 'yes') {
+    if (preEarly && preEarly.tagName === 'PRE') {
+      var sourceDone = block.textContent;
+      if (sourceDone === null || sourceDone === undefined) {
+        sourceDone = '';
+      }
+      ensureCodeBlockChrome(preEarly, sourceDone, resolveCodeBlockLanguage(block));
+    }
     return;
   }
   if (isMermaidCodeBlock(block)) {

@@ -424,9 +424,37 @@
 .acms-markdown-output .acms-code-block__lang {
   display: flex;
   align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
   border-bottom: 1px solid #e4e4e7;
   background: #f4f4f5;
   padding: 0.3rem 0.75rem;
+}
+
+.acms-markdown-output .acms-code-block__copy {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  width: 1.625rem;
+  height: 1.625rem;
+  border: 1px solid #e4e4e7;
+  border-radius: 0.25rem;
+  background: #ffffff;
+  padding: 0;
+  color: #52525b;
+  cursor: pointer;
+}
+
+.acms-markdown-output .acms-code-block__copy:hover {
+  background: #fafafa;
+  color: #18181b;
+}
+
+.acms-markdown-output .acms-code-block__copy-icon {
+  width: 0.875rem;
+  height: 0.875rem;
 }
 
 .acms-markdown-output .acms-code-block__lang-text {
@@ -530,6 +558,17 @@
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: #52525b;
+}
+
+.acms-markdown-output .acms-mermaid-block__tools {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-shrink: 0;
+}
+
+.acms-markdown-output .acms-mermaid-source {
+  display: none;
 }
 
 .acms-markdown-output .acms-mermaid-block__zoom {
