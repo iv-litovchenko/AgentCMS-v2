@@ -1,12 +1,13 @@
 {# items, vault — разметка как в _hub_tree_nodes.html.twig #}
 {% import _self as tree %}
 
-{% macro render_listing_link(entry, vault, stop_propagation, acms_id_pad_width) %}
+{% macro render_listing_link(entry, vault, stop_propagation, acms_id_pad_width, disk_folder_listing_acms_status_choices) %}
     {% include 'vault/_disk_folder_listing_file_row.html.twig' with {
         entry: entry,
         vault: vault,
         listing_link_stop_propagation: stop_propagation,
         acms_id_pad_width: acms_id_pad_width,
+        disk_folder_listing_acms_status_choices: disk_folder_listing_acms_status_choices|default([]),
     } only %}
 {% endmacro %}
 
@@ -25,7 +26,7 @@
     <span class="inline-flex h-[18px] w-[18px] shrink-0" aria-hidden="true"></span>
 {% endmacro %}
 
-{% macro render_nodes(items, vault, acms_id_pad_width, listing_depth) %}
+{% macro render_nodes(items, vault, acms_id_pad_width, listing_depth, disk_folder_listing_acms_status_choices) %}
     {% for entry in items %}
         {% set kids = entry.children|default([]) %}
         {% set hasChildren = kids|length > 0 %}
@@ -58,10 +59,10 @@
                                 onclick="event.preventDefault(); event.stopPropagation(); var det = this.closest('details'); if (det !== null) { det.open = !det.open; }">
                             <svg class="h-3.5 w-3.5 shrink-0 text-zinc-400 group-open/node:rotate-90" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5"/></svg>
                         </button>
-                        {{ _self.render_listing_link(entry, vault, true, acms_id_pad_width|default(0)) }}
+                        {{ _self.render_listing_link(entry, vault, true, acms_id_pad_width|default(0), disk_folder_listing_acms_status_choices|default([])) }}
                     </summary>
                     <ul class="disk-listing-sort-group ml-3 mt-0.5 space-y-0.5 border-l border-zinc-200 pl-2" role="group">
-                        {{ _self.render_nodes(kids, vault, acms_id_pad_width|default(0), listing_depth|default(0) + 1) }}
+                        {{ _self.render_nodes(kids, vault, acms_id_pad_width|default(0), listing_depth|default(0) + 1, disk_folder_listing_acms_status_choices|default([])) }}
                     </ul>
                 </details>
             {% else %}
@@ -70,7 +71,7 @@
                         {{ _self.render_select_checkbox(entry) }}
                         {{ _self.render_chevron_spacer() }}
                     {% endif %}
-                    {{ _self.render_listing_link(entry, vault, false, acms_id_pad_width|default(0)) }}
+                    {{ _self.render_listing_link(entry, vault, false, acms_id_pad_width|default(0), disk_folder_listing_acms_status_choices|default([])) }}
                 </div>
             {% endif %}
         </li>
@@ -91,7 +92,7 @@
             </a>
         </li>
     {% endif %}
-    {{ tree.render_nodes(items, vault, disk_folder_listing_acms_id_pad_width|default(0), 0) }}
+    {{ tree.render_nodes(items, vault, disk_folder_listing_acms_id_pad_width|default(0), 0, disk_folder_listing_acms_status_choices|default([])) }}
     {% if items|length == 0 %}
         <li class="text-sm" data-disk-listing-empty>
             <span class="flex w-full items-center gap-2 rounded-md px-1 py-2 text-zinc-500">

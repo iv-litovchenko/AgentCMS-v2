@@ -3149,11 +3149,15 @@ class VaultDiskNodeController extends AbstractController
             'disk_folder_record_allow_custom_extension' => $recordAllowCustomExtension,
             'acms_category_choices' => $categoryChoices,
             'disk_folder_blog_posts' => [],
+            'disk_folder_listing_acms_status_choices' => $this->typeSchemaRegistry->listAcmsStatusChoices($vault['slug']),
         ], $listingOptions);
 
         if (isset($viewData['disk_folder_listing_view']) && $viewData['disk_folder_listing_view'] === 'blog-feed') {
             $viewData['disk_folder_blog_posts'] = $this->vaultBlogPostsFeedBuilder->build($vault['slug'], $entries);
         }
+
+        $entries = $this->enrichDiskFolderListingEntriesAcmsStatusEdit($vault['slug'], $entries);
+        $viewData['disk_folder_entries'] = $entries;
 
         $uploadExistingNames = [];
         foreach ($entries as $entry) {
@@ -3178,6 +3182,50 @@ class VaultDiskNodeController extends AbstractController
         $viewData['disk_folder_upload_existing_names'] = $uploadExistingNames;
 
         return $viewData;
+    }
+
+    /**
+     * @param list<array<string, mixed>> $entries
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function enrichDiskFolderListingEntriesAcmsStatusEdit(string $vaultSlug, array $entries): array
+    {
+        $vaultSlug = trim($vaultSlug);
+        $i = 0;
+        for ($i = 0; $i < count($entries); $i = $i + 1) {
+            if (!is_array($entries[$i])) {
+                continue;
+            }
+            $entry = $entries[$i];
+            $editDiskPath = '';
+            if (isset($entry['acms_status_edit_disk_path']) && is_string($entry['acms_status_edit_disk_path'])) {
+                $editDiskPath = trim($entry['acms_status_edit_disk_path']);
+            }
+            if ($editDiskPath === '' && isset($entry['disk_path']) && is_string($entry['disk_path'])) {
+                $editDiskPath = trim($entry['disk_path']);
+            }
+            $entry['acms_status_edit_disk_path'] = $editDiskPath;
+            $entry['acms_status_edit_csrf_id'] = '';
+            $entry['acms_status_edit_enabled'] = false;
+            if ($editDiskPath !== '') {
+                $entry['acms_status_edit_csrf_id'] = $this->vaultDiskNodeEditService->resolveCsrfTokenId($editDiskPath);
+                $diskNode = $this->vaultNodeScanner->readDiskNode($vaultSlug, $editDiskPath);
+                if ($diskNode !== null && $this->vaultDiskNodeEditService->canPatchAcmsStatus($diskNode)) {
+                    $entry['acms_status_edit_enabled'] = true;
+                }
+            }
+            $kids = [];
+            if (isset($entry['children']) && is_array($entry['children'])) {
+                $kids = $entry['children'];
+            }
+            if (count($kids) > 0) {
+                $entry['children'] = $this->enrichDiskFolderListingEntriesAcmsStatusEdit($vaultSlug, $kids);
+            }
+            $entries[$i] = $entry;
+        }
+
+        return $entries;
     }
 
     /**

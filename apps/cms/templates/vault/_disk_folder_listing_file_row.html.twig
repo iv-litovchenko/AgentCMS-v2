@@ -40,7 +40,12 @@
                     } only %}
                 {% endif %}
             </span>
-            {{ row_markers.status_emoji(listingAcmsStatus, vault.slug, vault, true) }}
+            {% include 'vault/_disk_listing_status_trigger.html.twig' with {
+                entry: entry,
+                vault: vault,
+                listing_acms_status: listingAcmsStatus,
+                disk_folder_listing_acms_status_choices: disk_folder_listing_acms_status_choices|default([]),
+            } only %}
             {{ row_markers.listing_record_id_chip(entry, vault, true, acms_id_pad_width|default(3), true) }}
             {% if listingShowPreviewThumb %}
                 <span class="inline-flex shrink-0 items-center{% if _hoverOnThumb %} acms-listing-preview-anchor{% endif %}">

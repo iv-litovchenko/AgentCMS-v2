@@ -99,6 +99,70 @@ class VaultDiskNodeEditService
     /**
      * @param array<string, mixed> $diskNode
      */
+    public function canPatchAcmsStatus(array $diskNode): bool
+    {
+        $mode = $this->resolveEditMode($diskNode);
+        if ($mode === self::MODE_NODE_MANIFEST) {
+            return true;
+        }
+        if ($mode === self::MODE_MARKDOWN) {
+            return true;
+        }
+
+        return false;
+    }
+
+    /**
+     * @param array<string, mixed> $diskNode
+     */
+    public function patchAcmsStatus(string $vaultSlug, string $diskPath, array $diskNode, string $status): void
+    {
+        $diskPath = trim(str_replace('\\', '/', $diskPath), '/');
+        $status = trim($status);
+        if ($status === '') {
+            throw new \InvalidArgumentException('Укажите статус.');
+        }
+        if (!$this->canPatchAcmsStatus($diskNode)) {
+            throw new \InvalidArgumentException('Статус нельзя изменить для этого узла.');
+        }
+
+        $mode = $this->resolveEditMode($diskNode);
+        $properties = [];
+        if (isset($diskNode['properties']) && is_array($diskNode['properties'])) {
+            $properties = $diskNode['properties'];
+        }
+
+        $name = $this->acmsManifestPropertyBridge->stringProperty($properties, 'acms-name');
+        if ($name === '' && isset($properties['name']) && is_string($properties['name'])) {
+            $name = trim($properties['name']);
+        }
+        $description = $this->acmsManifestPropertyBridge->stringProperty($properties, 'acms-description');
+        if ($description === '' && isset($properties['description']) && is_string($properties['description'])) {
+            $description = trim($properties['description']);
+        }
+        $category = $this->acmsManifestPropertyBridge->stringProperty($properties, 'acms-category');
+        $body = '';
+        if (isset($diskNode['body']) && is_string($diskNode['body'])) {
+            $body = $diskNode['body'];
+        }
+
+        $this->save(
+            $vaultSlug,
+            $diskPath,
+            $diskNode,
+            $mode,
+            $name,
+            $description,
+            $body,
+            '',
+            $status,
+            $category
+        );
+    }
+
+    /**
+     * @param array<string, mixed> $diskNode
+     */
     public function resolveBodyPasteEnabled(array $diskNode): bool
     {
         $editMode = $this->resolveEditMode($diskNode);

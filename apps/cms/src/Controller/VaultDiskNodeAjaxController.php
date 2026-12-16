@@ -3,6 +3,7 @@
 namespace App\Controller;
 
 use App\Service\SlugGenerator;
+use App\Service\TypeSchemaRegistry;
 use App\Service\VaultDiskNodeEditService;
 use App\Service\VaultNodeScanner;
 use App\Service\VaultService;
@@ -24,16 +25,20 @@ class VaultDiskNodeAjaxController extends AbstractController
 
     private SlugGenerator $slugGenerator;
 
+    private TypeSchemaRegistry $typeSchemaRegistry;
+
     public function __construct(
         VaultService $vaultService,
         VaultNodeScanner $vaultNodeScanner,
         VaultDiskNodeEditService $vaultDiskNodeEditService,
-        SlugGenerator $slugGenerator
+        SlugGenerator $slugGenerator,
+        TypeSchemaRegistry $typeSchemaRegistry
     ) {
         $this->vaultService = $vaultService;
         $this->vaultNodeScanner = $vaultNodeScanner;
         $this->vaultDiskNodeEditService = $vaultDiskNodeEditService;
         $this->slugGenerator = $slugGenerator;
+        $this->typeSchemaRegistry = $typeSchemaRegistry;
     }
 
     #[Route('/ajax/vault/disk-node/preview', name: 'ajax_vault_disk_node_preview_upload', methods: ['POST'])]
@@ -174,6 +179,100 @@ class VaultDiskNodeAjaxController extends AbstractController
         }
 
         return new JsonResponse(array_merge(['ok' => true], $result));
+    }
+
+    #[Route('/ajax/vault/disk-node/acms-status', name: 'ajax_vault_disk_node_acms_status', methods: ['POST'])]
+    public function patchDiskNodeAcmsStatus(Request $request): Response
+    {
+        if (!$this->isAjaxRequest($request)) {
+            return new JsonResponse(['error' => 'Ожидается AJAX-запрос.'], Response::HTTP_BAD_REQUEST);
+        }
+
+        $vaultSlug = trim($request->request->getString('vault_slug'));
+        if (!$this->slugGenerator->isValidSlug($vaultSlug)) {
+            return new JsonResponse(['error' => 'Некорректное хранилище.'], Response::HTTP_BAD_REQUEST);
+        }
+
+        $diskPath = trim(str_replace('\\', '/', $request->request->getString('disk_node_path')), '/');
+        if ($diskPath === '_') {
+            $diskPath = '';
+        }
+        if ($diskPath === '') {
+            return new JsonResponse(['error' => 'Не указан путь узла.'], Response::HTTP_BAD_REQUEST);
+        }
+
+        $status = $this->resolvePostedAcmsStatus($request, $vaultSlug);
+        if ($status === '') {
+            return new JsonResponse(['error' => 'Некорректный статус.'], Response::HTTP_BAD_REQUEST);
+        }
+
+        $csrfId = $this->vaultDiskNodeEditService->resolveCsrfTokenId($diskPath);
+        $token = $request->request->getString('_token');
+        if (!$this->isCsrfTokenValid($csrfId, $token)) {
+            return new JsonResponse(['error' => 'Неверный CSRF-токен.'], Response::HTTP_FORBIDDEN);
+        }
+
+        $vault = $this->vaultService->findBySlug($vaultSlug);
+        if ($vault === null) {
+            return new JsonResponse(['error' => 'Хранилище не найдено.'], Response::HTTP_NOT_FOUND);
+        }
+
+        $diskNode = $this->vaultNodeScanner->readDiskNode($vaultSlug, $diskPath);
+        if ($diskNode === null) {
+            return new JsonResponse(['error' => 'Узел не найден.'], Response::HTTP_NOT_FOUND);
+        }
+
+        try {
+            $this->vaultDiskNodeEditService->patchAcmsStatus($vaultSlug, $diskPath, $diskNode, $status);
+        } catch (\InvalidArgumentException $exception) {
+            return new JsonResponse(['error' => $exception->getMessage()], Response::HTTP_BAD_REQUEST);
+        } catch (\RuntimeException $exception) {
+            return new JsonResponse(['error' => $exception->getMessage()], Response::HTTP_INTERNAL_SERVER_ERROR);
+        }
+
+        $markers = $this->typeSchemaRegistry->resolveAcmsStatusMarkers($status, $vaultSlug);
+        $emoji = '⚪';
+        if (isset($markers['emoji']) && is_string($markers['emoji']) && $markers['emoji'] !== '') {
+            $emoji = $markers['emoji'];
+        }
+        $label = $status;
+        if (isset($markers['label']) && is_string($markers['label']) && $markers['label'] !== '') {
+            $label = $markers['label'];
+        }
+        $sortStatus = $status;
+        if ($sortStatus === '') {
+            $sortStatus = 'none';
+        }
+
+        return new JsonResponse([
+            'ok' => true,
+            'status' => $status,
+            'emoji' => $emoji,
+            'label' => $label,
+            'sort_status' => $sortStatus,
+        ]);
+    }
+
+    private function resolvePostedAcmsStatus(Request $request, string $vaultSlug): string
+    {
+        $status = trim($request->request->getString('acms_status'));
+        if ($status === '') {
+            return '';
+        }
+
+        foreach ($this->typeSchemaRegistry->listAcmsStatusChoices($vaultSlug) as $row) {
+            if (!is_array($row)) {
+                continue;
+            }
+            if (!isset($row['key']) || !is_string($row['key'])) {
+                continue;
+            }
+            if ($row['key'] === $status) {
+                return $status;
+            }
+        }
+
+        return '';
     }
 
     private function isAjaxRequest(Request $request): bool

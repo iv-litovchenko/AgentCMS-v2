@@ -29,6 +29,9 @@
         {% set listingStatusSortKeys = acms_status_sort_keys(vault.slug) %}
         <div class="overflow-visible" data-disk-listing-panel
              data-disk-folder-path="{{ disk_folder_path|default('')|e('html_attr') }}"
+             data-vault-slug="{{ vault.slug|e('html_attr') }}"
+             data-disk-listing-status-patch-url="{{ path('ajax_vault_disk_node_acms_status')|e('html_attr') }}"
+             {% if disk_folder_listing_acms_status_choices|default([])|length > 0 %}data-disk-listing-status-choices="{{ disk_folder_listing_acms_status_choices|json_encode|e('html_attr') }}"{% endif %}
              {% if _blog_feed and _blog_posts_count > 0 %}data-acms-blog-feed-sort="date-desc"{% endif %}
              {% if disk_folder_slot_actions|default(false) %}data-disk-slot-actions="1"{% endif %}
              {% if listingStatusSortKeys|length > 0 and not _blog_feed %} data-disk-listing-status-order="{{ listingStatusSortKeys|join(',')|e('html_attr') }}"{% endif %}>
@@ -137,6 +140,7 @@
                 disk_folder_parent_path: disk_folder_parent_path|default(''),
                 disk_folder_listing_acms_id_pad_width: disk_folder_listing_acms_id_pad_width|default(0),
                 disk_listing_tree_id: 'disk-folder-listing-tree-' ~ disk_listing_panel_key,
+                disk_folder_listing_acms_status_choices: disk_folder_listing_acms_status_choices|default([]),
             } %}
             {% include 'vault/_disk_folder_listing_tiles.html.twig' with {
                 items: _listing_items,

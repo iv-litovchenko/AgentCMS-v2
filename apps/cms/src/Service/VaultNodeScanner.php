@@ -1505,6 +1505,7 @@ class VaultNodeScanner implements ResetInterface
             $sidecarDiskPath = '';
             $sidecarLabel = '';
             $sidecarAcmsId = 0;
+            $acmsStatusEditDiskPath = $childDiskPath;
             if ($isDir) {
                 $meta = $this->resolveDiskListingEntryMeta($vaultSlug, $childDiskPath, $name, true);
                 $isListingCategory = $this->isDiskListingCategoryDirectory($childAbsolute);
@@ -1520,6 +1521,12 @@ class VaultNodeScanner implements ResetInterface
                 $sidecarDiskPath = $fileMeta['sidecar_disk_path'];
                 $sidecarLabel = $fileMeta['sidecar_label'];
                 $sidecarAcmsId = $fileMeta['sidecar_acms_id'];
+                if (isset($fileMeta['acms_status_edit_disk_path']) && is_string($fileMeta['acms_status_edit_disk_path'])) {
+                    $acmsStatusEditDiskPath = trim($fileMeta['acms_status_edit_disk_path']);
+                }
+                if ($acmsStatusEditDiskPath === '') {
+                    $acmsStatusEditDiskPath = $childDiskPath;
+                }
             }
             $hasManifestLabel = false;
             if (isset($meta['has_manifest_label']) && $meta['has_manifest_label'] === true) {
@@ -1557,6 +1564,7 @@ class VaultNodeScanner implements ResetInterface
                 'sidecar_disk_path' => $sidecarDiskPath,
                 'sidecar_label' => $sidecarLabel,
                 'sidecar_acms_id' => $sidecarAcmsId,
+                'acms_status_edit_disk_path' => $acmsStatusEditDiskPath,
             ];
             if (!$isDir) {
                 $diskNodeForSidecar = $this->readDiskNode($vaultSlug, $childDiskPath);
@@ -2270,7 +2278,10 @@ class VaultNodeScanner implements ResetInterface
 
         $sidecarAbsolute = VaultRecordSidecarPaths::findSidecarAbsoluteForSource($childAbsolute);
         if ($sidecarAbsolute === null) {
-            return array_merge($emptySidecar, ['meta' => $meta]);
+            return array_merge($emptySidecar, [
+                'meta' => $meta,
+                'acms_status_edit_disk_path' => $childDiskPath,
+            ]);
         }
 
         $sidecarFilename = basename($sidecarAbsolute);
@@ -2279,10 +2290,18 @@ class VaultNodeScanner implements ResetInterface
             $sidecarFilename
         );
         if ($sidecarDiskPath === '') {
-            return array_merge($emptySidecar, ['meta' => $meta]);
+            return array_merge($emptySidecar, [
+                'meta' => $meta,
+                'acms_status_edit_disk_path' => $childDiskPath,
+            ]);
         }
 
         $sidecarMeta = $this->resolveDiskListingEntryMeta($vaultSlug, $sidecarDiskPath, $sidecarFilename, false);
+
+        $statusEditDiskPath = $childDiskPath;
+        if (trim($meta['acms_status']) === '') {
+            $statusEditDiskPath = $sidecarDiskPath;
+        }
 
         $label = $meta['label'];
         $hasManifestLabel = $meta['has_manifest_label'];
@@ -2364,6 +2383,7 @@ class VaultNodeScanner implements ResetInterface
             'sidecar_disk_path' => $sidecarDiskPath,
             'sidecar_label' => $sidecarMeta['label'],
             'sidecar_acms_id' => $sidecarMeta['acms_id'],
+            'acms_status_edit_disk_path' => $statusEditDiskPath,
         ];
     }
 

@@ -1,0 +1,22 @@
+{# entry, vault, listing_acms_status — быстрая смена статуса в листинге #}
+{% import 'vault/_acms_row_markers.html.twig' as row_markers %}
+{% set _status_key = listing_acms_status|default('')|trim %}
+{% if _status_key == '' %}
+    {% set _status_key = 'none' %}
+{% endif %}
+{% if entry.acms_status_edit_enabled|default(false) and entry.acms_status_edit_disk_path|default('') != '' and disk_folder_listing_acms_status_choices|default([])|length > 0 %}
+    {% set _markers = _status_key|acms_status_markers(vault.slug) %}
+    {% set _emoji = _markers.emoji|default('⚪') %}
+    {% set _label = _markers.label|default('⚪ Без статуса') %}
+    <button type="button"
+            class="inline-flex h-[18px] shrink-0 cursor-pointer items-center rounded px-0.5 text-[11px] leading-none ring-offset-1 hover:bg-zinc-100 focus:outline-none focus:ring-1 focus:ring-zinc-300"
+            title="{{ _label }}"
+            aria-label="{{ _label }}"
+            aria-haspopup="listbox"
+            data-disk-listing-status-trigger
+            data-disk-status-edit-path="{{ entry.acms_status_edit_disk_path|e('html_attr') }}"
+            data-csrf-token="{{ csrf_token(entry.acms_status_edit_csrf_id) }}"
+            data-current-status="{{ _status_key|e('html_attr') }}">{{ _emoji }}</button>
+{% else %}
+    {{ row_markers.status_emoji(listing_acms_status|default(''), vault.slug, vault, true) }}
+{% endif %}
