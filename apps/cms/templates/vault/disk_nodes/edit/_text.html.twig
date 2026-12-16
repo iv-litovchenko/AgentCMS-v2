@@ -3,6 +3,7 @@
     {% set hasFm = disk_node.properties|default([])|length > 0 %}
     <form method="post" action="{{ app.request.requestUri }}" class="mt-4 space-y-3 text-sm">
         <input type="hidden" name="_token" value="{{ csrf_token(disk_node_edit_csrf_id) }}">
+        {% include 'vault/disk_nodes/edit/_submit_bar.html.twig' %}
         {% if hasFm %}
             {% include 'vault/_acms_id_preview.html.twig' with {
                 compact: true,
@@ -16,6 +17,5 @@
             <textarea id="disk-node-raw" name="disk_node_raw" rows="14" required
                       class="mt-1 w-full font-mono text-xs rounded-md border border-zinc-200 px-2 py-1.5">{{ disk_node_form_raw }}</textarea>
         </div>
-        <button type="submit" class="rounded-md bg-zinc-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-zinc-800">Сохранить</button>
     </form>
 </section>

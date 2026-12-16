@@ -10,8 +10,10 @@
 {% if disk_node_body_shield_hint|default(true) %}
     <div class="acms-disk-node-body-shield-foot">
         <p class="acms-disk-node-body-shield-foot__text">
-            Чувствительные данные: <span class="font-mono">🛡️(значение)</span> в теле и в YAML — при сохранении шифруется на диск
-            (<span class="font-mono">acms-encrypt-v1:…</span>). В просмотре •••; клик — показать, ещё раз — скопировать и скрыть.
+            Чувствительные данные: <span class="font-mono">🛡️(значение)</span> в теле и в YAML — при сохранении шифруется целиком на диск
+            (<span class="font-mono">acms-encrypt-v1:…</span>). Маска в просмотре: <span class="font-mono">🛡️(значение|s4e4)</span> —
+            показать первые 4 и последние 4 символа (например <span class="font-mono">1030••••0010</span>);
+            без суффикса — только •••. Клик — показать, ещё раз — скопировать и скрыть.
             Мастер-ключ: <span class="font-mono">vaults/acms-master-password.txt</span> (один на все хранилища).
         </p>
     </div>

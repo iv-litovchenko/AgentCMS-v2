@@ -31,4 +31,26 @@ final class VaultShieldSecretServiceTest extends TestCase
         unlink($tmpVaultsRoot . '/acms-master-password.txt');
         rmdir($tmpVaultsRoot);
     }
+
+    public function testSealAndRevealPreservesMaskSuffix(): void
+    {
+        $tmpVaultsRoot = sys_get_temp_dir() . '/acms-shield-test-' . uniqid('', true);
+        mkdir($tmpVaultsRoot, 0777, true);
+        file_put_contents($tmpVaultsRoot . '/acms-master-password.txt', 'test-master');
+
+        $vaultService = $this->createMock(VaultService::class);
+        $vaultService->method('getVaultsRootDirectory')->willReturn($tmpVaultsRoot);
+
+        $service = new VaultShieldSecretService($vaultService);
+        $plain = "\u{1F6E1}\u{FE0F}(1030200000220010|s4e4)";
+        $sealed = $service->sealFileContentForDisk('demo', $plain);
+        $this->assertStringNotContainsString('1030200000220010', $sealed);
+        $this->assertStringContainsString('|s4e4', $sealed);
+
+        $revealed = $service->revealFileContentForUi('demo', $sealed);
+        $this->assertSame($plain, $revealed);
+
+        unlink($tmpVaultsRoot . '/acms-master-password.txt');
+        rmdir($tmpVaultsRoot);
+    }
 }
