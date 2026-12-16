@@ -969,6 +969,28 @@ class VaultNodeScanner implements ResetInterface
     }
 
     /**
+     * @param array<string, mixed> $entry
+     */
+    public function applyListingEntryFileEditFlags(string $vaultSlug, array &$entry, string $diskPath): void
+    {
+        $entry['record_file_edit_enabled'] = false;
+        $entry['record_file_edit_disk_path'] = '';
+
+        $diskPath = trim(str_replace('\\', '/', $diskPath), '/');
+        if ($diskPath === '') {
+            return;
+        }
+
+        $diskNode = $this->resolveDiskFileNodeForPath($vaultSlug, $diskPath);
+        if ($diskNode === null) {
+            return;
+        }
+
+        $entry['record_file_edit_enabled'] = true;
+        $entry['record_file_edit_disk_path'] = $diskPath;
+    }
+
+    /**
      * Файл на диске без распознанного manifest (slot--main.env, .docx, …).
      *
      * @return array{properties: array<string, mixed>, body: string, manifest_file: string, disk_path: string, had_yaml_frontmatter: bool, is_generic_disk_file: bool}|null
@@ -1575,6 +1597,7 @@ class VaultNodeScanner implements ResetInterface
                     $childAbsolute,
                     $diskNodeForSidecar
                 );
+                $this->applyListingEntryFileEditFlags($vaultSlug, $listingEntry, $childDiskPath);
             }
             $entries[] = $listingEntry;
         }

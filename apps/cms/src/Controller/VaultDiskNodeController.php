@@ -3916,6 +3916,7 @@ class VaultDiskNodeController extends AbstractController
                 $absolute,
                 $attachmentDiskNode
             );
+            $this->vaultNodeScanner->applyListingEntryFileEditFlags($vaultSlug, $listingEntry, $fileDiskPath);
         }
 
         return $listingEntry;

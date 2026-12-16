@@ -731,34 +731,98 @@
 }
 
 .acms-markdown-output .md-alert-title {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
   font-weight: 600;
+  font-size: 0.8125rem;
   margin: 0 0 0.35em;
   color: #09090b;
 }
 
+.acms-markdown-output .md-alert__icon {
+  flex-shrink: 0;
+  display: block;
+  width: 1rem;
+  height: 1rem;
+}
+
 .acms-markdown-output .md-alert-note {
   border-left-color: #3b82f6;
+  background: #eff6ff;
+}
+
+.acms-markdown-output .md-alert-note .md-alert-title {
+  color: #1e40af;
+}
+
+.acms-markdown-output .md-alert-note .md-alert__icon {
+  color: #2563eb;
 }
 
 .acms-markdown-output .md-alert-tip {
   border-left-color: #22c55e;
+  background: #f0fdf4;
+}
+
+.acms-markdown-output .md-alert-tip .md-alert-title {
+  color: #166534;
+}
+
+.acms-markdown-output .md-alert-tip .md-alert__icon {
+  color: #16a34a;
 }
 
 .acms-markdown-output .md-alert-important {
   border-left-color: #a855f7;
+  background: #faf5ff;
+}
+
+.acms-markdown-output .md-alert-important .md-alert-title {
+  color: #6b21a8;
+}
+
+.acms-markdown-output .md-alert-important .md-alert__icon {
+  color: #9333ea;
 }
 
 .acms-markdown-output .md-alert-warning {
   border-left-color: #f59e0b;
+  background: #fffbeb;
+}
+
+.acms-markdown-output .md-alert-warning .md-alert-title {
+  color: #92400e;
+}
+
+.acms-markdown-output .md-alert-warning .md-alert__icon {
+  color: #d97706;
 }
 
 .acms-markdown-output .md-alert-caution {
   border-left-color: #ef4444;
+  background: #fef2f2;
+}
+
+.acms-markdown-output .md-alert-caution .md-alert-title {
+  color: #991b1b;
+}
+
+.acms-markdown-output .md-alert-caution .md-alert__icon {
+  color: #dc2626;
 }
 
 .acms-markdown-output .md-alert-awn-desc {
   border-left-color: #71717a;
   background: #f4f4f5;
+}
+
+.acms-markdown-output .md-alert-awn-desc .md-alert-title {
+  color: #3f3f46;
+}
+
+.acms-markdown-output .md-alert-awn-desc .md-alert__icon {
+  color: #52525b;
 }
 
 .acms-markdown-output ul.contains-task-list {

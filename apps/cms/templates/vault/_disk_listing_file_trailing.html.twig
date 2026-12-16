@@ -73,5 +73,21 @@
                 {% endif %}>
             <span class="{% if not _sidecar_active %}line-through{% endif %}">Sidecar</span>
         </button>
+        {% set _file_edit = entry.record_file_edit_enabled|default(false) and entry.record_file_edit_disk_path|default('') != '' %}
+        {% if _file_edit %}
+            <a href="{{ path('vault_disk_node_edit', {slug: vault.slug, nodePath: entry.record_file_edit_disk_path ~ '~edit'}) }}"
+               class="inline-flex shrink-0 items-center border-l border-zinc-200/90 px-1.5 text-[10px] font-semibold leading-none text-zinc-700 hover:bg-zinc-50 hover:text-zinc-900"
+               onclick="event.stopPropagation()"
+               onmousedown="event.stopPropagation()"
+               aria-label="Редактировать файл">
+                Редактировать
+            </a>
+        {% else %}
+            <span class="inline-flex shrink-0 cursor-not-allowed items-center border-l border-zinc-200/90 px-1.5 text-[10px] font-semibold leading-none text-zinc-400 opacity-70"
+                  aria-label="Редактирование файла недоступно"
+                  title="Редактирование недоступно">
+                Редактировать
+            </span>
+        {% endif %}
     </span>
 {% endif %}
