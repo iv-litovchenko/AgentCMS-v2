@@ -52,8 +52,10 @@ class VaultShieldSecretService
                 if ($this->isSealedPayload($inner)) {
                     return $inner;
                 }
+                $parsed = $this->parseShieldInner($inner);
+                $encrypted = $this->encryptPayload($parsed['value'], $master);
 
-                return $this->encryptPayload($inner, $master);
+                return $this->appendMaskToInner($encrypted, $parsed['s'], $parsed['e']);
             }
         );
     }
@@ -71,12 +73,13 @@ class VaultShieldSecretService
                 if (!$this->isSealedPayload($inner)) {
                     return $inner;
                 }
-                $plain = $this->decryptPayload($inner, $master);
+                $parsed = $this->parseShieldInner($inner);
+                $plain = $this->decryptPayload($parsed['value'], $master);
                 if ($plain === null) {
                     return $inner;
                 }
 
-                return $plain;
+                return $this->appendMaskToInner($plain, $parsed['s'], $parsed['e']);
             }
         );
     }
@@ -150,17 +153,92 @@ class VaultShieldSecretService
         return $result;
     }
 
-    private function isSealedPayload(string $inner): bool
+    /**
+     * @return array{value: string, s: int, e: int}
+     */
+    private function parseShieldInner(string $inner): array
     {
-        return $this->sealedPayloadPrefixLength($inner) > 0;
+        $value = $inner;
+        $s = 0;
+        $e = 0;
+        $pipePos = strrpos($inner, '|');
+        if ($pipePos === false) {
+            return [
+                'value' => $value,
+                's' => 0,
+                'e' => 0,
+            ];
+        }
+        $suffix = substr($inner, $pipePos + 1);
+        if (!preg_match('/^(?:s(\d+))?(?:e(\d+))?$/', $suffix, $m)) {
+            return [
+                'value' => $value,
+                's' => 0,
+                'e' => 0,
+            ];
+        }
+        $sVal = 0;
+        $eVal = 0;
+        if (isset($m[1]) && $m[1] !== '') {
+            $sVal = (int) $m[1];
+        }
+        if (isset($m[2]) && $m[2] !== '') {
+            $eVal = (int) $m[2];
+        }
+        if ($sVal <= 0 && $eVal <= 0) {
+            return [
+                'value' => $value,
+                's' => 0,
+                'e' => 0,
+            ];
+        }
+
+        return [
+            'value' => substr($inner, 0, $pipePos),
+            's' => $sVal,
+            'e' => $eVal,
+        ];
     }
 
-    private function sealedPayloadPrefixLength(string $inner): int
+    private function appendMaskToInner(string $inner, int $s, int $e): string
     {
-        if (str_starts_with($inner, self::PAYLOAD_PREFIX)) {
+        $suffix = $this->formatMaskSuffix($s, $e);
+        if ($suffix === '') {
+            return $inner;
+        }
+
+        return $inner . $suffix;
+    }
+
+    private function formatMaskSuffix(int $s, int $e): string
+    {
+        $parts = '';
+        if ($s > 0) {
+            $parts = $parts . 's' . (string) $s;
+        }
+        if ($e > 0) {
+            $parts = $parts . 'e' . (string) $e;
+        }
+        if ($parts === '') {
+            return '';
+        }
+
+        return '|' . $parts;
+    }
+
+    private function isSealedPayload(string $inner): bool
+    {
+        $parsed = $this->parseShieldInner($inner);
+
+        return $this->sealedPayloadPrefixLength($parsed['value']) > 0;
+    }
+
+    private function sealedPayloadPrefixLength(string $value): int
+    {
+        if (str_starts_with($value, self::PAYLOAD_PREFIX)) {
             return strlen(self::PAYLOAD_PREFIX);
         }
-        if (str_starts_with($inner, self::LEGACY_PAYLOAD_PREFIX)) {
+        if (str_starts_with($value, self::LEGACY_PAYLOAD_PREFIX)) {
             return strlen(self::LEGACY_PAYLOAD_PREFIX);
         }
 
