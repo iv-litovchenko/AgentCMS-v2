@@ -546,39 +546,59 @@ class VaultSlotFolderWriter
             throw new \InvalidArgumentException('Файл уже существует.');
         }
 
-        $contentTypeId = $this->typeSchemaRegistry->resolveRecordContentTypeIdForExtension($extension);
-        $properties = [
-            'acms-type' => $this->typeSchemaRegistry->publicTypeId($contentTypeId),
-            'acms-name' => $title,
-        ];
-        if ($description !== '') {
-            $properties['acms-description'] = $description;
-        }
-        $this->applyOptionalAcmsStatus($properties, $status);
-        $this->applyOptionalAcmsCategory($properties, $category);
-        $this->acmsManifestPropertyBridge->stampNewEntity($properties);
-        $this->acmsIdIncrementService->applyNextIdToProperties($properties);
-        $this->acmsManifestPropertyBridge->applyTagsProperty(
-            $properties,
-            $this->acmsManifestPropertyBridge->parseTagsFromInput($tagsInput)
-        );
-
-        $body = '';
-        if ($extension === 'md') {
-            $body = $this->resolveMarkdownRecordBody($vaultSlug, $folderDiskPath, $title);
-        }
+        $finalDiskPath = $folderDiskPath . '/' . $filename;
 
         if ($this->recordCreateExtensionCatalog->isBinaryExtension($extension)) {
             $this->vaultService->writeFileAtomicPublic($filePath, '');
-        } else {
+
+            return [
+                'disk_path' => $finalDiskPath,
+            ];
+        }
+
+        if ($extension === 'md') {
+            $contentTypeId = $this->typeSchemaRegistry->resolveRecordContentTypeIdForExtension($extension);
+            $properties = [
+                'acms-type' => $this->typeSchemaRegistry->publicTypeId($contentTypeId),
+                'acms-name' => $title,
+            ];
+            if ($description !== '') {
+                $properties['acms-description'] = $description;
+            }
+            $this->applyOptionalAcmsStatus($properties, $status);
+            $this->applyOptionalAcmsCategory($properties, $category);
+            $this->acmsManifestPropertyBridge->stampNewEntity($properties);
+            $this->acmsIdIncrementService->applyNextIdToProperties($properties);
+            $this->acmsManifestPropertyBridge->applyTagsProperty(
+                $properties,
+                $this->acmsManifestPropertyBridge->parseTagsFromInput($tagsInput)
+            );
+
+            $body = $this->resolveMarkdownRecordBody($vaultSlug, $folderDiskPath, $title);
             $this->vaultService->writeFileAtomicPublic(
                 $filePath,
                 $this->manifestReader->buildFileContent($properties, $body)
             );
+
+            return [
+                'disk_path' => $finalDiskPath,
+            ];
         }
 
+        $this->vaultService->writeFileAtomicPublic($filePath, '');
+        $this->writeRecordCreateSidecarForPlainSource(
+            $vaultSlug,
+            $finalDiskPath,
+            $filePath,
+            $title,
+            $description,
+            $tagsInput,
+            $status,
+            $category
+        );
+
         return [
-            'disk_path' => $folderDiskPath . '/' . $filename,
+            'disk_path' => $finalDiskPath,
         ];
     }
 
@@ -822,6 +842,83 @@ class VaultSlotFolderWriter
         }
 
         return $filename;
+    }
+
+    private function writeRecordCreateSidecarForPlainSource(
+        string $vaultSlug,
+        string $sourceDiskPath,
+        string $sourceAbsolute,
+        string $title,
+        string $description,
+        string $tagsInput,
+        string $status,
+        string $category
+    ): void {
+        $sidecarDiskPath = VaultRecordSidecarPaths::sidecarDiskPathForSource($sourceDiskPath);
+        if ($sidecarDiskPath === '') {
+            throw new \RuntimeException('Не удалось определить путь сайдкара.');
+        }
+
+        $sidecarAbsolute = null;
+        $sidecarCandidates = VaultRecordSidecarPaths::sidecarAbsoluteCandidatesForSource($sourceAbsolute);
+        if (count($sidecarCandidates) > 0) {
+            $sidecarAbsolute = $sidecarCandidates[0];
+        }
+        if ($sidecarAbsolute === null || $sidecarAbsolute === '') {
+            throw new \RuntimeException('Не удалось определить путь сайдкара.');
+        }
+
+        if (file_exists($sidecarAbsolute)) {
+            throw new \RuntimeException('Файл сайдкар уже существует.');
+        }
+
+        $mime = '';
+        if (function_exists('mime_content_type')) {
+            $guessed = mime_content_type($sourceAbsolute);
+            if (is_string($guessed) && $guessed !== '') {
+                $mime = $guessed;
+            }
+        }
+        if ($mime === '') {
+            $mime = 'application/octet-stream';
+        }
+
+        $size = filesize($sourceAbsolute);
+        if ($size === false) {
+            $size = 0;
+        }
+
+        $properties = [
+            'acms-type' => $this->typeSchemaRegistry->publicTypeId('content/sidecar'),
+            'acms-name' => $title,
+            'awn-mime' => $mime,
+            'awn-size' => (int) $size,
+            'awn-ocr-source' => $sourceDiskPath,
+        ];
+        if ($description !== '') {
+            $properties['acms-description'] = $description;
+        }
+        $this->applyOptionalAcmsStatus($properties, $status);
+        $this->applyOptionalAcmsCategory($properties, $category);
+        $this->acmsManifestPropertyBridge->stampNewEntity($properties);
+        $this->acmsIdIncrementService->applyNextIdToProperties($properties);
+        $this->acmsManifestPropertyBridge->applyTagsProperty(
+            $properties,
+            $this->acmsManifestPropertyBridge->parseTagsFromInput($tagsInput)
+        );
+
+        $this->vaultService->writeFileAtomicPublic(
+            $sidecarAbsolute,
+            $this->manifestReader->buildFileContent($properties, "\n")
+        );
+
+        $parentListingPath = dirname($sourceDiskPath);
+        if ($parentListingPath === '.' || $parentListingPath === '') {
+            $parentListingPath = '';
+        }
+        $this->vaultNodeScanner->forgetDiskDirectoryListing($vaultSlug, $parentListingPath);
+        $this->vaultNodeScanner->forgetDiskNodeRead($vaultSlug, $sidecarDiskPath);
+        $this->vaultNodeScanner->forgetDiskNodeRead($vaultSlug, $sourceDiskPath);
     }
 
     /**
