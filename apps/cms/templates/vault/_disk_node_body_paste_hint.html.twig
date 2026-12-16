@@ -1,9 +1,18 @@
-{# Подвал поля тела — вставка из буфера (внутри .acms-disk-node-body-field) #}
+{# Подвал поля тела — вставка из буфера и справка по секретам (внутри .acms-disk-node-body-field) #}
 {% if disk_node_body_paste_enabled|default(false) %}
     <div class="acms-disk-node-body-paste-foot" data-acms-body-paste-foot>
         <span class="acms-disk-node-body-paste-foot__spinner" data-acms-body-paste-spinner aria-hidden="true"></span>
         <p class="acms-disk-node-body-paste-foot__text" data-acms-body-paste-hint>
             Ctrl+V — файл в <span class="font-mono">pasted/</span>, ссылка Markdown (GitHub). До 5&nbsp;МБ изображение, 20&nbsp;МБ файл.
+        </p>
+    </div>
+{% endif %}
+{% if disk_node_body_shield_hint|default(true) %}
+    <div class="acms-disk-node-body-shield-foot">
+        <p class="acms-disk-node-body-shield-foot__text">
+            Чувствительные данные: <span class="font-mono">🛡️(значение)</span> в теле и в YAML — при сохранении шифруется на диск
+            (<span class="font-mono">acms-encrypt-v1:…</span>). В просмотре •••; клик — показать, ещё раз — скопировать и скрыть.
+            Мастер-ключ: <span class="font-mono">vaults/acms-master-password.txt</span> (один на все хранилища).
         </p>
     </div>
 {% endif %}

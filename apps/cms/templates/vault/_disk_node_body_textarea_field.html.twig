@@ -7,6 +7,11 @@
         {% include 'vault/_disk_node_body_paste_hint.html.twig' %}
     </div>
 {% else %}
-    <textarea id="disk-node-body{{ field_suffix|default('') }}" name="disk_node_body" rows="14" wrap="off"
-              class="acms-disk-node-edit-input-body block w-full overflow-x-auto rounded-md border border-zinc-200 bg-white text-zinc-900">{{ edit_body_text|default('') }}</textarea>
+    <div class="acms-disk-node-body-field acms-disk-node-body-field--hints-only">
+        <textarea id="disk-node-body{{ field_suffix|default('') }}" name="disk_node_body" rows="14" wrap="off"
+                  class="acms-disk-node-edit-input-body acms-disk-node-body-field__input block w-full overflow-x-auto rounded-md border border-zinc-200 bg-white text-zinc-900">{{ edit_body_text|default('') }}</textarea>
+        {% include 'vault/_disk_node_body_paste_hint.html.twig' with {
+            disk_node_body_paste_enabled: false,
+        } %}
+    </div>
 {% endif %}

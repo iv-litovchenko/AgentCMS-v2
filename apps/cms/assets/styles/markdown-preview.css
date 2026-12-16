@@ -241,9 +241,16 @@
   color: #92400e;
   background: #fffbeb;
   border-color: #fcd34d;
-  cursor: copy;
+  cursor: pointer;
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.06em;
+}
+
+.acms-markdown-output a.acms-md-link--secret.acms-md-link--secret-revealed {
+  letter-spacing: normal;
+  font-variant-numeric: normal;
+  word-break: break-all;
+  max-width: 100%;
 }
 
 .acms-markdown-output a.acms-md-link--secret:hover {
