@@ -1,3 +1,28 @@
+[data-acms-highlight-preview] .acms-code-block {
+  overflow: hidden;
+}
+
+[data-acms-highlight-preview] .acms-code-block__lang {
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid #e4e4e7;
+  background: #f4f4f5;
+  padding: 0.3rem 0.75rem;
+}
+
+[data-acms-highlight-preview] .acms-code-block__lang-text {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #52525b;
+}
+
+[data-acms-highlight-preview] .acms-code-block .acms-code-with-lines {
+  padding: 0.75rem;
+}
+
 .acms-code-with-lines {
   display: flex;
   min-width: min-content;

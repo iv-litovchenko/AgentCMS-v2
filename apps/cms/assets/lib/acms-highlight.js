@@ -31,6 +31,127 @@ function isMermaidCodeBlock(block) {
   return false;
 }
 
+function fillLineGutter(gutter, lineCount) {
+  if (!gutter || lineCount < 1) {
+    return;
+  }
+  var lines = [];
+  var n = 0;
+  while (n < lineCount) {
+    n = n + 1;
+    lines.push(String(n));
+  }
+  gutter.textContent = lines.join('\n');
+}
+
+function formatLanguageLabel(lang) {
+  var key = '';
+  if (lang) {
+    key = lang.toLowerCase();
+  }
+  if (key === '' || key === 'plaintext') {
+    return '';
+  }
+  if (key === 'php') {
+    return 'PHP';
+  }
+  if (key === 'js' || key === 'javascript') {
+    return 'JavaScript';
+  }
+  if (key === 'ts' || key === 'typescript') {
+    return 'TypeScript';
+  }
+  if (key === 'bash' || key === 'sh' || key === 'shell') {
+    return 'Bash';
+  }
+  if (key === 'yml') {
+    return 'YAML';
+  }
+  if (key === 'md' || key === 'markdown') {
+    return 'Markdown';
+  }
+  if (key === 'html' || key === 'xml') {
+    return 'HTML';
+  }
+  if (key === 'css') {
+    return 'CSS';
+  }
+  if (key === 'json') {
+    return 'JSON';
+  }
+  if (key === 'sql') {
+    return 'SQL';
+  }
+  if (key === 'python' || key === 'py') {
+    return 'Python';
+  }
+  var first = key.charAt(0).toUpperCase();
+  var rest = key.slice(1);
+  return first + rest;
+}
+
+function ensureCodeBlockLangBar(outer, linesRow, displayLang) {
+  if (!outer || !linesRow) {
+    return;
+  }
+  var label = formatLanguageLabel(displayLang);
+  var bar = outer.querySelector('.acms-code-block__lang');
+  if (label === '') {
+    if (bar && bar.parentNode) {
+      bar.parentNode.removeChild(bar);
+    }
+    return;
+  }
+  if (!bar) {
+    bar = document.createElement('div');
+    bar.className = 'acms-code-block__lang';
+    var span = document.createElement('span');
+    span.className = 'acms-code-block__lang-text';
+    bar.appendChild(span);
+    outer.insertBefore(bar, linesRow);
+  }
+  var textEl = bar.querySelector('.acms-code-block__lang-text');
+  if (textEl) {
+    textEl.textContent = label;
+  }
+}
+
+function ensureCodeBlockChrome(pre, sourceText, displayLang) {
+  if (!pre || pre.tagName !== 'PRE') {
+    return;
+  }
+  var gutter = null;
+  var linesRow = null;
+  var outer = null;
+  var parent = pre.parentElement;
+  if (parent && parent.classList.contains('acms-code-with-lines')) {
+    linesRow = parent;
+    gutter = linesRow.querySelector('[data-acms-code-line-gutter]');
+    if (linesRow.parentElement && linesRow.parentElement.classList.contains('acms-code-block')) {
+      outer = linesRow.parentElement;
+    }
+  } else if (pre.parentNode) {
+    linesRow = document.createElement('div');
+    linesRow.className = 'acms-code-with-lines';
+    gutter = document.createElement('div');
+    gutter.className = 'acms-code-line-gutter';
+    gutter.setAttribute('data-acms-code-line-gutter', '');
+    gutter.setAttribute('aria-hidden', 'true');
+    pre.parentNode.insertBefore(linesRow, pre);
+    linesRow.appendChild(gutter);
+    linesRow.appendChild(pre);
+  }
+  if (linesRow && !outer && linesRow.parentNode) {
+    outer = document.createElement('div');
+    outer.className = 'acms-code-block';
+    linesRow.parentNode.insertBefore(outer, linesRow);
+    outer.appendChild(linesRow);
+  }
+  ensureCodeBlockLangBar(outer, linesRow, displayLang);
+  var lineCount = countSourceLines(sourceText);
+  fillLineGutter(gutter, lineCount);
+}
+
 function resolveCodeBlockLanguage(block) {
   if (!block) {
     return '';
@@ -68,6 +189,10 @@ function applySyntaxHighlight(block) {
   if (result === null) {
     return;
   }
+  var displayLang = lang;
+  if (displayLang === '' && result.language && result.language !== '') {
+    displayLang = result.language;
+  }
   block.innerHTML = result.value;
   block.classList.add('hljs');
   if (result.language && result.language !== '') {
@@ -76,6 +201,7 @@ function applySyntaxHighlight(block) {
   block.dataset.highlighted = 'yes';
   var pre = block.parentElement;
   if (pre && pre.tagName === 'PRE') {
+    ensureCodeBlockChrome(pre, source, displayLang);
     pre.classList.add('hljs', 'acms-code-pre');
   }
 }
