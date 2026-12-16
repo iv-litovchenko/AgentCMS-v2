@@ -110,74 +110,110 @@ function flashContactCopied(anchor, kind) {
   }, 1400);
 }
 
-function onMarkdownContactCopyClick(event) {
-  var emailAnchor = null;
-  var phoneAnchor = null;
-  var loginAnchor = null;
-  var secretAnchor = null;
-  if (event.target && event.target.closest) {
-    emailAnchor = event.target.closest('a.acms-md-link--email');
-    phoneAnchor = event.target.closest('a.acms-md-link--phone');
-    loginAnchor = event.target.closest('a.acms-md-link--login');
-    secretAnchor = event.target.closest('a.acms-md-link--secret');
-  }
-  if (!emailAnchor && !phoneAnchor && !loginAnchor && !secretAnchor) {
-    return;
-  }
-  if (secretAnchor) {
-    return;
-  }
+function onEmailAnchorClick(event) {
   event.preventDefault();
-  if (loginAnchor) {
-    var login = trimString(loginAnchor.getAttribute('data-acms-md-login') || '');
-    if (login === '') {
-      login = trimString(loginAnchor.textContent || '');
-    }
-    if (login === '') {
-      return;
-    }
-    copyTextToClipboard(login).then(function () {
-      flashContactCopied(loginAnchor, 'login');
-    }).catch(function () {
-      flashContactCopied(loginAnchor, 'login');
-    });
+  event.stopPropagation();
+  var anchor = event.currentTarget;
+  if (!anchor) {
     return;
   }
-  if (phoneAnchor) {
-    var phone = trimString(phoneAnchor.getAttribute('data-acms-md-phone') || '');
-    if (phone === '') {
-      phone = trimString(phoneAnchor.textContent || '');
-    }
-    if (phone === '') {
-      return;
-    }
-    copyTextToClipboard(phone).then(function () {
-      flashContactCopied(phoneAnchor, 'phone');
-    }).catch(function () {
-      flashContactCopied(phoneAnchor, 'phone');
-    });
-    return;
-  }
-  var email = trimString(emailAnchor.getAttribute('data-acms-md-email') || '');
+  var email = trimString(anchor.getAttribute('data-acms-md-email') || '');
   if (email === '') {
-    email = trimString(emailAnchor.textContent || '');
+    email = trimString(anchor.textContent || '');
   }
   if (email === '') {
     return;
   }
   copyTextToClipboard(email).then(function () {
-    flashContactCopied(emailAnchor, 'email');
+    flashContactCopied(anchor, 'email');
   }).catch(function () {
-    flashContactCopied(emailAnchor, 'email');
+    flashContactCopied(anchor, 'email');
   });
 }
 
-function ensureContactCopyHandler(host) {
-  if (!host || host.getAttribute('data-acms-md-contact-copy-bound') === '1') {
+function onPhoneAnchorClick(event) {
+  event.preventDefault();
+  event.stopPropagation();
+  var anchor = event.currentTarget;
+  if (!anchor) {
     return;
   }
-  host.addEventListener('click', onMarkdownContactCopyClick);
-  host.setAttribute('data-acms-md-contact-copy-bound', '1');
+  var phone = trimString(anchor.getAttribute('data-acms-md-phone') || '');
+  if (phone === '') {
+    phone = trimString(anchor.textContent || '');
+  }
+  if (phone === '') {
+    return;
+  }
+  copyTextToClipboard(phone).then(function () {
+    flashContactCopied(anchor, 'phone');
+  }).catch(function () {
+    flashContactCopied(anchor, 'phone');
+  });
+}
+
+function onLoginAnchorClick(event) {
+  event.preventDefault();
+  event.stopPropagation();
+  var anchor = event.currentTarget;
+  if (!anchor) {
+    return;
+  }
+  var login = trimString(anchor.getAttribute('data-acms-md-login') || '');
+  if (login === '') {
+    login = trimString(anchor.textContent || '');
+  }
+  if (login === '') {
+    return;
+  }
+  copyTextToClipboard(login).then(function () {
+    flashContactCopied(anchor, 'login');
+  }).catch(function () {
+    flashContactCopied(anchor, 'login');
+  });
+}
+
+function bindEmailAnchorInteraction(anchor) {
+  if (!anchor || anchor.getAttribute('data-acms-md-email-bound') === '1') {
+    return;
+  }
+  anchor.addEventListener('click', onEmailAnchorClick);
+  anchor.setAttribute('data-acms-md-email-bound', '1');
+}
+
+function bindPhoneAnchorInteraction(anchor) {
+  if (!anchor || anchor.getAttribute('data-acms-md-phone-bound') === '1') {
+    return;
+  }
+  anchor.addEventListener('click', onPhoneAnchorClick);
+  anchor.setAttribute('data-acms-md-phone-bound', '1');
+}
+
+function bindLoginAnchorInteraction(anchor) {
+  if (!anchor || anchor.getAttribute('data-acms-md-login-bound') === '1') {
+    return;
+  }
+  anchor.addEventListener('click', onLoginAnchorClick);
+  anchor.setAttribute('data-acms-md-login-bound', '1');
+}
+
+function bindAllContactAnchorsInHost(host) {
+  if (!host) {
+    return;
+  }
+  var emailAnchors = host.querySelectorAll('a.acms-md-link--email');
+  var phoneAnchors = host.querySelectorAll('a.acms-md-link--phone');
+  var loginAnchors = host.querySelectorAll('a.acms-md-link--login');
+  var i;
+  for (i = 0; i < emailAnchors.length; i++) {
+    bindEmailAnchorInteraction(emailAnchors[i]);
+  }
+  for (i = 0; i < phoneAnchors.length; i++) {
+    bindPhoneAnchorInteraction(phoneAnchors[i]);
+  }
+  for (i = 0; i < loginAnchors.length; i++) {
+    bindLoginAnchorInteraction(loginAnchors[i]);
+  }
 }
 
 function isTelHref(href) {
@@ -258,6 +294,7 @@ function createPhoneLinkElement(rawText) {
   applyMarkdownLinkClasses(anchor, 'phone');
   anchor.setAttribute('role', 'button');
   setPhoneAnchorLabel(anchor, rawText);
+  bindPhoneAnchorInteraction(anchor);
   return anchor;
 }
 
@@ -579,6 +616,7 @@ function createLoginLinkElement(loginInner) {
   applyMarkdownLinkClasses(anchor, 'login');
   anchor.setAttribute('role', 'button');
   setLoginAnchorLabel(anchor, loginInner);
+  bindLoginAnchorInteraction(anchor);
   return anchor;
 }
 
@@ -860,6 +898,11 @@ function classifyMarkdownAnchor(anchor, vaultSlug, routerBase) {
     return 'email';
   }
 
+  var storedEmail = trimString(anchor.getAttribute('data-acms-md-email') || '');
+  if (storedEmail !== '') {
+    return 'email';
+  }
+
   if (isTelHref(href)) {
     return 'phone';
   }
@@ -953,13 +996,19 @@ function applyMarkdownLinkClasses(anchor, kind) {
     var emailHref = trimString(anchor.getAttribute('href') || '');
     var email = emailFromMailtoHref(emailHref);
     if (email === '') {
+      email = trimString(anchor.getAttribute('data-acms-md-email') || '');
+    }
+    if (email === '') {
       email = trimString(anchor.textContent || '');
     }
     if (email !== '') {
       anchor.setAttribute('data-acms-md-email', email);
       anchor.setAttribute('href', '#');
       anchor.setAttribute('role', 'button');
+      anchor.removeAttribute('target');
+      anchor.removeAttribute('rel');
       anchor.setAttribute('title', 'Скопировать адрес: ' + email);
+      bindEmailAnchorInteraction(anchor);
     }
   }
   if (kind === 'phone') {
@@ -972,6 +1021,7 @@ function applyMarkdownLinkClasses(anchor, kind) {
       anchor.setAttribute('href', '#');
       anchor.setAttribute('role', 'button');
       setPhoneAnchorLabel(anchor, phone);
+      bindPhoneAnchorInteraction(anchor);
     }
   }
 }
@@ -993,5 +1043,5 @@ export function enhanceMarkdownPreviewLinks(host) {
   enhanceMarkdownPreviewShieldSecretsInText(host);
   enhanceMarkdownPreviewUserLoginsInText(host);
   bindAllSecretAnchorsInHost(host);
-  ensureContactCopyHandler(host);
+  bindAllContactAnchorsInHost(host);
 }
