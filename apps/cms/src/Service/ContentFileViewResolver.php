@@ -90,6 +90,9 @@ class ContentFileViewResolver
         if ($extension === '.csv') {
             return $this->defaultCsvView($mime);
         }
+        if ($extension === '.md' || $extension === '.markdown') {
+            return $this->defaultMarkdownView($mime);
+        }
         if ($extension === '.yml' || $extension === '.yaml') {
             return $this->defaultCodeView($mime);
         }
@@ -99,6 +102,9 @@ class ContentFileViewResolver
         if ($this->mimeStartsWith($mime, 'text/')) {
             if ($extension === '.csv') {
                 return $this->defaultCsvView($mime);
+            }
+            if ($extension === '.md' || $extension === '.markdown') {
+                return $this->defaultMarkdownView($mime);
             }
 
             return $this->defaultCodeView($mime);
@@ -567,6 +573,28 @@ class ContentFileViewResolver
             'mode' => self::MODE_CSV,
             'mime' => $mime,
             'content_type_id' => 'acms.content.document-csv',
+            'show_frontmatter' => true,
+            'show_body' => true,
+        ];
+    }
+
+    /**
+     * @return array{
+     *     template: string,
+     *     mode: string,
+     *     mime: string,
+     *     content_type_id: string,
+     *     show_frontmatter: bool,
+     *     show_body: bool
+     * }
+     */
+    private function defaultMarkdownView(string $mime): array
+    {
+        return [
+            'template' => 'vault/disk_files/_markdown.html.twig',
+            'mode' => self::MODE_MARKDOWN,
+            'mime' => $mime,
+            'content_type_id' => 'acms.content.document-md',
             'show_frontmatter' => true,
             'show_body' => true,
         ];
