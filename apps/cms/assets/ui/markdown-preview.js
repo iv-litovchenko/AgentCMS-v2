@@ -9,6 +9,27 @@ import { initMarkdownPreviewImages } from './../lib/markdown-preview-images.js';
 
 export { renderAcmsMarkdownToHtml as renderMarkdownToHtml } from './../lib/acms-markdown-it.js';
 
+function wrapMarkdownOutputTables(outEl) {
+  if (!outEl) {
+    return;
+  }
+  var tables = outEl.querySelectorAll('table');
+  var i;
+  for (i = 0; i < tables.length; i++) {
+    var table = tables[i];
+    var parent = table.parentElement;
+    if (parent && parent.classList.contains('acms-md-table-scroll')) {
+      continue;
+    }
+    var wrap = document.createElement('div');
+    wrap.className = 'acms-md-table-scroll';
+    if (table.parentNode) {
+      table.parentNode.insertBefore(wrap, table);
+      wrap.appendChild(table);
+    }
+  }
+}
+
 function readMarkdownSourceEl(sourceEl) {
   if (!sourceEl) {
     return '';
@@ -37,6 +58,7 @@ export function initMarkdownRenderHost(host) {
   var raw = readMarkdownSourceEl(sourceEl);
   try {
     outEl.innerHTML = renderAcmsMarkdownToHtml(raw);
+    wrapMarkdownOutputTables(outEl);
     acmsRenderMermaidBlocks(outEl)
       .then(function () {
         acmsHighlightCodeBlocks(outEl);
