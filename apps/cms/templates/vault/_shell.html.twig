@@ -99,7 +99,7 @@
                 <li><span style="color:rgba(255,255,255,0.75);">[ ]</span> comment_read</li>
                 <li><span style="color:rgba(255,255,255,0.75);">[ ]</span> comment_update</li>
                 <li><span style="color:rgba(255,255,255,0.75);">[ ]</span> comment_delete</li>
-                <li class="mt-1.5 pt-1.5" style="border-top:1px solid rgba(255,255,255,0.2);"><span style="color:rgba(255,255,255,0.75);">[ ]</span> password_get <span style="color:rgba(255,255,255,0.65);">// получить зашифрованный пароль с учетом мастер пароля</span></li>
+                <li class="mt-1.5 pt-1.5" style="border-top:1px solid rgba(255,255,255,0.2);"><span style="color:rgba(255,255,255,0.75);">[ ]</span> password_get (shield_decrypt или shield_reveal) <span style="color:rgba(255,255,255,0.65);">// получить зашифрованный пароль с учетом мастер пароля</span></li>
                 <li class="mt-1.5 pt-1.5" style="border-top:1px solid rgba(255,255,255,0.2);"><span style="color:rgba(255,255,255,0.75);">[ ]</span> incidents_list</li>
                 <li><span style="color:rgba(255,255,255,0.75);">[ ]</span> incident_create</li>
                 <li><span style="color:rgba(255,255,255,0.75);">[ ]</span> incident_read</li>
@@ -128,7 +128,7 @@ comment_*   vault_slug, target_disk_path (manifest узла или файл за
             + body на create/update; comment_id (имя файла) на read/update/delete
             comments_list → target_disk_path
 
-password_get  // получить зашифрованный пароль с учетом мастер пароля
+password_get (shield_decrypt или shield_reveal)  // получить зашифрованный пароль с учетом мастер пароля
             vault_slug, disk_path (запись с полем password); acms-master-password.txt в корне VAULTS_DIR
 
 list        vault_slug, parent_disk_path ('' = корень vault)
