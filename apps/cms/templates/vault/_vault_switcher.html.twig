@@ -1,5 +1,24 @@
 {# vault, vaults — list из listForDisplay() #}
-<div class="space-y-2">
+{% set onOverview = active_module_slug is not defined or active_module_slug == '' %}
+<div class="space-y-2" data-acms-vault-switcher data-current-slug="{{ vault.slug|e('html_attr') }}">
+    <div class="overflow-hidden rounded-lg border-2 {% if onOverview %}border-emerald-500{% else %}border-zinc-200{% endif %}"
+         aria-label="Превью хранилища">
+        {% for item in vaults %}
+            {% set previewActive = item.slug == vault.slug %}
+            <a href="{{ path('vault_show', {slug: item.slug}) }}"
+               data-vault-ws-preview="{{ item.slug|e('html_attr') }}"
+               class="block w-full {% if not previewActive %}hidden{% endif %}"
+               title="{{ item.name|e('html_attr') }}">
+                {% include 'vault/_avatar.html.twig' with {
+                    avatar: item.avatar,
+                    vault_slug: item.slug,
+                    initials: item.initials,
+                    full_width: true,
+                } only %}
+            </a>
+        {% endfor %}
+    </div>
+
     <details class="group/ws relative w-full">
         <summary class="flex w-full cursor-pointer list-none items-center gap-1.5 rounded-md border border-transparent bg-zinc-100 px-2 py-1.5 text-sm font-medium text-zinc-900 hover:bg-zinc-50 [&::-webkit-details-marker]:hidden">
             <span class="flex min-w-0 flex-1 items-center gap-1 truncate text-left">
@@ -20,6 +39,7 @@
             {% for item in vaults %}
                 <a href="{{ path('vault_show', {slug: item.slug}) }}"
                    role="menuitem"
+                   data-vault-menu="{{ item.slug|e('html_attr') }}"
                    class="block px-3 py-2 {% if item.slug == vault.slug %}bg-zinc-100 font-medium text-zinc-900{% else %}text-zinc-700 hover:bg-zinc-50{% endif %}">
                     <span class="flex items-center gap-2">
                         {% include 'vault/_acms_id_badge.html.twig' with {
@@ -50,19 +70,6 @@
         <option value="">Инструменты и модули</option>
     </select>
 
-    {% set onOverview = active_module_slug is not defined or active_module_slug == '' %}
-    <a href="{{ path('vault_show', {slug: vault.slug}) }}"
-       class="block overflow-hidden rounded-lg border-2 {% if onOverview %}border-emerald-500{% else %}border-zinc-200 hover:border-zinc-300{% endif %}"
-       aria-label="Обзор хранилища"
-       title="Обзор">
-        {% include 'vault/_avatar.html.twig' with {
-            avatar: vault.avatar,
-            vault_slug: vault.slug,
-            initials: vault.initials,
-            full_width: true,
-        } only %}
-    </a>
-
     {% include 'vault/_sidebar_root_quick.html.twig' with {
         vault: vault,
         sidebar_root_note_body: sidebar_root_note_body|default(''),
@@ -74,3 +81,45 @@
         active_hub_path: active_hub_path|default(''),
     } %}
 </div>
+<script>
+(function () {
+    var root = document.querySelector('[data-acms-vault-switcher]');
+    if (!root) {
+        return;
+    }
+    var currentSlug = root.getAttribute('data-current-slug') || '';
+    var panels = root.querySelectorAll('[data-vault-ws-preview]');
+    var menuItems = root.querySelectorAll('[data-vault-menu]');
+    var details = root.querySelector('details');
+
+    function showPreview(slug) {
+        var i;
+        var panel;
+        var panelSlug;
+        for (i = 0; i < panels.length; i++) {
+            panel = panels[i];
+            panelSlug = panel.getAttribute('data-vault-ws-preview') || '';
+            if (panelSlug === slug) {
+                panel.classList.remove('hidden');
+            } else {
+                panel.classList.add('hidden');
+            }
+        }
+    }
+
+    var j;
+    var item;
+    for (j = 0; j < menuItems.length; j++) {
+        item = menuItems[j];
+        item.addEventListener('mouseenter', function () {
+            showPreview(this.getAttribute('data-vault-menu') || '');
+        });
+    }
+
+    if (details) {
+        details.addEventListener('mouseleave', function () {
+            showPreview(currentSlug);
+        });
+    }
+}());
+</script>
