@@ -1,0 +1,64 @@
+{% set is_compact = is_compact|default(false) %}
+{% set id_examples = id_examples|default([
+    {label: 'Чат', sample_id: '1042'},
+    {label: 'Переписка', sample_id: '1043'},
+    {label: 'Фото', sample_id: '2041'},
+    {label: 'Видео', sample_id: '2042'},
+    {label: 'Голосовое', sample_id: '3051'},
+    {label: 'Канал', sample_id: '120'},
+    {label: 'Тема', sample_id: '88'},
+    {label: 'Заметка', sample_id: '501'},
+    {label: 'Контакт', sample_id: '77'},
+    {label: 'Событие', sample_id: '902'},
+    {label: 'Файл', sample_id: '3100'},
+    {label: 'Комментарий', sample_id: '1044'},
+]) %}
+<section class="home-page-acms-id-stub relative w-full overflow-hidden rounded-lg border border-red-200/80 shadow-sm"
+         aria-labelledby="home-page-acms-id-heading">
+    <div class="home-page-acms-id-stub__lego pointer-events-none absolute inset-0" aria-hidden="true"></div>
+    <div class="relative border-b border-red-300/30 bg-gradient-to-br from-red-50/95 via-white/90 to-red-100/80 text-center backdrop-blur-[1px] {{ is_compact ? 'px-3 py-4 sm:px-4' : 'px-4 py-8 sm:px-6 sm:py-10' }}">
+        <div class="flex flex-wrap items-center justify-center gap-2">
+            <p class="text-[10px] font-semibold uppercase tracking-[0.2em] text-red-500/90 sm:text-xs">Заготовка</p>
+            {% include 'home/_section_todo_badge.html.twig' %}
+        </div>
+        <h2 id="home-page-acms-id-heading" class="{{ is_compact ? 'mt-1 text-lg' : 'mt-2 text-2xl sm:text-3xl' }} font-bold tracking-tight text-red-950">
+            Всё имеет ID
+        </h2>
+        <p class="mx-auto {{ is_compact ? 'mt-1 max-w-md text-xs' : 'mt-2 max-w-xl text-sm' }} text-red-900/75">
+            Чат, переписка, фото и любая сущность в хранилище — у каждой свой
+            <span class="font-mono text-red-950/90">acms-id</span>.
+        </p>
+        <ul class="mx-auto mt-4 flex max-w-3xl flex-wrap items-center justify-center gap-2 {{ is_compact ? 'mt-3 gap-1.5' : 'sm:mt-5 sm:gap-2.5' }}" aria-label="Примеры сущностей с ID">
+            {% for item in id_examples %}
+                <li class="inline-flex items-center gap-1.5 rounded-md border border-red-200/90 bg-white/75 px-2 py-1 shadow-sm backdrop-blur-sm {{ is_compact ? 'text-[10px]' : 'text-xs' }}">
+                    <span class="font-medium text-red-950">{{ item.label }}</span>
+                    <span class="font-mono tabular-nums text-red-600/80">#{{ item.sample_id }}</span>
+                </li>
+            {% endfor %}
+        </ul>
+    </div>
+</section>
+
+<style>
+    .home-page-acms-id-stub__lego {
+        background-color: #fecaca;
+        background-image:
+            radial-gradient(circle at 50% 22%, rgba(255, 255, 255, 0.55) 0 11%, transparent 12%),
+            radial-gradient(circle at 50% 22%, rgba(127, 29, 29, 0.12) 0 14%, transparent 15%),
+            linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0, transparent 42%),
+            linear-gradient(90deg, #fca5a5 0 50%, #f87171 50% 100%),
+            linear-gradient(180deg, #fca5a5 0 50%, #ef4444 50% 100%);
+        background-size: 36px 36px, 36px 36px, 36px 36px, 36px 36px, 36px 36px;
+        background-position: 0 0, 1px 1px, 0 0, 0 0, 0 0;
+        opacity: 0.55;
+    }
+
+    .home-page-acms-id-stub__lego::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background-image: linear-gradient(135deg, rgba(254, 242, 242, 0.35) 25%, transparent 25% 50%, rgba(254, 242, 242, 0.2) 50% 75%, transparent 75%);
+        background-size: 18px 18px;
+        mix-blend-mode: soft-light;
+    }
+</style>

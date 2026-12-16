@@ -14,6 +14,7 @@
             {% include '@DemoBlock/block.html.twig' %}
         {% endif %}
 
+        {% include 'home/_home_page_acms_id_stub.html.twig' with {is_compact: is_compact} %}
         {% include 'home/_home_page_hero_stub.html.twig' with {is_compact: is_compact} %}
 
         {% include 'vault/_storages_section.html.twig' with {

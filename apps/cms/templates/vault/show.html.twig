@@ -2,6 +2,11 @@
 
 {% block title %}{{ vault.name }} — {{ cms_site_title }}{% endblock %}
 
+{% block javascripts %}
+    {{ parent() }}
+    {% include 'partials/ui_markdown_preview_scripts.html.twig' %}
+{% endblock %}
+
 {% block main %}
     {% embed 'vault/_shell.html.twig' %}
         {% block vault_main %}
@@ -48,7 +53,11 @@
                     <p class="mt-1 font-mono text-[11px] text-zinc-500">{{ vault_manifest_file|vault_disk_path(vault.slug) }}</p>
                     {% if vault_manifest_body != '' %}
                         <div class="mt-2 rounded-md border border-zinc-100 bg-zinc-50/80 px-3 py-2.5">
-                            <pre class="whitespace-pre-wrap text-sm leading-relaxed text-zinc-800">{{ vault_manifest_body }}</pre>
+                            {% include 'vault/_markdown_body_render.html.twig' with {
+                                markdown_source: vault_manifest_body,
+                                markdown_vault_slug: vault.slug,
+                                markdown_disk_base_path: vault_manifest_file,
+                            } %}
                         </div>
                     {% else %}
                         <p class="mt-2 text-sm text-zinc-500">Пока пусто.</p>
@@ -66,7 +75,11 @@
                     <p class="mt-1 font-mono text-[11px] text-zinc-500">{{ 'README.md'|vault_disk_path(vault.slug) }}</p>
                     {% if readme_body != '' %}
                         <div class="mt-2 rounded-md border border-zinc-100 bg-zinc-50/80 px-3 py-2.5">
-                            <pre class="whitespace-pre-wrap text-sm leading-relaxed text-zinc-800">{{ readme_body }}</pre>
+                            {% include 'vault/_markdown_body_render.html.twig' with {
+                                markdown_source: readme_body,
+                                markdown_vault_slug: vault.slug,
+                                markdown_disk_base_path: 'README.md',
+                            } %}
                         </div>
                     {% else %}
                         <p class="mt-2 text-sm text-zinc-500">Пока пусто.</p>
