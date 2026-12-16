@@ -197,7 +197,7 @@
   }
 
   .acms-disk-node-edit-input-body {
-    min-height: 18rem;
+    min-height: 36rem;
     border: 1px solid rgb(161 161 170);
     padding: 0.625rem 0.75rem;
     font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
@@ -225,7 +225,7 @@
   }
 
   .acms-disk-node-body-field__input:not(.acms-disk-node-body-field__input--compact) {
-    min-height: 18rem;
+    min-height: 36rem;
   }
 
   .acms-disk-node-body-field__input--compact {
