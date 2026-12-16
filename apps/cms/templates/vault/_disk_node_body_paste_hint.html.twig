@@ -11,10 +11,11 @@
     <div class="acms-disk-node-body-shield-foot">
         <p class="acms-disk-node-body-shield-foot__text">
             Чувствительные данные: <span class="font-mono">🛡️(значение)</span> в теле и в YAML — при сохранении шифруется целиком на диск
-            (<span class="font-mono">acms-encrypt-v1:…</span>). Маска в просмотре: <span class="font-mono">🛡️(значение|s4e4)</span> —
-            показать первые 4 и последние 4 символа (например <span class="font-mono">1030••••0010</span>);
-            без суффикса — только •••. Клик — показать, ещё раз — скопировать и скрыть.
+            (<span class="font-mono">acms-encrypt-v1:…</span>). Пример <span class="font-mono">🛡️(1030200000220010|s4e4)</span> в просмотре →
+            <span class="font-mono">1030••••0010</span>. Клик — показать, ещё раз — скопировать и скрыть.
             Мастер-ключ: <span class="font-mono">vaults/acms-master-password.txt</span> (один на все хранилища).
+            Маска в просмотре: суффикс после <span class="font-mono">|</span> —
+            <span class="font-mono">sN</span> (start: N символов с начала), <span class="font-mono">eN</span> (end: N с конца); без суффикса — только •••.
         </p>
     </div>
 {% endif %}
