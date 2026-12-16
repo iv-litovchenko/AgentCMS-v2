@@ -344,6 +344,21 @@
   font-size: 0.8rem;
 }
 
+.acms-markdown-output pre.acms-code-pre {
+  background: #ffffff;
+  border: 1px solid #e4e4e7;
+  padding: 0;
+}
+
+.acms-markdown-output pre.acms-code-pre > code.hljs {
+  display: block;
+  padding: 0.65rem 0.75rem;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  background: transparent;
+  overflow-x: auto;
+}
+
 .acms-markdown-output blockquote {
   border-left: 3px solid #d4d4d8;
   margin: 0.65em 0 0;

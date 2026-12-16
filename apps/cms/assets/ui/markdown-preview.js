@@ -1,4 +1,6 @@
 import './../styles/markdown-preview.css';
+import 'highlight.js/styles/github.css';
+import { acmsHighlightCodeBlocks } from './../lib/acms-highlight.js';
 import { renderAcmsMarkdownToHtml } from './../lib/acms-markdown-it.js';
 import { rewriteMarkdownVaultMedia } from './../lib/markdown-vault-media.js';
 import { enhanceMarkdownPreviewLinks } from './../lib/markdown-preview-links.js';
@@ -34,6 +36,7 @@ export function initMarkdownRenderHost(host) {
   var raw = readMarkdownSourceEl(sourceEl);
   try {
     outEl.innerHTML = renderAcmsMarkdownToHtml(raw);
+    acmsHighlightCodeBlocks(outEl);
     rewriteMarkdownVaultMedia(host);
     enhanceMarkdownPreviewLinks(host);
     initMarkdownPreviewImages(host);
