@@ -2,6 +2,7 @@ import MarkdownIt from 'markdown-it';
 import markdownItTaskLists from 'markdown-it-task-lists';
 import markdownItMultimdTable from 'markdown-it-multimd-table';
 import markdownItAcmsGithubAlerts from './markdown-it-acms-github-alerts.js';
+import { emailFromMailtoHref, isPlausibleEmailAddress } from './acms-email-address.js';
 
 var markdownItInstance = null;
 
@@ -111,6 +112,19 @@ export function createAcmsMarkdownIt() {
     rowspan: true,
     headerless: true,
   });
+  var defaultValidateLink = md.validateLink.bind(md);
+  md.validateLink = function (url) {
+    if (!defaultValidateLink(url)) {
+      return false;
+    }
+    if (url.indexOf('mailto:') === 0) {
+      var email = emailFromMailtoHref(url);
+      if (!isPlausibleEmailAddress(email)) {
+        return false;
+      }
+    }
+    return true;
+  };
   return md;
 }
 

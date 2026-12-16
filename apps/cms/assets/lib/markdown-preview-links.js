@@ -1,3 +1,5 @@
+import { emailFromMailtoHref, isPlausibleEmailAddress } from './acms-email-address.js';
+
 var DOCUMENT_EXTENSIONS = {
   md: true,
   markdown: true,
@@ -40,23 +42,6 @@ function isMailtoHref(href) {
     return false;
   }
   return href.indexOf('mailto:') === 0;
-}
-
-function emailFromMailtoHref(href) {
-  if (!isMailtoHref(href)) {
-    return '';
-  }
-  var raw = href.slice('mailto:'.length);
-  var q = raw.indexOf('?');
-  if (q !== -1) {
-    raw = raw.slice(0, q);
-  }
-  try {
-    raw = decodeURIComponent(raw);
-  } catch (error) {
-    raw = raw;
-  }
-  return trimString(raw);
 }
 
 function copyTextToClipboard(text) {
@@ -617,6 +602,7 @@ function setLoginAnchorLabel(anchor, loginValue) {
 function createLoginLinkElement(loginInner) {
   var anchor = document.createElement('a');
   anchor.setAttribute('href', '#');
+  anchor.setAttribute('data-acms-md-login-marked', '1');
   applyMarkdownLinkClasses(anchor, 'login');
   anchor.setAttribute('role', 'button');
   setLoginAnchorLabel(anchor, loginInner);
@@ -666,6 +652,59 @@ function enhanceMarkdownPreviewUserLoginsInText(host) {
   var i;
   for (i = 0; i < textNodes.length; i++) {
     wrapUserLoginsInTextNode(textNodes[i]);
+  }
+}
+
+function unwrapAutoDetectedLoginAnchors(host) {
+  var root = host.querySelector('.acms-markdown-output');
+  if (!root) {
+    return;
+  }
+  var anchors = root.querySelectorAll('a.acms-md-link--login');
+  var i;
+  for (i = 0; i < anchors.length; i++) {
+    var anchor = anchors[i];
+    if (anchor.getAttribute('data-acms-md-login-marked') === '1') {
+      continue;
+    }
+    var parent = anchor.parentNode;
+    if (!parent) {
+      continue;
+    }
+    var label = trimString(anchor.textContent || '');
+    if (label === '') {
+      label = trimString(anchor.getAttribute('data-acms-md-login') || '');
+    }
+    parent.replaceChild(document.createTextNode(label), anchor);
+  }
+}
+
+function unwrapNonEmailMailtoAnchors(host) {
+  var root = host.querySelector('.acms-markdown-output');
+  if (!root) {
+    return;
+  }
+  var anchors = root.querySelectorAll('a[href]');
+  var i;
+  for (i = 0; i < anchors.length; i++) {
+    var anchor = anchors[i];
+    var href = trimString(anchor.getAttribute('href') || '');
+    if (!isMailtoHref(href)) {
+      continue;
+    }
+    var addr = emailFromMailtoHref(href);
+    if (isPlausibleEmailAddress(addr)) {
+      continue;
+    }
+    var parent = anchor.parentNode;
+    if (!parent) {
+      continue;
+    }
+    var label = trimString(anchor.textContent || '');
+    if (label === '') {
+      label = addr;
+    }
+    parent.replaceChild(document.createTextNode(label), anchor);
   }
 }
 
@@ -1090,11 +1129,14 @@ function classifyMarkdownAnchor(anchor, vaultSlug, routerBase) {
   }
 
   if (isMailtoHref(href)) {
-    return 'email';
+    var mailtoAddr = emailFromMailtoHref(href);
+    if (isPlausibleEmailAddress(mailtoAddr)) {
+      return 'email';
+    }
   }
 
   var storedEmail = trimString(anchor.getAttribute('data-acms-md-email') || '');
-  if (storedEmail !== '') {
+  if (storedEmail !== '' && isPlausibleEmailAddress(storedEmail)) {
     return 'email';
   }
 
@@ -1219,12 +1261,28 @@ function applyMarkdownLinkClasses(anchor, kind) {
       bindPhoneAnchorInteraction(anchor);
     }
   }
+  if (kind === 'login') {
+    var loginVal = trimString(anchor.getAttribute('data-acms-md-login') || '');
+    if (loginVal === '') {
+      loginVal = trimString(anchor.textContent || '');
+    }
+    if (loginVal !== '') {
+      anchor.setAttribute('href', '#');
+      anchor.setAttribute('role', 'button');
+      anchor.removeAttribute('target');
+      anchor.removeAttribute('rel');
+      setLoginAnchorLabel(anchor, loginVal);
+      bindLoginAnchorInteraction(anchor);
+    }
+  }
 }
 
 export function enhanceMarkdownPreviewLinks(host) {
   if (!host) {
     return;
   }
+  unwrapNonEmailMailtoAnchors(host);
+  unwrapAutoDetectedLoginAnchors(host);
   var vaultSlug = trimString(host.getAttribute('data-acms-markdown-vault-slug') || '');
   var routerBase = trimString(host.getAttribute('data-acms-markdown-router-base') || '');
   var anchors = host.querySelectorAll('.acms-markdown-output a[href]');
