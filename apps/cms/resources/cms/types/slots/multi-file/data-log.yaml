@@ -5,6 +5,7 @@ slot-category: records
 storage-driver: external
 description: 'Текстовый лог — data-log/, только .log'
 path: slot--data-log/
+disk-listing-max-depth: 0
 allowed-content:
   - content/document-md
   - content/folder/category
