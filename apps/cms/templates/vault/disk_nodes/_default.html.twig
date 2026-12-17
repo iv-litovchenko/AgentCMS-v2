@@ -61,10 +61,6 @@
             <p class="mt-1.5 truncate font-mono text-[11px] text-zinc-500" title="{{ _loc_display }}">{{ _loc_display }}</p>
         </div>
         <div class="flex shrink-0 flex-col items-stretch gap-2 sm:flex-row sm:items-center">
-            {% include 'vault/_disk_node_web_url_link.html.twig' with {
-                disk_node_web_url_inline: true,
-                disk_node_web_url: disk_node_web_url|default(''),
-            } only %}
             {% include 'vault/_acms_copy_text_button.html.twig' with {
                 acms_copy_plain_text: disk_node_label,
                 acms_copy_label: 'Скопировать название',
@@ -88,6 +84,7 @@
     {% include 'vault/_record_envelope_stack.html.twig' with {
         vault: vault,
         disk_node_path: disk_node_path,
+        disk_node_web_url: disk_node_web_url|default(''),
         frontmatter_properties: disk_node.properties|default([]),
         hide_acms_type: disk_node_type_id|default('') != '',
         hide_acms_description: _hide_acms_description,

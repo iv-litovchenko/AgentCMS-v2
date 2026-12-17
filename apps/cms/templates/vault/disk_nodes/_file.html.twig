@@ -46,10 +46,6 @@
                     Создать сайдкар
                 </button>
             {% endif %}
-            {% include 'vault/_disk_node_web_url_link.html.twig' with {
-                disk_node_web_url_inline: true,
-                disk_node_web_url: disk_node_web_url|default(''),
-            } only %}
             {% include 'vault/_disk_record_history_stub.html.twig' with {
                 disk_node_path: disk_node_path,
                 disk_node_label: disk_node_label|default(''),
@@ -60,6 +56,13 @@
             </a>
         </div>
     </div>
+    {% if not disk_file_show_frontmatter|default(false) and disk_node_web_url|default('')|trim != '' %}
+        <div class="min-w-0 mt-3 border-t border-zinc-100 pt-3 flex flex-col gap-1">
+            {% include 'vault/_disk_node_web_url_envelope_bar.html.twig' with {
+                disk_node_web_url: disk_node_web_url|default(''),
+            } only %}
+        </div>
+    {% endif %}
     {% if disk_file_show_frontmatter|default(false) %}
         {% include 'vault/_disk_node_description_block.html.twig' %}
         {% set _hide_acms_description = disk_node_description|default('')|trim != '' %}
@@ -67,6 +70,7 @@
         {% include 'vault/_record_envelope_stack.html.twig' with {
             vault: vault,
             disk_node_path: disk_node_path,
+            disk_node_web_url: disk_node_web_url|default(''),
             envelope_stack_include_tags: false,
             envelope_stack_include_manifest_body: false,
             frontmatter_properties: disk_node.properties|default([]),

@@ -549,6 +549,27 @@
   }
 
   /* Пары как у «Свойства»: фон *-50/α, рамка *-200, hover summary *-100/α, divider *-100 */
+  a.acms-envelope-section--web-source {
+    background-color: rgb(39 39 42);
+    border-color: rgb(63 63 70);
+    color: rgb(244 244 245);
+    transition:
+      background-color 0.15s ease,
+      border-color 0.15s ease,
+      box-shadow 0.15s ease;
+  }
+
+  a.acms-envelope-section--web-source:hover {
+    background-color: rgb(63 63 70);
+    border-color: rgb(113 113 122);
+    box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.22);
+  }
+
+  a.acms-envelope-section--web-source:focus-visible {
+    outline: 2px solid rgb(161 161 170);
+    outline-offset: 2px;
+  }
+
   details.acms-envelope-section--properties {
     background-color: color-mix(in srgb, rgb(240 249 255) 90%, white);
     border-color: rgb(186 230 253);

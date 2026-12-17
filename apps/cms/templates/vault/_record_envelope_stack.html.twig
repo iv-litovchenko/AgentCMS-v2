@@ -1,6 +1,10 @@
 {# Единый столбец блоков конверта записи (без разделителей между секциями) #}
 {% set _stack_wrap = 'min-w-0' %}
 <div class="min-w-0 mt-3 border-t border-zinc-100 pt-3 flex flex-col gap-1">
+    {% include 'vault/_disk_node_web_url_envelope_bar.html.twig' with {
+        disk_node_web_url: disk_node_web_url|default(''),
+        wrapper_class: _stack_wrap,
+    } only %}
     {% include 'vault/_frontmatter_table.html.twig' with {
         frontmatter_properties: frontmatter_properties|default([]),
         hide_acms_type: hide_acms_type|default(false),

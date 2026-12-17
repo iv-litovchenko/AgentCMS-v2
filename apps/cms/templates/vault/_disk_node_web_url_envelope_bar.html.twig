@@ -1,0 +1,24 @@
+{# disk_node_web_url; wrapper_class — полоска конверта перед «Свойства» #}
+{% import 'vault/_record_envelope_section_styles.html.twig' as envelope_section %}
+{% set _url = disk_node_web_url|default('')|trim %}
+{% if _url != '' %}
+    <div class="{{ wrapper_class|default('min-w-0') }}">
+        <a href="{{ _url }}"
+           class="acms-envelope-section acms-envelope-section--web-source flex items-center justify-between gap-3 rounded-md border px-3 py-2.5 text-xs font-semibold shadow-sm {{ envelope_section.web_source_summary() }} [&::-webkit-details-marker]:hidden"
+           target="_blank"
+           rel="noopener noreferrer"
+           title="{{ _url }}">
+            {% include 'vault/_record_envelope_summary_lead.html.twig' with {
+                title: 'Веб-источник',
+                icon: 'web-source',
+                icon_tone: 'dark',
+            } only %}
+            <span class="flex shrink-0 items-center gap-1" aria-hidden="true">
+                {% include 'vault/_heroicon.html.twig' with {
+                    name: 'external-link',
+                    icon_class: 'h-3.5 w-3.5 shrink-0 ' ~ envelope_section.web_source_chevron(),
+                } only %}
+            </span>
+        </a>
+    </div>
+{% endif %}
