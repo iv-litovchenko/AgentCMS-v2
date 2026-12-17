@@ -41,6 +41,10 @@ parameters:
     app_public_https_port_default: '8443'
     app.public_preferred_scheme: '%env(default:app_public_preferred_scheme_default:PUBLIC_PREFERRED_SCHEME)%'
     app_public_preferred_scheme_default: 'https'
+    app.mobile_capture_public_host: '%env(default:app_mobile_capture_public_host_default:MOBILE_CAPTURE_PUBLIC_HOST)%'
+    app_mobile_capture_public_host_default: ''
+    app.lan_host_file: '%env(default:app_lan_host_file_default:LAN_HOST_FILE)%'
+    app_lan_host_file_default: '/var/www/agent-cms-var-cli/lan-host'
     app.redirect_http_to_https: '%env(bool:default:app_redirect_http_to_https_default:REDIRECT_HTTP_TO_HTTPS)%'
     app_redirect_http_to_https_default: true
 
@@ -147,6 +151,13 @@ services:
             $publicHttpPort: '%app.public_http_port%'
             $publicHttpsPort: '%app.public_https_port%'
             $publicPreferredScheme: '%app.public_preferred_scheme%'
+
+    App\Service\MobileCaptureUrlService:
+        arguments:
+            $publicHttpsPort: '%app.public_https_port%'
+            $publicPreferredScheme: '%app.public_preferred_scheme%'
+            $mobileCapturePublicHost: '%app.mobile_capture_public_host%'
+            $lanHostFile: '%app.lan_host_file%'
 
     App\Service\FooterQuoteService:
         arguments:

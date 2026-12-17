@@ -50,6 +50,8 @@ services:
       PUBLIC_PREFERRED_SCHEME: ${PUBLIC_PREFERRED_SCHEME:-https}
       REDIRECT_HTTP_TO_HTTPS: ${REDIRECT_HTTP_TO_HTTPS:-1}
       MAINTENANCE_MODE_FILE: /var/www/agent-cms-var-cli/maintenance-mode
+      LAN_HOST_FILE: /var/www/agent-cms-var-cli/lan-host
+      MOBILE_CAPTURE_PUBLIC_HOST: ${MOBILE_CAPTURE_PUBLIC_HOST:-}
     volumes:
       - ${VAULTS_HOST_PATH:-./vaults}:/var/www/vaults
       - ./var/cli:/var/www/agent-cms-var-cli:ro

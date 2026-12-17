@@ -83,6 +83,15 @@ esac
     fi
 } > "$META_FILE"
 
+LAN_HOST_FILE="${ROOT_DIR}/var/cli/lan-host"
+mkdir -p "$(dirname "$LAN_HOST_FILE")"
+if [ -n "$LAN_IP" ]; then
+    printf '%s\n' "$LAN_IP" > "$LAN_HOST_FILE"
+    echo "LAN host для QR: ${LAN_HOST_FILE}"
+else
+    : > "$LAN_HOST_FILE" 2>/dev/null || rm -f "$LAN_HOST_FILE" 2>/dev/null || true
+fi
+
 echo ""
 echo "Готово: ${CERT_DIR}/cert.pem, key.pem"
 echo "Подключите proxy:"

@@ -8,13 +8,21 @@
                 class="rounded-md border border-zinc-200 bg-white"
                 role="img"
                 aria-label="QR-код для открытия мобильной страницы ввода"></canvas>
-        <p class="text-center text-[10px] leading-snug text-zinc-500">
-            Сканируйте камерой iPhone. Открывайте сайт с ПК по IP в Wi‑Fi, не только <span class="font-mono">localhost</span>.
-        </p>
-        <a href="{{ path('mobile_capture') }}"
+        {% if ui_mobile_capture_url_localhost_only|default(false) %}
+            <p class="text-center text-[10px] leading-snug text-amber-800">
+                QR указывает на <span class="font-mono">localhost</span> — iPhone его не откроет.
+                Запустите <span class="font-mono">./scripts/tls-dev-setup.sh</span> (создаст <span class="font-mono">var/cli/lan-host</span>)
+                или задайте <span class="font-mono">MOBILE_CAPTURE_PUBLIC_HOST</span> с IP Mac в Wi‑Fi.
+            </p>
+        {% else %}
+            <p class="text-center text-[10px] leading-snug text-zinc-500">
+                Сканируйте камерой iPhone — iPhone и Mac в одной Wi‑Fi сети.
+            </p>
+        {% endif %}
+        <a href="{{ ui_mobile_capture_url }}"
            class="max-w-full truncate text-xs font-medium text-sky-700 hover:text-sky-800"
            title="{{ ui_mobile_capture_url }}">
-            {{ path('mobile_capture') }}
+            {{ ui_mobile_capture_url }}
         </a>
     </div>
 </div>
