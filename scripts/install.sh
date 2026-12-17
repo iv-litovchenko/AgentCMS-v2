@@ -125,6 +125,9 @@ prepare_env() {
         cp docker-compose.override.example.yml docker-compose.override.yml
         echo "Создан docker-compose.override.yml (dev, код с диска)"
     fi
+    if [ -f "${INSTALL_DIR}/scripts/sync-lan-host.sh" ]; then
+        SYNC_LAN_HOST_QUIET=1 sh "${INSTALL_DIR}/scripts/sync-lan-host.sh" || true
+    fi
 }
 
 install_cli() {

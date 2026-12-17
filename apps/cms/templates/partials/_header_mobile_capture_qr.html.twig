@@ -11,8 +11,7 @@
         {% if ui_mobile_capture_url_localhost_only|default(false) %}
             <p class="text-center text-[10px] leading-snug text-amber-800">
                 QR указывает на <span class="font-mono">localhost</span> — iPhone его не откроет.
-                Запустите <span class="font-mono">./scripts/tls-dev-setup.sh</span> (создаст <span class="font-mono">var/cli/lan-host</span>)
-                или задайте <span class="font-mono">MOBILE_CAPTURE_PUBLIC_HOST</span> с IP Mac в Wi‑Fi.
+                На хосте: <span class="font-mono">./scripts/sync-lan-host.sh</span> или <span class="font-mono">agent-cms-cli-v2 start</span> (обновит <span class="font-mono">var/cli/lan-host</span>).
             </p>
         {% else %}
             <p class="text-center text-[10px] leading-snug text-zinc-500">

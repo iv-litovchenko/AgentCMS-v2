@@ -46,8 +46,17 @@ compose_args() {
     echo "${files}"
 }
 
+sync_lan_host_file() {
+    local script="${AGENT_CMS_ROOT}/scripts/sync-lan-host.sh"
+    if [ ! -f "${script}" ]; then
+        return 0
+    fi
+    SYNC_LAN_HOST_QUIET=1 sh "${script}" || true
+}
+
 compose_exec() {
     load_config
+    sync_lan_host_file
     cd "${AGENT_CMS_ROOT}"
     # shellcheck disable=SC2046
     docker compose $(compose_args) "$@"

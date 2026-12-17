@@ -19,30 +19,11 @@ fi
 
 mkcert -install 2>/dev/null || true
 
-detect_lan_ip() {
-    local ip=""
-    local uname_s
-    uname_s="$(uname -s 2>/dev/null || echo "")"
-
-    if [ "$uname_s" = "Darwin" ]; then
-        ip="$(ipconfig getifaddr en0 2>/dev/null || true)"
-        if [ -z "$ip" ]; then
-            ip="$(ipconfig getifaddr en1 2>/dev/null || true)"
-        fi
-    fi
-
-    if [ "$uname_s" = "Linux" ]; then
-        ip="$(hostname -I 2>/dev/null | awk '{print $1}' || true)"
-    fi
-
-    if [ -z "$ip" ]; then
-        ip="$(ip route get 1.1.1.1 2>/dev/null | awk '{for (i=1;i<=NF;i++) if ($i=="src") {print $(i+1); exit}}' || true)"
-    fi
-
-    echo "$ip"
-}
-
-LAN_IP="$(detect_lan_ip)"
+SYNC_LAN_HOST_QUIET=1 "${ROOT_DIR}/scripts/sync-lan-host.sh" || true
+LAN_IP=""
+if [ -f "${ROOT_DIR}/var/cli/lan-host" ]; then
+    LAN_IP="$(tr -d ' \n\r' < "${ROOT_DIR}/var/cli/lan-host" || true)"
+fi
 SAN_EXTRA=()
 if [ -n "$LAN_IP" ]; then
     SAN_EXTRA+=("$LAN_IP")
@@ -82,15 +63,6 @@ esac
         echo "  - ${LAN_IP}"
     fi
 } > "$META_FILE"
-
-LAN_HOST_FILE="${ROOT_DIR}/var/cli/lan-host"
-mkdir -p "$(dirname "$LAN_HOST_FILE")"
-if [ -n "$LAN_IP" ]; then
-    printf '%s\n' "$LAN_IP" > "$LAN_HOST_FILE"
-    echo "LAN host для QR: ${LAN_HOST_FILE}"
-else
-    : > "$LAN_HOST_FILE" 2>/dev/null || rm -f "$LAN_HOST_FILE" 2>/dev/null || true
-fi
 
 echo ""
 echo "Готово: ${CERT_DIR}/cert.pem, key.pem"
