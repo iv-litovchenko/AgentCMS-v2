@@ -1,4 +1,7 @@
+import { acmsCopyTextToClipboard } from './acms-clipboard-copy.js';
+
 var IMG_CLASS = 'acms-md-preview-img';
+var MAX_COPY_BYTES = 20971520;
 var IMG_STATE_ATTR = 'data-acms-md-img-state';
 var STATE_HALF = 'half';
 var STATE_EXPANDED = 'expanded';
@@ -121,6 +124,7 @@ function createActionButton(label, action) {
   btn.type = 'button';
   btn.className = 'acms-md-preview-figure__btn';
   btn.setAttribute('data-acms-md-action', action);
+  btn.setAttribute('aria-label', label);
   btn.textContent = label;
   return btn;
 }
@@ -145,8 +149,8 @@ function buildFigureFooters(host) {
     var actions = document.createElement('span');
     actions.className = 'acms-md-preview-figure__actions';
     actions.appendChild(createActionButton('Zoom', 'zoom'));
-    actions.appendChild(createActionButton('Копировать имя', 'copy-slug'));
-    actions.appendChild(createActionButton('Копировать оригинал', 'copy'));
+    actions.appendChild(createActionButton('Скопировать имя', 'copy-slug'));
+    actions.appendChild(createActionButton('Скопировать оригинал', 'copy'));
 
     footer.appendChild(counter);
     footer.appendChild(actions);
@@ -195,6 +199,75 @@ function openFancyboxForImage(img) {
   });
 }
 
+function guessMimeFromFilename(name) {
+  if (typeof name !== 'string' || name === '') {
+    return '';
+  }
+  var lower = name.toLowerCase();
+  var dot = lower.lastIndexOf('.');
+  if (dot < 0) {
+    return '';
+  }
+  var ext = lower.substring(dot + 1);
+  if (ext === 'png') {
+    return 'image/png';
+  }
+  if (ext === 'jpg' || ext === 'jpeg') {
+    return 'image/jpeg';
+  }
+  if (ext === 'gif') {
+    return 'image/gif';
+  }
+  if (ext === 'webp') {
+    return 'image/webp';
+  }
+  if (ext === 'svg') {
+    return 'image/svg+xml';
+  }
+  return '';
+}
+
+function imageBlobToPngBlob(blob) {
+  return new Promise(function (resolve, reject) {
+    var objectUrl = URL.createObjectURL(blob);
+    var imageEl = new Image();
+    imageEl.onload = function () {
+      var canvas = document.createElement('canvas');
+      canvas.width = imageEl.naturalWidth;
+      canvas.height = imageEl.naturalHeight;
+      var ctx = canvas.getContext('2d');
+      URL.revokeObjectURL(objectUrl);
+      if (ctx === null) {
+        reject(new Error('canvas'));
+        return;
+      }
+      ctx.drawImage(imageEl, 0, 0);
+      canvas.toBlob(function (pngBlob) {
+        if (pngBlob === null) {
+          reject(new Error('png'));
+          return;
+        }
+        resolve(pngBlob);
+      }, 'image/png');
+    };
+    imageEl.onerror = function () {
+      URL.revokeObjectURL(objectUrl);
+      reject(new Error('img'));
+    };
+    imageEl.src = objectUrl;
+  });
+}
+
+function clipboardWriteBlob(blob) {
+  var type = blob.type;
+  if (!type || type === '') {
+    type = 'image/png';
+  }
+  var payload = {};
+  payload[type] = blob;
+  return navigator.clipboard.write([new ClipboardItem(payload)]);
+}
+
 function copyImageFileToClipboard(img) {
   var src = img.getAttribute('src') || '';
   if (src === '') {
@@ -203,6 +276,7 @@ function copyImageFileToClipboard(img) {
   if (!navigator.clipboard || !navigator.clipboard.write || typeof ClipboardItem === 'undefined') {
     return Promise.resolve(false);
   }
+  var fileName = resolveImageSlug(img);
   return fetch(src, { credentials: 'same-origin' })
     .then(function (response) {
       if (!response.ok) {
@@ -214,15 +288,39 @@ function copyImageFileToClipboard(img) {
       if (!blob) {
         return false;
       }
-      var type = blob.type;
-      if (!type || type === '') {
-        type = 'image/png';
+      if (blob.size > MAX_COPY_BYTES) {
+        return false;
       }
-      var payload = {};
-      payload[type] = blob;
-      return navigator.clipboard.write([new ClipboardItem(payload)]).then(function () {
-        return true;
-      });
+      var mime = blob.type;
+      if (!mime || mime === '' || mime === 'application/octet-stream') {
+        var guessed = guessMimeFromFilename(fileName);
+        if (guessed !== '') {
+          mime = guessed;
+        }
+      }
+      if (mime === '') {
+        mime = 'image/png';
+      }
+      var normalized = blob;
+      if (blob.type !== mime) {
+        normalized = new Blob([blob], { type: mime });
+      }
+      return clipboardWriteBlob(normalized)
+        .then(function () {
+          return true;
+        })
+        .catch(function () {
+          if (mime.indexOf('image/') !== 0 || mime === 'image/png') {
+            return false;
+          }
+          return imageBlobToPngBlob(normalized).then(function (pngBlob) {
+            return clipboardWriteBlob(pngBlob).then(function () {
+              return true;
+            });
+          }).catch(function () {
+            return false;
+          });
+        });
     })
     .catch(function () {
       return false;
@@ -234,22 +332,23 @@ function copyImageSlugToClipboard(img) {
   if (name === '') {
     return Promise.resolve(false);
   }
-  if (!navigator.clipboard || !navigator.clipboard.writeText) {
-    return Promise.resolve(false);
-  }
-  return navigator.clipboard.writeText(name).then(function () {
+  return acmsCopyTextToClipboard(name).then(function () {
     return true;
   }).catch(function () {
     return false;
   });
 }
 
-function flashCopyButton(btn) {
+function flashCopyButton(btn, ok) {
   if (!btn) {
     return;
   }
   var prev = btn.textContent;
-  btn.textContent = 'Скопировано';
+  if (ok) {
+    btn.textContent = 'Скопировано';
+  } else {
+    btn.textContent = 'Не удалось';
+  }
   window.setTimeout(function () {
     btn.textContent = prev;
   }, 1400);
@@ -272,17 +371,13 @@ function onHostClick(event) {
     }
     if (action === 'copy-slug') {
       copyImageSlugToClipboard(img).then(function (ok) {
-        if (ok) {
-          flashCopyButton(actionBtn);
-        }
+        flashCopyButton(actionBtn, ok);
       });
       return;
     }
     if (action === 'copy') {
       copyImageFileToClipboard(img).then(function (ok) {
-        if (ok) {
-          flashCopyButton(actionBtn);
-        }
+        flashCopyButton(actionBtn, ok);
       });
     }
     return;
