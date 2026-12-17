@@ -23,6 +23,8 @@
             </div>
         </div>
     {% endif %}
+    {% set _listing_hint_mt = disk_folder_listing_title|default('') != '' ? 'mt-3' : '' %}
+    {% include 'vault/_disk_folder_listing_hint.html.twig' with { extra_class: _listing_hint_mt } %}
     {% set hasListing = disk_folder_entries|default([])|length > 0 or disk_folder_parent_path|default('') != '' %}
     {% set showToolbar = (hasListing or disk_folder_slot_actions|default(false)) and not _blog_feed %}
     {% if _blog_feed or showToolbar %}
@@ -65,11 +67,6 @@
                     } only %}
                 {% endif %}
                 {% endif %}
-                {% if disk_folder_listing_hint|default('')|trim != '' %}
-                <div class="mb-2 mt-3 rounded-md border border-violet-200 bg-violet-50 px-3 py-2 text-[11px] leading-snug text-violet-950" role="note">
-                    <p class="m-0">{{ disk_folder_listing_hint }}</p>
-                </div>
-                {% endif %}
                 {% if disk_folder_slot_actions|default(false) %}
                     {% include 'vault/_disk_folder_slot_actions_modals.html.twig' with {
                         preview_acms_id: preview_acms_id|default(''),
@@ -102,11 +99,7 @@
                 });
                 </script>
             {% else %}
-            {% if disk_folder_listing_hint|default('')|trim != '' %}
-            <div class="mb-2 {% if disk_folder_listing_title|default('') != '' %}mt-3{% endif %} rounded-md border border-violet-200 bg-violet-50 px-3 py-2 text-[11px] leading-snug text-violet-950" role="note">
-                <p class="m-0">{{ disk_folder_listing_hint }}</p>
-            </div>
-            {% elseif disk_folder_listing_show_prefix_idea|default(true) %}
+            {% if disk_folder_listing_show_prefix_idea|default(true) %}
             <div class="mb-2 {% if disk_folder_listing_title|default('') != '' %}mt-3{% endif %}" role="note"
                  style="border:1px solid #991b1b;border-radius:8px;background:#dc2626;padding:8px 10px;font-size:9px;line-height:1.35;color:#fff;box-shadow:0 4px 12px rgba(0,0,0,.15);">
                 <p style="margin:0 0 4px;font-weight:600;">Идея с префиксами для разделов и для записей</p>
