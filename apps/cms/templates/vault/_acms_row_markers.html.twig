@@ -34,9 +34,15 @@
               title="{{ _status_label }}"
               aria-label="{{ _status_label }}">{{ _status_emoji }}</span>
     {% else %}
-        <span class="inline-flex shrink-0 items-center {% if variant|default('') == 'title' %}text-sm{% else %}text-[11px]{% endif %} leading-none"
-              title="{{ _status_label }}"
-              aria-label="{{ _status_label }}">{{ _status_emoji }}</span>
+        {% if variant|default('') == 'title' %}
+            <span class="inline-flex shrink-0 items-center text-sm leading-none"
+                  title="{{ _status_label }}"
+                  aria-label="{{ _status_label }}">{{ _status_emoji }}</span>
+        {% else %}
+            <span class="inline-flex h-[18px] shrink-0 items-center rounded px-0.5 text-[11px] leading-none"
+                  title="{{ _status_label }}"
+                  aria-label="{{ _status_label }}">{{ _status_emoji }}</span>
+        {% endif %}
     {% endif %}
 {% endmacro %}
 
