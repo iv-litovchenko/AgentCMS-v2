@@ -1,0 +1,19 @@
+name: 'База форума'
+status: active
+folder-slug-prefix: forum--
+hub: blog
+extends: sections/_base
+tree-ui:
+  icon: file
+  icon-class: text-violet-600
+description: 'Секция-форум — обсуждения и дискуссии (заготовка)'
+view:
+  disk:
+    template: vault/disk_nodes/_default.html.twig
+kind-ui:
+  for: forum
+  label: Форум
+  badge:
+    background: '#f5f3ff'
+    border: '#c4b5fd'
+    text: '#5b21b6'

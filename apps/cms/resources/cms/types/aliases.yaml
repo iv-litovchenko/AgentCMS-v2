@@ -276,6 +276,8 @@ acms.section.database.stream-yaml: sections/database/collection-stream-yaml
 acms.section.database.stream-yml: sections/database/collection-stream-yml
 acms.section.database.stream-jsonl: sections/database/collection-stream-jsonl
 acms.section.database.stream-log: sections/database/collection-stream-log
+acms.section.forum: sections/forum/default
+acms.section.forum.default: sections/forum/default
 acms.section.blog: sections/blog/default
 acms.section.blog.default: sections/blog/default
 awn.hub.blog: sections/blog/default
