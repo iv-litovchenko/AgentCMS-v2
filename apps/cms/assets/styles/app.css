@@ -728,3 +728,41 @@
     display: block;
   }
 }
+
+/* Хелпер partials/ui/dev_marker.html.twig — вне @layer, чтобы не съедал preflight */
+a.acms-dev-marker {
+  display: block;
+  box-sizing: border-box;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0.25rem auto 0.5rem;
+  padding: 0.15rem 0.4rem;
+  border-radius: 0.2rem;
+  border: 1px solid rgb(161 98 7);
+  background-color: rgb(250 204 21);
+  text-align: center;
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: rgb(66 32 6);
+  text-decoration: none;
+  transition: opacity 0.15s ease;
+}
+
+a.acms-dev-marker:hover {
+  opacity: 0.72;
+}
+
+a.acms-dev-marker .acms-dev-marker__id {
+  font-variant-numeric: tabular-nums;
+}
+
+a.acms-dev-marker .acms-dev-marker__sep {
+  font-weight: 600;
+  opacity: 0.6;
+  font-size: 8px;
+}
+
+a.acms-dev-marker .acms-dev-marker__name {
+  font-weight: 800;
+}

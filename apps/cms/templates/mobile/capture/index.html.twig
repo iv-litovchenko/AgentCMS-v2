@@ -3,6 +3,12 @@
 {% block title %}Быстрый ввод — {{ cms_site_title }}{% endblock %}
 
 {% block mobile_main %}
+    {% include 'partials/ui/dev_marker.html.twig' with {
+        id: '309',
+        name: 'Мобильный коннектор',
+        href: path('vault_disk_node_show', {slug: 'ws--agentcms', nodePath: 'repo--agentcms-2/slot--flex/mobilnyy-konnektor.md'}),
+        title: 'Задача в хранилище'
+    } %}
     <div class="flex flex-1 flex-col gap-4">
         <section class="rounded-xl border border-zinc-200 bg-white p-4 shadow-sm">
             <div class="mb-3 flex items-center gap-2">

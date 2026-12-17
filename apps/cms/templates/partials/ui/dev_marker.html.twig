@@ -1,0 +1,7 @@
+{# id, href, name (+ title). Стили здесь — не зависят от сборки app.css. #}
+<a href="{{ href }}"
+   class="acms-dev-marker"
+   style="display: inline-block; box-sizing: border-box; width: auto; max-width: 100%; margin: 0.2rem 0 0.45rem; padding: 1px 6px; border-radius: 3px; border: 1px solid #a16207; background: #facc15; font-size: 10px; font-weight: 700; line-height: 1.35; color: #421a06; text-decoration: none; vertical-align: middle;"
+   {% if title|default('') != '' %}title="{{ title|e('html_attr') }}"{% endif %}>
+    <span style="font-variant-numeric: tabular-nums;">#{{ id }}</span>{% if name|default('') != '' %}<span style="opacity: 0.65; font-weight: 600;"> · </span><span>{{ name }}</span>{% endif %}
+</a>
