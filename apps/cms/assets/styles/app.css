@@ -28,15 +28,26 @@
   }
 
   /* Листинг: превью 1024 при hover на строку, слева от иконки типа файла */
+  .disk-listing-sort-group,
+  .disk-listing-tree-node {
+    overflow: visible;
+  }
+
+  .disk-listing-tree-node:has(.acms-listing-file-row:hover),
+  .disk-listing-tree-node:has(.acms-listing-file-row:focus-within) {
+    position: relative;
+    z-index: 95;
+  }
+
   .acms-listing-preview-anchor {
     position: relative;
-    z-index: 20;
+    z-index: 100;
   }
 
   .acms-listing-file-row:hover,
   .acms-listing-file-row:focus-within {
     position: relative;
-    z-index: 30;
+    z-index: 100;
   }
 
   .acms-listing-thumb-hover__pop {
@@ -45,20 +56,21 @@
     right: 100%;
     top: 50%;
     left: auto;
-    z-index: 50;
+    z-index: 120;
     margin-right: 0.5rem;
     display: none;
     transform: translateY(-50%);
   }
 
+  .acms-listing-thumb-hover__bundle {
+    position: relative;
+    z-index: 120;
+    display: inline-block;
+  }
+
   .acms-listing-file-row:hover .acms-listing-thumb-hover__pop,
   .acms-listing-file-row:focus-within .acms-listing-thumb-hover__pop {
     display: block;
-  }
-
-  .acms-listing-thumb-hover__bundle {
-    position: relative;
-    display: inline-block;
   }
 
   .acms-listing-thumb-hover__frame {
@@ -631,7 +643,7 @@
     position: absolute;
     top: 50%;
     right: 0;
-    z-index: 2;
+    z-index: 121;
     display: inline-flex;
     height: 18px;
     width: 18px;
