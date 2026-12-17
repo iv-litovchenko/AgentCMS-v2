@@ -140,12 +140,35 @@ function figureSupportsFileView(img, host) {
   return resolveImageFileViewUrl(img, host) !== '';
 }
 
+function figureActionIconKind(action) {
+  if (action === 'copy-slug') {
+    return 'slug';
+  }
+  if (action === 'copy') {
+    return 'original';
+  }
+  if (action === 'open-original') {
+    return 'open';
+  }
+  return '';
+}
+
 function createActionButton(label, action) {
   var btn = document.createElement('button');
   btn.type = 'button';
   btn.className = 'acms-md-preview-figure__btn';
   btn.setAttribute('data-acms-md-action', action);
   btn.setAttribute('aria-label', label);
+  var iconKind = figureActionIconKind(action);
+  if (iconKind !== '') {
+    btn.classList.add('acms-md-preview-figure__btn--icon');
+    btn.setAttribute('title', label);
+    var icon = document.createElement('span');
+    icon.className = 'acms-md-preview-figure__icon acms-md-preview-figure__icon--' + iconKind;
+    icon.setAttribute('aria-hidden', 'true');
+    btn.appendChild(icon);
+    return btn;
+  }
   btn.textContent = label;
   return btn;
 }
@@ -368,6 +391,17 @@ function flashCopyButton(btn, ok) {
   if (!btn) {
     return;
   }
+  if (btn.classList.contains('acms-md-preview-figure__btn--icon')) {
+    var stateClass = 'is-copy-fail';
+    if (ok) {
+      stateClass = 'is-copy-ok';
+    }
+    btn.classList.add(stateClass);
+    window.setTimeout(function () {
+      btn.classList.remove(stateClass);
+    }, 1400);
+    return;
+  }
   var prev = btn.textContent;
   if (ok) {
     btn.textContent = 'Скопировано';
@@ -381,7 +415,10 @@ function flashCopyButton(btn, ok) {
 
 function onHostClick(event) {
   var host = event.currentTarget;
-  var actionBtn = event.target;
+  var actionBtn = null;
+  if (event.target && event.target.closest) {
+    actionBtn = event.target.closest('[data-acms-md-action]');
+  }
   if (actionBtn && actionBtn.getAttribute && actionBtn.getAttribute('data-acms-md-action')) {
     event.preventDefault();
     event.stopPropagation();
