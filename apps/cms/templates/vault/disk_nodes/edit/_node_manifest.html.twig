@@ -3,7 +3,7 @@
         <p class="text-sm font-medium text-zinc-900">Системный узел</p>
         <p class="mt-0.5 text-xs text-zinc-500">Manifest с <span class="font-mono">acms-type</span>{% if disk_node_type_id|default('') != '' %}: <span class="font-mono text-zinc-700">{{ disk_node_type_id }}</span>{% endif %}</p>
     </div>
-    <form method="post" action="{{ app.request.requestUri }}" enctype="multipart/form-data" class="mt-4 space-y-5 text-sm">
+    <form method="post" action="{{ app.request.requestUri }}" enctype="multipart/form-data" data-acms-disk-node-edit-form class="mt-4 space-y-5 text-sm">
         <input type="hidden" name="_token" value="{{ csrf_token(disk_node_edit_csrf_id) }}">
         {% include 'vault/disk_nodes/edit/_submit_bar.html.twig' %}
         {% include 'vault/disk_nodes/edit/_envelope_edit_form_layout.html.twig' with {

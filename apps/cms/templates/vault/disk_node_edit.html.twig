@@ -4,6 +4,7 @@
 
 {% block javascripts %}
     {{ parent() }}
+    {% include 'partials/ui_vault_disk_node_edit_guard_script.html.twig' %}
     {% include 'partials/ui_vault_disk_node_body_paste_scripts.html.twig' %}
     <script>
     (function () {
@@ -60,11 +61,13 @@
                         <p class="mt-2 font-mono text-xs text-zinc-500">{{ _loc|vault_disk_path(vault.slug) }}</p>
                     </div>
                     <a href="{{ path('vault_disk_node_show', {slug: vault.slug, nodePath: disk_node_path != '' ? disk_node_path : '_'}) }}"
+                       data-acms-disk-node-edit-cancel
                        class="rounded-md border border-zinc-200 px-2.5 py-1.5 text-xs text-zinc-600 hover:bg-zinc-50">
                         Отмена
                     </a>
                 </div>
             </header>
+            {% include 'partials/ui_vault_disk_node_edit_guard_dialog.html.twig' %}
 
             {% if disk_node_edit_mode == 'node_manifest' %}
                 {% include 'vault/disk_nodes/edit/_node_manifest.html.twig' %}
