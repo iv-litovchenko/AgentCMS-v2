@@ -1,4 +1,5 @@
 import { acmsCopyTextToClipboard } from './acms-clipboard-copy.js';
+import { buildVaultFileViewUrlFromSlug } from './markdown-vault-media.js';
 
 var IMG_CLASS = 'acms-md-preview-img';
 var MAX_COPY_BYTES = 20971520;
@@ -119,6 +120,26 @@ function wrapPreviewFigure(img) {
   }
 }
 
+function resolveImageFileViewUrl(img, host) {
+  if (!img || !host) {
+    return '';
+  }
+  var diskPath = img.getAttribute('data-acms-md-disk-path') || '';
+  if (diskPath === '') {
+    return '';
+  }
+  var vaultSlug = host.getAttribute('data-acms-markdown-vault-slug') || '';
+  if (vaultSlug === '') {
+    return '';
+  }
+  var routerBase = host.getAttribute('data-acms-markdown-router-base') || '';
+  return buildVaultFileViewUrlFromSlug(vaultSlug, diskPath, routerBase);
+}
+
+function figureSupportsFileView(img, host) {
+  return resolveImageFileViewUrl(img, host) !== '';
+}
+
 function createActionButton(label, action) {
   var btn = document.createElement('button');
   btn.type = 'button';
@@ -151,6 +172,10 @@ function buildFigureFooters(host) {
     actions.appendChild(createActionButton('Zoom', 'zoom'));
     actions.appendChild(createActionButton('Скопировать имя', 'copy-slug'));
     actions.appendChild(createActionButton('Скопировать оригинал', 'copy'));
+    var figureImg = figureImage(figure);
+    if (figureSupportsFileView(figureImg, host)) {
+      actions.appendChild(createActionButton('Открыть оригинал', 'open-original'));
+    }
 
     footer.appendChild(counter);
     footer.appendChild(actions);
@@ -355,6 +380,7 @@ function flashCopyButton(btn, ok) {
 }
 
 function onHostClick(event) {
+  var host = event.currentTarget;
   var actionBtn = event.target;
   if (actionBtn && actionBtn.getAttribute && actionBtn.getAttribute('data-acms-md-action')) {
     event.preventDefault();
@@ -379,6 +405,13 @@ function onHostClick(event) {
       copyImageFileToClipboard(img).then(function (ok) {
         flashCopyButton(actionBtn, ok);
       });
+      return;
+    }
+    if (action === 'open-original') {
+      var viewUrl = resolveImageFileViewUrl(img, host);
+      if (viewUrl !== '') {
+        window.location.assign(viewUrl);
+      }
     }
     return;
   }
