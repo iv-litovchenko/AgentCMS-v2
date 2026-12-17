@@ -1,0 +1,192 @@
+<button
+    type="button"
+    id="header-shield-decrypt-open"
+    class="flex h-8 w-8 items-center justify-center rounded-md border border-transparent text-zinc-500 hover:bg-zinc-50 hover:text-zinc-800"
+    title="Расшифровать строку vault"
+    aria-haspopup="dialog"
+    aria-controls="header-shield-decrypt-dialog">
+    <svg class="h-4 w-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75m-3-7.036A11.959 11.959 0 0 1 3.598 6 11.99 11.99 0 0 0 3 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285Z"/>
+    </svg>
+</button>
+
+<dialog id="header-shield-decrypt-dialog"
+        class="w-[min(100vw-2rem,24rem)] rounded-lg border border-zinc-200 bg-white p-0 text-sm text-zinc-800 shadow-xl backdrop:bg-zinc-900/30 open:flex open:flex-col"
+        aria-labelledby="header-shield-decrypt-title">
+  <form method="dialog" class="flex max-h-[min(90vh,28rem)] flex-col" id="header-shield-decrypt-form">
+    <div class="flex items-center justify-between border-b border-zinc-100 px-4 py-3">
+        <h2 id="header-shield-decrypt-title" class="text-sm font-semibold text-zinc-900">Расшифровка vault</h2>
+        <button type="button" class="rounded-md px-2 py-1 text-zinc-500 hover:bg-zinc-50 hover:text-zinc-800" data-header-shield-decrypt-close aria-label="Закрыть">✕</button>
+    </div>
+    <div class="flex flex-1 flex-col gap-3 overflow-y-auto px-4 py-3">
+        <label class="block text-xs font-medium text-zinc-600" for="header-shield-decrypt-input">
+            Зашифрованная строка (<span class="font-mono">acms-encrypt-v1:…</span> или маркер <span class="font-mono">🛡️(…)</span>)
+        </label>
+        <textarea id="header-shield-decrypt-input"
+                  class="min-h-[6rem] w-full resize-y rounded-md border border-zinc-200 bg-white px-2.5 py-2 font-mono text-xs leading-relaxed text-zinc-800 focus:border-zinc-400 focus:outline-none"
+                  rows="5"
+                  spellcheck="false"
+                  autocomplete="off"></textarea>
+        <p id="header-shield-decrypt-error" class="hidden text-xs text-red-700" role="alert"></p>
+        <div id="header-shield-decrypt-result-wrap" class="hidden flex-col gap-1.5">
+            <span class="text-xs font-medium text-zinc-600">Результат</span>
+            <output id="header-shield-decrypt-output"
+                    class="block max-h-32 overflow-y-auto rounded-md border border-amber-200 bg-amber-50 px-2.5 py-2 font-mono text-xs text-amber-950 whitespace-pre-wrap break-all"></output>
+            <button type="button"
+                    id="header-shield-decrypt-copy"
+                    class="self-start rounded-md border border-zinc-200 bg-white px-2.5 py-1 text-xs font-medium text-zinc-700 hover:bg-zinc-50">
+                Скопировать
+            </button>
+        </div>
+    </div>
+    <div class="flex flex-wrap justify-end gap-2 border-t border-zinc-100 px-4 py-3">
+        <button type="button"
+                class="rounded-md border border-zinc-200 px-3 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-50"
+                data-header-shield-decrypt-close>
+            Закрыть
+        </button>
+        <button type="button"
+                id="header-shield-decrypt-submit"
+                class="rounded-md border border-zinc-800 bg-zinc-800 px-3 py-1.5 text-xs font-medium text-white hover:bg-zinc-700">
+            Расшифровать
+        </button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+(function () {
+    var openBtn = document.getElementById('header-shield-decrypt-open');
+    var dialog = document.getElementById('header-shield-decrypt-dialog');
+    var form = document.getElementById('header-shield-decrypt-form');
+    var input = document.getElementById('header-shield-decrypt-input');
+    var submitBtn = document.getElementById('header-shield-decrypt-submit');
+    var errorEl = document.getElementById('header-shield-decrypt-error');
+    var resultWrap = document.getElementById('header-shield-decrypt-result-wrap');
+    var outputEl = document.getElementById('header-shield-decrypt-output');
+    var copyBtn = document.getElementById('header-shield-decrypt-copy');
+    var decryptUrl = {{ path('ajax_vault_shield_decrypt')|json_encode|raw }};
+    var csrfToken = {{ csrf_token('vault_shield_reveal')|json_encode|raw }};
+    var plainValue = '';
+
+    if (!openBtn || !dialog || !form || !input || !submitBtn) {
+        return;
+    }
+
+    function clearError() {
+        if (!errorEl) {
+            return;
+        }
+        errorEl.textContent = '';
+        errorEl.classList.add('hidden');
+    }
+
+    function showError(message) {
+        if (!errorEl) {
+            return;
+        }
+        errorEl.textContent = message;
+        errorEl.classList.remove('hidden');
+    }
+
+    function hideResult() {
+        plainValue = '';
+        if (resultWrap) {
+            resultWrap.classList.add('hidden');
+            resultWrap.classList.remove('flex');
+        }
+        if (outputEl) {
+            outputEl.textContent = '';
+        }
+    }
+
+    function showResult(value) {
+        plainValue = value;
+        if (!resultWrap || !outputEl) {
+            return;
+        }
+        outputEl.textContent = value;
+        resultWrap.classList.remove('hidden');
+        resultWrap.classList.add('flex');
+    }
+
+    function copyPlain() {
+        if (!plainValue) {
+            return;
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(plainValue);
+        }
+    }
+
+    dialog.querySelectorAll('[data-header-shield-decrypt-close]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            dialog.close();
+        });
+    });
+
+    openBtn.addEventListener('click', function () {
+        clearError();
+        hideResult();
+        if (typeof dialog.showModal === 'function') {
+            dialog.showModal();
+            input.focus();
+        }
+    });
+
+    form.addEventListener('submit', function (event) {
+        event.preventDefault();
+    });
+
+    submitBtn.addEventListener('click', function (event) {
+        event.preventDefault();
+        clearError();
+        hideResult();
+        var payload = (input.value || '').trim();
+        if (payload === '') {
+            showError('Вставьте строку.');
+            return;
+        }
+        submitBtn.disabled = true;
+        var body = new FormData();
+        body.append('payload', payload);
+        body.append('_token', csrfToken);
+        fetch(decryptUrl, {
+            method: 'POST',
+            body: body,
+            credentials: 'same-origin',
+            headers: {
+                Accept: 'application/json',
+                'X-Requested-With': 'XMLHttpRequest'
+            }
+        })
+            .then(function (res) {
+                return res.json().then(function (data) {
+                    if (!res.ok) {
+                        var err = 'Не удалось расшифровать.';
+                        if (data && data.error) {
+                            err = data.error;
+                        }
+                        throw new Error(err);
+                    }
+                    if (!data || typeof data.value !== 'string') {
+                        throw new Error('Пустой ответ.');
+                    }
+                    showResult(data.value);
+                });
+            })
+            .catch(function (err) {
+                showError(err.message || 'Ошибка.');
+            })
+            .finally(function () {
+                submitBtn.disabled = false;
+            });
+    });
+
+    if (copyBtn) {
+        copyBtn.addEventListener('click', function () {
+            copyPlain();
+        });
+    }
+})();
+</script>

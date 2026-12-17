@@ -104,4 +104,26 @@ final class VaultShieldSecretServiceTest extends TestCase
         unlink($tmpVaultsRoot . '/acms-master-password.txt');
         rmdir($tmpVaultsRoot);
     }
+
+    public function testDecryptUserSuppliedCipherTextFromBlob(): void
+    {
+        $tmpVaultsRoot = sys_get_temp_dir() . '/acms-shield-test-' . uniqid('', true);
+        mkdir($tmpVaultsRoot, 0777, true);
+        file_put_contents($tmpVaultsRoot . '/acms-master-password.txt', 'test-master');
+
+        $vaultService = $this->createMock(VaultService::class);
+        $vaultService->method('getVaultsRootDirectory')->willReturn($tmpVaultsRoot);
+
+        $service = new VaultShieldSecretService($vaultService);
+        $plain = 'secret-value-123';
+        $sealedDoc = $service->sealFileContentForDisk('demo', "\u{1F6E1}\u{FE0F}(" . $plain . ')');
+        if (!preg_match('/acms-encrypt-v1:[A-Za-z0-9+/=]+/', $sealedDoc, $blobMatch)) {
+            self::fail('blob missing');
+        }
+        $decrypted = $service->decryptUserSuppliedCipherText($blobMatch[0]);
+        self::assertSame($plain, $decrypted);
+
+        unlink($tmpVaultsRoot . '/acms-master-password.txt');
+        rmdir($tmpVaultsRoot);
+    }
 }

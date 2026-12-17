@@ -123,6 +123,50 @@ class VaultShieldSecretService
      *
      * @return array{value: string}|null
      */
+    /**
+     * Расшифровка вставленной строки: blob, inner с маской или целый маркер 🛡️(…)/🎭(…).
+     */
+    public function decryptUserSuppliedCipherText(string $input): ?string
+    {
+        $master = $this->readMasterPassword();
+        if ($master === null) {
+            return null;
+        }
+
+        $text = trim($input);
+        if ($text === '') {
+            return null;
+        }
+
+        if (preg_match(self::SHIELD_PATTERN, $text, $shieldMatches)) {
+            $innerReveal = $this->revealSealedMarkerInner('shield', $shieldMatches[1]);
+            if ($innerReveal !== null) {
+                return $innerReveal['value'];
+            }
+        }
+
+        if (preg_match(self::ALIAS_PATTERN, $text, $aliasMatches)) {
+            $innerReveal = $this->revealSealedMarkerInner('alias', $aliasMatches[1]);
+            if ($innerReveal !== null) {
+                return $innerReveal['value'];
+            }
+        }
+
+        $parsed = $this->parseShieldInner($text);
+        if ($this->sealedPayloadPrefixLength($parsed['value']) > 0) {
+            $plain = $this->decryptPayload($parsed['value'], $master);
+            if ($plain !== null) {
+                return $plain;
+            }
+        }
+
+        if ($this->sealedPayloadPrefixLength($text) > 0) {
+            return $this->decryptPayload($text, $master);
+        }
+
+        return null;
+    }
+
     public function revealSealedMarkerInner(string $markerKind, string $inner): ?array
     {
         $master = $this->readMasterPassword();

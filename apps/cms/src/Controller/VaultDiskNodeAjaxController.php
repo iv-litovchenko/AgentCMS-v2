@@ -88,6 +88,31 @@ class VaultDiskNodeAjaxController extends AbstractController
         return new JsonResponse(['value' => $revealed['value']]);
     }
 
+    #[Route('/ajax/vault/shield-decrypt', name: 'ajax_vault_shield_decrypt', methods: ['POST'])]
+    public function shieldDecryptPayload(Request $request): Response
+    {
+        if (!$this->isAjaxRequest($request)) {
+            return new JsonResponse(['error' => 'Ожидается AJAX-запрос.'], Response::HTTP_BAD_REQUEST);
+        }
+
+        $token = $request->request->getString('_token');
+        if (!$this->isCsrfTokenValid(self::SHIELD_REVEAL_CSRF_ID, $token)) {
+            return new JsonResponse(['error' => 'Неверный CSRF-токен.'], Response::HTTP_FORBIDDEN);
+        }
+
+        $payload = $request->request->getString('payload');
+        if (trim($payload) === '') {
+            return new JsonResponse(['error' => 'Вставьте зашифрованную строку.'], Response::HTTP_BAD_REQUEST);
+        }
+
+        $plain = $this->vaultShieldSecretService->decryptUserSuppliedCipherText($payload);
+        if ($plain === null) {
+            return new JsonResponse(['error' => 'Не удалось расшифровать. Проверьте строку и мастер-ключ.'], Response::HTTP_BAD_REQUEST);
+        }
+
+        return new JsonResponse(['value' => $plain]);
+    }
+
     #[Route('/ajax/vault/disk-node/preview', name: 'ajax_vault_disk_node_preview_upload', methods: ['POST'])]
     public function uploadDiskNodePreview(Request $request): Response
     {
