@@ -3,7 +3,7 @@
 <div class="mx-auto {{ footer_meta_container_class|default('max-w-6xl') }} px-4 py-4 text-xs text-zinc-500 sm:px-6">
     {% if footer_meta_stack_only|default(false) %}
         <div class="flex flex-col items-center gap-2 text-center">
-            <p>{{ cms_site_title }} · v{{ app_version }}</p>
+            <p>{{ cms_site_title }} — сохраняем важное · v{{ app_version }}</p>
             {% if footer_quote %}
                 <p class="max-w-full text-[11px] leading-snug text-zinc-400" title="Цитата">{{ footer_quote }}</p>
             {% endif %}
@@ -11,7 +11,7 @@
     {% else %}
         <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
             <div class="flex min-w-0 flex-col gap-0.5">
-                <p>{{ cms_site_title }} · v{{ app_version }}</p>
+                <p>{{ cms_site_title }} — сохраняем важное · v{{ app_version }}</p>
                 {% if not footer_meta_hide_render_stats|default(false) %}
                     <p class="min-w-0 text-zinc-400">
                         Время генерации страницы: __ACMS_STAT_TIME__
