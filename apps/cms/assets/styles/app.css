@@ -648,6 +648,18 @@
   /* Переключатель хранилищ: flyout секций (2-й уровень) */
   .acms-vault-menu-flyout {
     display: none;
+    position: absolute;
+    z-index: 110;
+  }
+
+  .acms-vault-menu-row:hover,
+  .acms-vault-menu-row:focus-within {
+    z-index: 100;
+  }
+
+  .acms-vault-menu-flyout > div {
+    position: relative;
+    z-index: 110;
   }
 
   .acms-vault-menu-row:hover .acms-vault-menu-flyout,
@@ -663,5 +675,15 @@
   .acms-vault-menu-row:hover .acms-vault-menu-chevron,
   .acms-vault-menu-row:focus-within .acms-vault-menu-chevron {
     opacity: 1;
+  }
+
+  .acms-storages-misc-hint {
+    display: none;
+  }
+
+  .acms-storages-misc-row:hover .acms-storages-misc-hint,
+  .acms-storages-misc-row:focus .acms-storages-misc-hint,
+  .acms-storages-misc-row:focus-within .acms-storages-misc-hint {
+    display: block;
   }
 }
