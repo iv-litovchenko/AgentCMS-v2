@@ -23,6 +23,7 @@ module.exports = defineConfig({
         'ui/vault_disk_node_body_paste': path.resolve(__dirname, 'assets/ui/vault-disk-node-body-paste.js'),
         'ui/disk_listing_file_actions': path.resolve(__dirname, 'assets/ui/disk-listing-file-actions.js'),
         'ui/disk_blog_feed_listing': path.resolve(__dirname, 'assets/ui/disk-blog-feed-listing.js'),
+        'ui/mobile_capture_qr': path.resolve(__dirname, 'assets/ui/mobile-capture-qr.js'),
       },
     },
   },

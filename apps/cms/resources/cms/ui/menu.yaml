@@ -45,6 +45,11 @@ apps:
     - label: Symfony AI
       name: symfony_ai
       hide_apps_nav: true
+    - label: Мобильный ввод
+      name: mobile_capture
+      route: mobile_capture
+      active_on:
+        route: mobile_capture
 
 # Инстансы CMS (заготовка — переключение появится позже)
 instances:

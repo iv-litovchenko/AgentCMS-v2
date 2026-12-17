@@ -28,20 +28,7 @@
             <a href="{{ path('home') }}"
                class="flex min-w-0 min-h-11 flex-1 flex-col justify-center gap-px rounded-r-lg px-2.5 hover:bg-zinc-50 sm:px-3"
                title="{% if header_quote %}Цитата · {{ cms_site_title }}{% else %}{{ cms_site_title }}{% endif %}">
-                <span class="truncate text-sm font-semibold leading-tight tracking-tight text-zinc-900">
-                    {% if header_quote %}
-                        {{ header_quote }}
-                    {% else %}
-                        {{ cms_site_title }}
-                    {% endif %}
-                </span>
-                <span class="truncate text-[10px] leading-snug text-zinc-500">
-                    {% if header_quote %}
-                        {{ ui_menu_instance_label }}<span class="text-zinc-300"> · </span>{{ cms_site_title }}
-                    {% else %}
-                        {{ ui_menu_instance_label }}
-                    {% endif %}
-                </span>
+                {% include 'partials/_header_brand_title_lines.html.twig' %}
             </a>
         </div>
 
@@ -196,6 +183,7 @@
                         <p class="truncate font-medium text-zinc-900">{{ ui_menu_profile.display_name }}</p>
                         <p class="truncate text-xs text-zinc-500">{{ ui_menu_profile.email }}</p>
                     </div>
+                    {% include 'partials/_header_mobile_capture_qr.html.twig' %}
                     {% for item in ui_menu_profile_dropdown %}
                         {% if item.type == 'divider' %}
                             <div class="my-1 border-t border-zinc-100"></div>
@@ -263,3 +251,4 @@
     });
 })();
 </script>
+{% include 'partials/_mobile_capture_qr_scripts.html.twig' %}

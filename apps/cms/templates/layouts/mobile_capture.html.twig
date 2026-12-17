@@ -1,0 +1,20 @@
+{% extends 'base.html.twig' %}
+
+{% block stylesheets %}
+    {% include 'partials/ui_asset_stylesheets.html.twig' with {extra: ui_asset_extra|default([])} %}
+{% endblock %}
+
+{% block body %}
+    <div class="flex min-h-full flex-col bg-zinc-50">
+        {% include 'mobile/partials/header.html.twig' %}
+        <main class="mx-auto flex w-full max-w-lg flex-1 flex-col px-4 py-5">
+            {% block mobile_main %}{% endblock %}
+        </main>
+        {% include 'mobile/partials/footer.html.twig' %}
+    </div>
+{% endblock %}
+
+{% block javascripts %}
+    {% include 'partials/ui_asset_scripts.html.twig' with {extra: ui_asset_extra|default([])} %}
+    {% block mobile_javascripts %}{% endblock %}
+{% endblock %}

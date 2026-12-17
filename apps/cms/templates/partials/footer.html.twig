@@ -21,19 +21,5 @@
             </div>
         </details>
     </div>
-    <div class="mx-auto flex max-w-6xl flex-col gap-1 px-4 py-4 text-xs text-zinc-500 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-        <div class="flex min-w-0 flex-col gap-0.5">
-            <p>{{ cms_site_title }} · v{{ app_version }}</p>
-            <p class="min-w-0 text-zinc-400">
-                Время генерации страницы: __ACMS_STAT_TIME__
-                <span class="text-zinc-300"> · </span>
-                Размер страницы: __ACMS_STAT_SIZE__
-                <span class="text-zinc-300"> · </span>
-                Кол-во строк: __ACMS_STAT_LINES__
-            </p>
-        </div>
-        {% if footer_quote %}
-            <p class="shrink-0 text-zinc-400" title="Цитата">{{ footer_quote }}</p>
-        {% endif %}
-    </div>
+    {% include 'partials/_footer_site_meta.html.twig' %}
 </footer>

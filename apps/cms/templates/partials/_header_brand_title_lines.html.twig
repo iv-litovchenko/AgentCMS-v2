@@ -1,0 +1,14 @@
+<span class="truncate text-sm font-semibold leading-tight tracking-tight text-zinc-900">
+    {% if header_quote %}
+        {{ header_quote }}
+    {% else %}
+        {{ cms_site_title }}
+    {% endif %}
+</span>
+<span class="truncate text-[10px] leading-snug text-zinc-500">
+    {% if header_quote %}
+        {{ ui_menu_instance_label }}<span class="text-zinc-300"> · </span>{{ cms_site_title }}
+    {% else %}
+        {{ ui_menu_instance_label }}
+    {% endif %}
+</span>

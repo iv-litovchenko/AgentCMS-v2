@@ -1,0 +1,5 @@
+{% set mobile_capture_qr_assets = vite_entry_assets('ui/mobile_capture_qr') %}
+{% include 'partials/vite_module_scripts.html.twig' with {
+    vite_module_scripts: mobile_capture_qr_assets.scripts,
+    vite_module_package: 'mobile_capture_qr',
+} only %}

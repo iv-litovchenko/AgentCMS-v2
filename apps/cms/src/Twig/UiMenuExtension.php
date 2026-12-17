@@ -2,6 +2,7 @@
 
 namespace App\Twig;
 
+use App\Service\MobileCaptureUrlService;
 use App\Service\UiMenuService;
 use Twig\Extension\AbstractExtension;
 use Twig\Extension\GlobalsInterface;
@@ -10,9 +11,14 @@ class UiMenuExtension extends AbstractExtension implements GlobalsInterface
 {
     private UiMenuService $uiMenuService;
 
-    public function __construct(UiMenuService $uiMenuService)
-    {
+    private MobileCaptureUrlService $mobileCaptureUrlService;
+
+    public function __construct(
+        UiMenuService $uiMenuService,
+        MobileCaptureUrlService $mobileCaptureUrlService
+    ) {
         $this->uiMenuService = $uiMenuService;
+        $this->mobileCaptureUrlService = $mobileCaptureUrlService;
     }
 
     /**
@@ -34,6 +40,7 @@ class UiMenuExtension extends AbstractExtension implements GlobalsInterface
             'ui_menu_search_url' => $this->uiMenuService->getHeaderSearchUrl(),
             'ui_menu_search_available' => $this->uiMenuService->isHeaderSearchAvailable(),
             'ui_menu_search_active' => $this->uiMenuService->isHeaderSearchActive(),
+            'ui_mobile_capture_url' => $this->mobileCaptureUrlService->getCapturePageAbsoluteUrl(),
         ];
     }
 }
