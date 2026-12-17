@@ -19,18 +19,98 @@
             </div>
             <label class="block">
                 <span class="sr-only">Выбрать фото или снять камерой</span>
-                <div class="flex aspect-[4/3] flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-zinc-300 bg-zinc-50 text-zinc-500">
-                    <svg class="h-10 w-10 text-zinc-300" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1" stroke="currentColor" aria-hidden="true">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="m2.25 15.75 5.159-5.159a2.25 2.25 0 0 1 3.182 0l5.159 5.159m-1.5-1.5 1.409-1.409a2.25 2.25 0 0 1 3.182 0l2.909 2.909M3.75 21h16.5A2.25 2.25 0 0 0 22.5 18.75V5.25A2.25 2.25 0 0 0 20.25 3H3.75A2.25 2.25 0 0 0 1.5 5.25v13.5A2.25 2.25 0 0 0 3.75 21Z"/>
-                    </svg>
-                    <span class="text-xs font-medium">Нажмите, чтобы снять или выбрать</span>
+                <div class="relative aspect-[4/3] overflow-hidden rounded-lg border border-dashed border-zinc-300 bg-zinc-50" data-mc-photo-placeholder>
+                    <div class="flex h-full flex-col items-center justify-center gap-2 text-zinc-500">
+                        <svg class="h-10 w-10 text-zinc-300" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1" stroke="currentColor" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="m2.25 15.75 5.159-5.159a2.25 2.25 0 0 1 3.182 0l5.159 5.159m-1.5-1.5 1.409-1.409a2.25 2.25 0 0 1 3.182 0l2.909 2.909M3.75 21h16.5A2.25 2.25 0 0 0 22.5 18.75V5.25A2.25 2.25 0 0 0 20.25 3H3.75A2.25 2.25 0 0 0 1.5 5.25v13.5A2.25 2.25 0 0 0 3.75 21Z"/>
+                        </svg>
+                        <span class="text-xs font-medium">Нажмите, чтобы снять или выбрать</span>
+                    </div>
                 </div>
+                <img data-mc-photo-preview
+                     alt=""
+                     class="hidden aspect-[4/3] w-full rounded-lg border border-zinc-200 object-cover">
                 <input type="file"
+                       data-mc-photo-input
                        accept="image/*"
                        capture="environment"
                        class="sr-only">
             </label>
-            <p class="mt-2 text-[10px] text-zinc-400">Пока заглушка — подключим загрузку в хранилище.</p>
+            <p class="mt-2 text-[10px] text-zinc-400">Превью на устройстве; отправка на сервер — скоро.</p>
+        </section>
+
+        <section class="rounded-xl border border-zinc-200 bg-white p-4 shadow-sm">
+            <div class="mb-3 flex items-center gap-2">
+                <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-violet-50 text-violet-700" aria-hidden="true">
+                    <svg class="h-5 w-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                        <path stroke-linecap="round" d="M15.75 10.5l4.72-4.72a.75.75 0 0 1 1.28.53v11.38a.75.75 0 0 1-1.28.53l-4.72-4.72M4.5 18.75h9a2.25 2.25 0 0 0 2.25-2.25v-9a2.25 2.25 0 0 0-2.25-2.25h-9A2.25 2.25 0 0 0 2.25 7.5v9a2.25 2.25 0 0 0 2.25 2.25Z"/>
+                    </svg>
+                </span>
+                <div>
+                    <h2 class="text-sm font-semibold text-zinc-900">Видео</h2>
+                    <p class="text-xs text-zinc-500">Файл, камера или короткий ролик</p>
+                </div>
+            </div>
+            <label class="mb-3 block">
+                <span class="sr-only">Выбрать видео из галереи</span>
+                <span data-mc-video-file-placeholder
+                      class="flex w-full items-center justify-center rounded-lg border border-dashed border-zinc-300 bg-zinc-50 px-3 py-3 text-xs font-medium text-zinc-600">
+                    Выбрать видео из галереи
+                </span>
+                <video data-mc-video-file-playback
+                       class="hidden w-full rounded-lg border border-zinc-200"
+                       controls
+                       playsinline></video>
+                <input type="file"
+                       data-mc-video-file-input
+                       accept="video/*"
+                       class="sr-only">
+            </label>
+            <button type="button"
+                    data-mc-video-btn
+                    class="w-full rounded-lg border border-zinc-200 bg-zinc-50 px-4 py-3 text-sm font-medium text-zinc-800">
+                Снять видео
+            </button>
+            <video data-mc-video-live
+                   class="mt-3 hidden w-full rounded-lg border border-zinc-200"
+                   autoplay
+                   muted
+                   playsinline></video>
+            <video data-mc-video-playback
+                   class="mt-3 hidden w-full rounded-lg border border-zinc-200"
+                   controls
+                   playsinline></video>
+            <p data-mc-video-status class="mt-2 text-[10px] text-zinc-500"></p>
+        </section>
+
+        <section class="rounded-xl border border-zinc-200 bg-white p-4 shadow-sm">
+            <div class="mb-3 flex items-center gap-2">
+                <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-indigo-50 text-indigo-700" aria-hidden="true">
+                    <svg class="h-5 w-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 17.25v1.007a3 3 0 0 1-.879 2.122L7.5 21h9l-.621-.621A3 3 0 0 1 15 18.257V17.25m6-12V15a2.25 2.25 0 0 1-2.25 2.25H5.25A2.25 2.25 0 0 1 3 15V5.25m18 0A2.25 2.25 0 0 0 18.75 3H5.25A2.25 2.25 0 0 0 3 5.25m18 0V12a2.25 2.25 0 0 1-2.25 2.25H5.25A2.25 2.25 0 0 1 3 12V5.25"/>
+                    </svg>
+                </span>
+                <div>
+                    <h2 class="text-sm font-semibold text-zinc-900">Экран</h2>
+                    <p class="text-xs text-zinc-500">Запись вкладки или экрана</p>
+                </div>
+            </div>
+            <p data-mc-screen-hint class="mb-2 text-[10px] text-zinc-400">Удобнее с ПК; на iPhone обычно недоступно.</p>
+            <button type="button"
+                    data-mc-screen-btn
+                    class="w-full rounded-lg border border-zinc-200 bg-zinc-50 px-4 py-3 text-sm font-medium text-zinc-800">
+                Записать экран
+            </button>
+            <video data-mc-screen-live
+                   class="mt-3 hidden w-full rounded-lg border border-zinc-200"
+                   autoplay
+                   muted
+                   playsinline></video>
+            <video data-mc-screen-playback
+                   class="mt-3 hidden w-full rounded-lg border border-zinc-200"
+                   controls
+                   playsinline></video>
+            <p data-mc-screen-status class="mt-2 text-[10px] text-zinc-500"></p>
         </section>
 
         <section class="rounded-xl border border-zinc-200 bg-white p-4 shadow-sm">
@@ -46,15 +126,49 @@
                 </div>
             </div>
             <button type="button"
-                    class="flex w-full items-center justify-center gap-2 rounded-lg border border-zinc-200 bg-zinc-50 px-4 py-6 text-sm font-medium text-zinc-400"
-                    disabled
-                    title="Скоро">
-                <span class="flex h-12 w-12 items-center justify-center rounded-full border-2 border-zinc-200 bg-white">
-                    <span class="h-4 w-4 rounded-full bg-rose-300"></span>
-                </span>
-                Удерживать для записи
+                    data-mc-voice-btn
+                    class="w-full rounded-lg border border-zinc-200 bg-zinc-50 px-4 py-3 text-sm font-medium text-zinc-800">
+                Начать запись
             </button>
-            <p class="mt-2 text-[10px] text-zinc-400">Заготовка под MediaRecorder.</p>
+            <audio data-mc-voice-playback class="mt-3 hidden w-full" controls></audio>
+            <p data-mc-voice-status class="mt-2 text-[10px] text-zinc-500"></p>
+            {% include 'mobile/partials/_capture_inbox_stub.html.twig' with {
+                kind: 'voice',
+                items: [
+                    { title: 'Мысль по каталогу хранилищ', time: 'сегодня, 14:02', meta: '0:24' },
+                    { title: 'Напоминание агенту', time: 'вчера, 21:18', meta: '0:41' },
+                    { title: 'Черновик без текста', time: 'пн, 09:05', meta: '0:12' },
+                ],
+            } %}
+        </section>
+
+        <section class="rounded-xl border border-zinc-200 bg-white p-4 shadow-sm">
+            <div class="mb-3 flex items-center gap-2">
+                <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-amber-50 text-amber-800" aria-hidden="true">
+                    <svg class="h-5 w-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125V5.625a3.375 3.375 0 0 0-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z"/>
+                    </svg>
+                </span>
+                <div>
+                    <h2 class="text-sm font-semibold text-zinc-900">Файл</h2>
+                    <p class="text-xs text-zinc-500">Любой документ из «Файлы» или облака</p>
+                </div>
+            </div>
+            <label class="block">
+                <span class="sr-only">Выбрать файл</span>
+                <span data-mc-file-placeholder
+                      class="flex w-full items-center justify-center rounded-lg border border-dashed border-zinc-300 bg-zinc-50 px-3 py-4 text-xs font-medium text-zinc-600">
+                    Выбрать файл
+                </span>
+                <img data-mc-file-preview
+                     alt=""
+                     class="mt-3 hidden w-full rounded-lg border border-zinc-200 object-contain max-h-48">
+                <p data-mc-file-meta class="mt-2 hidden text-xs text-zinc-600"></p>
+                <input type="file"
+                       data-mc-file-input
+                       class="sr-only">
+            </label>
+            <p class="mt-2 text-[10px] text-zinc-400">На iPhone откроется выбор из Файлов, iCloud, других приложений.</p>
         </section>
 
         <section class="rounded-xl border border-zinc-200 bg-white p-4 shadow-sm">
@@ -76,6 +190,14 @@
                           class="w-full resize-y rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-2.5 text-base text-zinc-900 placeholder:text-zinc-400 focus:border-zinc-400 focus:bg-white focus:outline-none focus:ring-1 focus:ring-zinc-300"
                           placeholder="Что занести на сайт…"></textarea>
             </label>
+            {% include 'mobile/partials/_capture_inbox_stub.html.twig' with {
+                kind: 'text',
+                items: [
+                    { title: 'Купить SSL для тестового стенда, уточнить у ИТ', time: 'сегодня, 11:40', meta: 'текст' },
+                    { title: 'Слот posts — черновик поста про мобильный ввод', time: 'сегодня, 08:15', meta: 'текст' },
+                    { title: 'Ссылка на README + два пункта todo', time: 'ср, 19:22', meta: 'текст' },
+                ],
+            } %}
             <button type="button"
                     class="mt-3 w-full rounded-lg bg-zinc-200 px-4 py-2.5 text-sm font-medium text-zinc-500"
                     disabled>
@@ -83,4 +205,8 @@
             </button>
         </section>
     </div>
+{% endblock %}
+
+{% block mobile_javascripts %}
+    {% include 'partials/_mobile_capture_media_scripts.html.twig' %}
 {% endblock %}
