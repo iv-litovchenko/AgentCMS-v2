@@ -62,7 +62,7 @@ class VaultSlotFolderWriter
         }
 
         if ($this->vaultRecordMaterialsStorage->isDiskPathUnderRecordMaterialsFolder($folderDiskPath)) {
-            return false;
+            return true;
         }
 
         $split = VaultNodeStorage::splitFolderDiskPath($folderDiskPath);
@@ -740,6 +740,15 @@ class VaultSlotFolderWriter
      */
     private function resolveAcceptFilesForFolder(string $vaultSlug, string $folderDiskPath): array
     {
+        if ($this->vaultRecordMaterialsStorage->isDiskPathUnderRecordMaterialsFolder($folderDiskPath)) {
+            $rules = $this->typeSchemaRegistry->resolveRecordEnvelopeSubdirRules('materials', $vaultSlug);
+            if (isset($rules['accept_files']) && is_array($rules['accept_files'])) {
+                return $rules['accept_files'];
+            }
+
+            return [];
+        }
+
         $split = VaultNodeStorage::splitFolderDiskPath($folderDiskPath);
         if ($split['folder_suffix'] === '') {
             return [];

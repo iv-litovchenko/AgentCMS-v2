@@ -3585,7 +3585,6 @@ class VaultDiskNodeController extends AbstractController
         }
 
         $folderView = $this->buildFolderListingViewData($vault, $materialsPath, $listing);
-        $folderView['disk_folder_slot_actions'] = false;
 
         $title = 'Доп. материалы';
         $materialsNode = $this->vaultNodeScanner->readDiskNode($vault['slug'], $materialsPath);
@@ -3602,7 +3601,6 @@ class VaultDiskNodeController extends AbstractController
             'disk_folder_listing_icon_class' => 'text-emerald-600',
             'disk_folder_listing_display_path' => $materialsPath,
             'disk_folder_listing_show_prefix_idea' => false,
-            'disk_folder_slot_actions' => false,
             'vault' => $vault,
         ]);
 
