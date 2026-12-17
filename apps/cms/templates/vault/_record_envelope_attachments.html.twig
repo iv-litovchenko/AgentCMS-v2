@@ -48,11 +48,12 @@
                                                 listing_hover_on_thumb: true,
                                             } only %}
                                         </div>
-                                        {% include 'vault/_disk_listing_inline_audio.html.twig' with {
+                                        {% include 'vault/_disk_listing_inline_media.html.twig' with {
                                             entry: _entry,
                                             vault: vault,
-                                            inline_audio_wrapper_class: 'min-w-0 pl-6 pr-0.5',
-                                            inline_audio_class: 'acms-listing-inline-audio--stacked h-8 w-full max-w-full',
+                                            inline_media_wrapper_class: 'min-w-0 pl-6 pr-0.5',
+                                            inline_media_audio_class: 'acms-listing-inline-audio--stacked h-8 w-full max-w-full',
+                                            inline_media_video_class: 'acms-listing-inline-video--stacked w-full max-w-full',
                                         } only %}
                                     </div>
                                 </li>

@@ -76,11 +76,12 @@
                     </div>
                     {% if not entry.is_dir|default(false) %}
                         {% set _audio_pad = isRootListingLevel ? 'min-w-0 pl-9 pr-0.5' : 'min-w-0 pl-6 pr-0.5' %}
-                        {% include 'vault/_disk_listing_inline_audio.html.twig' with {
+                        {% include 'vault/_disk_listing_inline_media.html.twig' with {
                             entry: entry,
                             vault: vault,
-                            inline_audio_wrapper_class: _audio_pad,
-                            inline_audio_class: 'acms-listing-inline-audio--stacked h-8 w-full max-w-full',
+                            inline_media_wrapper_class: _audio_pad,
+                            inline_media_audio_class: 'acms-listing-inline-audio--stacked h-8 w-full max-w-full',
+                            inline_media_video_class: 'acms-listing-inline-video--stacked w-full max-w-full',
                         } only %}
                     {% endif %}
                 </div>
