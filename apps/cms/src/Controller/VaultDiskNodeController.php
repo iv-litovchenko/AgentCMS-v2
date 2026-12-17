@@ -1825,8 +1825,6 @@ class VaultDiskNodeController extends AbstractController
             $nodePath,
             $diskNode
         );
-        $diskNode = $this->vaultShieldSecretService->revealDiskNodeForUi($vault['slug'], $diskNode);
-
         $sourceDiskPathForSidecar = $this->resolveSourceDiskPathForSidecarView($vault['slug'], $nodePath, $diskNode);
         if ($sourceDiskPathForSidecar !== '') {
             $attachmentSourceRedirect = $this->redirectToEnvelopeAttachmentViewIfApplicable(
@@ -4137,8 +4135,6 @@ class VaultDiskNodeController extends AbstractController
     ): array {
         $fileView = $this->contentFileViewResolver->resolve($vaultSlug, $diskNode, $absolutePath);
         $rawText = $this->readDiskFileRawText($absolutePath, $fileView['mode']);
-        $rawText = $this->vaultShieldSecretService->revealFileContentForUi($vaultSlug, $rawText);
-
         $body = '';
         if (isset($diskNode['body']) && is_string($diskNode['body'])) {
             $body = $diskNode['body'];

@@ -76,6 +76,8 @@ function copyTextToClipboard(text) {
 
 var RU_PHONE_PATTERN = /(?:\+7|8)\s*\(?\d{3}\)?[\s\-]*\d{3}[\s\-]*\d{2}[\s\-]*\d{2}/g;
 var SHIELD_SECRET_PATTERN = /\uD83D\uDEE1\uFE0F?\s*\(([^)]+)\)/g;
+var plainShieldByAnchor = new WeakMap();
+var plainAliasByAnchor = new WeakMap();
 var USER_LOGIN_PATTERN = /\uD83D\uDC64\uFE0F?\s*\(([^)]+)\)/g;
 var ALIAS_MARKER_PATTERN = /\uD83C\uDFAD\uFE0F?\s*\(([^)]+)\)/g;
 var COPY_MARKER_PATTERN = /\uD83D\uDCCB\uFE0F?\s*\(([^)]+)\)/g;
@@ -445,6 +447,99 @@ function isMarkdownSecretsVisibleOnHost(host) {
   return host.getAttribute('data-acms-markdown-secrets-visible') === '1';
 }
 
+function findMarkdownRenderHost(node) {
+  var el = node;
+  while (el) {
+    if (el.getAttribute && el.hasAttribute('data-acms-markdown-render')) {
+      return el;
+    }
+    el = el.parentElement;
+  }
+  return null;
+}
+
+function formatMaskSuffix(s, e) {
+  var parts = '';
+  if (s > 0) {
+    parts = parts + 's' + String(s);
+  }
+  if (e > 0) {
+    parts = parts + 'e' + String(e);
+  }
+  if (parts === '') {
+    return '';
+  }
+  return '|' + parts;
+}
+
+function buildShieldInnerFromAnchor(anchor, sealedValue) {
+  var mask = readSecretMaskFromAnchor(anchor);
+  return sealedValue + formatMaskSuffix(mask.s, mask.e);
+}
+
+function fetchSealedMarkerPlain(host, kind, inner) {
+  if (!host) {
+    return Promise.reject(new Error('no host'));
+  }
+  var url = trimString(host.getAttribute('data-acms-markdown-shield-reveal-url') || '');
+  var vaultSlug = trimString(host.getAttribute('data-acms-markdown-vault-slug') || '');
+  var csrf = trimString(host.getAttribute('data-acms-markdown-shield-csrf') || '');
+  if (url === '' || vaultSlug === '') {
+    return Promise.reject(new Error('no reveal config'));
+  }
+  var formData = new FormData();
+  formData.append('vault_slug', vaultSlug);
+  formData.append('kind', kind);
+  formData.append('inner', inner);
+  formData.append('_token', csrf);
+  return fetch(url, {
+    method: 'POST',
+    body: formData,
+    credentials: 'same-origin',
+    headers: {
+      Accept: 'application/json',
+      'X-Requested-With': 'XMLHttpRequest',
+    },
+  }).then(function (res) {
+    return res.json().then(function (payload) {
+      if (!res.ok) {
+        var err = 'Не удалось показать.';
+        if (payload && payload.error) {
+          err = payload.error;
+        }
+        throw new Error(err);
+      }
+      if (!payload || typeof payload.value !== 'string') {
+        throw new Error('Пустой ответ.');
+      }
+      return payload.value;
+    });
+  });
+}
+
+function resolveSecretPlainForAnchor(anchor, host) {
+  if (!anchor) {
+    return Promise.resolve('');
+  }
+  var cached = plainShieldByAnchor.get(anchor);
+  if (typeof cached === 'string' && cached !== '') {
+    return Promise.resolve(cached);
+  }
+  var plainAttr = trimString(anchor.getAttribute('data-acms-md-secret') || '');
+  if (plainAttr !== '') {
+    return Promise.resolve(plainAttr);
+  }
+  var sealed = trimString(anchor.getAttribute('data-acms-md-secret-sealed') || '');
+  if (sealed === '') {
+    return Promise.resolve('');
+  }
+  var inner = buildShieldInnerFromAnchor(anchor, sealed);
+  return fetchSealedMarkerPlain(host, 'shield', inner).then(function (plain) {
+    plainShieldByAnchor.set(anchor, plain);
+    return plain;
+  });
+}
+
 function onSecretAnchorClick(event) {
   event.preventDefault();
   event.stopPropagation();
@@ -452,24 +547,27 @@ function onSecretAnchorClick(event) {
   if (!anchor) {
     return;
   }
-  var secretValue = trimString(anchor.getAttribute('data-acms-md-secret') || '');
-  if (secretValue === '') {
-    return;
-  }
-  var revealed = anchor.getAttribute('data-acms-md-secret-revealed') === '1';
-  if (!revealed) {
-    anchor.setAttribute('data-acms-md-secret-revealed', '1');
-    anchor.classList.add('acms-md-link--secret-revealed');
-    setSecretAnchorLabel(anchor, secretValue, true);
-    anchor.setAttribute('title', 'Скопировать и скрыть');
-    return;
-  }
-  copyTextToClipboard(secretValue).then(function () {
-    flashContactCopied(anchor, 'secret');
-    anchor.setAttribute('data-acms-md-secret-revealed', '0');
-    anchor.classList.remove('acms-md-link--secret-revealed');
-    setSecretAnchorLabel(anchor, secretValue, false);
-    anchor.setAttribute('title', 'Показать секрет');
+  var host = findMarkdownRenderHost(anchor);
+  resolveSecretPlainForAnchor(anchor, host).then(function (secretValue) {
+    if (secretValue === '') {
+      return;
+    }
+    var revealed = anchor.getAttribute('data-acms-md-secret-revealed') === '1';
+    if (!revealed) {
+      anchor.setAttribute('data-acms-md-secret-revealed', '1');
+      anchor.classList.add('acms-md-link--secret-revealed');
+      updateSecretAnchorText(anchor, secretValue, true);
+      return;
+    }
+    copyTextToClipboard(secretValue).then(function () {
+      flashContactCopied(anchor, 'secret');
+      anchor.setAttribute('data-acms-md-secret-revealed', '0');
+      anchor.classList.remove('acms-md-link--secret-revealed');
+      plainShieldByAnchor.delete(anchor);
+      updateSecretAnchorText(anchor, secretValue, false);
+    }).catch(function () {
+      flashContactCopied(anchor, 'secret');
+    });
   }).catch(function () {
     flashContactCopied(anchor, 'secret');
   });
@@ -494,8 +592,28 @@ function bindAllSecretAnchorsInHost(host) {
   }
 }
 
+function isSealedAcmsPayload(value) {
+  var v = trimString(value);
+  if (v === '') {
+    return false;
+  }
+  if (v.indexOf('acms-encrypt-v1:') === 0) {
+    return true;
+  }
+  if (v.indexOf('acms1:') === 0) {
+    return true;
+  }
+  return false;
+}
+
 function applySecretMaskAttrs(anchor, parsed) {
-  anchor.setAttribute('data-acms-md-secret', parsed.value);
+  if (isSealedAcmsPayload(parsed.value)) {
+    anchor.setAttribute('data-acms-md-secret-sealed', parsed.value);
+    anchor.removeAttribute('data-acms-md-secret');
+  } else {
+    anchor.setAttribute('data-acms-md-secret', parsed.value);
+    anchor.removeAttribute('data-acms-md-secret-sealed');
+  }
   if (parsed.s > 0) {
     anchor.setAttribute('data-acms-md-secret-s', String(parsed.s));
   } else {
@@ -528,18 +646,7 @@ function readSecretMaskFromAnchor(anchor) {
   return { s: s, e: e };
 }
 
-function setSecretAnchorLabel(anchor, secretValue, showPlain) {
-  var parsed = parseShieldPayload(secretValue);
-  if (parsed.value === '') {
-    return;
-  }
-  applySecretMaskAttrs(anchor, parsed);
-  if (showPlain) {
-    anchor.setAttribute('title', 'Скопировать и скрыть');
-  } else {
-    anchor.setAttribute('title', 'Показать секрет');
-    anchor.setAttribute('data-acms-md-secret-revealed', '0');
-  }
+function replaceAnchorTextContent(anchor, text) {
   var i;
   var nodes = anchor.childNodes;
   for (i = nodes.length - 1; i >= 0; i--) {
@@ -547,12 +654,41 @@ function setSecretAnchorLabel(anchor, secretValue, showPlain) {
       anchor.removeChild(nodes[i]);
     }
   }
+  anchor.appendChild(document.createTextNode(text));
+}
+
+function updateSecretAnchorText(anchor, plainValue, showPlain) {
   var mask = readSecretMaskFromAnchor(anchor);
   if (showPlain) {
-    anchor.appendChild(document.createTextNode(parsed.value));
-  } else {
-    anchor.appendChild(document.createTextNode(maskedSecretDisplay(parsed.value, mask.s, mask.e)));
+    anchor.setAttribute('title', 'Скопировать и скрыть');
+    replaceAnchorTextContent(anchor, plainValue);
+    return;
   }
+  anchor.setAttribute('title', 'Показать секрет');
+  anchor.setAttribute('data-acms-md-secret-revealed', '0');
+  var sealed = trimString(anchor.getAttribute('data-acms-md-secret-sealed') || '');
+  if (sealed !== '') {
+    replaceAnchorTextContent(anchor, maskedSecretDisplay('', 0, 0));
+    return;
+  }
+  replaceAnchorTextContent(anchor, maskedSecretDisplay(plainValue, mask.s, mask.e));
+}
+
+function initSecretAnchorFromInner(anchor, secretInner, showPlain) {
+  var parsed = parseShieldPayload(secretInner);
+  if (parsed.value === '') {
+    return;
+  }
+  applySecretMaskAttrs(anchor, parsed);
+  if (showPlain && !isSealedAcmsPayload(parsed.value)) {
+    updateSecretAnchorText(anchor, parsed.value, true);
+    return;
+  }
+  if (showPlain) {
+    updateSecretAnchorText(anchor, parsed.value, false);
+    return;
+  }
+  updateSecretAnchorText(anchor, parsed.value, false);
 }
 
 function createSecretLinkElement(secretInner, showPlain) {
@@ -560,7 +696,7 @@ function createSecretLinkElement(secretInner, showPlain) {
   anchor.setAttribute('href', '#');
   applyMarkdownLinkClasses(anchor, 'secret');
   anchor.setAttribute('role', 'button');
-  setSecretAnchorLabel(anchor, secretInner, showPlain);
+  initSecretAnchorFromInner(anchor, secretInner, showPlain);
   bindSecretAnchorInteraction(anchor);
   return anchor;
 }
@@ -835,17 +971,7 @@ function parseAliasPayload(inner) {
 }
 
 function isSealedAliasValue(value) {
-  var v = trimString(value);
-  if (v === '') {
-    return false;
-  }
-  if (v.indexOf('acms-encrypt-v1:') === 0) {
-    return true;
-  }
-  if (v.indexOf('acms1:') === 0) {
-    return true;
-  }
-  return false;
+  return isSealedAcmsPayload(value);
 }
 
 function aliasChipLabel(parsed) {

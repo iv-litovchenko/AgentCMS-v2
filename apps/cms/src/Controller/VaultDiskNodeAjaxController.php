@@ -7,6 +7,7 @@ use App\Service\TypeSchemaRegistry;
 use App\Service\VaultDiskNodeEditService;
 use App\Service\VaultNodeScanner;
 use App\Service\VaultService;
+use App\Service\VaultShieldSecretService;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -27,18 +28,64 @@ class VaultDiskNodeAjaxController extends AbstractController
 
     private TypeSchemaRegistry $typeSchemaRegistry;
 
+    private VaultShieldSecretService $vaultShieldSecretService;
+
     public function __construct(
         VaultService $vaultService,
         VaultNodeScanner $vaultNodeScanner,
         VaultDiskNodeEditService $vaultDiskNodeEditService,
         SlugGenerator $slugGenerator,
-        TypeSchemaRegistry $typeSchemaRegistry
+        TypeSchemaRegistry $typeSchemaRegistry,
+        VaultShieldSecretService $vaultShieldSecretService
     ) {
         $this->vaultService = $vaultService;
         $this->vaultNodeScanner = $vaultNodeScanner;
         $this->vaultDiskNodeEditService = $vaultDiskNodeEditService;
         $this->slugGenerator = $slugGenerator;
         $this->typeSchemaRegistry = $typeSchemaRegistry;
+        $this->vaultShieldSecretService = $vaultShieldSecretService;
+    }
+
+    private const SHIELD_REVEAL_CSRF_ID = 'vault_shield_reveal';
+
+    #[Route('/ajax/vault/shield-reveal', name: 'ajax_vault_shield_reveal', methods: ['POST'])]
+    public function shieldReveal(Request $request): Response
+    {
+        if (!$this->isAjaxRequest($request)) {
+            return new JsonResponse(['error' => 'Ожидается AJAX-запрос.'], Response::HTTP_BAD_REQUEST);
+        }
+
+        $token = $request->request->getString('_token');
+        if (!$this->isCsrfTokenValid(self::SHIELD_REVEAL_CSRF_ID, $token)) {
+            return new JsonResponse(['error' => 'Неверный CSRF-токен.'], Response::HTTP_FORBIDDEN);
+        }
+
+        $vaultSlug = trim($request->request->getString('vault_slug'));
+        if (!$this->slugGenerator->isValidSlug($vaultSlug)) {
+            return new JsonResponse(['error' => 'Некорректное хранилище.'], Response::HTTP_BAD_REQUEST);
+        }
+
+        $vault = $this->vaultService->findBySlug($vaultSlug);
+        if ($vault === null) {
+            return new JsonResponse(['error' => 'Хранилище не найдено.'], Response::HTTP_NOT_FOUND);
+        }
+
+        $kind = trim($request->request->getString('kind'));
+        if ($kind !== 'shield' && $kind !== 'alias') {
+            return new JsonResponse(['error' => 'Некорректный тип маркера.'], Response::HTTP_BAD_REQUEST);
+        }
+
+        $inner = $request->request->getString('inner');
+        if (trim($inner) === '') {
+            return new JsonResponse(['error' => 'Пустой маркер.'], Response::HTTP_BAD_REQUEST);
+        }
+
+        $revealed = $this->vaultShieldSecretService->revealSealedMarkerInner($kind, $inner);
+        if ($revealed === null) {
+            return new JsonResponse(['error' => 'Не удалось расшифровать.'], Response::HTTP_BAD_REQUEST);
+        }
+
+        return new JsonResponse(['value' => $revealed['value']]);
     }
 
     #[Route('/ajax/vault/disk-node/preview', name: 'ajax_vault_disk_node_preview_upload', methods: ['POST'])]

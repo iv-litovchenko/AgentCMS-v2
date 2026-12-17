@@ -79,4 +79,29 @@ final class VaultShieldSecretServiceTest extends TestCase
         unlink($tmpVaultsRoot . '/acms-master-password.txt');
         rmdir($tmpVaultsRoot);
     }
+
+    public function testRevealSealedMarkerInnerForAjax(): void
+    {
+        $tmpVaultsRoot = sys_get_temp_dir() . '/acms-shield-test-' . uniqid('', true);
+        mkdir($tmpVaultsRoot, 0777, true);
+        file_put_contents($tmpVaultsRoot . '/acms-master-password.txt', 'test-master');
+
+        $vaultService = $this->createMock(VaultService::class);
+        $vaultService->method('getVaultsRootDirectory')->willReturn($tmpVaultsRoot);
+
+        $service = new VaultShieldSecretService($vaultService);
+        $plainInner = 'YL>I~2(vU$GvT|s4e4';
+        $sealedDoc = $service->sealFileContentForDisk('demo', "\u{1F6E1}\u{FE0F}(" . $plainInner . ')');
+        $this->assertStringContainsString('acms-encrypt-v1:', $sealedDoc);
+
+        if (!preg_match('/\x{1F6E1}\x{FE0F}?\s*\(([^)]+)\)/u', $sealedDoc, $m)) {
+            self::fail('marker missing');
+        }
+        $revealed = $service->revealSealedMarkerInner('shield', $m[1]);
+        self::assertNotNull($revealed);
+        self::assertSame('YL>I~2(vU$GvT', $revealed['value']);
+
+        unlink($tmpVaultsRoot . '/acms-master-password.txt');
+        rmdir($tmpVaultsRoot);
+    }
 }

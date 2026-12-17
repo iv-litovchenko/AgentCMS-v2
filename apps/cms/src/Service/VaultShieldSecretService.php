@@ -118,6 +118,56 @@ class VaultShieldSecretService
     /**
      * Контекст для AI: 🎭(…|подпись) → только подпись (реальное имя не отдаётся).
      */
+    /**
+     * Расшифровка inner маркера 🛡️ или 🎭 (только sealed) для AJAX-reveal в превью.
+     *
+     * @return array{value: string}|null
+     */
+    public function revealSealedMarkerInner(string $markerKind, string $inner): ?array
+    {
+        $master = $this->readMasterPassword();
+        if ($master === null) {
+            return null;
+        }
+
+        $kind = trim($markerKind);
+        if ($kind === 'shield') {
+            $parsed = $this->parseShieldInner($inner);
+            if (!$this->isSealedPayload($inner)) {
+                if ($parsed['value'] === '') {
+                    return null;
+                }
+
+                return ['value' => $parsed['value']];
+            }
+            $plain = $this->decryptPayload($parsed['value'], $master);
+            if ($plain === null) {
+                return null;
+            }
+
+            return ['value' => $plain];
+        }
+
+        if ($kind === 'alias') {
+            $parsed = $this->parseAliasInner($inner);
+            if (!$this->isSealedAliasPayload($inner)) {
+                if ($parsed['value'] === '') {
+                    return null;
+                }
+
+                return ['value' => $parsed['value']];
+            }
+            $plain = $this->decryptPayload($parsed['value'], $master);
+            if ($plain === null) {
+                return null;
+            }
+
+            return ['value' => $plain];
+        }
+
+        return null;
+    }
+
     public function substituteAliasMarkersForContext(string $content): string
     {
         $result = preg_replace_callback(
