@@ -1301,7 +1301,8 @@ class VaultDiskNodeController extends AbstractController
                 $vault['slug'],
                 $diskPath,
                 $diskNode,
-                $request->request->getString('comment_body')
+                $request->request->getString('comment_body'),
+                $request->request->getString('comment_draft_disk_path')
             );
         } catch (\InvalidArgumentException $exception) {
             $this->addFlash('error', $exception->getMessage());

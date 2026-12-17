@@ -193,7 +193,7 @@ class VaultDiskNodeAjaxController extends AbstractController
             return new JsonResponse(['error' => 'Хранилище не найдено.'], Response::HTTP_NOT_FOUND);
         }
 
-        $diskNode = $this->vaultNodeScanner->readDiskNode($vaultSlug, $diskPath);
+        $diskNode = $this->vaultDiskNodeEditService->resolveDiskNodeForBodyPaste($vaultSlug, $diskPath);
         if ($diskNode === null) {
             return new JsonResponse(['error' => 'Узел не найден.'], Response::HTTP_NOT_FOUND);
         }

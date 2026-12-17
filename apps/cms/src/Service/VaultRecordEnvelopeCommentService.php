@@ -89,20 +89,20 @@ class VaultRecordEnvelopeCommentService
             $manifestFile
         );
 
+        $commentDraftDiskPath = $commentsRelative . '/' . gmdate('Y-m-d_H-i-s') . '.md';
+        $commentDraftDiskNode = $this->vaultDiskNodeEditService->buildSyntheticMarkdownDiskNodeForBodyPaste(
+            $commentDraftDiskPath
+        );
         $pasteContext = [
             'disk_node_body_paste_enabled' => false,
             'disk_node_edit_csrf_id' => '',
             'disk_node_body_paste_disk_path' => '',
         ];
-        $pasteDiskPath = $envelopeContext['owner_node_disk_path'];
-        if ($envelopeContext['record_disk_path'] !== '') {
-            $pasteDiskPath = $envelopeContext['record_disk_path'];
-        }
-        if ($pasteDiskPath !== '') {
-            $pasteNode = $this->vaultNodeScanner->readDiskNode($vaultSlug, $pasteDiskPath);
-            if ($pasteNode !== null) {
-                $pasteContext = $this->vaultDiskNodeEditService->buildBodyPasteViewContext($pasteDiskPath, $pasteNode);
-            }
+        if ($commentDraftDiskNode !== null) {
+            $pasteContext = $this->vaultDiskNodeEditService->buildBodyPasteViewContext(
+                $commentDraftDiskPath,
+                $commentDraftDiskNode
+            );
         }
 
         return array_merge(
@@ -112,6 +112,7 @@ class VaultRecordEnvelopeCommentService
                 'record_envelope_comments_storage_path' => $commentsRelative,
                 'record_envelope_base_storage_path' => $envelopeBaseRelative,
                 'record_envelope_comments_action_suffix' => '~add-comment',
+                'record_envelope_comment_draft_disk_path' => $commentDraftDiskPath,
             ],
             $pasteContext
         );
@@ -120,8 +121,13 @@ class VaultRecordEnvelopeCommentService
     /**
      * @param array<string, mixed> $diskNode
      */
-    public function addComment(string $vaultSlug, string $nodeDiskPath, array $diskNode, string $body): string
-    {
+    public function addComment(
+        string $vaultSlug,
+        string $nodeDiskPath,
+        array $diskNode,
+        string $body,
+        string $draftCommentDiskPath = ''
+    ): string {
         $body = trim($body);
         if ($body === '') {
             throw new \InvalidArgumentException('Введите текст комментария.');
@@ -172,8 +178,11 @@ class VaultRecordEnvelopeCommentService
             }
         }
 
-        $filename = gmdate('Y-m-d_H-i-s') . '.md';
+        $filename = $this->resolveNewCommentFilename($commentsRelative, $draftCommentDiskPath);
         $filePath = $vaultDir . '/' . $commentsRelative . '/' . $filename;
+        if (is_file($filePath)) {
+            throw new \InvalidArgumentException('Комментарий с таким именем уже существует. Обновите страницу.');
+        }
 
         $profile = $this->uiMenuService->getProfile();
         $authorName = '';
@@ -260,6 +269,25 @@ class VaultRecordEnvelopeCommentService
     public function deleteCommentCsrfId(string $commentDiskPath): string
     {
         return 'record_envelope_comment_delete_' . md5($commentDiskPath);
+    }
+
+    private function resolveNewCommentFilename(string $commentsRelative, string $draftCommentDiskPath): string
+    {
+        $commentsRelative = trim(str_replace('\\', '/', $commentsRelative), '/');
+        $draftCommentDiskPath = trim(str_replace('\\', '/', $draftCommentDiskPath), '/');
+        if ($draftCommentDiskPath !== '' && !str_contains($draftCommentDiskPath, '..')) {
+            $prefix = $commentsRelative . '/';
+            if (str_starts_with($draftCommentDiskPath, $prefix)) {
+                $filename = basename($draftCommentDiskPath);
+                if ($filename !== '' && str_ends_with($filename, '.md')) {
+                    if (preg_match('/^[\w.\-()+ @]+$/u', $filename) === 1) {
+                        return $filename;
+                    }
+                }
+            }
+        }
+
+        return gmdate('Y-m-d_H-i-s') . '.md';
     }
 
     private function commentMarkdownFilesCount(string $vaultDir, string $commentsRelative): int

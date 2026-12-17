@@ -101,6 +101,9 @@
           action="{{ path('vault_disk_node_add_comment', {slug: vault.slug, nodePath: _comment_node_path}) }}"
           class="mt-3 border-t border-zinc-100 pt-3">
         <input type="hidden" name="_token" value="{{ csrf_token(record_envelope_comments_csrf_id) }}">
+        {% if record_envelope_comment_draft_disk_path|default('') != '' %}
+            <input type="hidden" name="comment_draft_disk_path" value="{{ record_envelope_comment_draft_disk_path }}">
+        {% endif %}
         <label for="record-envelope-comment-body" class="mb-1 block text-xs font-medium text-zinc-700">Новый комментарий</label>
         {% set _comment_paste = disk_node_body_paste_enabled|default(false) %}
         {% if _comment_paste %}

@@ -209,6 +209,51 @@ class VaultDiskNodeEditService
     }
 
     /**
+     * @return array<string, mixed>|null
+     */
+    public function resolveDiskNodeForBodyPaste(string $vaultSlug, string $diskPath): ?array
+    {
+        $diskNode = $this->vaultNodeScanner->readDiskNode($vaultSlug, $diskPath);
+        if ($diskNode !== null) {
+            return $diskNode;
+        }
+
+        return $this->buildSyntheticMarkdownDiskNodeForBodyPaste($diskPath);
+    }
+
+    /**
+     * Черновик комментария: pasted/ у файла, который появится при сохранении формы.
+     *
+     * @return array<string, mixed>|null
+     */
+    public function buildSyntheticMarkdownDiskNodeForBodyPaste(string $diskPath): ?array
+    {
+        $diskPath = trim(str_replace('\\', '/', $diskPath), '/');
+        if ($diskPath === '' || str_contains($diskPath, '..')) {
+            return null;
+        }
+        if (!str_ends_with($diskPath, '.md')) {
+            return null;
+        }
+        if (preg_match('#/comments/[^/]+\.md$#', $diskPath) !== 1) {
+            return null;
+        }
+
+        $filename = basename($diskPath);
+        if ($filename === '' || $filename === '.' || $filename === '..') {
+            return null;
+        }
+
+        return [
+            'properties' => [],
+            'body' => '',
+            'manifest_file' => $filename,
+            'disk_path' => $diskPath,
+            'had_yaml_frontmatter' => false,
+        ];
+    }
+
+    /**
      * @param array<string, mixed> $diskNode
      */
     public function save(
