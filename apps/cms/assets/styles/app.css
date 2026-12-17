@@ -644,4 +644,24 @@
     box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
     transform: translate(50%, -50%);
   }
+
+  /* Переключатель хранилищ: flyout секций (2-й уровень) */
+  .acms-vault-menu-flyout {
+    display: none;
+  }
+
+  .acms-vault-menu-row:hover .acms-vault-menu-flyout,
+  .acms-vault-menu-row:focus-within .acms-vault-menu-flyout {
+    display: block;
+  }
+
+  .acms-vault-menu-chevron {
+    opacity: 0;
+    transition: opacity 0.15s ease;
+  }
+
+  .acms-vault-menu-row:hover .acms-vault-menu-chevron,
+  .acms-vault-menu-row:focus-within .acms-vault-menu-chevron {
+    opacity: 1;
+  }
 }

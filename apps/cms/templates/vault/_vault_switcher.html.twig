@@ -19,7 +19,7 @@
         {% endfor %}
     </div>
 
-    <details class="group/ws relative w-full">
+    <details class="group/ws relative w-full overflow-visible">
         <summary class="flex w-full cursor-pointer list-none items-center gap-1.5 rounded-md border border-transparent bg-zinc-100 px-2 py-1.5 text-sm font-medium text-zinc-900 hover:bg-zinc-50 [&::-webkit-details-marker]:hidden">
             <span class="flex min-w-0 flex-1 items-center gap-1 truncate text-left">
                 {% include 'vault/_acms_id_badge.html.twig' with {
@@ -35,23 +35,39 @@
                 <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5"/>
             </svg>
         </summary>
-        <div class="absolute left-0 right-0 z-50 mt-1 rounded-lg border border-zinc-200 bg-white py-1 text-sm shadow-lg" role="menu" aria-label="Хранилища">
+        <div class="absolute left-0 right-0 z-50 mt-1 overflow-visible rounded-lg border border-zinc-200 bg-white py-1 text-sm shadow-lg" role="menu" aria-label="Хранилища">
             {% for item in vaults %}
-                <a href="{{ path('vault_show', {slug: item.slug}) }}"
-                   role="menuitem"
-                   data-vault-menu="{{ item.slug|e('html_attr') }}"
-                   class="block px-3 py-2 {% if item.slug == vault.slug %}bg-zinc-100 font-medium text-zinc-900{% else %}text-zinc-700 hover:bg-zinc-50{% endif %}">
-                    <span class="flex items-center gap-2">
-                        {% include 'vault/_acms_id_badge.html.twig' with {
-                            acms_id: item.acms_id|default(0),
-                            acms_status: item.acms_status|default(''),
-                            vault_slug: item.slug,
-                            compact: true,
-                            id_pad_width: vaults_acms_id_pad_width|default(0),
-                        } %}
-                        <span class="min-w-0 flex-1 truncate">{{ item.name }}</span>
-                    </span>
-                </a>
+                <div class="acms-vault-menu-row relative">
+                    <a href="{{ path('vault_show', {slug: item.slug}) }}"
+                       role="menuitem"
+                       data-vault-menu="{{ item.slug|e('html_attr') }}"
+                       aria-haspopup="true"
+                       class="block px-3 py-2 {% if item.slug == vault.slug %}bg-zinc-100 font-medium text-zinc-900{% else %}text-zinc-700 hover:bg-zinc-50{% endif %}">
+                        <span class="flex items-center gap-2">
+                            {% include 'vault/_acms_id_badge.html.twig' with {
+                                acms_id: item.acms_id|default(0),
+                                acms_status: item.acms_status|default(''),
+                                vault_slug: item.slug,
+                                compact: true,
+                                id_pad_width: vaults_acms_id_pad_width|default(0),
+                            } %}
+                            <span class="min-w-0 flex-1 truncate">{{ item.name }}</span>
+                            <svg class="acms-vault-menu-chevron h-3.5 w-3.5 shrink-0 text-zinc-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5"/>
+                            </svg>
+                        </span>
+                    </a>
+                    <div class="acms-vault-menu-flyout absolute left-full top-0 z-[200] pl-1"
+                         role="menu"
+                         aria-label="Секции хранилища">
+                        <div class="min-w-[9.5rem] rounded-lg border border-zinc-200 bg-white py-1 text-sm shadow-lg">
+                            {% for sectionNum in 1..5 %}
+                                <span role="menuitem"
+                                      class="block cursor-default px-3 py-2 text-zinc-600 hover:bg-zinc-50">Секция {{ sectionNum }}</span>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
             {% endfor %}
             <div class="my-1 border-t border-zinc-100"></div>
             <a href="{{ path('vault_index') }}" role="menuitem" class="block px-3 py-2 text-zinc-600 hover:bg-zinc-50">Все хранилища</a>
