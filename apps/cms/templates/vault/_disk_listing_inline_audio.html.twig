@@ -1,0 +1,38 @@
+{# entry, vault, inline_audio_class? — компактный плеер в строке листинга #}
+{% if not entry.is_dir|default(false) and entry.disk_path|default('') != '' %}
+    {% set _ext = entry.file_extension|default('')|lower %}
+    {% if _ext in ['mp3', 'wav', 'ogg', 'oga', 'opus', 'm4a', 'aac', 'flac', 'weba'] %}
+        {% set _owner = entry.envelope_attachment_owner_disk_path|default('') %}
+        {% if _owner != '' %}
+            {% set _url = path('vault_disk_node_attachment', {slug: vault.slug, nodePath: _owner, filename: entry.name|default('')}) %}
+        {% else %}
+            {% set _url = path('vault_disk_file_media', {slug: vault.slug, nodePath: entry.disk_path}) %}
+        {% endif %}
+        {% set _mime = 'audio/mpeg' %}
+        {% if _ext == 'ogg' or _ext == 'oga' %}
+            {% set _mime = 'audio/ogg' %}
+        {% elseif _ext == 'wav' %}
+            {% set _mime = 'audio/wav' %}
+        {% elseif _ext == 'm4a' %}
+            {% set _mime = 'audio/mp4' %}
+        {% elseif _ext == 'aac' %}
+            {% set _mime = 'audio/aac' %}
+        {% elseif _ext == 'flac' %}
+            {% set _mime = 'audio/flac' %}
+        {% elseif _ext == 'opus' %}
+            {% set _mime = 'audio/opus' %}
+        {% elseif _ext == 'weba' %}
+            {% set _mime = 'audio/webm' %}
+        {% endif %}
+        <div class="{{ inline_audio_wrapper_class|default('min-w-0') }}">
+            <audio controls
+                   preload="metadata"
+                   class="acms-listing-inline-audio {{ inline_audio_class|default('h-7 min-w-0 max-w-xs shrink') }}"
+                   onclick="event.stopPropagation()"
+                   onmousedown="event.stopPropagation()"
+                   title="Воспроизвести: {{ entry.name|default('')|e('html_attr') }}">
+                <source src="{{ _url }}" type="{{ _mime }}">
+            </audio>
+        </div>
+    {% endif %}
+{% endif %}

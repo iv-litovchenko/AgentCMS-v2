@@ -619,6 +619,10 @@
     border-top-color: rgb(204 251 241);
   }
 
+  [data-disk-listing-tree] .acms-listing-inline-audio--stacked {
+    max-height: 2rem;
+  }
+
   [data-disk-envelope-attachments-listing] .acms-listing-thumb-hover__pop {
     right: auto;
     left: 50%;
@@ -636,6 +640,15 @@
     left: 50%;
     right: auto;
     transform: translate(-50%, 50%) rotate(90deg);
+  }
+
+  .acms-listing-inline-audio {
+    display: block;
+    border-radius: 0.375rem;
+  }
+
+  .acms-listing-inline-audio--stacked {
+    max-height: 2rem;
   }
 
   .acms-listing-thumb-hover__arrow {

@@ -39,12 +39,20 @@
                             {% set _entry = item.listing_entry|default({}) %}
                             {% if _entry.disk_path|default('') != '' %}
                                 <li class="text-sm">
-                                    <div class="flex items-center gap-0.5 rounded px-0.5 py-0.5 hover:bg-zinc-50{% if _entry.use_file_media_preview|default(false) %} acms-listing-file-row{% endif %}">
-                                        {% include 'vault/_disk_folder_listing_file_row.html.twig' with {
+                                    <div class="flex flex-col gap-1 rounded px-0.5 py-0.5 hover:bg-zinc-50{% if _entry.use_file_media_preview|default(false) %} acms-listing-file-row{% endif %}">
+                                        <div class="flex min-w-0 items-center gap-0.5">
+                                            {% include 'vault/_disk_folder_listing_file_row.html.twig' with {
+                                                entry: _entry,
+                                                vault: vault,
+                                                acms_id_pad_width: record_envelope_attachments_acms_id_pad_width|default(3),
+                                                listing_hover_on_thumb: true,
+                                            } only %}
+                                        </div>
+                                        {% include 'vault/_disk_listing_inline_audio.html.twig' with {
                                             entry: _entry,
                                             vault: vault,
-                                            acms_id_pad_width: record_envelope_attachments_acms_id_pad_width|default(3),
-                                            listing_hover_on_thumb: true,
+                                            inline_audio_wrapper_class: 'min-w-0 pl-6 pr-0.5',
+                                            inline_audio_class: 'acms-listing-inline-audio--stacked h-8 w-full max-w-full',
                                         } only %}
                                     </div>
                                 </li>

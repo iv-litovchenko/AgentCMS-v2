@@ -66,12 +66,23 @@
                     </ul>
                 </details>
             {% else %}
-                <div class="flex items-center gap-0.5 rounded px-0.5 py-0.5{% if entry.is_dir|default(false) %} bg-amber-50 hover:bg-amber-100{% else %} hover:bg-zinc-50{% if entry.use_file_media_preview|default(false) %} acms-listing-file-row{% endif %}{% endif %}">
-                    {% if isRootListingLevel %}
-                        {{ _self.render_select_checkbox(entry) }}
-                        {{ _self.render_chevron_spacer() }}
+                <div class="rounded px-0.5 py-0.5{% if entry.is_dir|default(false) %} flex items-center gap-0.5 bg-amber-50 hover:bg-amber-100{% else %} flex flex-col gap-1 hover:bg-zinc-50{% if entry.use_file_media_preview|default(false) %} acms-listing-file-row{% endif %}{% endif %}">
+                    <div class="flex min-w-0 items-center gap-0.5">
+                        {% if isRootListingLevel %}
+                            {{ _self.render_select_checkbox(entry) }}
+                            {{ _self.render_chevron_spacer() }}
+                        {% endif %}
+                        {{ _self.render_listing_link(entry, vault, false, acms_id_pad_width|default(0), disk_folder_listing_acms_status_choices|default([])) }}
+                    </div>
+                    {% if not entry.is_dir|default(false) %}
+                        {% set _audio_pad = isRootListingLevel ? 'min-w-0 pl-9 pr-0.5' : 'min-w-0 pl-6 pr-0.5' %}
+                        {% include 'vault/_disk_listing_inline_audio.html.twig' with {
+                            entry: entry,
+                            vault: vault,
+                            inline_audio_wrapper_class: _audio_pad,
+                            inline_audio_class: 'acms-listing-inline-audio--stacked h-8 w-full max-w-full',
+                        } only %}
                     {% endif %}
-                    {{ _self.render_listing_link(entry, vault, false, acms_id_pad_width|default(0), disk_folder_listing_acms_status_choices|default([])) }}
                 </div>
             {% endif %}
         </li>
