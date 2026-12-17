@@ -2,7 +2,7 @@
 <html lang="ru" class="h-full">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="{% block viewport %}width=device-width, initial-scale=1.0{% endblock %}">
     <title>{% block title %}{{ cms_site_title }}{% endblock %}</title>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
     <link rel="icon" href="/favicon.png" type="image/png">
@@ -12,7 +12,7 @@
     {% endfor %}
     {% block stylesheets %}{% endblock %}
 </head>
-<body class="min-h-full flex flex-col bg-zinc-50 text-zinc-900 antialiased">
+<body class="{% block body_class %}min-h-full flex flex-col bg-zinc-50 text-zinc-900 antialiased{% endblock %}">
 {% block body %}{% endblock %}
 {% block javascripts %}{% endblock %}
 </body>

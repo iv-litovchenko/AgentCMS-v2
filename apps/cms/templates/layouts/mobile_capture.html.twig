@@ -1,5 +1,9 @@
 {% extends 'base.html.twig' %}
 
+{% block viewport %}width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover{% endblock %}
+
+{% block body_class %}min-h-full flex flex-col touch-manipulation bg-zinc-50 text-zinc-900 antialiased{% endblock %}
+
 {% block stylesheets %}
     {% include 'partials/ui_asset_stylesheets.html.twig' with {extra: ui_asset_extra|default([])} %}
 {% endblock %}
