@@ -30,7 +30,7 @@
         {% set _status_emoji = '⚪' %}
     {% endif %}
     {% if compact|default(false) %}
-        <span class="inline-flex h-[18px] shrink-0 items-center text-[11px] leading-none"
+        <span class="inline-flex h-[18px] shrink-0 items-center rounded px-0.5 text-[11px] leading-none"
               title="{{ _status_label }}"
               aria-label="{{ _status_label }}">{{ _status_emoji }}</span>
     {% else %}
