@@ -1,7 +1,7 @@
 name: 'Тема — стандарт'
 status: active
 default: true
-sort: 10
+sort: 20
 extends: sections/topic/_base
 description: 'Полный набор слотов памяти (как раньше sections/topic/topic)'
 # На странице секции (manifest): после блока «Многофайловые слоты» — листинги этих папок

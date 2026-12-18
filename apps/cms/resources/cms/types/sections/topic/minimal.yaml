@@ -1,6 +1,6 @@
 name: 'Тема — минимум'
 status: active
-sort: 20
+sort: 30
 extends: sections/topic/_base
 description: 'main/, media/ и однофайловые слоты (main, todo, state)'
 disk-default-open-slot-listings:
