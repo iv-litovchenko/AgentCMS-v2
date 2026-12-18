@@ -97,9 +97,11 @@ class VaultRecordEnvelopeCommentService
             'disk_node_body_paste_enabled' => false,
             'disk_node_edit_csrf_id' => '',
             'disk_node_body_paste_disk_path' => '',
+            'disk_node_body_paste_storage_path' => '',
         ];
         if ($commentDraftDiskNode !== null) {
             $pasteContext = $this->vaultDiskNodeEditService->buildBodyPasteViewContext(
+                $vaultSlug,
                 $commentDraftDiskPath,
                 $commentDraftDiskNode
             );

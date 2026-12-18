@@ -543,11 +543,10 @@ class VaultDiskNodeController extends AbstractController
 
         $formAcmsId = $this->acmsManifestPropertyBridge->intProperty($properties, 'acms-id');
 
-        $bodyPasteEnabled = $this->vaultDiskNodeEditService->resolveBodyPasteEnabled($diskNode);
-
         return $this->render('vault/disk_node_edit.html.twig', array_merge(
             $this->vaultViewAssembler->buildViewContext($vault, $diskPath),
             $this->diskNodeEnvelopeViewFields($vault['slug'], $diskPath, $diskNode, $nodeLabel),
+            $this->vaultDiskNodeEditService->buildBodyPasteViewContext($vault['slug'], $diskPath, $diskNode),
             [
                 'disk_node' => $diskNode,
                 'disk_node_path' => $diskPath,
@@ -575,7 +574,6 @@ class VaultDiskNodeController extends AbstractController
                 'active_module_slug' => '',
                 'vault_breadcrumbs' => $crumbs,
                 'vault_toolbar' => $this->vaultBreadcrumbBuilder->buildToolbarForDiskNode($vault, $diskPath),
-                'disk_node_body_paste_enabled' => $bodyPasteEnabled,
             ],
             $sectionTypeEditContext,
             $this->acmsIdIncrementService->formAcmsIdContext($formAcmsId)

@@ -2,9 +2,14 @@
 {% if disk_node_body_paste_enabled|default(false) %}
     <div class="acms-disk-node-body-paste-foot" data-acms-body-paste-foot>
         <span class="acms-disk-node-body-paste-foot__spinner" data-acms-body-paste-spinner aria-hidden="true"></span>
-        <p class="acms-disk-node-body-paste-foot__text" data-acms-body-paste-hint>
-            Ctrl+V — файл в <span class="font-mono">pasted/</span>, ссылка Markdown (GitHub). До 5&nbsp;МБ изображение, 20&nbsp;МБ файл.
-        </p>
+        <div class="acms-disk-node-body-paste-foot__lines">
+            <p class="acms-disk-node-body-paste-foot__text" data-acms-body-paste-hint>
+                Ctrl+V — файл в <span class="font-mono">pasted/</span>, ссылка Markdown (GitHub). До 5&nbsp;МБ изображение, 20&nbsp;МБ файл.
+            </p>
+            {% if disk_node_body_paste_storage_path|default('') != '' %}
+                <p class="acms-disk-node-body-paste-foot__text acms-disk-node-body-paste-foot__path font-mono">{{ disk_node_body_paste_storage_path }}/</p>
+            {% endif %}
+        </div>
     </div>
 {% endif %}
 {% if disk_node_body_shield_hint|default(true) %}

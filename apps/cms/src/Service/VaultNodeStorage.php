@@ -373,6 +373,28 @@ class VaultNodeStorage
         return self::DIR_NAME;
     }
 
+    /**
+     * Путь от каталога записи: legacy 0-storage/, awn-storage/ → канонический 0--storage/.
+     */
+    public static function canonicalizeRecordRelativeStoragePrefix(string $relativePath): string
+    {
+        $relativePath = trim(str_replace('\\', '/', $relativePath), '/');
+        if ($relativePath === '') {
+            return '';
+        }
+        if ($relativePath === self::PREVIOUS_DIR_NAME || $relativePath === self::LEGACY_DIR_NAME) {
+            return self::DIR_NAME;
+        }
+        if (str_starts_with($relativePath, self::PREVIOUS_DIR_NAME . '/')) {
+            return self::DIR_NAME . '/' . substr($relativePath, strlen(self::PREVIOUS_DIR_NAME) + 1);
+        }
+        if (str_starts_with($relativePath, self::LEGACY_DIR_NAME . '/')) {
+            return self::DIR_NAME . '/' . substr($relativePath, strlen(self::LEGACY_DIR_NAME) + 1);
+        }
+
+        return $relativePath;
+    }
+
     public static function diskPathContainsStorageEnvelopeSegment(string $normalizedPath): bool
     {
         $normalizedPath = str_replace('\\', '/', $normalizedPath);

@@ -186,16 +186,18 @@ class VaultDiskNodeEditService
      * @return array{
      *     disk_node_body_paste_enabled: bool,
      *     disk_node_edit_csrf_id: string,
-     *     disk_node_body_paste_disk_path: string
+     *     disk_node_body_paste_disk_path: string,
+     *     disk_node_body_paste_storage_path: string
      * }
      */
-    public function buildBodyPasteViewContext(string $diskPath, array $diskNode): array
+    public function buildBodyPasteViewContext(string $vaultSlug, string $diskPath, array $diskNode): array
     {
         $diskPath = trim(str_replace('\\', '/', $diskPath), '/');
         $disabled = [
             'disk_node_body_paste_enabled' => false,
             'disk_node_edit_csrf_id' => '',
             'disk_node_body_paste_disk_path' => '',
+            'disk_node_body_paste_storage_path' => '',
         ];
         if (!$this->resolveBodyPasteEnabled($diskNode)) {
             return $disabled;
@@ -205,7 +207,58 @@ class VaultDiskNodeEditService
             'disk_node_body_paste_enabled' => true,
             'disk_node_edit_csrf_id' => $this->resolveCsrfTokenId($diskPath),
             'disk_node_body_paste_disk_path' => $diskPath,
+            'disk_node_body_paste_storage_path' => $this->resolveBodyPasteStorageDiskPath(
+                $vaultSlug,
+                $diskPath,
+                $diskNode
+            ),
         ];
+    }
+
+    /**
+     * @param array<string, mixed> $diskNode
+     */
+    private function resolveBodyPasteStorageDiskPath(string $vaultSlug, string $diskPath, array $diskNode): string
+    {
+        $manifestFile = '';
+        if (isset($diskNode['manifest_file']) && is_string($diskNode['manifest_file'])) {
+            $manifestFile = trim($diskNode['manifest_file']);
+        }
+        if ($manifestFile === '') {
+            return '';
+        }
+
+        $vaultDir = $this->vaultService->getVaultDirectory($vaultSlug);
+        if ($vaultDir === null) {
+            return '';
+        }
+
+        $diskPath = trim(str_replace('\\', '/', $diskPath), '/');
+        $ownerDiskPath = VaultRecordEnvelope::resolveOwnerNodeDiskPath($diskPath, $manifestFile);
+        $nodeDirAbsolute = $vaultDir;
+        if ($ownerDiskPath !== '') {
+            $nodeDirAbsolute = $vaultDir . '/' . $ownerDiskPath;
+        }
+
+        $relative = VaultRecordEnvelope::resolveEnvelopeSubdirDiskRelative(
+            $diskPath,
+            $nodeDirAbsolute,
+            $manifestFile,
+            VaultRecordEnvelope::SUBDIR_PASTED
+        );
+        if ($relative === '') {
+            return '';
+        }
+
+        $ownerDiskPath = trim($ownerDiskPath, '/');
+        if ($ownerDiskPath !== '') {
+            $prefix = $ownerDiskPath . '/';
+            if (str_starts_with($relative, $prefix)) {
+                $relative = substr($relative, strlen($prefix));
+            }
+        }
+
+        return VaultNodeStorage::canonicalizeRecordRelativeStoragePrefix($relative);
     }
 
     /**

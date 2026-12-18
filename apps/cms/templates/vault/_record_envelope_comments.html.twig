@@ -121,6 +121,7 @@
                           class="acms-disk-node-body-field__input acms-disk-node-body-field__input--compact block w-full bg-white px-3 py-2 text-sm text-zinc-900 placeholder:text-zinc-400"></textarea>
                 {% include 'vault/_disk_node_body_paste_hint.html.twig' with {
                     disk_node_body_paste_enabled: true,
+                    disk_node_body_paste_storage_path: disk_node_body_paste_storage_path|default(''),
                 } only %}
             </div>
         {% else %}

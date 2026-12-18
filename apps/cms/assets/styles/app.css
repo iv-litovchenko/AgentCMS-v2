@@ -273,13 +273,22 @@
     transition: background-color 0.25s ease;
   }
 
+  .acms-disk-node-body-paste-foot__lines {
+    flex: 1;
+    min-width: 0;
+  }
+
   .acms-disk-node-body-paste-foot__text {
     margin: 0;
-    flex: 1;
     font-size: 10px;
     line-height: 1.4;
     color: rgb(190 18 60);
     opacity: 0.92;
+  }
+
+  .acms-disk-node-body-paste-foot__path {
+    margin-top: 0.15rem;
+    opacity: 0.85;
   }
 
   .acms-disk-node-body-shield-foot {
