@@ -24,7 +24,11 @@
                         vault_slug: vault.slug,
                         variant: 'title',
                     } %}
-                    <span class="min-w-0 truncate">{{ disk_node_label }}</span>
+                    <button type="button"
+                            class="acms-copy-plain-target min-w-0 truncate border-0 bg-transparent p-0 text-left font-inherit text-inherit tracking-inherit"
+                            data-acms-copy-click
+                            data-acms-copy-plain="{{ disk_node_label|e('html_attr') }}"
+                            title="Скопировать название">{{ disk_node_label }}</button>
                 </h1>
                 {% if disk_file_content_type_id|default('') != '' %}
                     <span class="rounded-md border border-zinc-200 bg-zinc-50 px-2 py-0.5 font-mono text-[10px] text-zinc-600">{{ disk_file_content_type_id }}</span>
@@ -36,7 +40,12 @@
                 {% endif %}
             </div>
             {% set _loc_display = disk_node_path|vault_disk_path(vault.slug) %}
-            <p class="mt-1.5 truncate font-mono text-[11px] text-zinc-500" title="{{ _loc_display }}">{{ _loc_display }}</p>
+            <p class="acms-copy-plain-target mt-1.5 truncate font-mono text-[11px] text-zinc-500 hover:text-zinc-700"
+               data-acms-copy-click
+               data-acms-copy-plain="{{ _loc_display|e('html_attr') }}"
+               title="Скопировать путь"
+               role="button"
+               tabindex="0">{{ _loc_display }}</p>
         </div>
         <div class="flex shrink-0 flex-wrap items-center gap-2">
             {% if disk_file_sidecar_enabled|default(false) and not disk_file_sidecar_exists|default(false) %}

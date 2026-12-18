@@ -1,0 +1,8 @@
+{% if app.request.attributes.get('acms_copy_plain_click') != '1' %}
+{% do app.request.attributes.set('acms_copy_plain_click', '1') %}
+{% set acms_copy_plain_click_assets = vite_entry_assets('ui/acms_copy_plain_click') %}
+{% include 'partials/vite_module_scripts.html.twig' with {
+    vite_module_scripts: acms_copy_plain_click_assets.scripts,
+    vite_module_package: 'acms_copy_plain_click',
+} only %}
+{% endif %}

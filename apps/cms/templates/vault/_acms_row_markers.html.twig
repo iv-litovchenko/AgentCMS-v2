@@ -100,8 +100,16 @@
             <span class="inline-flex h-[18px] shrink-0 items-center rounded px-1 font-mono text-[10px] font-semibold leading-none tabular-nums {% if _is_missing_zeros %}bg-zinc-100 text-zinc-500{% else %}bg-blue-50 text-blue-700{% endif %}"
                   title="{% if _id > 0 %}acms-id{% else %}acms-id не задан{% endif %}">{{ _id_text }}</span>
         {% elseif variant|default('') == 'title' %}
-            <span class="shrink-0 rounded px-1.5 py-0.5 font-mono text-sm font-semibold leading-none tabular-nums {% if _is_missing_zeros %}bg-zinc-100 text-zinc-500{% else %}bg-blue-50 text-blue-700{% endif %}"
-                  title="{% if _id > 0 %}acms-id{% else %}acms-id не задан{% endif %}">{{ _id_text }}</span>
+            <span class="shrink-0 rounded px-1.5 py-0.5 font-mono text-sm font-semibold leading-none tabular-nums {% if _is_missing_zeros %}bg-zinc-100 text-zinc-500{% else %}bg-blue-50 text-blue-700{% endif %}{% if _id > 0 %} acms-copy-plain-target{% endif %}"
+                  {% if _id > 0 %}
+                  data-acms-copy-click
+                  data-acms-copy-plain="{{ _id_text|e('html_attr') }}"
+                  title="Скопировать acms-id"
+                  role="button"
+                  tabindex="0"
+                  {% else %}
+                  title="acms-id не задан"
+                  {% endif %}>{{ _id_text }}</span>
         {% else %}
             <span class="shrink-0 rounded px-1.5 py-0.5 font-mono text-xs font-semibold tabular-nums {% if _is_missing_zeros %}bg-zinc-100 text-zinc-500{% else %}bg-blue-50 text-blue-700{% endif %}"
                   title="{% if _id > 0 %}acms-id{% else %}acms-id не задан{% endif %}">{{ _id_text }}</span>

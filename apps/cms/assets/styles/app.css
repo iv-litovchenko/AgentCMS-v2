@@ -3,6 +3,20 @@
 @tailwind utilities;
 
 @layer components {
+  .acms-copy-plain-target {
+    cursor: pointer;
+    border-radius: 0.125rem;
+    transition: background-color 0.12s ease;
+  }
+
+  .acms-copy-plain-target:hover {
+    background-color: rgb(254 249 195);
+  }
+
+  .acms-copy-plain-target:active {
+    background-color: rgb(254 240 138);
+  }
+
   /* Обложка в ленте блога: на всю ширину, фиксированная высота, crop по центру */
   .acms-blog-feed-cover {
     display: block;
