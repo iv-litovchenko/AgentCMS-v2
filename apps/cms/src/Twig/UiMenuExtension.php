@@ -42,6 +42,7 @@ class UiMenuExtension extends AbstractExtension implements GlobalsInterface
             'ui_menu_search_active' => $this->uiMenuService->isHeaderSearchActive(),
             'ui_mobile_capture_url' => $this->mobileCaptureUrlService->getCapturePageAbsoluteUrl(),
             'ui_mobile_capture_url_localhost_only' => $this->mobileCaptureUrlService->isCaptureUrlLocalhostOnly(),
+            'ui_mobile_capture_opened_on_localhost' => $this->mobileCaptureUrlService->isCurrentRequestLocalOnlyHost(),
         ];
     }
 }

@@ -75,6 +75,16 @@ class MobileCaptureUrlService
         return false;
     }
 
+    public function isCurrentRequestLocalOnlyHost(): bool
+    {
+        $request = $this->requestStack->getCurrentRequest();
+        if ($request === null) {
+            return true;
+        }
+
+        return $this->isLocalOnlyHost($request->getHost());
+    }
+
     private function resolveLanHost(): string
     {
         $fromEnv = trim($this->mobileCapturePublicHost);
