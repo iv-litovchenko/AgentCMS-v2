@@ -26,5 +26,13 @@ items:
     hold_ms: 6500
   - text: My Tree
     hold_ms: 6500
+  - text: Your digital space
+    hold_ms: 6500
+  - text: Your digital workspace
+    hold_ms: 6500
+  - text: Your digital world
+    hold_ms: 6500
+  - text: Your digital hub
+    hold_ms: 6500
   - text: My Box
     hold_ms: 6500
