@@ -771,6 +771,15 @@
   .acms-storages-misc-row:focus-within .acms-storages-misc-hint {
     display: block;
   }
+
+  .acms-storage-slot-hint {
+    display: none;
+  }
+
+  .acms-storage-slot-pill:hover .acms-storage-slot-hint,
+  .acms-storage-slot-pill:focus-within .acms-storage-slot-hint {
+    display: block;
+  }
 }
 
 /* Хелпер partials/ui/dev_marker.html.twig — вне @layer, чтобы не съедал preflight */
