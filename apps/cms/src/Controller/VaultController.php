@@ -1071,6 +1071,7 @@ class VaultController extends AbstractController
 
         return [
             'create_wizard_type_groups' => $typeGroups,
+            'create_wizard_participant_sections' => $this->vaultNodeScanner->listCreateWizardParticipantSections($vaultSlug),
             'default_node_type_id' => $defaultNodeTypeId,
             'root_creatable_files' => $rootCreatableFiles,
             'existing_root_files' => $existingRootFiles,

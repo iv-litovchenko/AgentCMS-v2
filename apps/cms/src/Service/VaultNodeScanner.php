@@ -724,6 +724,10 @@ class VaultNodeScanner implements ResetInterface
         $treeUi = $this->typeSchemaRegistry->resolveTreeUiForTypeId($typeId, $vaultSlug);
         $allowsChildren = $this->typeSchemaRegistry->sectionAllowsSectionChildren($typeId, $vaultSlug);
         $previewFields = $this->resolveHubItemPreviewFields($vaultSlug, $diskPath, $filename, $parsed, $name);
+        $acmsWizard = false;
+        if (is_array($parsed) && isset($parsed['properties']) && is_array($parsed['properties'])) {
+            $acmsWizard = $this->acmsManifestPropertyBridge->boolProperty($parsed['properties'], 'acms-wizard');
+        }
 
         return array_merge([
             'disk_path' => $diskPath,
@@ -739,9 +743,83 @@ class VaultNodeScanner implements ResetInterface
             'tree_icon' => $treeUi['icon'],
             'tree_icon_class' => $treeUi['icon_class'],
             'allows_section_children' => $allowsChildren,
+            'acms_wizard' => $acmsWizard,
             'hub_display_rank' => $this->typeSchemaRegistry->hubDiskItemDisplayRank($typeId, $vaultSlug),
             'hub_zone_tree_sort' => $this->typeSchemaRegistry->hubZoneTreeSortForSectionType($typeId, $vaultSlug),
         ], $previewFields);
+    }
+
+    /**
+     * Секции vault с acms-wizard / awn-wizard — для мастера «Создать».
+     *
+     * @return list<array{disk_path: string, name: string, type_id: string, tree_icon: string, tree_icon_class: string}>
+     */
+    public function listCreateWizardParticipantSections(string $vaultSlug): array
+    {
+        $vaultSlug = trim($vaultSlug);
+        if ($vaultSlug === '') {
+            return [];
+        }
+
+        $result = [];
+        foreach ($this->collectAllHubZoneSectionItemsByWaves($vaultSlug) as $item) {
+            if (!is_array($item)) {
+                continue;
+            }
+            if (!isset($item['acms_wizard']) || $item['acms_wizard'] !== true) {
+                continue;
+            }
+
+            $diskPath = '';
+            if (isset($item['disk_path']) && is_string($item['disk_path'])) {
+                $diskPath = trim(str_replace('\\', '/', $item['disk_path']), '/');
+            }
+            if ($diskPath === '') {
+                continue;
+            }
+
+            $name = $diskPath;
+            if (isset($item['name']) && is_string($item['name']) && trim($item['name']) !== '') {
+                $name = trim($item['name']);
+            }
+
+            $typeId = '';
+            if (isset($item['type_id']) && is_string($item['type_id'])) {
+                $typeId = trim($item['type_id']);
+            }
+
+            $treeIcon = 'folder';
+            if (isset($item['tree_icon']) && is_string($item['tree_icon']) && $item['tree_icon'] !== '') {
+                $treeIcon = $item['tree_icon'];
+            }
+            $treeIconClass = 'text-zinc-400';
+            if (isset($item['tree_icon_class']) && is_string($item['tree_icon_class']) && $item['tree_icon_class'] !== '') {
+                $treeIconClass = $item['tree_icon_class'];
+            }
+
+            $result[] = [
+                'disk_path' => $diskPath,
+                'name' => $name,
+                'type_id' => $typeId,
+                'tree_icon' => $treeIcon,
+                'tree_icon_class' => $treeIconClass,
+            ];
+        }
+
+        usort($result, function (array $a, array $b): int {
+            $nameA = '';
+            $nameB = '';
+            if (isset($a['name']) && is_string($a['name'])) {
+                $nameA = $a['name'];
+            }
+            if (isset($b['name']) && is_string($b['name'])) {
+                $nameB = $b['name'];
+            }
+
+            return strcasecmp($nameA, $nameB);
+        });
+
+        return $result;
     }
 
     public function filterItemsToHubZoneRoots(array $items, string $hubFolder): array

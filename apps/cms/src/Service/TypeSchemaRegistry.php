@@ -1104,6 +1104,71 @@ class TypeSchemaRegistry
         return 100;
     }
 
+    public function typeAllowsCreateWizard(string $typeId, string $vaultSlug = ''): bool
+    {
+        $typeId = trim($typeId);
+        if ($typeId === '') {
+            return true;
+        }
+
+        $def = $this->resolveType($typeId, $vaultSlug);
+        if ($def === null) {
+            return true;
+        }
+
+        if (!isset($def['create-wizard'])) {
+            return true;
+        }
+
+        $raw = $def['create-wizard'];
+        if ($raw === false) {
+            return false;
+        }
+        if ($raw === 0) {
+            return false;
+        }
+        if (is_string($raw)) {
+            if ($raw === 'false' || $raw === '0') {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    public function resolveCreateWizardDefaultSlot(string $typeId, string $vaultSlug = ''): string
+    {
+        $typeId = trim($typeId);
+        if ($typeId === '') {
+            return 'main';
+        }
+
+        $def = $this->resolveType($typeId, $vaultSlug);
+        if ($def === null) {
+            return 'main';
+        }
+
+        if (isset($def['create-wizard-default-slot']) && is_string($def['create-wizard-default-slot'])) {
+            $slot = trim($def['create-wizard-default-slot']);
+            if ($slot !== '') {
+                return $slot;
+            }
+        }
+
+        $slots = $def['storage-slots'] ?? null;
+        if (is_array($slots) && count($slots) > 0) {
+            $first = $slots[0];
+            if (is_string($first)) {
+                $first = trim($first);
+                if ($first !== '') {
+                    return $first;
+                }
+            }
+        }
+
+        return 'main';
+    }
+
     public function sectionAllowsSectionChildren(string $typeId, string $vaultSlug = ''): bool
     {
         $typeId = trim($typeId);
@@ -1338,6 +1403,10 @@ class TypeSchemaRegistry
                     $typeId = trim($typeItem['id']);
                 }
                 if ($typeId === '') {
+                    continue;
+                }
+
+                if (!$this->typeAllowsCreateWizard($typeId, $vaultSlug)) {
                     continue;
                 }
 

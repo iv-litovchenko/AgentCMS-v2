@@ -11,8 +11,9 @@
 
 {% set _has_sections = create_wizard_type_groups|default([])|length > 0 %}
 {% set _has_root_files = root_creatable_files|default([])|length > 0 %}
+{% set _has_wizard_sections = create_wizard_participant_sections|default([])|length > 0 %}
 
-{% if _has_sections or _has_root_files %}
+{% if _has_sections or _has_root_files or _has_wizard_sections %}
     <section class="rounded-lg border border-zinc-200 bg-white px-4 py-4 shadow-sm">
         <div class="mt-0">
             <label class="sr-only" for="create-type-filter">Фильтр</label>
@@ -25,6 +26,25 @@
             } %}
         </div>
         <ul id="create-type-list" class="mt-2 space-y-0.5 text-xs leading-snug" role="list">
+            {% if _has_wizard_sections %}
+                {% for sec in create_wizard_participant_sections %}
+                    {% set _filter = (sec.name ~ ' ' ~ sec.disk_path ~ ' секция визард')|lower %}
+                    <li role="listitem"
+                        data-create-type-item
+                        data-filter-text="{{ _filter|e('html_attr') }}">
+                        <a href="{{ path('vault_module_show', {slug: vault.slug, module: 'create'}) }}?parent={{ sec.disk_path|url_encode }}"
+                           class="flex min-w-0 items-center gap-2 rounded-md px-2 py-1.5 text-zinc-700 transition-colors hover:bg-zinc-50 hover:text-zinc-900">
+                            {% include 'vault/_hub_tree_icon.html.twig' with {
+                                icon: sec.tree_icon|default('folder'),
+                                icon_class: sec.tree_icon_class|default('text-amber-500'),
+                            } %}
+                            <span class="min-w-0 flex-1 truncate font-medium text-zinc-800">{{ sec.name }}</span>
+                            <span class="ml-1 max-w-[16rem] shrink-0 truncate whitespace-nowrap text-right text-[10px] font-medium leading-none text-emerald-600"
+                                  title="Секция в мастере">Визард</span>
+                        </a>
+                    </li>
+                {% endfor %}
+            {% endif %}
             {% if _has_sections %}
                 {% for group in create_wizard_type_groups %}
                     {% for typeRow in group.types %}

@@ -1,0 +1,9 @@
+{# Временная dev-подсказка (красный блок). {% block content %} или include with { content_html } #}
+<div role="note"
+     style="border:1px solid #991b1b;border-radius:8px;background:#dc2626;padding:8px 10px;font-size:9px;line-height:1.35;color:#fff;box-shadow:0 4px 12px rgba(0,0,0,.15);">
+    {% if content_html|default('') != '' %}
+        {{ content_html|raw }}
+    {% else %}
+        {% block content %}{% endblock %}
+    {% endif %}
+</div>

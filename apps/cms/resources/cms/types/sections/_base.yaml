@@ -6,6 +6,7 @@ extends: base/base
 description: 'Секция vault — manifest.sec.md в папке зоны hub'
 # folder-slug-prefix: префикс имени папки на диске (kebab), напр. ch--telegram; без дубля если slug уже с префиксом
 allows-section-children: false
+# create-wizard-default-slot: (опц. на типе) слот при создании из мастера; иначе первый storage-slots или main
 storage-slots:
   - todo
   - state
@@ -35,6 +36,14 @@ fields:
     placement: aside-body
     group: nav
     sort: 2
+  awn-wizard:
+    type: fields/boolean
+    title: '{A2!} Участвовать в Визарде'
+    description: 'Показывать эту секцию в мастере «Создать» (место для новых записей)'
+    default: false
+    placement: aside-body
+    group: nav
+    sort: 3
   awn-slots-template:
     type: fields/choice/one
     title: '{A2!} Шаблон слотов'
@@ -43,7 +52,7 @@ fields:
     default: standard
     placement: aside-body
     group: nav
-    sort: 3
+    sort: 4
     enum:
       -
         key: flexible
