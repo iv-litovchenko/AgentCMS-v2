@@ -143,6 +143,27 @@ class VaultStoragesSectionsCatalogService
                     }
                 }
 
+                $allowsSectionChildren = false;
+                if (isset($section['allows_section_children']) && $section['allows_section_children'] === true) {
+                    $allowsSectionChildren = true;
+                }
+
+                $hubDisplayRank = 100;
+                if (isset($section['hub_display_rank']) && is_int($section['hub_display_rank'])) {
+                    $hubDisplayRank = $section['hub_display_rank'];
+                } elseif (isset($section['hub_display_rank'])) {
+                    $hubDisplayRank = (int) $section['hub_display_rank'];
+                }
+
+                $hubZoneTreeSort = 100;
+                if (isset($section['hub_zone_tree_sort']) && is_int($section['hub_zone_tree_sort'])) {
+                    $hubZoneTreeSort = $section['hub_zone_tree_sort'];
+                } elseif (isset($section['hub_zone_tree_sort'])) {
+                    $hubZoneTreeSort = (int) $section['hub_zone_tree_sort'];
+                } elseif ($typeId !== '') {
+                    $hubZoneTreeSort = $this->typeSchemaRegistry->hubZoneTreeSortForSectionType($typeId, $slug);
+                }
+
                 $rowFilter = strtolower(
                     $sectionName
                     . ' '
@@ -175,12 +196,15 @@ class VaultStoragesSectionsCatalogService
                     'acms_category' => $acmsCategory,
                     'tree_icon' => $treeIcon,
                     'tree_icon_class' => $treeIconClass,
+                    'allows_section_children' => $allowsSectionChildren,
+                    'hub_display_rank' => $hubDisplayRank,
+                    'hub_zone_tree_sort' => $hubZoneTreeSort,
                     'filter_text' => $rowFilter,
                 ];
             }
 
             usort($rows, function (array $a, array $b): int {
-                return strnatcasecmp($a['name'], $b['name']);
+                return $this->typeSchemaRegistry->compareHubTreeDiskInstanceItems($a, $b);
             });
 
             $vaultFilter = strtolower(implode(' ', $filterParts));
