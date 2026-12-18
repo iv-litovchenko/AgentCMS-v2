@@ -13,6 +13,20 @@
             <span class="font-normal text-zinc-500">2 уровень |</span> Хранилище
         </h2>
         <div class="flex shrink-0 flex-wrap items-center justify-end gap-1 overflow-visible">
+            <div class="inline-flex shrink-0 rounded-md border border-zinc-200 bg-white p-0.5" role="group" aria-label="Вид представления">
+                <button type="button"
+                        data-storages-view-mode="list"
+                        aria-pressed="true"
+                        class="storages-view-mode-btn inline-flex h-7 items-center rounded px-2 text-xs font-medium text-zinc-900 bg-zinc-100">
+                    Список
+                </button>
+                <button type="button"
+                        data-storages-view-mode="graph"
+                        aria-pressed="false"
+                        class="storages-view-mode-btn inline-flex h-7 items-center rounded px-2 text-xs font-medium text-zinc-600 hover:bg-zinc-50">
+                    Граф
+                </button>
+            </div>
             <div class="w-[11rem] min-w-0 sm:w-48">
                 <label class="sr-only" for="storages-list-filter">Фильтр хранилищ и секций</label>
                 {% include 'partials/_search_input_with_icon.html.twig' with {
@@ -206,6 +220,93 @@
             Ничего не найдено
         </li>
     </ul>
+    <div class="hidden {{ is_compact ? 'p-3' : 'p-4' }}" data-storages-graph aria-label="Граф хранилищ и секций">
+        {% if storages|length > 0 %}
+            <div class="storages-graph-schematic mx-auto max-w-full" data-storages-graph-schematic>
+                <div class="flex flex-col items-center gap-0">
+                    <h3 class="rounded-md border border-zinc-200 bg-zinc-50 px-3 py-1 text-[11px] font-semibold text-zinc-600">
+                        Корень
+                    </h3>
+                    <div class="storages-graph-schematic__stem flex h-5 w-0 justify-center" aria-hidden="true">
+                        <span class="w-px bg-zinc-200"></span>
+                    </div>
+                    <div class="flex w-full flex-wrap items-start justify-center gap-x-6 gap-y-8">
+                        {% for storage in storages %}
+                            {% set storage_catalog = storages_sections_by_slug[storage.slug]|default(null) %}
+                            {% set storage_filter_base = (storage.name ~ ' ' ~ storage.description|default('') ~ ' ' ~ storage.id ~ ' ' ~ storage.path ~ ' ' ~ storage.slug)|lower %}
+                            {% if storage_catalog %}
+                                {% set storage_filter = storage_catalog.vault_filter %}
+                            {% else %}
+                                {% set storage_filter = storage_filter_base %}
+                            {% endif %}
+                            {% set storage_sections = storage_catalog.sections|default([]) %}
+                            <div class="flex max-w-[16rem] min-w-[9rem] flex-col items-center"
+                                 data-storage-graph-item
+                                 data-filter-text="{{ storage_filter|e('html_attr') }}"
+                                 data-filter-text-vault="{{ storage_filter_base|e('html_attr') }}">
+                                <a href="{{ path('vault_show', {slug: storage.slug}) }}"
+                                   class="flex w-full items-start gap-2 rounded-lg border border-zinc-200 bg-white px-2.5 py-2 text-left text-xs shadow-sm transition hover:border-zinc-300 hover:bg-zinc-50"
+                                   title="{{ storage.path }}">
+                                    {% include 'vault/_avatar.html.twig' with {
+                                        avatar: storage.avatar,
+                                        vault_slug: storage.slug,
+                                        initials: storage.initials,
+                                        size: is_compact ? 'h-7 w-7' : 'h-9 w-9',
+                                    } only %}
+                                    <span class="min-w-0 flex-1">
+                                        <p class="flex min-w-0 items-center justify-center gap-1 font-medium text-zinc-900">
+                                            {% include 'vault/_acms_id_badge.html.twig' with {
+                                                acms_id: storage.acms_id|default(0),
+                                                acms_status: storage.acms_status|default(''),
+                                                vault_slug: storage.slug,
+                                                compact: true,
+                                                id_pad_width: storages_acms_id_pad_width|default(0),
+                                            } %}
+                                            <span class="truncate">{{ storage.name }}</span>
+                                        </p>
+                                        <p class="mt-0.5 truncate font-mono text-[10px] text-zinc-400">{{ storage.slug }}</p>
+                                    </span>
+                                </a>
+                                {% if storage_sections|length > 0 %}
+                                    <span class="my-1 h-4 w-px shrink-0 bg-zinc-200" aria-hidden="true"></span>
+                                    <ul class="w-full space-y-0.5 border-t border-zinc-100 pt-2 text-[11px]" role="group" aria-label="Секции">
+                                        {% for section in storage_sections %}
+                                            <li data-storage-graph-section
+                                                data-filter-text="{{ section.filter_text|e('html_attr') }}">
+                                                <a href="{{ path('vault_disk_node_show', {slug: storage.slug, nodePath: section.disk_path}) }}"
+                                                   class="flex min-w-0 items-center gap-1 rounded px-1 py-0.5 text-zinc-600 hover:bg-zinc-50 hover:text-zinc-900"
+                                                   title="{{ section.disk_path }}">
+                                                    {% include 'vault/_hub_tree_icon.html.twig' with {
+                                                        icon: section.tree_icon|default('folder'),
+                                                        icon_class: section.tree_icon_class|default('text-zinc-500'),
+                                                    } %}
+                                                    {{ acms_markers.status_emoji(section.acms_status|default(''), storage.slug, storage, true) }}
+                                                    <span class="flex min-w-0 flex-1 items-center gap-1">
+                                                        {{ acms_markers.id_chip(section.acms_id|default(0), true, '', storages_acms_id_pad_width|default(0)) }}
+                                                        <span class="truncate">{{ section.name }}</span>
+                                                    </span>
+                                                </a>
+                                            </li>
+                                        {% endfor %}
+                                        <li class="hidden px-1 py-0.5 text-[10px] text-zinc-500" data-storage-graph-section-filter-empty>Секций не найдено</li>
+                                    </ul>
+                                {% else %}
+                                    <p class="mt-1 text-[10px] text-zinc-400">без секций</p>
+                                {% endif %}
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        {% else %}
+            <p class="py-6 text-center text-sm text-zinc-500" data-storages-graph-empty-static>
+                Пока нет хранилищ{% if show_empty_create_link|default(true) %} · <a href="{{ path('vault_new') }}" class="text-blue-600 hover:underline">Создать</a>{% endif %}
+            </p>
+        {% endif %}
+        <p class="hidden py-6 text-center text-sm text-zinc-500" data-storages-graph-filter-empty>
+            Ничего не найдено
+        </p>
+    </div>
     <style>
         [data-storages-panel] [data-storage-vault-details] > summary [data-storage-vault-chevron] {
             transform: rotate(0deg);
@@ -223,53 +324,101 @@
         }
         var input = panel.querySelector('#storages-list-filter');
         var items = panel.querySelectorAll('[data-storage-item]');
+        var graphItems = panel.querySelectorAll('[data-storage-graph-item]');
+        var listRoot = panel.querySelector('[data-storages-list]');
+        var graphRoot = panel.querySelector('[data-storages-graph]');
         var filterEmpty = panel.querySelector('[data-storages-filter-empty]');
+        var graphFilterEmpty = panel.querySelector('[data-storages-graph-filter-empty]');
+        var viewModeButtons = panel.querySelectorAll('[data-storages-view-mode]');
+        var storagesViewStorageKey = 'acms-storages-panel-view';
         if (input === null) {
             return;
         }
-        function normalize(value) {
-            if (typeof value !== 'string') {
-                return '';
+        function storagesViewModeValid(mode) {
+            if (mode === 'list') {
+                return true;
             }
-            return value.trim().toLowerCase();
+            if (mode === 'graph') {
+                return true;
+            }
+            return false;
         }
-        var storagesCountPadWidth = 0;
-        var padWidthRaw = panel.getAttribute('data-storages-acms-id-pad-width');
-        if (padWidthRaw !== null && padWidthRaw !== '') {
-            storagesCountPadWidth = parseInt(padWidthRaw, 10);
-            if (isNaN(storagesCountPadWidth)) {
-                storagesCountPadWidth = 0;
-            }
+        function storagesViewButtonInactiveClass(btn) {
+            btn.classList.remove('bg-zinc-100', 'text-zinc-900');
+            btn.classList.add('text-zinc-600', 'hover:bg-zinc-50');
         }
-        function formatStorageSectionCount(count) {
-            var n = count;
-            if (typeof n !== 'number' || isNaN(n)) {
-                n = 0;
-            }
-            if (n < 0) {
-                n = 0;
-            }
-            if (storagesCountPadWidth < 1) {
-                return String(n);
-            }
-            var text = String(n);
-            while (text.length < storagesCountPadWidth) {
-                text = '0' + text;
-            }
-            return text;
+        function storagesViewButtonActiveClass(btn) {
+            btn.classList.remove('text-zinc-600', 'hover:bg-zinc-50');
+            btn.classList.add('bg-zinc-100', 'text-zinc-900');
         }
-        function applyStoragesFilter() {
+        function setStoragesViewMode(mode, persist) {
+            var useMode = mode;
+            if (!storagesViewModeValid(useMode)) {
+                useMode = 'list';
+            }
+            panel.setAttribute('data-storages-view', useMode);
+            if (listRoot !== null) {
+                if (useMode === 'list') {
+                    listRoot.classList.remove('hidden');
+                } else {
+                    listRoot.classList.add('hidden');
+                }
+            }
+            if (graphRoot !== null) {
+                if (useMode === 'graph') {
+                    graphRoot.classList.remove('hidden');
+                } else {
+                    graphRoot.classList.add('hidden');
+                }
+            }
+            var b = 0;
+            for (b = 0; b < viewModeButtons.length; b = b + 1) {
+                var viewBtn = viewModeButtons[b];
+                var btnMode = viewBtn.getAttribute('data-storages-view-mode');
+                var isActive = false;
+                if (btnMode === useMode) {
+                    isActive = true;
+                }
+                viewBtn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+                if (isActive) {
+                    storagesViewButtonActiveClass(viewBtn);
+                } else {
+                    storagesViewButtonInactiveClass(viewBtn);
+                }
+            }
+            if (persist === true) {
+                try {
+                    window.localStorage.setItem(storagesViewStorageKey, useMode);
+                } catch (storageErr) {
+                    /* ignore */
+                }
+            }
+            applyStoragesFilter();
+        }
+        function resolveInitialStoragesViewMode() {
+            var fromStorage = '';
+            try {
+                fromStorage = window.localStorage.getItem(storagesViewStorageKey);
+            } catch (storageErr) {
+                fromStorage = '';
+            }
+            if (storagesViewModeValid(fromStorage)) {
+                return fromStorage;
+            }
+            return 'list';
+        }
+        function applyStoragesFilterToItems(itemNodes, emptyNode, sectionRowAttr, sectionEmptyAttr) {
             var query = normalize(input.value);
             var visible = 0;
             var i = 0;
-            for (i = 0; i < items.length; i = i + 1) {
-                var item = items[i];
+            for (i = 0; i < itemNodes.length; i = i + 1) {
+                var item = itemNodes[i];
                 var vaultText = normalize(item.getAttribute('data-filter-text-vault'));
                 if (vaultText === '') {
                     vaultText = normalize(item.getAttribute('data-filter-text'));
                 }
                 var fullText = normalize(item.getAttribute('data-filter-text'));
-                var sectionRows = item.querySelectorAll('[data-storage-section-row]');
+                var sectionRows = item.querySelectorAll('[' + sectionRowAttr + ']');
                 var rowVisible = 0;
                 var r = 0;
                 for (r = 0; r < sectionRows.length; r = r + 1) {
@@ -283,7 +432,7 @@
                         row.classList.add('hidden');
                     }
                 }
-                var sectionEmpty = item.querySelector('[data-storage-section-filter-empty]');
+                var sectionEmpty = item.querySelector('[' + sectionEmptyAttr + ']');
                 if (sectionEmpty !== null) {
                     if (query !== '' && rowVisible === 0 && sectionRows.length > 0) {
                         sectionEmpty.classList.remove('hidden');
@@ -321,14 +470,74 @@
                     item.classList.add('hidden');
                 }
             }
-            if (filterEmpty !== null) {
-                if (query !== '' && visible === 0) {
-                    filterEmpty.classList.remove('hidden');
+            if (emptyNode !== null) {
+                if (query !== '' && visible === 0 && itemNodes.length > 0) {
+                    emptyNode.classList.remove('hidden');
                 } else {
-                    filterEmpty.classList.add('hidden');
+                    emptyNode.classList.add('hidden');
                 }
             }
+            return visible;
         }
+        function normalize(value) {
+            if (typeof value !== 'string') {
+                return '';
+            }
+            return value.trim().toLowerCase();
+        }
+        var storagesCountPadWidth = 0;
+        var padWidthRaw = panel.getAttribute('data-storages-acms-id-pad-width');
+        if (padWidthRaw !== null && padWidthRaw !== '') {
+            storagesCountPadWidth = parseInt(padWidthRaw, 10);
+            if (isNaN(storagesCountPadWidth)) {
+                storagesCountPadWidth = 0;
+            }
+        }
+        function formatStorageSectionCount(count) {
+            var n = count;
+            if (typeof n !== 'number' || isNaN(n)) {
+                n = 0;
+            }
+            if (n < 0) {
+                n = 0;
+            }
+            if (storagesCountPadWidth < 1) {
+                return String(n);
+            }
+            var text = String(n);
+            while (text.length < storagesCountPadWidth) {
+                text = '0' + text;
+            }
+            return text;
+        }
+        function applyStoragesFilter() {
+            var mode = panel.getAttribute('data-storages-view');
+            if (mode === null || mode === '') {
+                mode = 'list';
+            }
+            if (mode === 'graph') {
+                var graphVisible = applyStoragesFilterToItems(graphItems, graphFilterEmpty, 'data-storage-graph-section', 'data-storage-graph-section-filter-empty');
+                var schematic = panel.querySelector('[data-storages-graph-schematic]');
+                if (schematic !== null) {
+                    var graphQuery = normalize(input.value);
+                    if (graphQuery !== '' && graphVisible === 0) {
+                        schematic.classList.add('hidden');
+                    } else {
+                        schematic.classList.remove('hidden');
+                    }
+                }
+            } else {
+                applyStoragesFilterToItems(items, filterEmpty, 'data-storage-section-row', 'data-storage-section-filter-empty');
+            }
+        }
+        var vb = 0;
+        for (vb = 0; vb < viewModeButtons.length; vb = vb + 1) {
+            viewModeButtons[vb].addEventListener('click', function () {
+                var clickedMode = this.getAttribute('data-storages-view-mode');
+                setStoragesViewMode(clickedMode, true);
+            });
+        }
+        setStoragesViewMode(resolveInitialStoragesViewMode(), false);
         input.addEventListener('input', applyStoragesFilter);
     });
     </script>
