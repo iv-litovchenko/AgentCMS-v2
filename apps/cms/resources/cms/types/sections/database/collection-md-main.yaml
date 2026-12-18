@@ -1,9 +1,9 @@
-name: 'Коллекция (записи на базе 1 MD-файла — main.md)'
+name: 'Коллекция (записи на базе 1 MD-файла — slot--main.md)'
 status: active
 sort: 22
 hub: database
 extends: sections/database/_base
-description: 'Одна запись main.md (слот main-md), без каталога data-md/'
+description: 'Одна запись slot--main.md (слот main-md), без каталога data-md/'
 storage-slots:
   - main-md
   - inbox
@@ -17,7 +17,7 @@ tree-ui:
   icon-class: text-emerald-600
 kind-ui:
   for: collection-md-main
-  label: 'Коллекция (записи на базе 1 MD-файла main.md)'
+  label: 'Коллекция (записи на базе 1 MD-файла slot--main.md)'
   badge:
     background: '#f5f3ff'
     border: '#c4b5fd'

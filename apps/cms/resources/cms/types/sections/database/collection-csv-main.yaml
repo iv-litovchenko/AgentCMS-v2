@@ -1,9 +1,9 @@
-name: 'Коллекция (на базе 1 CSV-файла — main.csv)'
+name: 'Коллекция (на базе 1 CSV-файла — slot--main.csv)'
 status: active
 sort: 24
 hub: database
 extends: sections/database/_base
-description: 'Одна таблица main.csv (слот main-csv), без каталога data/'
+description: 'Одна таблица slot--main.csv (слот main-csv), без каталога data/'
 storage-slots:
   - main-csv
   - inbox
@@ -17,7 +17,7 @@ tree-ui:
   icon-class: text-emerald-600
 kind-ui:
   for: collection-csv-main
-  label: 'Коллекция (на базе одного CSV-файла)'
+  label: 'Коллекция (на базе 1 CSV-файла — slot--main.csv)'
   badge:
     background: '#f0fdfa'
     border: '#5eead4'
