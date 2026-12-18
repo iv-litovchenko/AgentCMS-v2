@@ -7,9 +7,11 @@
     {% endif %}
 {% endfor %}
 {% if disk_node_storage_slots|default([])|length > 0 and disk_node_storage_slots_visible|default(true) and not disk_record_materials_listing_enabled|default(false) and not _slots_hide_materials %}
-<section class="overflow-visible rounded-lg border border-zinc-200 bg-white px-4 py-3 shadow-sm">
+<section class="acms-storage-slots-panel">
+    <div class="acms-storage-slots-panel__tiles" aria-hidden="true"></div>
+    <div class="acms-storage-slots-panel__surface overflow-visible px-4 py-3">
     {% set _slots_hub_path = disk_node_path|default('')|trim('/') %}
-    <h2 class="text-center text-sm font-medium text-zinc-900">
+    <h2 class="text-center text-sm font-medium tracking-tight text-zinc-800">
         <span>4 уровень |</span>
         {% if _slots_hub_path != '' %}
             <a href="{{ path('vault_disk_node_show', {slug: vault.slug, nodePath: _slots_hub_path}) }}"
@@ -76,5 +78,6 @@
             </li>
         {% endfor %}
     </ul>
+    </div>
 </section>
 {% endif %}
