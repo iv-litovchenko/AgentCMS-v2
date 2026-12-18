@@ -311,6 +311,16 @@
                     </span>
                     <span>Загрузить файлы</span>
                 </button>
+                {% if disk_folder_listing_show_prefix_idea|default(true) %}
+                <div class="pointer-events-none border-t border-zinc-100 px-2 pb-2 pt-2">
+                    <div role="note"
+                         style="border:1px solid #991b1b;border-radius:8px;background:#dc2626;padding:8px 10px;font-size:9px;line-height:1.35;color:#fff;box-shadow:0 4px 12px rgba(0,0,0,.15);">
+                    <p style="margin:0 0 4px;font-weight:600;">Идея с префиксами для разделов и для записей</p>
+                    <p style="margin:0 0 4px;"><span style="font-weight:600;">01-</span> <span style="font-weight:600;">02-</span> <span style="font-weight:600;">03-</span> — префикс из номера.</p>
+                    <p style="margin:0;"><span style="font-family:ui-monospace,monospace;font-weight:600;">2026-20-10-</span> — префикс из даты.</p>
+                    </div>
+                </div>
+                {% endif %}
             </div>
         </details>
     {% endif %}
