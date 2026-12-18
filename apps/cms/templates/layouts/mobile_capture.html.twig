@@ -20,5 +20,6 @@
 
 {% block javascripts %}
     {% include 'partials/ui_asset_scripts.html.twig' with {extra: ui_asset_extra|default([])} %}
+    {% include 'partials/_pwa_register_scripts.html.twig' %}
     {% block mobile_javascripts %}{% endblock %}
 {% endblock %}

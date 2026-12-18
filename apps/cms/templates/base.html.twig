@@ -7,6 +7,7 @@
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
     <link rel="icon" href="/favicon.png" type="image/png">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    {% include 'partials/_pwa_head.html.twig' %}
     {% for href in ui_asset_core_stylesheets() %}
         <link rel="stylesheet" href="{{ href }}">
     {% endfor %}

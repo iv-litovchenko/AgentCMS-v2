@@ -1,0 +1,5 @@
+{% set pwa_register_assets = vite_entry_assets('ui/pwa_register') %}
+{% include 'partials/vite_module_scripts.html.twig' with {
+    vite_module_scripts: pwa_register_assets.scripts,
+    vite_module_package: 'pwa_register',
+} only %}
