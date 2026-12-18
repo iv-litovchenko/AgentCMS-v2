@@ -23,6 +23,8 @@
     {
         label: 'Автор',
         cardinality: 'одна',
+        reason: 'Порекомендвали',
+        comment: 'Направил заведующий отделением',
         items: [
             { id: 12, title: 'Иванов Иван', path: '' },
         ],
@@ -30,6 +32,8 @@
     {
         label: 'Услуга',
         cardinality: 'одна',
+        reason: 'Выполнение работ',
+        comment: 'Основная услуга по визиту',
         items: [
             { id: 204, title: 'Консультация терапевта', path: '' },
         ],
@@ -37,6 +41,8 @@
     {
         label: 'Клиент',
         cardinality: 'одна',
+        reason: 'Новый клиент',
+        comment: '',
         items: [
             { id: 87, title: 'Петрова А.С.', path: '' },
         ],
@@ -44,6 +50,8 @@
     {
         label: 'Заказ',
         cardinality: 'много',
+        reason: 'Выполнение заказа',
+        comment: 'Связано с текущим периодом обслуживания',
         items: [
             { id: 901, title: 'Заказ #901 от 03.12', path: '' },
             { id: 902, title: 'Заказ #902 от 05.12', path: '' },
@@ -52,11 +60,21 @@
     {
         label: 'Книга',
         cardinality: 'много',
+        reason: 'Из интернета',
+        comment: 'Источники для подготовки к приёму',
         items: [
             { id: 41, title: 'Справочник клинициста', path: '' },
             { id: 18, title: 'Методические рекомендации', path: '' },
         ],
     },
+]) %}
+
+{% set relation_reason_catalog = relation_reason_catalog|default([
+    'Порекомендвали',
+    'Выполнение работ',
+    'Новый клиент',
+    'Выполнение заказа',
+    'Из интернета',
 ]) %}
 
 {% set relation_link_count = 0 %}
@@ -81,18 +99,40 @@
         </summary>
         <div class="min-w-0 overflow-hidden bg-white px-3 py-3 {{ envelope_section.relations_divider() }}">
             <p class="mb-3 text-[11px] leading-snug text-zinc-500">
-                С чем связана эта запись — ссылки на другие карточки vault. Тип связи задаётся в схеме (одна / много); данные появятся из YAML и индекса позже.
+                С чем связана эта запись — ссылки на другие карточки vault. Тип связи, причина (повод) и комментарий задаются в схеме; данные появятся из YAML и индекса позже.
             </p>
             <dl class="min-w-0 divide-y divide-zinc-100">
                 {% for group in relation_groups %}
-                    <div class="grid min-w-0 grid-cols-2 items-center gap-x-3 gap-y-1.5 py-2 first:pt-0 last:pb-0">
+                    <div class="grid min-w-0 grid-cols-3 items-start gap-x-3 gap-y-1.5 py-2 first:pt-0 last:pb-0">
                         <dt class="inline-flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs leading-snug text-zinc-700">
                             <span class="text-zinc-500">Тип связи:</span>
                             <span class="font-medium text-zinc-900">{{ group.label }}</span>
                             <span class="rounded bg-zinc-100 px-1 py-px font-mono text-[9px] uppercase text-zinc-500"
                                   title="Кратность">{{ group.cardinality|default('одна') }}</span>
                         </dt>
-                        <dd class="flex min-w-0 flex-wrap items-center justify-start gap-1.5">
+                        <dd class="flex min-w-0 flex-col gap-1.5 text-xs leading-snug text-zinc-700">
+                            {% set group_reason = group.reason|default('') %}
+                            {% set group_comment = group.comment|default('') %}
+                            <div class="min-w-0">
+                                <span class="text-zinc-500">Причина (повод) связи:</span>
+                                <span class="mt-0.5 inline-flex min-w-0 max-w-full items-center gap-1 rounded-md border border-zinc-200 bg-zinc-50/90 px-2 py-1 text-zinc-800"
+                                      title="Справочник: {{ relation_reason_catalog|join(', ') }}">
+                                    <span class="min-w-0 truncate">{{ group_reason != '' ? group_reason : '—' }}</span>
+                                    <svg class="h-3 w-3 shrink-0 text-zinc-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5"/>
+                                    </svg>
+                                </span>
+                            </div>
+                            <div class="min-w-0">
+                                <span class="text-zinc-500">Комментарий:</span>
+                                {% if group_comment != '' %}
+                                    <span class="text-zinc-800" title="{{ group_comment }}">{{ group_comment }}</span>
+                                {% else %}
+                                    <span class="italic text-zinc-400">—</span>
+                                {% endif %}
+                            </div>
+                        </dd>
+                        <dd class="flex min-w-0 flex-wrap items-center justify-start gap-1.5 self-center">
                             {% for item in group.items|default([]) %}
                                 {{ relations.relation_chip(vault, item.id, item.title, item.path|default('')) }}
                             {% else %}
