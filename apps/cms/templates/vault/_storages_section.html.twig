@@ -5,6 +5,51 @@
 {% for catalog_group in storages_sections_catalog|default([]) %}
     {% set storages_sections_by_slug = storages_sections_by_slug|merge({ (catalog_group.vault_slug): catalog_group }) %}
 {% endfor %}
+{% set force_graph_nodes = [{
+    'id': 'root',
+    'label': 'Корень',
+    'type': 'root',
+    'href': '',
+    'filter': 'корень root'
+}] %}
+{% set force_graph_links = [] %}
+{% for storage in storages %}
+    {% set storage_catalog_fg = storages_sections_by_slug[storage.slug]|default(null) %}
+    {% set storage_filter_base_fg = (storage.name ~ ' ' ~ storage.description|default('') ~ ' ' ~ storage.id ~ ' ' ~ storage.path ~ ' ' ~ storage.slug)|lower %}
+    {% if storage_catalog_fg %}
+        {% set storage_filter_fg = storage_catalog_fg.vault_filter %}
+    {% else %}
+        {% set storage_filter_fg = storage_filter_base_fg %}
+    {% endif %}
+    {% set storage_sections_fg = storage_catalog_fg.sections|default([]) %}
+    {% set vault_node_id = 'vault:' ~ storage.slug %}
+    {% set force_graph_nodes = force_graph_nodes|merge([{
+        'id': vault_node_id,
+        'label': storage.name,
+        'type': 'vault',
+        'href': path('vault_show', {slug: storage.slug}),
+        'filter': storage_filter_fg
+    }]) %}
+    {% set force_graph_links = force_graph_links|merge([{
+        'source': 'root',
+        'target': vault_node_id
+    }]) %}
+    {% for section in storage_sections_fg %}
+        {% set section_node_id = 'section:' ~ storage.slug ~ ':' ~ section.disk_path %}
+        {% set force_graph_nodes = force_graph_nodes|merge([{
+            'id': section_node_id,
+            'label': section.name,
+            'type': 'section',
+            'href': path('vault_disk_node_show', {slug: storage.slug, nodePath: section.disk_path}),
+            'filter': section.filter_text|default('')
+        }]) %}
+        {% set force_graph_links = force_graph_links|merge([{
+            'source': vault_node_id,
+            'target': section_node_id
+        }]) %}
+    {% endfor %}
+{% endfor %}
+{% set force_graph_payload = { nodes: force_graph_nodes, links: force_graph_links } %}
 <div class="flex w-full flex-col gap-4">
     {% include 'vault/_evening_protocol_stub.html.twig' with { is_compact: is_compact } %}
     <div class="flex w-full flex-col gap-4 lg:flex-row lg:items-start">
@@ -21,6 +66,12 @@
                         aria-pressed="true"
                         class="storages-view-mode-btn inline-flex h-7 items-center rounded px-2 text-xs font-medium text-zinc-900 bg-zinc-100">
                     Список
+                </button>
+                <button type="button"
+                        data-storages-view-mode="map"
+                        aria-pressed="false"
+                        class="storages-view-mode-btn inline-flex h-7 items-center rounded px-2 text-xs font-medium text-zinc-600 hover:bg-zinc-50">
+                    Карта
                 </button>
                 <button type="button"
                         data-storages-view-mode="graph"
@@ -222,7 +273,7 @@
             Ничего не найдено
         </li>
     </ul>
-    <div class="hidden {{ is_compact ? 'p-3' : 'p-4' }}" data-storages-graph aria-label="Граф хранилищ и секций">
+    <div class="hidden {{ is_compact ? 'p-3' : 'p-4' }}" data-storages-map aria-label="Карта хранилищ и секций">
         {% if storages|length > 0 %}
             <div class="storages-graph-schematic mx-auto max-w-full" data-storages-graph-schematic>
                 <div class="flex flex-col items-center gap-0">
@@ -305,10 +356,36 @@
                 Пока нет хранилищ{% if show_empty_create_link|default(true) %} · <a href="{{ path('vault_new') }}" class="text-blue-600 hover:underline">Создать</a>{% endif %}
             </p>
         {% endif %}
-        <p class="hidden py-6 text-center text-sm text-zinc-500" data-storages-graph-filter-empty>
+        <p class="hidden py-6 text-center text-sm text-zinc-500" data-storages-map-filter-empty>
             Ничего не найдено
         </p>
     </div>
+    {% if storages|length > 0 %}
+        <script type="application/json" data-storages-force-graph-data>{{ force_graph_payload|json_encode|raw }}</script>
+        <div class="hidden {{ is_compact ? 'p-3' : 'p-4' }}" data-storages-force-graph aria-label="Интерактивный граф хранилищ">
+            <div class="storages-force-graph-panel relative overflow-hidden rounded-xl border border-zinc-200/80 bg-gradient-to-br from-zinc-50 via-white to-indigo-50/40 shadow-inner">
+                <div class="pointer-events-none absolute inset-0 opacity-[0.35]"
+                     style="background-image: radial-gradient(circle at 1px 1px, rgb(161 161 170 / 0.45) 1px, transparent 0); background-size: 22px 22px;"
+                     aria-hidden="true"></div>
+                <div class="relative flex items-center justify-between gap-2 border-b border-zinc-200/60 bg-white/70 px-3 py-2 backdrop-blur-sm">
+                    <p class="text-[11px] font-medium text-zinc-600">
+                        Перетаскивайте узлы · колёсико — масштаб · клик — открыть
+                    </p>
+                    <div class="flex shrink-0 items-center gap-2 text-[10px] text-zinc-500">
+                        <span class="inline-flex items-center gap-1"><span class="h-2 w-2 rounded-full bg-zinc-800"></span>корень</span>
+                        <span class="inline-flex items-center gap-1"><span class="h-2 w-2 rounded-full bg-indigo-600"></span>хранилище</span>
+                        <span class="inline-flex items-center gap-1"><span class="h-2 w-2 rounded-full bg-teal-600"></span>секция</span>
+                    </div>
+                </div>
+                <div class="{{ is_compact ? 'h-[min(52vh,380px)]' : 'h-[min(62vh,480px)]' }} w-full"
+                     data-storages-force-graph-mount></div>
+            </div>
+            <p class="hidden py-6 text-center text-sm text-zinc-500" data-storages-force-graph-filter-empty>
+                Ничего не найдено
+            </p>
+        </div>
+    {% endif %}
+    {% include 'partials/ui_storages_force_graph_scripts.html.twig' %}
     <style>
         [data-storages-panel] [data-storage-vault-details] > summary [data-storage-vault-chevron] {
             transform: rotate(0deg);
@@ -317,16 +394,16 @@
         [data-storages-panel] [data-storage-vault-details][open] > summary [data-storage-vault-chevron] {
             transform: rotate(90deg);
         }
-        [data-storages-graph] .storages-graph-schematic__vault {
+        [data-storages-map] .storages-graph-schematic__vault {
             box-sizing: border-box;
             margin-left: 0.5rem;
             margin-right: 0.5rem;
             margin-bottom: 1.25rem;
         }
-        [data-storages-graph] .storages-graph-schematic__grid > .storages-graph-schematic__vault:last-child {
+        [data-storages-map] .storages-graph-schematic__grid > .storages-graph-schematic__vault:last-child {
             margin-bottom: 0;
         }
-        [data-storages-graph] .storages-graph-schematic__grid {
+        [data-storages-map] .storages-graph-schematic__grid {
             margin-left: -0.5rem;
             margin-right: -0.5rem;
         }
@@ -341,11 +418,15 @@
         var items = panel.querySelectorAll('[data-storage-item]');
         var graphItems = panel.querySelectorAll('[data-storage-graph-item]');
         var listRoot = panel.querySelector('[data-storages-list]');
-        var graphRoot = panel.querySelector('[data-storages-graph]');
+        var mapRoot = panel.querySelector('[data-storages-map]');
+        var forceGraphRoot = panel.querySelector('[data-storages-force-graph]');
+        var forceGraphMount = panel.querySelector('[data-storages-force-graph-mount]');
         var filterEmpty = panel.querySelector('[data-storages-filter-empty]');
-        var graphFilterEmpty = panel.querySelector('[data-storages-graph-filter-empty]');
+        var mapFilterEmpty = panel.querySelector('[data-storages-map-filter-empty]');
+        var forceGraphFilterEmpty = panel.querySelector('[data-storages-force-graph-filter-empty]');
         var viewModeButtons = panel.querySelectorAll('[data-storages-view-mode]');
-        var storagesViewStorageKey = 'acms-storages-panel-view';
+        var storagesViewStorageKey = 'acms-storages-panel-view-v2';
+        var storagesViewStorageKeyLegacy = 'acms-storages-panel-view';
         if (input === null) {
             return;
         }
@@ -353,10 +434,19 @@
             if (mode === 'list') {
                 return true;
             }
+            if (mode === 'map') {
+                return true;
+            }
             if (mode === 'graph') {
                 return true;
             }
             return false;
+        }
+        function storagesViewModeFromStorage(rawMode) {
+            if (rawMode === 'graph' && forceGraphMount === null) {
+                return 'map';
+            }
+            return rawMode;
         }
         function storagesViewButtonInactiveClass(btn) {
             btn.classList.remove('bg-zinc-100', 'text-zinc-900');
@@ -379,11 +469,21 @@
                     listRoot.classList.add('hidden');
                 }
             }
-            if (graphRoot !== null) {
-                if (useMode === 'graph') {
-                    graphRoot.classList.remove('hidden');
+            if (mapRoot !== null) {
+                if (useMode === 'map') {
+                    mapRoot.classList.remove('hidden');
                 } else {
-                    graphRoot.classList.add('hidden');
+                    mapRoot.classList.add('hidden');
+                }
+            }
+            if (forceGraphRoot !== null) {
+                if (useMode === 'graph') {
+                    forceGraphRoot.classList.remove('hidden');
+                    if (forceGraphMount !== null && window.acmsStoragesForceGraph) {
+                        window.acmsStoragesForceGraph.mount(forceGraphMount);
+                    }
+                } else {
+                    forceGraphRoot.classList.add('hidden');
                 }
             }
             var b = 0;
@@ -414,13 +514,55 @@
             var fromStorage = '';
             try {
                 fromStorage = window.localStorage.getItem(storagesViewStorageKey);
+                if (!storagesViewModeValid(fromStorage)) {
+                    var legacyMode = window.localStorage.getItem(storagesViewStorageKeyLegacy);
+                    if (legacyMode === 'graph') {
+                        fromStorage = 'map';
+                    } else {
+                        fromStorage = legacyMode;
+                    }
+                }
             } catch (storageErr) {
                 fromStorage = '';
             }
             if (storagesViewModeValid(fromStorage)) {
-                return fromStorage;
+                return storagesViewModeFromStorage(fromStorage);
             }
             return 'list';
+        }
+        function forceGraphFilterHasMatch(query) {
+            var dataEl = panel.querySelector('[data-storages-force-graph-data]');
+            if (dataEl === null) {
+                return true;
+            }
+            var payload = null;
+            try {
+                payload = JSON.parse(dataEl.textContent);
+            } catch (parseErr) {
+                return true;
+            }
+            if (payload === null || !payload.nodes) {
+                return true;
+            }
+            if (query === '') {
+                return true;
+            }
+            var n = 0;
+            for (n = 0; n < payload.nodes.length; n = n + 1) {
+                var node = payload.nodes[n];
+                if (node.type === 'root') {
+                    continue;
+                }
+                var filterText = normalize(node.filter);
+                if (filterText.indexOf(query) !== -1) {
+                    return true;
+                }
+                var labelText = normalize(node.label);
+                if (labelText.indexOf(query) !== -1) {
+                    return true;
+                }
+            }
+            return false;
         }
         function applyStoragesFilterToItems(itemNodes, emptyNode, sectionRowAttr, sectionEmptyAttr) {
             var query = normalize(input.value);
@@ -530,15 +672,34 @@
             if (mode === null || mode === '') {
                 mode = 'list';
             }
-            if (mode === 'graph') {
-                var graphVisible = applyStoragesFilterToItems(graphItems, graphFilterEmpty, 'data-storage-graph-section', 'data-storage-graph-section-filter-empty');
+            if (mode === 'map') {
+                var mapVisible = applyStoragesFilterToItems(graphItems, mapFilterEmpty, 'data-storage-graph-section', 'data-storage-graph-section-filter-empty');
                 var schematic = panel.querySelector('[data-storages-graph-schematic]');
                 if (schematic !== null) {
-                    var graphQuery = normalize(input.value);
-                    if (graphQuery !== '' && graphVisible === 0) {
+                    var mapQuery = normalize(input.value);
+                    if (mapQuery !== '' && mapVisible === 0) {
                         schematic.classList.add('hidden');
                     } else {
                         schematic.classList.remove('hidden');
+                    }
+                }
+            } else if (mode === 'graph') {
+                var fgQuery = normalize(input.value);
+                if (forceGraphMount !== null && window.acmsStoragesForceGraph) {
+                    window.acmsStoragesForceGraph.setFilter(forceGraphMount, fgQuery);
+                }
+                if (forceGraphFilterEmpty !== null) {
+                    var fgMatch = forceGraphFilterHasMatch(fgQuery);
+                    if (fgQuery !== '' && !fgMatch) {
+                        forceGraphFilterEmpty.classList.remove('hidden');
+                        if (forceGraphMount !== null) {
+                            forceGraphMount.classList.add('hidden');
+                        }
+                    } else {
+                        forceGraphFilterEmpty.classList.add('hidden');
+                        if (forceGraphMount !== null) {
+                            forceGraphMount.classList.remove('hidden');
+                        }
                     }
                 }
             } else {
@@ -552,7 +713,20 @@
                 setStoragesViewMode(clickedMode, true);
             });
         }
+        function mountForceGraphIfNeeded() {
+            var currentMode = panel.getAttribute('data-storages-view');
+            if (currentMode !== 'graph') {
+                return;
+            }
+            if (forceGraphMount === null || !window.acmsStoragesForceGraph) {
+                return;
+            }
+            window.acmsStoragesForceGraph.mount(forceGraphMount);
+            applyStoragesFilter();
+        }
+        document.addEventListener('acms-storages-force-graph-ready', mountForceGraphIfNeeded);
         setStoragesViewMode(resolveInitialStoragesViewMode(), false);
+        mountForceGraphIfNeeded();
         input.addEventListener('input', applyStoragesFilter);
     });
     </script>

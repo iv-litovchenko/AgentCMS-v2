@@ -1,0 +1,8 @@
+{% if app.request.attributes.get('acms_storages_force_graph') != '1' %}
+{% do app.request.attributes.set('acms_storages_force_graph', '1') %}
+{% set storages_force_graph_assets = vite_entry_assets('ui/storages_force_graph') %}
+{% include 'partials/vite_module_scripts.html.twig' with {
+    vite_module_scripts: storages_force_graph_assets.scripts,
+    vite_module_package: 'storages_force_graph',
+} only %}
+{% endif %}
