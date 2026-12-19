@@ -3,6 +3,23 @@ var PASTE_ACTION_SELECTOR = '[data-acms-preview-paste-action]';
 var COPY_ACTION_SELECTOR = '[data-acms-preview-copy-action]';
 var UPLOAD_FIELD = 'disk_node_preview_upload';
 var ARMED_ATTR = 'data-acms-preview-paste-armed';
+var MAIN_COLUMN_CLASS = 'acms-vault-main-column';
+var MAIN_COLUMN_ELEVATED_CLASS = 'acms-vault-main-column--elevated';
+
+function setMainColumnElevated(zone, elevated) {
+  if (!zone || !zone.closest) {
+    return;
+  }
+  var main = zone.closest('.' + MAIN_COLUMN_CLASS);
+  if (!main) {
+    return;
+  }
+  if (elevated) {
+    main.classList.add(MAIN_COLUMN_ELEVATED_CLASS);
+  } else {
+    main.classList.remove(MAIN_COLUMN_ELEVATED_CLASS);
+  }
+}
 
 function collectClipboardImageFile(clipboardData) {
   if (!clipboardData) {
@@ -343,6 +360,20 @@ function bindZone(zone) {
       return;
     }
     disarmZone(zone);
+    setMainColumnElevated(zone, false);
+  });
+  zone.addEventListener('mouseenter', function () {
+    setMainColumnElevated(zone, true);
+  });
+  zone.addEventListener('mouseleave', function (event) {
+    var related = event.relatedTarget;
+    if (related && zone.contains(related)) {
+      return;
+    }
+    setMainColumnElevated(zone, false);
+  });
+  zone.addEventListener('focusin', function () {
+    setMainColumnElevated(zone, true);
   });
 }
 

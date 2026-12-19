@@ -64,6 +64,28 @@
     z-index: 100;
   }
 
+  /* Карточка узла: меню превью аватара — выше сайдбара (aside z-40) и текста под заголовком */
+  .acms-vault-main-column {
+    position: relative;
+    z-index: 0;
+  }
+
+  .acms-vault-main-column:has([data-acms-disk-node-preview-paste]:hover),
+  .acms-vault-main-column:has([data-acms-disk-node-preview-paste]:focus-within),
+  .acms-vault-main-column.acms-vault-main-column--elevated {
+    z-index: 50;
+  }
+
+  .acms-disk-node-title-row {
+    position: relative;
+    z-index: 0;
+  }
+
+  .acms-disk-node-title-row:has([data-acms-disk-node-preview-paste]:hover),
+  .acms-disk-node-title-row:has([data-acms-disk-node-preview-paste]:focus-within) {
+    z-index: 1;
+  }
+
   .acms-listing-thumb-hover__pop {
     pointer-events: none;
     position: absolute;
