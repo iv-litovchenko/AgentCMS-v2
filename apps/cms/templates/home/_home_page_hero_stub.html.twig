@@ -4,13 +4,18 @@
     'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR4JRrUr5HSxAaopfpzyZnkhtN7IQ98F61xnlWrDDKeJMoMtfoS_UERkKZz&s=10',
     'https://hochu-v-pohod.ru/uploads/posts/2024-06/1717575846_jelbrus-tur-34.jpg',
 ] %}
-{% set hero_stub_bg_url = random(hero_stub_backgrounds) %}
+{% set hero_stub_slide_count = hero_stub_backgrounds|length %}
+{% set hero_stub_slide_seconds = 4 %}
+{% set hero_stub_cycle_seconds = hero_stub_slide_count * hero_stub_slide_seconds %}
 <section class="home-page-hero-stub relative w-full overflow-hidden rounded-lg border border-red-200/80 shadow-sm"
          aria-labelledby="home-page-hero-heading">
     <div class="relative overflow-hidden border-b border-red-300/30 {{ is_compact ? 'px-3 py-4 sm:px-4' : 'px-4 py-8 sm:px-6 sm:py-10' }}">
-        <div class="pointer-events-none absolute inset-0 bg-cover bg-center"
-             style="background-image: url('{{ hero_stub_bg_url|e('html_attr') }}');"
-             aria-hidden="true"></div>
+        <div class="home-page-hero-stub__bg-slider pointer-events-none absolute inset-0" aria-hidden="true">
+            {% for url in hero_stub_backgrounds %}
+                <div class="home-page-hero-stub__bg-slide bg-cover bg-center"
+                     style="background-image: url('{{ url|e('html_attr') }}'); --hero-stub-slide-index: {{ loop.index0 }};"></div>
+            {% endfor %}
+        </div>
         <div class="pointer-events-none absolute inset-0 bg-gradient-to-br from-red-50/95 via-white/90 to-red-100/80 backdrop-blur-[1px]"
              aria-hidden="true"></div>
         <div class="relative">
@@ -22,5 +27,74 @@
                 acms-description: Заглушка · фон «кубики» — позже контент главной
             </p>
         </div>
+        <div class="home-page-hero-stub__dots pointer-events-none absolute bottom-3 right-4 flex gap-1.5 sm:bottom-4 sm:right-6"
+             aria-hidden="true">
+            {% for url in hero_stub_backgrounds %}
+                <span class="home-page-hero-stub__dot block h-1.5 w-1.5 rounded-full bg-red-900/35"
+                      style="--hero-stub-slide-index: {{ loop.index0 }};"></span>
+            {% endfor %}
+        </div>
     </div>
 </section>
+
+<style>
+    .home-page-hero-stub__bg-slide {
+        position: absolute;
+        inset: 0;
+        opacity: 0;
+        animation-name: home-page-hero-stub-bg-fade;
+        animation-duration: {{ hero_stub_cycle_seconds }}s;
+        animation-timing-function: ease-in-out;
+        animation-iteration-count: infinite;
+        animation-delay: calc(var(--hero-stub-slide-index) * {{ hero_stub_slide_seconds }}s * -1);
+    }
+
+    .home-page-hero-stub__dot {
+        animation-name: home-page-hero-stub-dot;
+        animation-duration: {{ hero_stub_cycle_seconds }}s;
+        animation-timing-function: ease-in-out;
+        animation-iteration-count: infinite;
+        animation-delay: calc(var(--hero-stub-slide-index) * {{ hero_stub_slide_seconds }}s * -1);
+    }
+
+    @keyframes home-page-hero-stub-bg-fade {
+        0% {
+            opacity: 0;
+        }
+        4% {
+            opacity: 1;
+        }
+        {{ (100 / hero_stub_slide_count)|round(2) - 4 }}% {
+            opacity: 1;
+        }
+        {{ (100 / hero_stub_slide_count)|round(2) }}% {
+            opacity: 0;
+        }
+        100% {
+            opacity: 0;
+        }
+    }
+
+    @keyframes home-page-hero-stub-dot {
+        0% {
+            opacity: 0.35;
+            transform: scale(1);
+        }
+        4% {
+            opacity: 1;
+            transform: scale(1.25);
+        }
+        {{ (100 / hero_stub_slide_count)|round(2) - 4 }}% {
+            opacity: 1;
+            transform: scale(1.25);
+        }
+        {{ (100 / hero_stub_slide_count)|round(2) }}% {
+            opacity: 0.35;
+            transform: scale(1);
+        }
+        100% {
+            opacity: 0.35;
+            transform: scale(1);
+        }
+    }
+</style>
