@@ -1,0 +1,20 @@
+{% set show_local_indicator = show_local_indicator|default(false) %}
+{% set rounded_left = rounded_left|default(false) %}
+<a href="{{ path('home') }}"
+   class="flex shrink-0 items-center justify-center self-stretch border-r border-zinc-200 bg-zinc-50 px-2.5 hover:bg-zinc-100 {{ rounded_left ? 'rounded-l-lg' : '' }}"
+   title="Agent CMS · {{ cms_site_title|default('Главная') }}"
+   aria-label="Agent CMS — на главную">
+    <span class="relative flex h-7 w-7 shrink-0 items-center justify-center rounded-md">
+        <img src="/favicon.svg"
+             alt=""
+             class="h-7 w-7 shrink-0 rounded-md shadow-sm ring-1 ring-black/5"
+             width="28"
+             height="28"
+             decoding="async">
+        {% if show_local_indicator %}
+            <span class="absolute -right-0.5 -top-0.5 h-1.5 w-1.5 rounded-full bg-emerald-400 ring-2 ring-zinc-50"
+                  title="локально"
+                  aria-hidden="true"></span>
+        {% endif %}
+    </span>
+</a>
