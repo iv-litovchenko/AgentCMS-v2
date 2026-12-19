@@ -9,7 +9,7 @@
         <p class="mx-auto max-w-6xl px-4 pt-3 text-xs text-zinc-500 sm:px-6">Компактный режим · <a href="{{ path('home') }}" class="text-blue-600 hover:underline">обычный вид</a></p>
     {% endif %}
 
-    <div class="mx-auto flex w-full max-w-6xl flex-1 flex-col {{ is_compact ? 'gap-2 px-3 py-3 sm:px-4' : 'gap-4 px-4 py-6 sm:px-6' }}">
+    <div class="mx-auto flex w-full max-w-6xl flex-1 flex-col overflow-x-visible {{ is_compact ? 'gap-2 px-3 py-3 sm:px-4' : 'gap-4 px-4 py-6 sm:px-6' }}">
         {% if demo_block is not null %}
             {% include '@DemoBlock/block.html.twig' %}
         {% endif %}

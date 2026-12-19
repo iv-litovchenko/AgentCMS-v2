@@ -27,6 +27,7 @@ module.exports = defineConfig({
         'ui/mobile_capture_media': path.resolve(__dirname, 'assets/ui/mobile-capture-media.js'),
         'ui/pwa_register': path.resolve(__dirname, 'assets/ui/pwa-register.js'),
         'ui/acms_copy_plain_click': path.resolve(__dirname, 'assets/ui/acms-copy-plain-click.js'),
+        'ui/home_page_hero_slider': path.resolve(__dirname, 'assets/ui/home-page-hero-slider.js'),
       },
     },
   },

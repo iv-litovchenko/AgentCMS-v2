@@ -32,33 +32,39 @@
             {% set _accept_label = slot.accept_files_label|default('') %}
             {% set _rules_label = slot.accept_rules_label|default('') %}
             {% set _tip_show_rules = _rules_label != '' and (_rules_label != _accept_label or '; типы:' in _rules_label) %}
-            <li class="acms-storage-slot-pill relative z-0 inline-flex max-w-[12rem] min-w-0 hover:z-50 focus-within:z-50 sm:max-w-[14rem]"{% if slot_active %} aria-current="location"{% endif %}>
+            <li class="acms-storage-slot-pill relative z-0 inline-flex max-w-[14rem] min-w-0 hover:z-50 focus-within:z-50 sm:max-w-[16rem]"{% if slot_active %} aria-current="location"{% endif %}>
                 {% if slot.exists_on_disk|default(true) == false %}
                     <form method="post" class="inline-flex min-w-0 w-full"
                           action="{{ path('vault_disk_slot_create', {slug: vault.slug, nodePath: slot_disk_path ~ '~create-slot'}) }}">
                         <input type="hidden" name="_token" value="{{ csrf_token(slot.create_csrf_id) }}">
                         <button type="submit"
-                                class="inline-flex min-w-0 w-full items-center gap-2 rounded-full border border-dashed border-zinc-300 bg-white px-2.5 py-1.5 text-sm font-medium text-zinc-600 hover:border-zinc-400 hover:bg-zinc-50">
-                            <span class="shrink-0">
+                                class="inline-flex min-w-0 w-full items-start gap-2 rounded-xl border border-dashed border-zinc-300 bg-white px-2.5 py-1.5 text-left text-sm font-medium text-zinc-600 hover:border-zinc-400 hover:bg-zinc-50">
+                            <span class="mt-0.5 shrink-0">
                                 {% include 'vault/_hub_tree_icon.html.twig' with {
                                     icon: slot.icon|default('folder'),
                                     icon_class: 'text-zinc-400',
                                 } %}
                             </span>
-                            <span class="min-w-0 flex-1 truncate">{{ slot.name }}</span>
+                            <span class="min-w-0 flex-1 leading-tight">
+                                <span class="block truncate">{{ slot.name }}</span>
+                                <span class="mt-0.5 block truncate font-mono text-[10px] font-normal text-zinc-400">{{ _display_path }}</span>
+                            </span>
                             <span class="shrink-0 text-zinc-400">+</span>
                         </button>
                     </form>
                 {% else %}
                     <a href="{{ path('vault_disk_node_show', {slug: vault.slug, nodePath: slot_disk_path}) }}"
-                       class="inline-flex min-w-0 w-full items-center gap-2 rounded-full border px-2.5 py-1.5 text-sm leading-tight transition-colors{% if slot_active %} border-emerald-400 bg-emerald-50 font-medium text-emerald-950 ring-1 ring-emerald-200{% elseif _slot_empty %} border-zinc-100 bg-white font-normal text-zinc-400 hover:border-zinc-200 hover:text-zinc-500{% else %} border-zinc-200 bg-zinc-50 font-medium text-zinc-900 hover:border-zinc-300 hover:bg-zinc-100{% endif %}">
-                        <span class="shrink-0">
+                       class="inline-flex min-w-0 w-full items-start gap-2 rounded-xl border px-2.5 py-1.5 text-sm leading-tight transition-colors{% if slot_active %} border-emerald-400 bg-emerald-50 font-medium text-emerald-950 ring-1 ring-emerald-200{% elseif _slot_empty %} border-zinc-100 bg-white font-normal text-zinc-400 hover:border-zinc-200 hover:text-zinc-500{% else %} border-zinc-200 bg-zinc-50 font-medium text-zinc-900 hover:border-zinc-300 hover:bg-zinc-100{% endif %}">
+                        <span class="mt-0.5 shrink-0">
                             {% include 'vault/_hub_tree_icon.html.twig' with {
                                 icon: slot.icon|default('folder'),
                                 icon_class: (_slot_empty and not slot_active) ? 'text-zinc-300' : (slot_active ? 'text-emerald-600' : 'text-zinc-500'),
                             } %}
                         </span>
-                        <span class="min-w-0 flex-1 truncate">{{ slot.name }}</span>
+                        <span class="min-w-0 flex-1 leading-tight">
+                            <span class="block truncate">{{ slot.name }}</span>
+                            <span class="mt-0.5 block truncate font-mono text-[10px] font-normal{% if slot_active %} text-emerald-800/80{% elseif _slot_empty %} text-zinc-300{% else %} text-zinc-500{% endif %}">{{ _display_path }}</span>
+                        </span>
                         <span class="shrink-0 rounded px-1.5 py-0.5 font-mono text-[11px] leading-tight tabular-nums{% if _slot_entry_count > 0 %} font-semibold bg-red-50 text-red-700 ring-1 ring-red-200{% elseif slot_active %} bg-white font-semibold text-zinc-700 ring-1 ring-emerald-200{% elseif _slot_empty %} text-zinc-300{% else %} bg-zinc-100 font-semibold text-zinc-600{% endif %}"
                               title="Файлов в папке (рекурсивно)">{{ _slot_entry_count }}</span>
                     </a>
@@ -66,12 +72,11 @@
                 <span class="acms-storage-slot-hint pointer-events-none absolute left-1/2 top-full z-[60] w-max max-w-[18rem] -translate-x-1/2 pt-1"
                       role="tooltip">
                     <span class="block rounded-md border border-zinc-200 bg-white px-2.5 py-2 text-left shadow-md">
-                        <span class="block font-mono text-[11px] leading-snug text-zinc-600">{{ _display_path }}</span>
                         {% if _accept_label != '' %}
-                            <span class="mt-1 block text-[11px] leading-snug text-zinc-800">Допустимо: {{ _accept_label }}</span>
+                            <span class="block text-[11px] leading-snug text-zinc-800">Допустимо: {{ _accept_label }}</span>
                         {% endif %}
                         {% if _tip_show_rules %}
-                            <span class="mt-0.5 block text-[10px] leading-snug text-amber-900">{{ _rules_label }}</span>
+                            <span class="{% if _accept_label != '' %}mt-0.5 {% endif %}block text-[10px] leading-snug text-amber-900">{{ _rules_label }}</span>
                         {% endif %}
                     </span>
                 </span>

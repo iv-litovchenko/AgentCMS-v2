@@ -130,7 +130,7 @@
                                             {{ storage.path }}
                                         </p>
                                     </div>
-                                    <span class="shrink-0 rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-700">публичный</span>
+                                    {% include 'vault/_storage_access_public_badge.html.twig' %}
                                 </a>
                             </div>
                             <div class="pl-9 sm:pl-0" onclick="event.stopPropagation()">
@@ -202,7 +202,7 @@
                                     {{ storage.path }}
                                 </p>
                             </div>
-                            <span class="shrink-0 rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-700">публичный</span>
+                            {% include 'vault/_storage_access_public_badge.html.twig' %}
                             </a>
                         </div>
                         <div class="pl-9 sm:pl-0">

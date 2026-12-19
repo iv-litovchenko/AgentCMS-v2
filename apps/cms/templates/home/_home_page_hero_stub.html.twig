@@ -4,97 +4,79 @@
     'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR4JRrUr5HSxAaopfpzyZnkhtN7IQ98F61xnlWrDDKeJMoMtfoS_UERkKZz&s=10',
     'https://hochu-v-pohod.ru/uploads/posts/2024-06/1717575846_jelbrus-tur-34.jpg',
 ] %}
-{% set hero_stub_slide_count = hero_stub_backgrounds|length %}
-{% set hero_stub_slide_seconds = 4 %}
-{% set hero_stub_cycle_seconds = hero_stub_slide_count * hero_stub_slide_seconds %}
-<section class="home-page-hero-stub relative w-full overflow-hidden rounded-lg border border-red-200/80 shadow-sm"
-         aria-labelledby="home-page-hero-heading">
-    <div class="relative overflow-hidden border-b border-red-300/30 {{ is_compact ? 'px-3 py-4 sm:px-4' : 'px-4 py-8 sm:px-6 sm:py-10' }}">
-        <div class="home-page-hero-stub__bg-slider pointer-events-none absolute inset-0" aria-hidden="true">
+{% set hero_stub_nav_btn = 'home-page-hero-stub__nav-btn flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/25 bg-black/45 shadow-sm hover:bg-black/60' %}
+<section class="home-page-hero-stub relative overflow-visible {{ is_compact ? '-mx-3 w-[calc(100%+1.5rem)] sm:-mx-4 sm:w-[calc(100%+2rem)]' : '-mx-4 w-[calc(100%+2rem)] sm:-mx-6 sm:w-[calc(100%+3rem)]' }}"
+         data-home-page-hero-slider
+         data-home-page-hero-slider-index="0"
+         aria-labelledby="home-page-hero-heading"
+         aria-roledescription="carousel">
+    <div class="home-page-hero-stub__frame relative flex w-full flex-col overflow-visible rounded-lg border border-red-200/80 shadow-sm {{ is_compact ? 'min-h-[11rem] sm:min-h-[13rem]' : 'min-h-[16rem] sm:min-h-[22rem]' }}">
+        <div class="pointer-events-none absolute inset-0 overflow-hidden rounded-lg" aria-hidden="true">
             {% for url in hero_stub_backgrounds %}
-                <div class="home-page-hero-stub__bg-slide bg-cover bg-center"
-                     style="background-image: url('{{ url|e('html_attr') }}'); --hero-stub-slide-index: {{ loop.index0 }};"></div>
+                <div class="home-page-hero-stub__slide absolute inset-0 {{ loop.first ? 'is-active' : '' }}"
+                     data-home-page-hero-slider-slide
+                     aria-hidden="{{ loop.first ? 'false' : 'true' }}">
+                    <img src="{{ url|e('html_attr') }}"
+                         alt=""
+                         class="h-full w-full object-cover"
+                         loading="{{ loop.first ? 'eager' : 'lazy' }}"
+                         decoding="async">
+                </div>
             {% endfor %}
         </div>
-        <div class="pointer-events-none absolute inset-0 bg-gradient-to-br from-red-50/95 via-white/90 to-red-100/80 backdrop-blur-[1px]"
-             aria-hidden="true"></div>
-        <div class="relative">
-            <p class="text-[10px] font-semibold uppercase tracking-[0.2em] text-red-500/90 sm:text-xs">Секция</p>
-            <h1 id="home-page-hero-heading" class="{{ is_compact ? 'mt-1 text-lg' : 'mt-2 text-2xl sm:text-3xl' }} font-bold tracking-tight text-red-950">
-                HOME PAGE (manifest.home.md + background)
-            </h1>
-            <p class="{{ is_compact ? 'mt-1 text-xs' : 'mt-2 text-sm' }} max-w-xl text-red-900/75">
-                acms-description: Заглушка · фон «кубики» — позже контент главной
-            </p>
+
+        <div class="relative z-10 flex min-h-0 flex-1 flex-col justify-end {{ is_compact ? 'px-3 py-4 sm:px-4' : 'px-4 py-8 sm:px-6 sm:py-10' }}">
+            <div class="home-page-hero-stub__copy ml-3 max-w-xl text-white sm:ml-4">
+                <p class="text-[10px] font-semibold uppercase tracking-[0.2em] text-white/85 sm:text-xs">Секция</p>
+                <h1 id="home-page-hero-heading" class="{{ is_compact ? 'mt-1 text-lg' : 'mt-2 text-2xl sm:text-3xl' }} font-bold tracking-tight">
+                    HOME PAGE (manifest.home.md + background)
+                </h1>
+                <p class="{{ is_compact ? 'mt-1 text-xs' : 'mt-2 text-sm' }} text-white/90">
+                    acms-description: Заглушка · слайдер фона — позже контент главной
+                </p>
+                <p class="{{ is_compact ? 'mt-1 text-xs' : 'mt-1 text-sm' }} text-white/85">
+                    Слайдер берётся из общих таблиц.
+                </p>
+            </div>
         </div>
-        <div class="home-page-hero-stub__dots pointer-events-none absolute bottom-3 right-4 flex gap-1.5 sm:bottom-4 sm:right-6"
-             aria-hidden="true">
+
+        <div class="absolute bottom-3 left-1/2 z-20 flex -translate-x-1/2 gap-2 sm:bottom-4"
+             role="tablist"
+             aria-label="Слайды фона">
             {% for url in hero_stub_backgrounds %}
-                <span class="home-page-hero-stub__dot block h-1.5 w-1.5 rounded-full bg-red-900/35"
-                      style="--hero-stub-slide-index: {{ loop.index0 }};"></span>
+                <button type="button"
+                        class="home-page-hero-stub__dot h-2 w-2 rounded-full bg-white/45 transition-transform hover:bg-white/70 {{ loop.first ? 'is-active' : '' }}"
+                        data-home-page-hero-slider-dot
+                        data-home-page-hero-slider-dot-index="{{ loop.index0 }}"
+                        aria-label="Слайд {{ loop.index }}"
+                        {{ loop.first ? 'aria-current="true"' : '' }}>
+                </button>
             {% endfor %}
+        </div>
+
+        <div class="pointer-events-none absolute inset-0 z-50">
+            <div class="absolute inset-y-0 left-0 flex items-center">
+                <span class="-translate-x-1/2">
+                    <button type="button"
+                            class="{{ hero_stub_nav_btn }} pointer-events-auto"
+                            data-home-page-hero-slider-prev
+                            aria-label="Предыдущий слайд">
+                        <span class="home-page-hero-stub__nav-glyph -translate-x-px text-[1.625rem] font-bold leading-none text-white" aria-hidden="true">‹</span>
+                    </button>
+                </span>
+            </div>
+            <div class="absolute inset-y-0 right-0 flex items-center justify-end">
+                <span class="translate-x-1/2">
+                    <button type="button"
+                            class="{{ hero_stub_nav_btn }} pointer-events-auto"
+                            data-home-page-hero-slider-next
+                            aria-label="Следующий слайд">
+                        <span class="home-page-hero-stub__nav-glyph translate-x-px text-[1.625rem] font-bold leading-none text-white" aria-hidden="true">›</span>
+                    </button>
+                </span>
+            </div>
         </div>
     </div>
 </section>
 
-<style>
-    .home-page-hero-stub__bg-slide {
-        position: absolute;
-        inset: 0;
-        opacity: 0;
-        animation-name: home-page-hero-stub-bg-fade;
-        animation-duration: {{ hero_stub_cycle_seconds }}s;
-        animation-timing-function: ease-in-out;
-        animation-iteration-count: infinite;
-        animation-delay: calc(var(--hero-stub-slide-index) * {{ hero_stub_slide_seconds }}s * -1);
-    }
-
-    .home-page-hero-stub__dot {
-        animation-name: home-page-hero-stub-dot;
-        animation-duration: {{ hero_stub_cycle_seconds }}s;
-        animation-timing-function: ease-in-out;
-        animation-iteration-count: infinite;
-        animation-delay: calc(var(--hero-stub-slide-index) * {{ hero_stub_slide_seconds }}s * -1);
-    }
-
-    @keyframes home-page-hero-stub-bg-fade {
-        0% {
-            opacity: 0;
-        }
-        4% {
-            opacity: 1;
-        }
-        {{ (100 / hero_stub_slide_count)|round(2) - 4 }}% {
-            opacity: 1;
-        }
-        {{ (100 / hero_stub_slide_count)|round(2) }}% {
-            opacity: 0;
-        }
-        100% {
-            opacity: 0;
-        }
-    }
-
-    @keyframes home-page-hero-stub-dot {
-        0% {
-            opacity: 0.35;
-            transform: scale(1);
-        }
-        4% {
-            opacity: 1;
-            transform: scale(1.25);
-        }
-        {{ (100 / hero_stub_slide_count)|round(2) - 4 }}% {
-            opacity: 1;
-            transform: scale(1.25);
-        }
-        {{ (100 / hero_stub_slide_count)|round(2) }}% {
-            opacity: 0.35;
-            transform: scale(1);
-        }
-        100% {
-            opacity: 0.35;
-            transform: scale(1);
-        }
-    }
-</style>
+{% include 'partials/ui_home_page_hero_slider_scripts.html.twig' %}

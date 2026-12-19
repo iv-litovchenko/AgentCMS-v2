@@ -1,0 +1,8 @@
+{% if app.request.attributes.get('acms_home_page_hero_slider') != '1' %}
+{% do app.request.attributes.set('acms_home_page_hero_slider', '1') %}
+{% set home_page_hero_slider_assets = vite_entry_assets('ui/home_page_hero_slider') %}
+{% include 'partials/vite_module_scripts.html.twig' with {
+    vite_module_scripts: home_page_hero_slider_assets.scripts,
+    vite_module_package: 'home_page_hero_slider',
+} only %}
+{% endif %}
