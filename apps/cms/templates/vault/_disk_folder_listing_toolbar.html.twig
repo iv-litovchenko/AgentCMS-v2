@@ -276,6 +276,12 @@
                 {% include 'vault/_disk_folder_listing_view_icon.html.twig' with { mode: 'tiles-5' } %}
                 <span class="min-w-0 shrink-0">Плитка (5)</span>
             </button>
+            <button type="button" role="menuitem" disabled
+                    class="flex w-full cursor-not-allowed items-center gap-2 whitespace-nowrap px-3 py-2 text-left text-xs text-zinc-400"
+                    title="Заготовка">
+                {% include 'vault/_disk_folder_listing_view_icon.html.twig' with { mode: 'toc-book', icon_class: 'text-zinc-400' } %}
+                <span class="min-w-0 shrink-0">Оглавление как в книге</span>
+            </button>
         </div>
     </details>
     {% if disk_folder_slot_actions|default(false) %}
