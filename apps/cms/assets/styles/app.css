@@ -928,6 +928,18 @@ a.acms-dev-marker .acms-dev-marker__name {
   backdrop-filter: blur(4px);
 }
 
+.home-page-hero-stub__nav-icon {
+  display: block;
+}
+
+.home-page-hero-stub__nav-icon--prev {
+  transform: translateX(-2px);
+}
+
+.home-page-hero-stub__nav-icon--next {
+  transform: translateX(2px);
+}
+
 .home-page-hero-stub__nav-btn.is-nudge-left {
   animation: home-page-hero-stub-nav-nudge-left 0.32s ease-out;
 }
