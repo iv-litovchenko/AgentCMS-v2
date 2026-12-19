@@ -50,26 +50,28 @@
   .disk-listing-tree-node:has(.acms-listing-file-row:hover),
   .disk-listing-tree-node:has(.acms-listing-file-row:focus-within) {
     position: relative;
-    z-index: 95;
+    z-index: 110;
   }
 
   .acms-listing-preview-anchor {
     position: relative;
-    z-index: 100;
+    z-index: 120;
   }
 
   .acms-listing-file-row:hover,
   .acms-listing-file-row:focus-within {
     position: relative;
-    z-index: 100;
+    z-index: 120;
   }
 
-  /* Карточка узла: меню превью аватара — выше сайдбара (aside z-40) и текста под заголовком */
+  /* Сайдбар aside — z-40; основная колонка поднимается при hover-превью (листинг, аватар узла) */
   .acms-vault-main-column {
     position: relative;
     z-index: 0;
   }
 
+  .acms-vault-main-column:has(.acms-listing-file-row:hover),
+  .acms-vault-main-column:has(.acms-listing-file-row:focus-within),
   .acms-vault-main-column:has([data-acms-disk-node-preview-paste]:hover),
   .acms-vault-main-column:has([data-acms-disk-node-preview-paste]:focus-within),
   .acms-vault-main-column.acms-vault-main-column--elevated {
@@ -92,7 +94,7 @@
     right: 100%;
     top: 50%;
     left: auto;
-    z-index: 120;
+    z-index: 150;
     margin-right: 0.5rem;
     display: none;
     transform: translateY(-50%);
@@ -100,7 +102,7 @@
 
   .acms-listing-thumb-hover__bundle {
     position: relative;
-    z-index: 120;
+    z-index: 150;
     display: inline-block;
   }
 
