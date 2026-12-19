@@ -5,7 +5,9 @@
 {% for catalog_group in storages_sections_catalog|default([]) %}
     {% set storages_sections_by_slug = storages_sections_by_slug|merge({ (catalog_group.vault_slug): catalog_group }) %}
 {% endfor %}
-<div class="flex w-full flex-col gap-4 lg:flex-row lg:items-start">
+<div class="flex w-full flex-col gap-4">
+    {% include 'vault/_evening_protocol_stub.html.twig' with { is_compact: is_compact } %}
+    <div class="flex w-full flex-col gap-4 lg:flex-row lg:items-start">
 {% set _storages_id_pad = storages_acms_id_pad_width|default(0) %}
 <section class="min-w-0 flex-1 rounded-lg border border-zinc-200 bg-white shadow-sm" aria-labelledby="storages-heading" data-storages-panel data-storages-acms-id-pad-width="{{ _storages_id_pad }}">
     <div class="flex items-center justify-between gap-2 border-b border-zinc-100 {{ is_compact ? 'px-3 py-2' : 'px-4 py-3' }}">
@@ -559,4 +561,5 @@
     {% include 'vault/_storages_common_tables_stub.html.twig' with { is_compact: is_compact } %}
     {% include 'vault/_storages_todo_notes_stub.html.twig' with { is_compact: is_compact } %}
 </div>
+    </div>
 </div>
