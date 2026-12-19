@@ -1,0 +1,55 @@
+{# Заготовка — постраничная навигация листинга #}
+{% set _total = disk_listing_total|default(0) %}
+{% set _per_page = disk_listing_per_page|default(50) %}
+{% set _page = 1 %}
+{% set _pages = 1 %}
+{% if _total > 0 and _per_page > 0 %}
+    {% set _pages = ((_total / _per_page)|round(0, 'ceil')) %}
+    {% if _pages < 1 %}
+        {% set _pages = 1 %}
+    {% endif %}
+{% endif %}
+<div class="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-zinc-100 pt-2"
+     data-disk-listing-pagination
+     data-disk-listing-page="{{ _page }}"
+     data-disk-listing-pages="{{ _pages }}"
+     data-disk-listing-total="{{ _total }}"
+     aria-label="Пагинация">
+    <div class="flex flex-wrap items-center gap-2">
+        <label class="inline-flex items-center gap-1.5 text-[10px] text-zinc-500">
+            <span>На странице</span>
+            <select disabled
+                    class="h-7 cursor-not-allowed rounded-md border border-zinc-200 bg-zinc-50 px-1.5 font-mono text-[10px] text-zinc-500 opacity-80"
+                    data-disk-listing-per-page
+                    title="Заготовка">
+                <option value="25"{% if _per_page == 25 %} selected{% endif %}>25</option>
+                <option value="50"{% if _per_page == 50 %} selected{% endif %}>50</option>
+                <option value="100"{% if _per_page == 100 %} selected{% endif %}>100</option>
+            </select>
+        </label>
+        <span class="font-mono text-[10px] tabular-nums text-zinc-400"
+              data-disk-listing-pagination-summary
+              title="Всего на этом уровне">{{ _total }} всего</span>
+    </div>
+    <nav class="flex items-center gap-1" aria-label="Страницы">
+        <button type="button"
+                disabled
+                class="inline-flex h-7 min-w-7 items-center justify-center rounded-md border border-zinc-200 px-1.5 text-xs font-medium text-zinc-400 disabled:cursor-not-allowed disabled:opacity-60"
+                data-disk-listing-page-prev
+                title="Заготовка"
+                aria-label="Предыдущая страница">
+            ‹
+        </button>
+        <span class="inline-flex h-7 min-w-[3.25rem] items-center justify-center rounded-md border border-zinc-100 bg-zinc-50 px-2 font-mono text-[10px] font-semibold tabular-nums text-zinc-600"
+              data-disk-listing-page-label
+              aria-live="polite">{{ _page }} / {{ _pages }}</span>
+        <button type="button"
+                disabled
+                class="inline-flex h-7 min-w-7 items-center justify-center rounded-md border border-zinc-200 px-1.5 text-xs font-medium text-zinc-400 disabled:cursor-not-allowed disabled:opacity-60"
+                data-disk-listing-page-next
+                title="Заготовка"
+                aria-label="Следующая страница">
+            ›
+        </button>
+    </nav>
+</div>

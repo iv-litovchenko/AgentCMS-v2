@@ -134,6 +134,9 @@
                 disk_folder_parent_path: disk_folder_parent_path|default(''),
                 disk_folder_listing_acms_id_pad_width: disk_folder_listing_acms_id_pad_width|default(0),
             } %}
+            {% include 'vault/_disk_folder_listing_pagination.html.twig' with {
+                disk_listing_total: _listing_items|length,
+            } %}
             {% include 'vault/_disk_folder_listing_bulk_tools.html.twig' %}
             {% endif %}
         </div>
