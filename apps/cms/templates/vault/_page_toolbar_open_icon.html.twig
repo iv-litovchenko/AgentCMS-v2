@@ -1,0 +1,15 @@
+{# app: finder | cursor | vscode | antigravity | choose_app #}
+{% set _icon_class = icon_class|default('h-4 w-4 shrink-0') %}
+<span class="inline-flex items-center justify-center {{ _icon_class }}" aria-hidden="true">
+{% if app == 'finder' %}
+    <svg class="{{ _icon_class }} text-sky-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 17.25v3.375c0 .621-.504 1.125-1.125 1.125h-9.75a1.125 1.125 0 0 1-1.125-1.125V7.875c0-.621.504-1.125 1.125-1.125H6.75a2.25 2.25 0 0 0 2.25 2.25c0 .621.504 1.125 1.125 1.125h2.25a1.125 1.125 0 0 1 1.125 1.125v7.875Z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 8.25V4.875c0-.621-.504-1.125-1.125-1.125H7.125C6.504 3.75 6 4.254 6 4.875V8.25"/></svg>
+{% elseif app == 'cursor' %}
+    <svg class="{{ _icon_class }}" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path fill="#0B0B0B" d="M4 4h16v16H4V4zm3.2 4.8v9.6L17.6 12 7.2 8.8z"/></svg>
+{% elseif app == 'vscode' %}
+    <svg class="{{ _icon_class }}" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path fill="#007ACC" d="M3 3.5 14.2 12 3 20.5V3.5zm11.4 0 7.6 4.4v12.1l-7.6-4.4V3.5z"/></svg>
+{% elseif app == 'antigravity' %}
+    <svg class="{{ _icon_class }}" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path fill="#7C3AED" d="M12 2a7 7 0 0 0-4.2 12.7L5 22l7.3-3.8A7 7 0 1 0 12 2zm0 2a5 5 0 1 1 0 10 5 5 0 0 1 0-10z"/><circle fill="#A78BFA" cx="12" cy="12" r="2"/></svg>
+{% elseif app == 'choose_app' %}
+    <svg class="{{ _icon_class }}" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 0 1 6 3.75h2.25A2.25 2.25 0 0 1 10.5 6v2.25a2.25 2.25 0 0 1-2.25 2.25H6a2.25 2.25 0 0 1-2.25-2.25V6ZM3.75 15.75A2.25 2.25 0 0 1 6 13.5h2.25a2.25 2.25 0 0 1 2.25 2.25V18a2.25 2.25 0 0 1-2.25 2.25H6A2.25 2.25 0 0 1 3.75 18v-2.25ZM13.5 6a2.25 2.25 0 0 1 2.25-2.25H18A2.25 2.25 0 0 1 20.25 6v2.25A2.25 2.25 0 0 1 18 10.5h-2.25a2.25 2.25 0 0 1-2.25-2.25V6ZM13.5 15.75a2.25 2.25 0 0 1 2.25-2.25H18a2.25 2.25 0 0 1 2.25 2.25V18A2.25 2.25 0 0 1 18 20.25h-2.25A2.25 2.25 0 0 1 13.5 18v-2.25Z"/></svg>
+{% endif %}
+</span>

@@ -1,0 +1,53 @@
+{% set _open_enabled = open_enabled|default(false) %}
+{% if not _open_enabled %}
+    <span class="inline-flex rounded-md p-1.5 text-zinc-300" title="Открытие в приложении — локальное хранилище на macOS">
+        <svg class="h-4 w-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 17.25v3.375c0 .621-.504 1.125-1.125 1.125h-9.75a1.125 1.125 0 0 1-1.125-1.125V7.875c0-.621.504-1.125 1.125-1.125H6.75a2.25 2.25 0 0 0 2.25 2.25c0 .621.504 1.125 1.125 1.125h2.25a1.125 1.125 0 0 1 1.125 1.125v7.875Z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 8.25V4.875c0-.621-.504-1.125-1.125-1.125H7.125C6.504 3.75 6 4.254 6 4.875V8.25"/></svg>
+    </span>
+{% else %}
+{% set _summary_class = 'flex cursor-pointer list-none items-center gap-0.5 rounded-md p-1.5 text-zinc-500 hover:bg-zinc-100 hover:text-zinc-800 [&::-webkit-details-marker]:hidden' %}
+<details class="group/open-external relative shrink-0">
+    <summary class="{{ _summary_class }}"
+             title="Открыть в приложении"
+             aria-label="Открыть в приложении">
+        <svg class="h-4 w-4 shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 17.25v3.375c0 .621-.504 1.125-1.125 1.125h-9.75a1.125 1.125 0 0 1-1.125-1.125V7.875c0-.621.504-1.125 1.125-1.125H6.75a2.25 2.25 0 0 0 2.25 2.25c0 .621.504 1.125 1.125 1.125h2.25a1.125 1.125 0 0 1 1.125 1.125v7.875Z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 8.25V4.875c0-.621-.504-1.125-1.125-1.125H7.125C6.504 3.75 6 4.254 6 4.875V8.25"/></svg>
+        <svg class="h-3 w-3 shrink-0 text-zinc-400 transition group-open/open-external:rotate-180" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5"/></svg>
+    </summary>
+    <div class="absolute right-0 z-50 mt-1 w-max min-w-[16rem] rounded-lg border border-zinc-200 bg-white py-1 text-sm shadow-lg" role="menu" aria-label="Открыть в приложении">
+        {% macro open_item(vault, toolbar, application, label, app_icon, enabled) %}
+            {% if enabled %}
+                <form method="post" action="{{ path('vault_reveal_path', {slug: vault.slug}) }}" class="block w-full" role="none">
+                    <input type="hidden" name="_token" value="{{ csrf_token('vault_reveal_path') }}">
+                    <input type="hidden" name="relative_path" value="{{ toolbar.reveal_relative_path|default('') }}">
+                    <input type="hidden" name="open_application" value="{{ application }}">
+                    <input type="hidden" name="_redirect" value="{{ app.request.requestUri }}">
+                    <button type="submit"
+                            role="menuitem"
+                            class="flex w-full items-center gap-2 whitespace-nowrap px-3 py-2 text-left text-xs text-zinc-700 hover:bg-zinc-50">
+                        {% include 'vault/_page_toolbar_open_icon.html.twig' with { app: app_icon, icon_class: 'h-4 w-4' } %}
+                        <span class="min-w-0 shrink-0">{{ label }}</span>
+                    </button>
+                </form>
+            {% else %}
+                <button type="button" role="menuitem" disabled
+                        class="flex w-full cursor-not-allowed items-center gap-2 whitespace-nowrap px-3 py-2 text-left text-xs text-zinc-400"
+                        title="Локальное хранилище на macOS">
+                    {% include 'vault/_page_toolbar_open_icon.html.twig' with { app: app_icon, icon_class: 'h-4 w-4 opacity-50' } %}
+                    <span class="min-w-0 shrink-0">{{ label }}</span>
+                </button>
+            {% endif %}
+        {% endmacro %}
+        {% import _self as open_menu %}
+        {{ open_menu.open_item(vault, toolbar, 'finder', 'Открыть в Finder', 'finder', _open_enabled) }}
+        {{ open_menu.open_item(vault, toolbar, 'cursor', 'Открыть в Cursor', 'cursor', _open_enabled) }}
+        {{ open_menu.open_item(vault, toolbar, 'antigravity', 'Открыть в Antigravity', 'antigravity', _open_enabled) }}
+        {{ open_menu.open_item(vault, toolbar, 'vscode', 'Открыть в VS Code', 'vscode', _open_enabled) }}
+        <div class="my-1 border-t border-zinc-100" role="separator"></div>
+        <button type="button" role="menuitem" disabled
+                class="flex w-full cursor-not-allowed items-center gap-2 whitespace-nowrap px-3 py-2 text-left text-xs text-zinc-400"
+                title="Заготовка">
+            {% include 'vault/_page_toolbar_open_icon.html.twig' with { app: 'choose_app', icon_class: 'h-4 w-4 text-zinc-400' } %}
+            <span class="min-w-0 shrink-0">Выбрать приложение…</span>
+        </button>
+    </div>
+</details>
+{% endif %}

@@ -955,6 +955,11 @@ class VaultService
 
     public function revealInFileManager(string $slug, string $relativePath): bool
     {
+        return $this->openPathInApplication($slug, $relativePath, 'finder');
+    }
+
+    public function openPathInApplication(string $slug, string $relativePath, string $application): bool
+    {
         $path = $this->resolveRevealAbsolutePath($slug, $relativePath);
         if ($path === null) {
             return false;
@@ -964,11 +969,30 @@ class VaultService
             return false;
         }
 
-        if (is_file($path)) {
-            exec('open -R ' . escapeshellarg($path));
-        } else {
-            exec('open ' . escapeshellarg($path));
+        if ($application === 'finder') {
+            if (is_file($path)) {
+                exec('open -R ' . escapeshellarg($path));
+            } else {
+                exec('open ' . escapeshellarg($path));
+            }
+
+            return true;
         }
+
+        $appName = null;
+        if ($application === 'cursor') {
+            $appName = 'Cursor';
+        } elseif ($application === 'vscode') {
+            $appName = 'Visual Studio Code';
+        } elseif ($application === 'antigravity') {
+            $appName = 'Antigravity IDE';
+        }
+
+        if ($appName === null) {
+            return false;
+        }
+
+        exec('open -a ' . escapeshellarg($appName) . ' ' . escapeshellarg($path));
 
         return true;
     }

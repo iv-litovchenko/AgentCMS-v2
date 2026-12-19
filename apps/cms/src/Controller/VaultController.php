@@ -717,15 +717,31 @@ class VaultController extends AbstractController
         }
 
         if (!isset($vault['location']) || $vault['location'] !== 'local') {
-            $this->addFlash('error', 'Finder доступен только для локального хранилища.');
+            $this->addFlash('error', 'Открытие в приложении доступно только для локального хранилища.');
 
             return $this->redirectBack($request);
         }
 
         $relativePath = trim($request->request->getString('relative_path'));
-        $ok = $this->vaultService->revealInFileManager($slug, $relativePath);
+        $application = trim($request->request->getString('open_application'));
+        if ($application === '') {
+            $application = 'finder';
+        }
+
+        $allowed = ['finder', 'cursor', 'vscode', 'antigravity'];
+        if (!in_array($application, $allowed, true)) {
+            $this->addFlash('error', 'Неизвестное приложение.');
+
+            return $this->redirectBack($request);
+        }
+
+        $ok = $this->vaultService->openPathInApplication($slug, $relativePath, $application);
         if (!$ok) {
-            $this->addFlash('error', 'Не удалось открыть папку в Finder.');
+            if ($application === 'finder') {
+                $this->addFlash('error', 'Не удалось открыть папку в Finder.');
+            } else {
+                $this->addFlash('error', 'Не удалось открыть путь в выбранном приложении.');
+            }
         }
 
         return $this->redirectBack($request);
