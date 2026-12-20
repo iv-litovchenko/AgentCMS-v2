@@ -8,10 +8,16 @@ class VaultDiskMediaDimensionsService
 
     private VaultDiskMediaThumbService $vaultDiskMediaThumbService;
 
-    public function __construct(string $vaultsDir, VaultDiskMediaThumbService $vaultDiskMediaThumbService)
-    {
+    private VaultDiskGdExifOrientationService $vaultDiskGdExifOrientationService;
+
+    public function __construct(
+        string $vaultsDir,
+        VaultDiskMediaThumbService $vaultDiskMediaThumbService,
+        VaultDiskGdExifOrientationService $vaultDiskGdExifOrientationService
+    ) {
         $this->vaultsDir = rtrim($vaultsDir, '/');
         $this->vaultDiskMediaThumbService = $vaultDiskMediaThumbService;
+        $this->vaultDiskGdExifOrientationService = $vaultDiskGdExifOrientationService;
     }
 
     /**
@@ -187,6 +193,13 @@ class VaultDiskMediaDimensionsService
         }
         if ($width <= 0 || $height <= 0) {
             return null;
+        }
+
+        $orientation = $this->vaultDiskGdExifOrientationService->readOrientation($sourceAbsolutePath);
+        if ($this->vaultDiskGdExifOrientationService->swapsWidthAndHeightForOrientation($orientation)) {
+            $tmp = $width;
+            $width = $height;
+            $height = $tmp;
         }
 
         return [

@@ -10,9 +10,12 @@ class VaultDiskMediaThumbService
 
     private string $vaultsDir;
 
-    public function __construct(string $vaultsDir)
+    private VaultDiskGdExifOrientationService $vaultDiskGdExifOrientationService;
+
+    public function __construct(string $vaultsDir, VaultDiskGdExifOrientationService $vaultDiskGdExifOrientationService)
     {
         $this->vaultsDir = rtrim($vaultsDir, '/');
+        $this->vaultDiskGdExifOrientationService = $vaultDiskGdExifOrientationService;
     }
 
     public function normalizeThumbSize(int $thumbSize): int
@@ -67,7 +70,8 @@ class VaultDiskMediaThumbService
             $size = (int) filesize($sourceAbsolutePath);
         }
 
-        $payload = $vaultSlug . "\0" . $nodePath . "\0" . (string) $mtime . "\0" . (string) $size;
+        $payload = $vaultSlug . "\0" . $nodePath . "\0" . (string) $mtime . "\0" . (string) $size
+            . "\0" . VaultDiskGdExifOrientationService::THUMB_CACHE_VERSION;
 
         return hash('sha256', $payload);
     }
@@ -136,7 +140,7 @@ class VaultDiskMediaThumbService
             return false;
         }
 
-        $sourceImage = $this->loadGdImage($sourceAbsolutePath, $extension);
+        $sourceImage = $this->vaultDiskGdExifOrientationService->loadGdImageFromPath($sourceAbsolutePath, $extension);
         if ($sourceImage === false) {
             return false;
         }
@@ -215,34 +219,5 @@ class VaultDiskMediaThumbService
         }
 
         return true;
-    }
-
-    /**
-     * @return \GdImage|false
-     */
-    private function loadGdImage(string $path, string $extension)
-    {
-        $extension = strtolower(trim($extension));
-        if ($extension === 'jpg' || $extension === 'jpeg') {
-            return imagecreatefromjpeg($path);
-        }
-        if ($extension === 'png') {
-            return imagecreatefrompng($path);
-        }
-        if ($extension === 'gif') {
-            return imagecreatefromgif($path);
-        }
-        if ($extension === 'webp') {
-            return imagecreatefromwebp($path);
-        }
-        if ($extension === 'avif') {
-            if (function_exists('imagecreatefromavif')) {
-                return imagecreatefromavif($path);
-            }
-
-            return false;
-        }
-
-        return false;
     }
 }

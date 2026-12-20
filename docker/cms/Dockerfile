@@ -17,7 +17,7 @@ FROM php:8.2-fpm-alpine
 RUN apk add --no-cache --virtual .php-ext-deps $PHPIZE_DEPS \
     icu-dev libpq-dev freetype-dev libjpeg-turbo-dev libpng-dev libwebp-dev \
     && docker-php-ext-configure gd --with-freetype --with-jpeg --with-webp \
-    && docker-php-ext-install intl opcache pdo_pgsql gd \
+    && docker-php-ext-install intl opcache pdo_pgsql gd exif \
     && pecl install redis \
     && docker-php-ext-enable redis \
     && apk del .php-ext-deps \
