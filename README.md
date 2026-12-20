@@ -59,14 +59,20 @@ curl -fsSL https://raw.githubusercontent.com/iv-litovchenko/AgentCMS-v2/main/scr
 # Linux VPS: curl … | sudo bash -s -- --vps
 
 # шаг 3) определение основных настроек
-agent-cms-v2-cli env set PUBLIC_HTTP_PORT=8000    # порты ссылок http
-agent-cms-v2-cli env set PUBLIC_HTTPS_PORT=9000    # порты ссылок https
+agent-cms-v2-cli env set PUBLIC_HTTP_PORT=8080    # порты ссылок http
+agent-cms-v2-cli env set PUBLIC_HTTPS_PORT=8443    # порты ссылок https
 agent-cms-v2-cli vaults path set /Users/<you>/vaults    # путь к каталогу с vaults
 agent-cms-v2-cli env set CMS_SITE_TITLE="Agent CMS"    # название сайта (проекта)
 
 # шаг 4) запуск
 agent-cms-v2-cli start    # PATH дописывает install.sh в ~/.zshrc / ~/.profile
 # если шаг 3 делаете после уже запущенного стека: agent-cms-v2-cli restart
+
+# шаг 5) мастер-пароль шифрования (файл в корне каталога vaults, см. ниже)
+agent-cms-v2-cli vaults master-password init       # создать случайный
+agent-cms-v2-cli vaults master-password status     # configured | missing
+agent-cms-v2-cli vaults master-password show       # показать (храните отдельно от git)
+# agent-cms-v2-cli vaults master-password set 'ваш-секрет'
 ```
 
 | ОС                 | Пути                                                                                                                                                         |
@@ -89,6 +95,10 @@ agent-cms-v2-cli vaults path                                    # VAULTS_HOST_PA
 agent-cms-v2-cli vaults path set /Users/macbook/Desktop         # каталог vaults на хосте (пример)
 agent-cms-v2-cli vaults id                                      # счётчик acms-id (файл в корне vaults)
 agent-cms-v2-cli vaults id --next                               # выдать следующий id
+agent-cms-v2-cli vaults master-password status                  # мастер-пароль vaults
+agent-cms-v2-cli vaults master-password show                    # показать
+agent-cms-v2-cli vaults master-password init                    # сгенерировать
+agent-cms-v2-cli vaults master-password set 'секрет'            # задать вручную
 agent-cms-v2-cli urls                             # HTTP и HTTPS ссылки из .env
 agent-cms-v2-cli status                           # HTTP ping + docker compose ps
 
@@ -151,8 +161,10 @@ agent-cms-v2-cli env set KEY=VALUE                # запись в .env (whitel
 
 Чувствительные фрагменты в Markdown и YAML vault шифруются при записи на диск. Ключ — **мастер-пароль** (один на все хранилища, каталог `VAULTS_HOST_PATH`, по умолчанию `./vaults/`). Без файла мастер-пароля расшифровка уже записанных фрагментов недоступна; при отсутствии маркеров файл не требуется. На prod — тот же файл и то же значение, что в dev.
 
+Файл на хосте: `{VAULTS_HOST_PATH}/acms-master-password.txt` — `agent-cms-v2-cli vaults master-password init | status | show | set`.
+
 ```text
-# vaults/acms-master-password.txt
+# пример acms-master-password.txt (не коммитить)
 xK9mP2-secret-master-password
 
 # фрагмент .md-заметки (в редакторе; маркеры 🛡️ / 🎭 / 👤)

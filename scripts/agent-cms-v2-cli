@@ -496,6 +496,86 @@ cmd_vaults_id() {
     compose_exec exec -T cms php bin/console app:acms-id "$@"
 }
 
+master_password_file_path() {
+    local host
+    host="$(resolve_vaults_host_display)"
+    echo "${host}/acms-master-password.txt"
+}
+
+write_master_password_file() {
+    local file="$1"
+    local secret="$2"
+    local dir
+    dir="$(dirname "${file}")"
+    mkdir -p "${dir}"
+    local tmp="${file}.tmp.$$"
+    printf '%s\n' "${secret}" >"${tmp}"
+    mv "${tmp}" "${file}"
+    chmod 600 "${file}" 2>/dev/null || true
+}
+
+cmd_vaults_master_password() {
+    load_config
+    local sub="${1:-status}"
+    shift || true
+    local file
+    file="$(master_password_file_path)"
+    if [ "${sub}" = "status" ]; then
+        if [ -f "${file}" ] && [ -n "$(tr -d ' \n\r' <"${file}" 2>/dev/null || true)" ]; then
+            echo "configured"
+        else
+            echo "missing"
+        fi
+        echo "file: ${file}"
+        return 0
+    fi
+    if [ "${sub}" = "show" ]; then
+        if [ ! -f "${file}" ]; then
+            echo "Нет файла мастер-пароля: ${file}" >&2
+            echo "Создайте: agent-cms-v2-cli vaults master-password init" >&2
+            exit 1
+        fi
+        cat "${file}"
+        return 0
+    fi
+    if [ "${sub}" = "set" ]; then
+        if [ $# -lt 1 ]; then
+            echo "usage: vaults master-password set PASSWORD" >&2
+            exit 1
+        fi
+        local val="$1"
+        if [ -z "${val}" ]; then
+            echo "Пароль не может быть пустым." >&2
+            exit 1
+        fi
+        write_master_password_file "${file}" "${val}"
+        echo "OK: ${file}"
+        return 0
+    fi
+    if [ "${sub}" = "init" ]; then
+        if [ -f "${file}" ] && [ -n "$(tr -d ' \n\r' <"${file}" 2>/dev/null || true)" ]; then
+            echo "Уже задан: ${file} (show | set)" >&2
+            exit 1
+        fi
+        local generated
+        if command -v openssl >/dev/null 2>&1; then
+            generated="$(openssl rand -base64 24 | tr -d '/+=' | head -c 32)"
+        else
+            generated="$(LC_ALL=C tr -dc 'A-Za-z0-9' </dev/urandom 2>/dev/null | head -c 32 || true)"
+        fi
+        if [ -z "${generated}" ]; then
+            echo "Не удалось сгенерировать пароль." >&2
+            exit 1
+        fi
+        write_master_password_file "${file}" "${generated}"
+        echo "OK: ${file}"
+        echo "${generated}"
+        return 0
+    fi
+    echo "usage: vaults master-password status | show | set PASSWORD | init" >&2
+    exit 1
+}
+
 cmd_vaults() {
     local sub="${1:-path}"
     shift || true
@@ -503,8 +583,10 @@ cmd_vaults() {
         cmd_vaults_path "$@"
     elif [ "${sub}" = "id" ]; then
         cmd_vaults_id "$@"
+    elif [ "${sub}" = "master-password" ]; then
+        cmd_vaults_master_password "$@"
     else
-        echo "usage: vaults path [set] PATH | vaults id [--next] [--json]" >&2
+        echo "usage: vaults path [set] PATH | vaults id [--next] [--json] | vaults master-password …" >&2
         exit 1
     fi
 }
@@ -536,6 +618,7 @@ agent-cms-v2-cli — Agent CMS
   paths                  HOME, CLI, URL, vaults mount
   vaults path [set] PATH       каталог vaults на хосте (VAULTS_HOST_PATH)
   vaults id [--next] [--json]  acms-id.increment.json в корне vaults
+  vaults master-password status | show | set PASSWORD | init
   urls                   HTTP и HTTPS ссылки из .env
   status                 HTTP ping + compose ps
 
