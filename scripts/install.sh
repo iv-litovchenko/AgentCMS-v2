@@ -126,8 +126,18 @@ clone_or_use_repo() {
     git clone --depth 1 --branch "${AGENT_CMS_BRANCH}" "${AGENT_CMS_REPO}" "${INSTALL_DIR}"
 }
 
+seed_var_cli() {
+    local cli_dir="${INSTALL_DIR}/var/cli"
+    local inc="${cli_dir}/maintenance-check.inc"
+    mkdir -p "${cli_dir}"
+    if [ ! -f "${inc}" ]; then
+        printf '%s\n' '# maintenance off — agent-cms-v2-cli maintenance on|off' >"${inc}"
+    fi
+}
+
 prepare_env() {
     cd "${INSTALL_DIR}"
+    seed_var_cli
     if [ ! -f .env ] && [ -f .env.example ]; then
         cp .env.example .env
         echo "Создан .env из .env.example"

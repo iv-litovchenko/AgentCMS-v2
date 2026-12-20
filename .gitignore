@@ -25,6 +25,11 @@ auth.json
 .env.*
 !.env.example
 
+# CLI / proxy runtime (per-host: LAN IP, maintenance)
+/var/cli/lan-host
+/var/cli/maintenance-mode
+/var/cli/maintenance-check.inc
+
 # Docker
 docker-compose.override.yml
 docker-compose.override.starter-mounts.yml
