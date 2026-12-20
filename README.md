@@ -68,7 +68,7 @@ agent-cms-v2-cli vaults path set /Users/<you>/vaults    # путь к катал
 agent-cms-v2-cli env set CMS_SITE_TITLE="Agent CMS"    # название сайта (проекта)
 
 # шаг 4) запуск
-agent-cms-v2-cli start    # PATH, npm run build, Docker up
+agent-cms-v2-cli start    # Docker up, затем npm run build (в start/restart — не вручную)
 # если шаг 3 делаете после уже запущенного стека: agent-cms-v2-cli restart
 
 # шаг 5) мастер-пароль шифрования (файл в корне каталога vaults, см. ниже)
@@ -114,10 +114,10 @@ agent-cms-v2-cli https setup                      # сертификаты local
 agent-cms-v2-cli https setup --restart            # setup + proxy up
 agent-cms-v2-cli https reload                     # proxy перечитает .dev-certs
 
-agent-cms-v2-cli start                            # npm run build, затем up -d --build
+agent-cms-v2-cli start                            # up -d --build, затем npm run build
 agent-cms-v2-cli assets build                     # только фронт (без compose)
 agent-cms-v2-cli stop                             # compose stop
-agent-cms-v2-cli restart                          # npm run build, затем compose restart
+agent-cms-v2-cli restart                          # compose restart, затем npm run build
 agent-cms-v2-cli down                             # compose down
 agent-cms-v2-cli ps                               # compose ps
 agent-cms-v2-cli rebuild                          # up -d --build (образы)
@@ -136,7 +136,7 @@ agent-cms-v2-cli env show --reveal KEY            # один ключ без м�
 agent-cms-v2-cli env set KEY=VALUE                # запись в .env (whitelist .env.example)
 ```
 
-**Фронт:** каждый `start` / `restart` сначала `scripts/npm-build.sh` → `apps/cms/public/build` (npm на хосте или Docker `node:22`). Без сборки: `AGENT_CMS_SKIP_FRONTEND_BUILD=1`. Только фронт: `agent-cms-v2-cli assets build`.
+**Фронт:** после поднятия стека (`start` / `restart`) CLI сам вызывает `scripts/npm-build.sh` → `apps/cms/public/build` (npm на хосте или Docker `node:22`). Без сборки: `AGENT_CMS_SKIP_FRONTEND_BUILD=1`. Только фронт: `agent-cms-v2-cli assets build`.
 
 ## Переменные окружения
 

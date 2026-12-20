@@ -33,23 +33,38 @@ maybe_reexec_repo_cli() {
     if [ ! -f "${repo_cli}" ]; then
         return 0
     fi
+    local bin_dir="${HOME}/.local/bin"
+    local bin="${bin_dir}/agent-cms-v2-cli"
     if cmp -s "$0" "${repo_cli}" 2>/dev/null; then
         return 0
     fi
+    mkdir -p "${bin_dir}"
+    ln -sf "${repo_cli}" "${bin}"
     exec "${repo_cli}" "$@"
+}
+
+ensure_cli_symlink_to_repo() {
+    if [ ! -f "${CONFIG}" ]; then
+        return 0
+    fi
+    # shellcheck disable=SC1090
+    . "${CONFIG}"
+    if [ -z "${AGENT_CMS_ROOT:-}" ] || [ ! -d "${AGENT_CMS_ROOT}" ]; then
+        return 0
+    fi
+    local src="${AGENT_CMS_ROOT}/scripts/agent-cms-v2-cli"
+    local bin="${HOME}/.local/bin/agent-cms-v2-cli"
+    if [ ! -f "${src}" ]; then
+        return 0
+    fi
+    mkdir -p "${HOME}/.local/bin"
+    ln -sf "${src}" "${bin}"
 }
 
 refresh_installed_cli() {
     load_config
-    local bin_dir="${HOME}/.local/bin"
-    local bin="${bin_dir}/agent-cms-v2-cli"
-    local src="${AGENT_CMS_ROOT}/scripts/agent-cms-v2-cli"
-    if [ ! -f "${src}" ]; then
-        return 0
-    fi
-    mkdir -p "${bin_dir}"
-    ln -sf "${src}" "${bin}"
-    echo "CLI: ${bin} → ${src}"
+    ensure_cli_symlink_to_repo
+    echo "CLI: ${HOME}/.local/bin/agent-cms-v2-cli → ${AGENT_CMS_ROOT}/scripts/agent-cms-v2-cli"
 }
 
 load_config() {
@@ -220,11 +235,26 @@ ensure_var_cli_files() {
     fi
 }
 
-ensure_cms_frontend_build() {
+wait_compose_cms_running() {
+    local i=0
+    while [ "${i}" -lt 45 ]; do
+        if compose_exec ps cms --status running -q 2>/dev/null | grep -q .; then
+            return 0
+        fi
+        sleep 1
+        i=$((i + 1))
+    done
+    echo "cms ещё не running — сборка фронта на хосте/в node-контейнере всё равно" >&2
+}
+
+run_frontend_build_after_stack() {
     if [ "${AGENT_CMS_SKIP_FRONTEND_BUILD:-0}" = "1" ]; then
         echo "Фронт: пропуск (AGENT_CMS_SKIP_FRONTEND_BUILD=1)" >&2
         return 0
     fi
+    echo ""
+    echo "Стек поднят → сборка фронта (встроено в start/restart)…"
+    wait_compose_cms_running
     run_cms_npm_build
 }
 
@@ -449,11 +479,12 @@ cmd_maintenance() {
 }
 
 cmd_start() {
+    ensure_cli_symlink_to_repo
     ensure_var_cli_files
     ensure_cms_dotenv
-    ensure_cms_frontend_build
     ensure_dev_https_certs
     compose_exec up -d --build "$@"
+    run_frontend_build_after_stack
     refresh_proxy_after_https_certs
     echo ""
     public_urls | while read -r url; do
@@ -466,11 +497,12 @@ cmd_stop() {
 }
 
 cmd_restart() {
+    ensure_cli_symlink_to_repo
     ensure_var_cli_files
     ensure_cms_dotenv
-    ensure_cms_frontend_build
     ensure_dev_https_certs
     compose_exec restart "$@"
+    run_frontend_build_after_stack
 }
 
 cmd_down() {
