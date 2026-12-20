@@ -13,7 +13,7 @@
         {% if ui_mobile_capture_url_localhost_only|default(false) %}
             <p class="text-center text-[10px] leading-snug text-amber-800">
                 QR указывает на <span class="font-mono">localhost</span> — iPhone его не откроет.
-                На хосте: <span class="font-mono">./scripts/sync-lan-host.sh</span> или <span class="font-mono">agent-cms-cli-v2 start</span> (обновит <span class="font-mono">var/cli/lan-host</span>).
+                На хосте: <span class="font-mono">./scripts/sync-lan-host.sh</span> или <span class="font-mono">agent-cms-v2-cli start</span> (обновит <span class="font-mono">var/cli/lan-host</span>).
             </p>
         {% else %}
             <p class="text-center text-[10px] leading-snug text-zinc-500">
@@ -38,7 +38,7 @@
                 На Mac в терминале — обновить сеть для телефона:
             </p>
             <p class="mt-1 break-all text-center font-mono text-[10px] leading-snug text-zinc-700"
-               data-mobile-capture-cli-command>agent-cms-cli-v2 https setup --restart</p>
+               data-mobile-capture-cli-command>agent-cms-v2-cli https setup --restart</p>
             <button type="button"
                     data-mobile-capture-copy-cli
                     class="mt-1 w-full rounded-md border border-zinc-200 bg-zinc-50 px-2 py-1.5 text-[10px] font-medium text-zinc-700 hover:bg-zinc-100">

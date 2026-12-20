@@ -19,7 +19,7 @@ install.sh — Agent CMS (macOS / Linux)
 
   --dir PATH     каталог установки (по умолчанию ~/agent-cms-v2)
   --vps          Linux VPS: /var/www/agent-cms-v2 (нужен root или sudo)
-  --start        после установки: agent-cms-cli-v2 start (если Docker запущен)
+  --start        после установки: agent-cms-v2-cli start (если Docker запущен)
   --help
 
 Переменные: AGENT_CMS_REPO, AGENT_CMS_BRANCH
@@ -141,8 +141,9 @@ install_cli() {
 
     mkdir -p "${bin_dir}" "${config_dir}"
 
-    cp "${SCRIPT_DIR}/agent-cms-cli-v2" "${bin_dir}/agent-cms-cli-v2"
-    chmod +x "${bin_dir}/agent-cms-cli-v2"
+    rm -f "${bin_dir}/agent-cms-cli-v2"
+    cp "${SCRIPT_DIR}/agent-cms-v2-cli" "${bin_dir}/agent-cms-v2-cli"
+    chmod +x "${bin_dir}/agent-cms-v2-cli"
 
     cat >"${config_dir}/env" <<EOF
 # Создано install.sh — не редактировать AGENT_CMS_ROOT вручную без причины
@@ -152,7 +153,7 @@ AGENT_CMS_VPS="${VPS}"
 EOF
 
     if [ "${VPS}" = "1" ] && [ "$(id -u)" = "0" ]; then
-        cat >/etc/profile.d/agent-cms-cli-v2.sh <<'PROFILE_EOF'
+        cat >/etc/profile.d/agent-cms-v2-cli.sh <<'PROFILE_EOF'
 # Agent CMS CLI
 if [ -d "${HOME}/.local/bin" ]; then
   case ":${PATH}:" in
@@ -161,7 +162,7 @@ if [ -d "${HOME}/.local/bin" ]; then
   esac
 fi
 PROFILE_EOF
-        echo "PATH: /etc/profile.d/agent-cms-cli-v2.sh"
+        echo "PATH: /etc/profile.d/agent-cms-v2-cli.sh"
     fi
 
     path_line='export PATH="${HOME}/.local/bin:${PATH}"'
@@ -184,7 +185,7 @@ PROFILE_EOF
         fi
     done
 
-    echo "CLI: ${bin_dir}/agent-cms-cli-v2"
+    echo "CLI: ${bin_dir}/agent-cms-v2-cli"
 }
 
 print_next_steps() {
@@ -200,8 +201,8 @@ print_next_steps() {
 PATH дописан в shell-конфиг (~/.zshrc / ~/.profile). В этом окне: source ~/.zshrc
 или откройте новый терминал.
 
-  agent-cms-cli-v2 status
-  agent-cms-cli-v2 start   # нужен Docker Desktop / Engine
+  agent-cms-v2-cli status
+  agent-cms-v2-cli start   # нужен Docker Desktop / Engine
 
   CMS:  http://localhost:8080/
   HTTPS: https://localhost:8443/
@@ -224,9 +225,9 @@ main() {
     export PATH="${HOME}/.local/bin:${PATH}"
     if [ "${DO_START}" = "1" ]; then
         if docker info >/dev/null 2>&1; then
-            agent-cms-cli-v2 start
+            agent-cms-v2-cli start
         else
-            echo "Docker не запущен — пропуск --start. Позже: agent-cms-cli-v2 start"
+            echo "Docker не запущен — пропуск --start. Позже: agent-cms-v2-cli start"
         fi
     fi
 }

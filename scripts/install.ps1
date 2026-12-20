@@ -25,5 +25,5 @@ Write-Host "Запуск в WSL: install.sh → ~/agent-cms-v2, compose: docker-
 wsl bash -lc $installSh
 
 Write-Host ""
-Write-Host "В WSL: agent-cms-cli-v2 start" -ForegroundColor Green
+Write-Host "В WSL: agent-cms-v2-cli start" -ForegroundColor Green
 Write-Host "Браузер Windows: http://localhost:8080/" -ForegroundColor Green

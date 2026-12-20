@@ -6,7 +6,7 @@ CLI_VERSION="0.1.0"
 CONFIG="${HOME}/.config/agent-cms-v2/env"
 MAINTENANCE_FILE="var/cli/maintenance-mode"
 MAINTENANCE_INC="var/cli/maintenance-check.inc"
-MAINTENANCE_INC_OFF="# maintenance off — agent-cms-cli-v2 maintenance on|off"
+MAINTENANCE_INC_OFF="# maintenance off — agent-cms-v2-cli maintenance on|off"
 MAINTENANCE_INC_ON='set $skip_maint 0;
 if ($request_uri = /health) { set $skip_maint 1; }
 if ($request_uri = /503-maintenance.html) { set $skip_maint 1; }
@@ -96,12 +96,12 @@ cmd_urls() {
 }
 
 cmd_version() {
-    echo "agent-cms-cli-v2 ${CLI_VERSION}"
+    echo "agent-cms-v2-cli ${CLI_VERSION}"
 }
 
 cmd_doctor() {
     load_config
-    echo "agent-cms-cli-v2 ${CLI_VERSION}"
+    echo "agent-cms-v2-cli ${CLI_VERSION}"
     echo "AGENT_CMS_ROOT=${AGENT_CMS_ROOT}"
     if command -v docker >/dev/null 2>&1; then
         docker version --format 'Docker: {{.Server.Version}}' 2>/dev/null || echo "Docker: клиент есть, демон недоступен"
@@ -132,7 +132,7 @@ cmd_paths() {
     echo "HOME=${HOME}"
     echo "CONFIG=${CONFIG}"
     echo "AGENT_CMS_ROOT=${AGENT_CMS_ROOT}"
-    echo "CLI=$(command -v agent-cms-cli-v2 2>/dev/null || echo '?')"
+    echo "CLI=$(command -v agent-cms-v2-cli 2>/dev/null || echo '?')"
     echo "Public URL:"
     public_urls | sed 's/^/  /'
     local vaults_host
@@ -176,7 +176,7 @@ reload_proxy() {
     if docker compose $(compose_args) exec -T proxy nginx -s reload 2>/dev/null; then
         echo "nginx: reload"
     else
-        echo "nginx: перезапустите proxy (agent-cms-cli-v2 restart proxy)" >&2
+        echo "nginx: перезапустите proxy (agent-cms-v2-cli restart proxy)" >&2
     fi
 }
 
@@ -228,7 +228,7 @@ cmd_https() {
                 grep -E '^generated_at:' "$(https_cert_dir)/meta.yaml" 2>/dev/null | sed 's/^/  /' || true
             fi
         else
-            echo "certs: нет — agent-cms-cli-v2 https setup"
+            echo "certs: нет — agent-cms-v2-cli https setup"
         fi
         if https_override_has_mount; then
             echo "override: .dev-certs смонтирован в proxy"
@@ -265,7 +265,7 @@ cmd_https() {
         fi
         if [ "${do_restart}" = "0" ]; then
             echo ""
-            echo "Дальше: agent-cms-cli-v2 https reload   # перечитать сертификаты в proxy"
+            echo "Дальше: agent-cms-v2-cli https reload   # перечитать сертификаты в proxy"
         else
             compose_exec up -d proxy
             echo "proxy: пересоздан с новыми сертификатами"
@@ -275,7 +275,7 @@ cmd_https() {
 
     if [ "${sub}" = "reload" ]; then
         if ! https_certs_present; then
-            echo "Сначала: agent-cms-cli-v2 https setup" >&2
+            echo "Сначала: agent-cms-v2-cli https setup" >&2
             exit 1
         fi
         compose_exec up -d proxy
@@ -473,7 +473,7 @@ cmd_vaults_path() {
         echo "VAULTS_HOST_PATH=$(read_env_var VAULTS_HOST_PATH ./vaults)"
         echo "host: ${host}"
         echo "container: /var/www/vaults (VAULTS_DIR)"
-        echo "после смены: agent-cms-cli-v2 restart"
+        echo "после смены: agent-cms-v2-cli restart"
         return 0
     fi
     local sub="$1"
@@ -488,7 +488,7 @@ cmd_vaults_path() {
     write_env_key VAULTS_HOST_PATH "${new_path}"
     echo "OK: VAULTS_HOST_PATH=${new_path}"
     echo "host: $(resolve_vaults_host_display)"
-    echo "перезапустите стек: agent-cms-cli-v2 restart"
+    echo "перезапустите стек: agent-cms-v2-cli restart"
 }
 
 cmd_vaults_id() {
@@ -529,7 +529,7 @@ cmd_compose() {
 
 usage() {
     cat <<'EOF'
-agent-cms-cli-v2 — Agent CMS
+agent-cms-v2-cli — Agent CMS
 
   version
   doctor                 Docker, compose, каталог, HTTP-порт
