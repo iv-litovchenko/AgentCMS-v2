@@ -36,6 +36,8 @@ function loadState() {
     endsAt: null,
     pausedRemainingSec: null,
     isBreak: false,
+    autoContinueAfterBreak: false,
+    lastWorkDurationSec: DEFAULT_WORK_SEC,
   };
   try {
     var raw = localStorage.getItem(STORAGE_KEY);
@@ -52,6 +54,8 @@ function loadState() {
       endsAt: typeof parsed.endsAt === 'number' ? parsed.endsAt : null,
       pausedRemainingSec: typeof parsed.pausedRemainingSec === 'number' ? parsed.pausedRemainingSec : null,
       isBreak: parsed.isBreak === true,
+      autoContinueAfterBreak: parsed.autoContinueAfterBreak === true,
+      lastWorkDurationSec: parseSec(parsed.lastWorkDurationSec, DEFAULT_WORK_SEC),
     };
     return state;
   } catch (e) {
@@ -148,12 +152,13 @@ function setPresetActive(root, durationSec, isBreak) {
   }
 }
 
-function updateUi(root, state, dingedThisTick) {
+function updateUi(root, state, dingedThisTick, autoContinuedThisTick) {
   var displays = root.querySelectorAll('[data-pomodoro-display], [data-pomodoro-display-panel]');
   var status = root.querySelector('[data-pomodoro-status-text]');
   var phase = root.querySelector('[data-pomodoro-phase-label]');
   var startBtn = root.querySelector('[data-pomodoro-start]');
   var pauseBtn = root.querySelector('[data-pomodoro-pause]');
+  var autoCheckbox = root.querySelector('[data-pomodoro-auto-after-break]');
   var sec = remainingSec(state);
   var label;
   var i;
@@ -178,7 +183,11 @@ function updateUi(root, state, dingedThisTick) {
       status.textContent = 'Пауза · ' + formatTime(sec) + ' на ' + label;
     } else if (state.mode === 'done') {
       if (state.isBreak) {
-        status.textContent = 'Перерыв окончен — можно снова в фокус';
+        if (state.autoContinueAfterBreak) {
+          status.textContent = 'Перерыв окончен · включён авто-фокус';
+        } else {
+          status.textContent = 'Перерыв окончен — можно снова в фокус';
+        }
       } else {
         status.textContent = 'Раунд готов! Отдохни 5 мин или снова старт';
       }
@@ -210,49 +219,49 @@ function updateUi(root, state, dingedThisTick) {
   setSummaryState(root, state);
   setPresetActive(root, state.durationSec, state.isBreak);
 
+  if (autoCheckbox) {
+    autoCheckbox.checked = state.autoContinueAfterBreak === true;
+  }
+
   if (dingedThisTick) {
     playDing();
-    root.open = true;
+    if (!autoContinuedThisTick) {
+      root.open = true;
+    }
   }
+}
+
+function mergeState(state, patch) {
+  var next = {
+    mode: state.mode,
+    durationSec: state.durationSec,
+    endsAt: state.endsAt,
+    pausedRemainingSec: state.pausedRemainingSec,
+    isBreak: state.isBreak,
+    autoContinueAfterBreak: state.autoContinueAfterBreak,
+    lastWorkDurationSec: state.lastWorkDurationSec,
+  };
+  var key;
+  for (key in patch) {
+    if (Object.prototype.hasOwnProperty.call(patch, key)) {
+      next[key] = patch[key];
+    }
+  }
+  return next;
+}
+
+function workDurationFromState(state) {
+  var sec = state.lastWorkDurationSec;
+  if (typeof sec !== 'number' || sec < 1) {
+    sec = DEFAULT_WORK_SEC;
+  }
+  return sec;
 }
 
 function mount(root) {
   var state = loadState();
   var tickTimer = null;
   var lastDingAt = 0;
-
-  function commit(next) {
-    state = next;
-    saveState(state);
-    updateUi(root, state, false);
-  }
-
-  function checkExpiry() {
-    if (state.mode !== 'running' || state.endsAt === null) {
-      return false;
-    }
-    if (Date.now() < state.endsAt) {
-      return false;
-    }
-    var now = Date.now();
-    if (now - lastDingAt < 1500) {
-      return false;
-    }
-    lastDingAt = now;
-    commit({
-      mode: 'done',
-      durationSec: state.durationSec,
-      endsAt: null,
-      pausedRemainingSec: 0,
-      isBreak: state.isBreak,
-    });
-    return true;
-  }
-
-  function tick() {
-    var dinged = checkExpiry();
-    updateUi(root, state, dinged);
-  }
 
   function startTimer() {
     if (tickTimer !== null) {
@@ -269,15 +278,69 @@ function mount(root) {
     tickTimer = null;
   }
 
-  var dingOnLoad = false;
-  if (state.mode === 'running') {
-    dingOnLoad = checkExpiry();
-    if (state.mode === 'running') {
-      startTimer();
+  function applyState(patch, dinged, autoContinued) {
+    state = mergeState(state, patch);
+    saveState(state);
+    updateUi(root, state, dinged === true, autoContinued === true);
+  }
+
+  function commit(patch) {
+    applyState(patch, false, false);
+  }
+
+  function checkExpiry() {
+    if (state.mode !== 'running' || state.endsAt === null) {
+      return false;
+    }
+    if (Date.now() < state.endsAt) {
+      return false;
+    }
+    var now = Date.now();
+    if (now - lastDingAt < 1500) {
+      return false;
+    }
+    lastDingAt = now;
+    if (state.isBreak && state.autoContinueAfterBreak) {
+      var workSec = workDurationFromState(state);
+      applyState({
+        mode: 'running',
+        durationSec: workSec,
+        endsAt: Date.now() + workSec * 1000,
+        pausedRemainingSec: null,
+        isBreak: false,
+        lastWorkDurationSec: workSec,
+      }, true, true);
+      return true;
+    }
+    applyState({
+      mode: 'done',
+      durationSec: state.durationSec,
+      endsAt: null,
+      pausedRemainingSec: 0,
+      isBreak: state.isBreak,
+    }, true, false);
+    stopTimer();
+    return true;
+  }
+
+  function tick() {
+    if (!checkExpiry()) {
+      updateUi(root, state, false, false);
     }
   }
 
-  updateUi(root, state, dingOnLoad);
+  if (state.mode === 'running') {
+    if (checkExpiry()) {
+      if (state.mode === 'running') {
+        startTimer();
+      }
+    } else {
+      startTimer();
+      updateUi(root, state, false, false);
+    }
+  } else {
+    updateUi(root, state, false, false);
+  }
 
   var startBtn = root.querySelector('[data-pomodoro-start]');
   if (startBtn) {
@@ -286,24 +349,32 @@ function mount(root) {
       if (state.mode === 'paused' && state.pausedRemainingSec !== null) {
         secLeft = state.pausedRemainingSec;
       }
+      var nextWorkSec = state.durationSec;
+      var nextIsBreak = state.isBreak;
       if (state.mode === 'done') {
         if (!state.isBreak) {
+          nextWorkSec = workDurationFromState(state);
           secLeft = 300;
-          state.isBreak = true;
-          state.durationSec = 300;
+          nextIsBreak = true;
         } else {
-          state.isBreak = false;
-          state.durationSec = DEFAULT_WORK_SEC;
-          secLeft = DEFAULT_WORK_SEC;
+          nextIsBreak = false;
+          nextWorkSec = workDurationFromState(state);
+          secLeft = nextWorkSec;
         }
       }
-      commit({
+      var commitPatch = {
         mode: 'running',
-        durationSec: state.durationSec,
+        durationSec: secLeft,
         endsAt: Date.now() + secLeft * 1000,
         pausedRemainingSec: null,
-        isBreak: state.isBreak,
-      });
+        isBreak: nextIsBreak,
+      };
+      if (!nextIsBreak) {
+        commitPatch.lastWorkDurationSec = secLeft;
+      } else if (state.mode === 'done' && !state.isBreak) {
+        commitPatch.lastWorkDurationSec = nextWorkSec;
+      }
+      commit(commitPatch);
       startTimer();
     });
   }
@@ -340,6 +411,7 @@ function mount(root) {
         endsAt: null,
         pausedRemainingSec: null,
         isBreak: false,
+        lastWorkDurationSec: workSec,
       });
     });
   }
@@ -352,12 +424,25 @@ function mount(root) {
       var sec = parseSec(btn.getAttribute('data-pomodoro-preset'), DEFAULT_WORK_SEC);
       var isBreak = btn.hasAttribute('data-pomodoro-break-preset');
       stopTimer();
-      commit({
+      var presetPatch = {
         mode: 'idle',
         durationSec: sec,
         endsAt: null,
         pausedRemainingSec: null,
         isBreak: isBreak,
+      };
+      if (!isBreak) {
+        presetPatch.lastWorkDurationSec = sec;
+      }
+      commit(presetPatch);
+    });
+  }
+
+  var autoCheckbox = root.querySelector('[data-pomodoro-auto-after-break]');
+  if (autoCheckbox) {
+    autoCheckbox.addEventListener('change', function () {
+      commit({
+        autoContinueAfterBreak: autoCheckbox.checked === true,
       });
     });
   }
