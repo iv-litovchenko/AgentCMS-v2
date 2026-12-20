@@ -7,7 +7,7 @@
 # Монтируется:
 #   apps/cms      → /var/www/cms
 #   shared/php    → /var/www/shared/php  (autoload AgentCms\Shared)
-#   packages      → /var/www/packages    (symlink vendor → ../../../packages/…)
+#   packages      → /var/www/packages и /var/packages (composer path ../../packages → /var/packages в контейнере)
 #   /var/www/cms/var — том в контейнере (кэш/логи; bind apps/cms иначе ломает права www-data)
 #   ./vaults      → /var/www/vaults (compose base; на Mac при EACCES: chmod ugo+rwx vaults)
 # vendor — именованный том (не затирается bind-mount'ом).
@@ -33,6 +33,7 @@ services:
       - /var/www/cms/var
       - ./shared/php:/var/www/shared/php
       - ./packages:/var/www/packages
+      - ./packages:/var/packages
       - ./README.md:/var/www/README.md:ro
       - cms_vendor:/var/www/cms/vendor
 
