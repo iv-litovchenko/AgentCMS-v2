@@ -21,8 +21,8 @@ services:
       - ./apps/cms/public:/var/www/cms/public:ro
       - ./var/cli:/etc/agent-cms/cli:ro
     ports:
-      - "8080:80"
-      - "8443:443"
+      - "${PUBLIC_HTTP_PORT:-8080}:80"
+      - "${PUBLIC_HTTPS_PORT:-8443}:443"
     depends_on:
       - cms
       - mcp

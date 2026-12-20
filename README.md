@@ -59,8 +59,8 @@ curl -fsSL https://raw.githubusercontent.com/iv-litovchenko/AgentCMS-v2/main/scr
 # Linux VPS: curl … | sudo bash -s -- --vps
 
 # шаг 3) определение основных настроек
-agent-cms-v2-cli env set PUBLIC_HTTP_PORT=8080    # порты ссылок http
-agent-cms-v2-cli env set PUBLIC_HTTPS_PORT=8443    # порты ссылок https
+agent-cms-v2-cli env set PUBLIC_HTTP_PORT=8080    # HTTP proxy на хосте (docker-compose → proxy ports)
+agent-cms-v2-cli env set PUBLIC_HTTPS_PORT=8443    # HTTPS proxy на хосте
 agent-cms-v2-cli vaults path set /Users/<you>/vaults    # путь к каталогу с vaults
 agent-cms-v2-cli env set CMS_SITE_TITLE="Agent CMS"    # название сайта (проекта)
 
