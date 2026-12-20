@@ -170,6 +170,48 @@ maintenance_read() {
     fi
 }
 
+ensure_var_cli_files() {
+    load_config
+    local cli_dir="${AGENT_CMS_ROOT}/var/cli"
+    local inc="${cli_dir}/maintenance-check.inc"
+    mkdir -p "${cli_dir}"
+    if [ ! -f "${inc}" ]; then
+        printf '%s\n' "${MAINTENANCE_INC_OFF}" >"${inc}"
+    fi
+}
+
+ensure_dev_https_certs() {
+    load_config
+    local override="${AGENT_CMS_ROOT}/docker-compose.override.yml"
+    if [ ! -f "${override}" ]; then
+        return 0
+    fi
+    if ! grep -q '.dev-certs' "${override}" 2>/dev/null; then
+        return 0
+    fi
+    local dir
+    dir="$(https_cert_dir)"
+    if [ -f "${dir}/cert.pem" ] && [ -f "${dir}/key.pem" ]; then
+        return 0
+    fi
+    if ! command -v openssl >/dev/null 2>&1; then
+        echo "Нет cert.pem в ${dir}; нужен openssl или: agent-cms-v2-cli https setup" >&2
+        return 0
+    fi
+    mkdir -p "${dir}"
+    if openssl req -x509 -nodes -days 365 -newkey rsa:2048 \
+        -keyout "${dir}/key.pem" -out "${dir}/cert.pem" \
+        -subj "/CN=localhost" \
+        -addext "subjectAltName=DNS:localhost,DNS:*.localhost,IP:127.0.0.1" 2>/dev/null; then
+        :
+    else
+        openssl req -x509 -nodes -days 365 -newkey rsa:2048 \
+            -keyout "${dir}/key.pem" -out "${dir}/cert.pem" \
+            -subj "/CN=localhost"
+    fi
+    chmod 600 "${dir}/key.pem" 2>/dev/null || true
+}
+
 reload_proxy() {
     cd "${AGENT_CMS_ROOT}"
     # shellcheck disable=SC2046
@@ -316,6 +358,8 @@ cmd_maintenance() {
 }
 
 cmd_start() {
+    ensure_var_cli_files
+    ensure_dev_https_certs
     compose_exec up -d --build "$@"
     echo ""
     public_urls | while read -r url; do
