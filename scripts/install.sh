@@ -2,8 +2,19 @@
 # Agent CMS — установщик macOS / Linux (curl | bash или bash scripts/install.sh)
 set -euo pipefail
 
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-BUNDLED_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
+SCRIPT_DIR=""
+BUNDLED_ROOT=""
+_install_src="${BASH_SOURCE[0]:-}"
+if [ -z "${_install_src}" ] || [ ! -f "${_install_src}" ]; then
+    if [ -n "${0}" ] && [ "${0}" != "bash" ] && [ "${0}" != "-bash" ] && [ -f "${0}" ]; then
+        _install_src="${0}"
+    fi
+fi
+if [ -n "${_install_src}" ] && [ -f "${_install_src}" ]; then
+    SCRIPT_DIR="$(cd "$(dirname "${_install_src}")" && pwd)"
+    BUNDLED_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
+fi
+unset _install_src
 
 AGENT_CMS_REPO="${AGENT_CMS_REPO:-https://github.com/iv-litovchenko/AgentCMS-v2.git}"
 AGENT_CMS_BRANCH="${AGENT_CMS_BRANCH:-main}"
@@ -89,7 +100,7 @@ clone_or_use_repo() {
         return 0
     fi
 
-    if [ -f "${BUNDLED_ROOT}/docker-compose.yml" ] && [ -z "${INSTALL_DIR}" ]; then
+    if [ -n "${BUNDLED_ROOT}" ] && [ -f "${BUNDLED_ROOT}/docker-compose.yml" ] && [ -z "${INSTALL_DIR}" ]; then
         FROM_REPO=1
         INSTALL_DIR="${BUNDLED_ROOT}"
         echo "Локальный репозиторий: ${INSTALL_DIR}"
@@ -141,8 +152,15 @@ install_cli() {
 
     mkdir -p "${bin_dir}" "${config_dir}"
 
+    local cli_src="${INSTALL_DIR}/scripts/agent-cms-v2-cli"
+    if [ ! -f "${cli_src}" ]; then
+        echo "Нет CLI в репозитории: ${cli_src}" >&2
+        echo "Повторите установку или укажите --dir с клоном Agent CMS." >&2
+        exit 1
+    fi
+
     rm -f "${bin_dir}/agent-cms-cli-v2"
-    cp "${SCRIPT_DIR}/agent-cms-v2-cli" "${bin_dir}/agent-cms-v2-cli"
+    cp "${cli_src}" "${bin_dir}/agent-cms-v2-cli"
     chmod +x "${bin_dir}/agent-cms-v2-cli"
 
     cat >"${config_dir}/env" <<EOF
