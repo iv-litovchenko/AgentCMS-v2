@@ -38,12 +38,15 @@
 # 1. Установите Docker Desktop: https://docs.docker.com/desktop/setup/install/mac-install/
 # 2. Запустите Docker Desktop (иконка в menubar, Engine должен быть Running)
 # 3. Compose уже внутри Desktop (отдельно не ставить)
+# 4. Доверенный HTTPS localhost (один раз на машине; дальше start сам выпустит сертификаты):
+brew install mkcert && mkcert -install
 
 # для Linux (Docker Engine + плагин compose)
 # 1. curl -fsSL https://get.docker.com | sh
 # 2. sudo usermod -aG docker "$USER"   # затем выйти из сессии и перезайти (или: newgrp docker)
 # 3. Если «unknown command» на docker compose:
 # sudo apt install docker-compose-plugin    # Debian / Ubuntu
+# 4. HTTPS: mkcert — https://github.com/FiloSottile/mkcert#installation , затем mkcert -install
 
 # Проверка (Mac и Linux — обе строки должны отработать):
 docker --version
