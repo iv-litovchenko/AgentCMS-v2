@@ -1,22 +1,7 @@
-{# Заготовка: направляющая / стартовая инструкция над каталогом хранилищ. #}
+{# Стартовая инструкция: vaults/PROTOCOL.md (как INDEX.md в том же каталоге). #}
 {% set _compact = is_compact|default(false) %}
-<div class="w-full rounded-lg border border-zinc-200 bg-white shadow-sm" aria-labelledby="start-instruction-heading">
-    <div class="border-b border-zinc-100 {{ _compact ? 'px-3 py-2' : 'px-4 py-3' }}">
-        <h2 id="start-instruction-heading" class="{{ _compact ? 'text-xs' : 'text-sm' }} font-semibold text-zinc-900">
-            Направляющая и(или) стартовая инструкция
-            <span class="font-normal text-zinc-500">(что куда как?)</span>
-            <span class="ml-1 rounded border border-amber-200 bg-amber-50 px-1 py-px text-[9px] font-medium text-amber-800">заготовка</span>
-        </h2>
-        <p class="mt-0.5 text-[10px] leading-snug text-zinc-400">Текстовая область · позже из vault или настроек</p>
-    </div>
-    <div class="{{ _compact ? 'p-3' : 'p-4' }}">
-        <label class="sr-only" for="start-instruction-draft">Направляющая и(или) стартовая инструкция (что куда как?)</label>
-        <textarea id="start-instruction-draft"
-                  name="start_instruction_draft"
-                  rows="{{ _compact ? 7 : 9 }}"
-                  readonly
-                  class="w-full resize-y rounded-md border border-zinc-200 bg-zinc-50/80 px-3 py-2 font-mono text-xs leading-relaxed text-zinc-800 placeholder:text-zinc-400 focus:border-zinc-300 focus:bg-white focus:outline-none"
-                  spellcheck="false">Направляющая и(или) стартовая инструкция (что куда как?)
+{% set _from_file = vaults_catalog_protocol_exists|default(false) %}
+{% set _default_body %}{# twig-raw #}Направляющая и(или) стартовая инструкция (что куда как?)
 
 1) занести финансы ws--moe/0-area--finansy…26~attachment-view~12.csv
 2) поработать над дневником если ссылка такая то
@@ -25,6 +10,32 @@
 
 - Протокол утро
 
-Проверяем вклады ссылка такая то</textarea>
+Проверяем вклады ссылка такая то{% endset %}
+{% set _body = _from_file ? vaults_catalog_protocol_body : _default_body %}
+<div class="w-full rounded-lg border border-zinc-200 bg-white shadow-sm" aria-labelledby="start-instruction-heading">
+    <div class="border-b border-zinc-100 {{ _compact ? 'px-3 py-2' : 'px-4 py-3' }}">
+        <h2 id="start-instruction-heading" class="{{ _compact ? 'text-xs' : 'text-sm' }} font-semibold text-zinc-900">
+            Направляющая и(или) стартовая инструкция
+            <span class="font-normal text-zinc-500">(что куда как?)</span>
+            {% if not _from_file %}
+                <span class="ml-1 rounded border border-amber-200 bg-amber-50 px-1 py-px text-[9px] font-medium text-amber-800">заготовка</span>
+            {% endif %}
+        </h2>
+        <p class="mt-0.5 text-[10px] leading-snug text-zinc-400">
+            {% if _from_file %}
+                Файл <span class="font-mono text-zinc-500">vaults/PROTOCOL.md</span> · только чтение
+            {% else %}
+                Создайте <span class="font-mono text-zinc-500">vaults/PROTOCOL.md</span> в корне каталога хранилищ (рядом с INDEX.md)
+            {% endif %}
+        </p>
+    </div>
+    <div class="{{ _compact ? 'p-3' : 'p-4' }}">
+        <label class="sr-only" for="start-instruction-draft">Направляющая и(или) стартовая инструкция (что куда как?)</label>
+        <textarea id="start-instruction-draft"
+                  name="start_instruction_draft"
+                  rows="{{ _compact ? 7 : 9 }}"
+                  readonly
+                  class="w-full resize-y rounded-md border border-zinc-200 bg-zinc-50/80 px-3 py-2 font-mono text-xs leading-relaxed text-zinc-800 placeholder:text-zinc-400 focus:border-zinc-300 focus:bg-white focus:outline-none"
+                  spellcheck="false">{{ _body }}</textarea>
     </div>
 </div>

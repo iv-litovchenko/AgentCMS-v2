@@ -4,6 +4,7 @@ namespace App\Controller;
 
 use AgentCms\Pages\DemoBlock\DemoBlockService;
 use App\Service\StarterToggleService;
+use App\Service\VaultsCatalogProtocolFile;
 use App\Service\VaultsCatalogTocIndexBuilder;
 use App\Service\VaultService;
 use App\Service\VaultStoragesSectionsCatalogService;
@@ -19,6 +20,8 @@ class HomeController extends AbstractController
 
     private VaultsCatalogTocIndexBuilder $vaultsCatalogTocIndexBuilder;
 
+    private VaultsCatalogProtocolFile $vaultsCatalogProtocolFile;
+
     private StarterToggleService $starterToggleService;
 
     private VaultStoragesSectionsCatalogService $vaultStoragesSectionsCatalogService;
@@ -27,12 +30,14 @@ class HomeController extends AbstractController
         DemoBlockService $demoBlockService,
         VaultService $vaultService,
         VaultsCatalogTocIndexBuilder $vaultsCatalogTocIndexBuilder,
+        VaultsCatalogProtocolFile $vaultsCatalogProtocolFile,
         StarterToggleService $starterToggleService,
         VaultStoragesSectionsCatalogService $vaultStoragesSectionsCatalogService
     ) {
         $this->demoBlockService = $demoBlockService;
         $this->vaultService = $vaultService;
         $this->vaultsCatalogTocIndexBuilder = $vaultsCatalogTocIndexBuilder;
+        $this->vaultsCatalogProtocolFile = $vaultsCatalogProtocolFile;
         $this->starterToggleService = $starterToggleService;
         $this->vaultStoragesSectionsCatalogService = $vaultStoragesSectionsCatalogService;
     }
@@ -65,6 +70,8 @@ class HomeController extends AbstractController
             'storages_acms_id_pad_width' => $this->vaultService->acmsIdPadWidthForRows($storages),
             'vaults_toc_index_build_csrf_id' => VaultsCatalogTocIndexBuilder::CSRF_TOKEN_ID,
             'vaults_catalog_index_exists' => $this->vaultsCatalogTocIndexBuilder->indexExists(),
+            'vaults_catalog_protocol_exists' => $this->vaultsCatalogProtocolFile->protocolExists(),
+            'vaults_catalog_protocol_body' => $this->vaultsCatalogProtocolFile->readProtocolBody(),
             'storages_sections_catalog' => $this->vaultStoragesSectionsCatalogService->buildGroupedByVault(),
         ]);
     }

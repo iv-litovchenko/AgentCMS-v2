@@ -24,6 +24,8 @@
             is_compact: false,
             vaults_toc_index_build_csrf_id: vaults_toc_index_build_csrf_id|default('vaults_toc_index_build'),
             vaults_catalog_index_exists: vaults_catalog_index_exists|default(false),
+            vaults_catalog_protocol_exists: vaults_catalog_protocol_exists|default(false),
+            vaults_catalog_protocol_body: vaults_catalog_protocol_body|default(''),
         } %}
 
         {% include 'home/_home_page_acms_id_stub.html.twig' %}

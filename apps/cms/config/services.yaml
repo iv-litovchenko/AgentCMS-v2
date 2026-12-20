@@ -101,6 +101,10 @@ services:
         arguments:
             $vaultsDir: '%app.vaults_dir%'
 
+    App\Service\VaultsCatalogProtocolFile:
+        arguments:
+            $vaultsDir: '%app.vaults_dir%'
+
     App\Service\TypeSchemaRegistry:
         arguments:
             $platformTypesDir: '%app.platform_types_dir%'

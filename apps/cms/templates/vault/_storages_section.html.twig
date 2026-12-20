@@ -51,7 +51,11 @@
 {% endfor %}
 {% set force_graph_payload = { nodes: force_graph_nodes, links: force_graph_links } %}
 <div class="flex w-full flex-col gap-4">
-    {% include 'vault/_evening_protocol_stub.html.twig' with { is_compact: is_compact } %}
+    {% include 'vault/_evening_protocol_stub.html.twig' with {
+        is_compact: is_compact,
+        vaults_catalog_protocol_exists: vaults_catalog_protocol_exists|default(false),
+        vaults_catalog_protocol_body: vaults_catalog_protocol_body|default(''),
+    } %}
     <div class="flex w-full flex-col gap-4 lg:flex-row lg:items-start">
 {% set _storages_id_pad = storages_acms_id_pad_width|default(0) %}
 <section class="min-w-0 flex-1 rounded-lg border border-zinc-200 bg-white shadow-sm" aria-labelledby="storages-heading" data-storages-panel data-storages-acms-id-pad-width="{{ _storages_id_pad }}">
