@@ -58,15 +58,13 @@ curl -fsSL https://raw.githubusercontent.com/iv-litovchenko/AgentCMS-v2/main/scr
 # Windows (PowerShell): irm …/scripts/install.ps1 | iex
 # Linux VPS: curl … | sudo bash -s -- --vps
 
-# шаг 3) порты ссылок в UI (.env); проброс хоста: proxy ports в compose (по умолчанию 8080/8443)
-
-# шаг 4) определение основных настроек
+# шаг 3) определение основных настроек
 agent-cms-v2-cli env set PUBLIC_HTTP_PORT=8000    # порты ссылок http
 agent-cms-v2-cli env set PUBLIC_HTTPS_PORT=9000    # порты ссылок https
 agent-cms-v2-cli vaults path set /Users/<you>/vaults    # путь к каталогу с vaults
 agent-cms-v2-cli env set CMS_SITE_TITLE="Agent CMS"    # название сайта (проекта)
 
-# шаг 5) запуск
+# шаг 4) запуск
 agent-cms-v2-cli start    # PATH дописывает install.sh в ~/.zshrc / ~/.profile
 ```
 
