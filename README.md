@@ -32,14 +32,24 @@
 ```bash
 # macOS / Linux — по шагам
 
-# шаг 1) Docker + Compose v2
-# macOS: Docker Desktop (Engine + docker compose в комплекте)
-#   https://docs.docker.com/desktop/setup/install/mac-install/
-# Linux: Engine + плагин compose, например:
-#   curl -fsSL https://get.docker.com | sh
-#   sudo usermod -aG docker "$USER"    # перелогин или: newgrp docker
+# шаг 1) Docker + Compose v2 (отдельно «docker-compose» не ставим)
+
+# для macOS
+1. Установите Docker Desktop: https://docs.docker.com/desktop/setup/install/mac-install/
+2. Запустите Docker Desktop (иконка в menubar, Engine должен быть Running)
+3. Compose уже внутри Desktop (отдельно не ставить)
+
+# для Linux (Docker Engine + плагин compose)
+1. curl -fsSL https://get.docker.com | sh
+2. sudo usermod -aG docker "$USER"   # затем выйти из сессии и зайти снова (или: newgrp docker)
+3. Если «unknown command» на docker compose:
+sudo apt install docker-compose-plugin    # Debian / Ubuntu
+
+# Проверка (Mac и Linux — обе строки должны отработать):
 docker --version
 docker compose version
+
+# шаг 2) установка Agent CMS
 
 curl -fsSL https://raw.githubusercontent.com/iv-litovchenko/AgentCMS-v2/main/scripts/install.sh | bash
 # | bash -s -- --dir ~/Projects/agent-cms-v2
@@ -48,15 +58,13 @@ curl -fsSL https://raw.githubusercontent.com/iv-litovchenko/AgentCMS-v2/main/scr
 # Windows (PowerShell): irm …/scripts/install.ps1 | iex
 # Linux VPS: curl … | sudo bash -s -- --vps
 
-# шаг 2) порты ссылок в UI (.env); проброс хоста: proxy ports в compose (по умолчанию 8080/8443)
-agent-cms-v2-cli env set PUBLIC_HTTP_PORT=8000
-agent-cms-v2-cli env set PUBLIC_HTTPS_PORT=9000
+# шаг 3) порты ссылок в UI (.env); проброс хоста: proxy ports в compose (по умолчанию 8080/8443)
 
-# шаг 3) определение настройки "путь к каталогу с vaults" на хосте
-agent-cms-v2-cli vaults path set /Users/<UserName>/vaults
-
-# шаг 4) определение настройки "название сайта"
-agent-cms-v2-cli env set CMS_SITE_TITLE="Agent CMS"
+# шаг 4) определение основных настроек
+agent-cms-v2-cli env set PUBLIC_HTTP_PORT=8000    # порты ссылок http
+agent-cms-v2-cli env set PUBLIC_HTTPS_PORT=9000    # порты ссылок https
+agent-cms-v2-cli vaults path set /Users/<you>/vaults    # путь к каталогу с vaults
+agent-cms-v2-cli env set CMS_SITE_TITLE="Agent CMS"    # название сайта (проекта)
 
 # шаг 5) запуск
 agent-cms-v2-cli start    # PATH дописывает install.sh в ~/.zshrc / ~/.profile
