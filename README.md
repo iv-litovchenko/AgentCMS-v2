@@ -83,7 +83,7 @@ agent-cms-v2-cli vaults master-password show       # показать (хран�
 | **Windows (WSL2)** | Репозиторий — `/home/<you>/agent-cms-v2` CLI — `/home/<you>/.local/bin/agent-cms-v2-cli` Конфиг CLI — `/home/<you>/.config/agent-cms-v2/env`                 |
 
 **Адреса по умолчанию:** http://localhost:8080/ · https://localhost:8443/  
-Доверенный HTTPS в браузере (mkcert): `agent-cms-v2-cli https setup --restart` (см. ниже). В `docker-compose.override.yml` proxy монтирует `.dev-certs/`.
+Доверенный HTTPS: при `start` / `restart`, если установлен **mkcert**, CLI сам вызывает `scripts/tls-dev-setup.sh` (иначе — self-signed). Один раз на машине: `brew install mkcert && mkcert -install`. Вручную: `agent-cms-v2-cli https setup`. В `docker-compose.override.yml` proxy монтирует `.dev-certs/`.
 
 ## CLI `agent-cms-v2-cli`
 

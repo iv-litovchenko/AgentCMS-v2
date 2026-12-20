@@ -182,20 +182,32 @@ ensure_var_cli_files() {
 
 ensure_dev_https_certs() {
     load_config
-    local override="${AGENT_CMS_ROOT}/docker-compose.override.yml"
-    if [ ! -f "${override}" ]; then
-        return 0
-    fi
-    if ! grep -q '.dev-certs' "${override}" 2>/dev/null; then
+    if ! https_override_has_mount; then
         return 0
     fi
     local dir
     dir="$(https_cert_dir)"
+    local meta="${dir}/meta.yaml"
+    local script="${AGENT_CMS_ROOT}/scripts/tls-dev-setup.sh"
+    local need_mkcert=0
+    if command -v mkcert >/dev/null 2>&1 && [ -f "${script}" ]; then
+        if [ ! -f "${dir}/cert.pem" ] || [ ! -f "${dir}/key.pem" ]; then
+            need_mkcert=1
+        elif [ ! -f "${meta}" ] || ! grep -q '^provider: mkcert' "${meta}" 2>/dev/null; then
+            need_mkcert=1
+        fi
+    fi
+    if [ "${need_mkcert}" = "1" ]; then
+        if TLS_DEV_SETUP_QUIET=1 sh "${script}"; then
+            return 0
+        fi
+        echo "mkcert setup не удалось — fallback self-signed (браузер: предупреждение TLS)" >&2
+    fi
     if [ -f "${dir}/cert.pem" ] && [ -f "${dir}/key.pem" ]; then
         return 0
     fi
     if ! command -v openssl >/dev/null 2>&1; then
-        echo "Нет cert.pem в ${dir}; нужен openssl или: agent-cms-v2-cli https setup" >&2
+        echo "Нет cert.pem в ${dir}; нужен openssl или: brew install mkcert" >&2
         return 0
     fi
     mkdir -p "${dir}"
@@ -210,6 +222,7 @@ ensure_dev_https_certs() {
             -subj "/CN=localhost"
     fi
     chmod 600 "${dir}/key.pem" 2>/dev/null || true
+    echo "HTTPS: self-signed в .dev-certs (доверенный: brew install mkcert && agent-cms-v2-cli start)" >&2
 }
 
 reload_proxy() {
@@ -372,6 +385,8 @@ cmd_stop() {
 }
 
 cmd_restart() {
+    ensure_var_cli_files
+    ensure_dev_https_certs
     compose_exec restart "$@"
 }
 

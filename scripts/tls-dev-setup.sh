@@ -8,6 +8,13 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 CERT_DIR="${ROOT_DIR}/.dev-certs"
 META_FILE="${CERT_DIR}/meta.yaml"
+QUIET="${TLS_DEV_SETUP_QUIET:-0}"
+
+log_msg() {
+    if [ "${QUIET}" != "1" ]; then
+        echo "$@"
+    fi
+}
 
 if ! command -v mkcert >/dev/null 2>&1; then
     echo "mkcert не найден. Установите:" >&2
@@ -27,9 +34,9 @@ fi
 SAN_EXTRA=()
 if [ -n "$LAN_IP" ]; then
     SAN_EXTRA+=("$LAN_IP")
-    echo "LAN IP: ${LAN_IP}"
+    log_msg "LAN IP: ${LAN_IP}"
 else
-    echo "LAN IP не определён — только localhost и *.localhost"
+    log_msg "LAN IP не определён — только localhost и *.localhost"
 fi
 
 mkdir -p "$CERT_DIR"
@@ -64,11 +71,13 @@ esac
     fi
 } > "$META_FILE"
 
-echo ""
-echo "Готово: ${CERT_DIR}/cert.pem, key.pem"
-echo "Подключите proxy:"
-echo "  cd \"${ROOT_DIR}\""
-echo "  docker compose -f docker-compose.yml -f docker-compose.tls-dev.yml up -d proxy"
-if [ -n "$LAN_IP" ]; then
-    echo "HTTPS в LAN: https://${LAN_IP}:8443/"
+log_msg ""
+log_msg "Готово: ${CERT_DIR}/cert.pem, key.pem"
+if [ "${QUIET}" != "1" ]; then
+    echo "Подключите proxy:"
+    echo "  cd \"${ROOT_DIR}\""
+    echo "  docker compose -f docker-compose.yml -f docker-compose.tls-dev.yml up -d proxy"
+    if [ -n "$LAN_IP" ]; then
+        echo "HTTPS в LAN: https://${LAN_IP}:8443/"
+    fi
 fi
