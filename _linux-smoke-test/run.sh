@@ -5,6 +5,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 IMAGE="${AGENT_CMS_LINUX_SMOKE_IMAGE:-agent-cms-linux-smoke}"
 SOCKET="${DOCKER_SOCKET:-/var/run/docker.sock}"
+SMOKE_REPO_MOUNT="/root/agent-cms-v2"
 
 if [ ! -S "${SOCKET}" ]; then
     echo "Нет сокета Docker: ${SOCKET}" >&2
@@ -14,27 +15,29 @@ fi
 
 docker build -t "${IMAGE}" "${ROOT}/_linux-smoke-test"
 
-MOUNT_SRC=0
+MOUNT_HOST_REPO=1
+if [ "${1:-}" = "--no-mount" ]; then
+    MOUNT_HOST_REPO=0
+    shift
+fi
 if [ "${1:-}" = "--mount-src" ]; then
-    MOUNT_SRC=1
     shift
 fi
 
-# install.sh кладёт CLI в ~/.local/bin — сразу в PATH (без new shell)
 SMOKE_PATH="/root/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
 
-if [ "${MOUNT_SRC}" = "1" ]; then
-    echo "Смонтирован репозиторий хоста: /mnt/agent-cms-src (локальный install.sh без git push)"
-    exec docker run --rm -it \
-        -e "PATH=${SMOKE_PATH}" \
-        -v "${SOCKET}:/var/run/docker.sock" \
-        -v "${ROOT}:/mnt/agent-cms-src:ro" \
-        "${IMAGE}" \
-        bash -l "$@"
+run_args=(
+    docker run --rm -it
+    -e "PATH=${SMOKE_PATH}"
+    -v "${SOCKET}:/var/run/docker.sock"
+)
+
+if [ "${MOUNT_HOST_REPO}" = "1" ]; then
+    echo "Репозиторий хоста: ${ROOT} → ${SMOKE_REPO_MOUNT}"
+    echo "  (compose bind-mount должен указывать на пути хоста; curl-clone в /root без mount на Mac не взлетит)"
+    run_args+=(-v "${ROOT}:${SMOKE_REPO_MOUNT}")
 fi
 
-exec docker run --rm -it \
-    -e "PATH=${SMOKE_PATH}" \
-    -v "${SOCKET}:/var/run/docker.sock" \
-    "${IMAGE}" \
-    bash -l "$@"
+run_args+=("${IMAGE}" bash -l "$@")
+
+exec "${run_args[@]}"

@@ -1,31 +1,33 @@
 # Linux smoke (Docker)
 
-Имитация **чистого Ubuntu** для проверки шагов из корневого `README.md`. Контейнеры CMS поднимаются **на хосте** через смонтированный `docker.sock` (как обычный `docker compose` с машины).
+Имитация **Ubuntu** + проверка `install.sh` / CLI. `docker compose` ходит в **Docker хоста** через `docker.sock`.
+
+## Важно (Mac + Docker Desktop)
+
+Bind-mount в `docker-compose.override.yml` (`apps/cms`, `packages`, …) — это **пути на машине, где крутится Docker**, не внутри smoke-контейнера.
+
+По умолчанию `run.sh` монтирует **ваш клон с Mac** в `/root/agent-cms-v2`.  
+**Не делайте** `curl | bash` с клоном в `/root/...` без этого mount — получите `mounts denied: /root/agent-cms-v2/packages`.
+
+Проверка «как с GitHub на чистом Linux» — на **реальном VPS/VM**, не через smoke на Mac (`--no-mount` там для отладки install, compose на Mac всё равно сломается).
 
 ## Запуск
-
-Из корня репозитория:
 
 ```bash
 chmod +x _linux-smoke-test/run.sh
 ./_linux-smoke-test/run.sh
 ```
 
-Локальный код без push в GitHub:
+## Внутри контейнера
 
-```bash
-./_linux-smoke-test/run.sh --mount-src
-# внутри: bash /mnt/agent-cms-src/scripts/install.sh --dir ~/agent-cms-v2
-```
-
-## Внутри контейнера — как README
+**Не нужно:** `brew` / `mkcert` — HTTPS будет self-signed.
 
 ```bash
 docker --version
 docker compose version
 
-# шаг 2) установка (с GitHub)
-curl -fsSL https://raw.githubusercontent.com/iv-litovchenko/AgentCMS-v2/main/scripts/install.sh | bash
+# шаг 2) установка из смонтированного репо (локальные правки install.sh/cli)
+bash /root/agent-cms-v2/scripts/install.sh --dir /root/agent-cms-v2
 
 # шаг 3)
 agent-cms-v2-cli env set PUBLIC_HTTP_PORT=8080
@@ -36,10 +38,9 @@ agent-cms-v2-cli vaults path set /root/agent-cms-v2/vaults
 agent-cms-v2-cli start
 ```
 
-Проверка с хоста: http://localhost:8080/ (если порт не занят другим стеком).
+С хоста: http://localhost:8080/ (освободите порты или смените в шаге 3).
 
 ## Замечания
 
-- На хосте должен быть свободен **8080/8443** или задайте другие порты в шаге 3.
-- `mkcert` в контейнере обычно не нужен — HTTPS будет self-signed (как в CLI без mkcert).
-- Имя проекта compose на хосте такое же, как при запуске с Mac — не поднимайте два стека на одни порты.
+- Не два стека Agent CMS на одни порты (Mac + smoke делят один Docker).
+- `--no-mount` — без bind репо (только эксперимент; compose с override на Mac не поднимется).
