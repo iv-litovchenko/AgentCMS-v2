@@ -184,8 +184,7 @@ install_cli() {
     fi
 
     rm -f "${bin_dir}/agent-cms-cli-v2"
-    cp "${cli_src}" "${bin_dir}/agent-cms-v2-cli"
-    chmod +x "${bin_dir}/agent-cms-v2-cli"
+    ln -sf "${cli_src}" "${bin_dir}/agent-cms-v2-cli"
 
     cat >"${config_dir}/env" <<EOF
 # Создано install.sh — не редактировать AGENT_CMS_ROOT вручную без причины

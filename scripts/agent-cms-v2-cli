@@ -48,9 +48,8 @@ refresh_installed_cli() {
         return 0
     fi
     mkdir -p "${bin_dir}"
-    cp "${src}" "${bin}"
-    chmod +x "${bin}"
-    echo "CLI: ${bin} (скопирован из репозитория)"
+    ln -sf "${src}" "${bin}"
+    echo "CLI: ${bin} → ${src}"
 }
 
 load_config() {
@@ -221,31 +220,9 @@ ensure_var_cli_files() {
     fi
 }
 
-cms_override_binds_app_code() {
-    load_config
-    local f="${AGENT_CMS_ROOT}/docker-compose.override.yml"
-    if [ ! -f "${f}" ]; then
-        return 1
-    fi
-    if grep -Eq 'apps/cms:.*/var/www/cms' "${f}" 2>/dev/null; then
-        return 0
-    fi
-    return 1
-}
-
 ensure_cms_frontend_build() {
-    if ! cms_override_binds_app_code; then
-        load_config
-        if [ -f "${AGENT_CMS_ROOT}/docker-compose.override.example.yml" ] \
-            && [ ! -f "${AGENT_CMS_ROOT}/docker-compose.override.yml" ]; then
-            echo "Фронт: пропуск — нет docker-compose.override.yml (cp docker-compose.override.example.yml docker-compose.override.yml)" >&2
-        fi
-        return 0
-    fi
-    load_config
-    local script="${AGENT_CMS_ROOT}/scripts/npm-build.sh"
-    if [ ! -f "${script}" ]; then
-        echo "Нет ${script}" >&2
+    if [ "${AGENT_CMS_SKIP_FRONTEND_BUILD:-0}" = "1" ]; then
+        echo "Фронт: пропуск (AGENT_CMS_SKIP_FRONTEND_BUILD=1)" >&2
         return 0
     fi
     run_cms_npm_build
@@ -544,10 +521,14 @@ run_cms_npm_build() {
         bash "${script}"
         return 0
     fi
+    if ! command -v docker >/dev/null 2>&1; then
+        echo "Нужен npm на хосте или Docker для сборки фронта." >&2
+        exit 1
+    fi
     docker run --rm \
-        -v "${AGENT_CMS_ROOT}/apps/cms:/app" \
-        -v "${AGENT_CMS_ROOT}/packages:/packages" \
-        -w /app node:22-alpine sh -c "npm ci && npm run build"
+        -v "${AGENT_CMS_ROOT}:/repo" \
+        -w /repo \
+        node:22-alpine sh /repo/scripts/npm-build.sh
 }
 
 cmd_assets() {
@@ -822,7 +803,7 @@ agent-cms-v2-cli — Agent CMS
   https reload             proxy с .dev-certs
 
   start | stop | restart | down | ps
-  assets build             Vite/Tailwind → apps/cms/public/build (то же, что на start/restart в dev)
+  assets build             Vite/Tailwind → apps/cms/public/build (то же, что на start/restart)
   logs [service]           поток (-f)
   logs snap [--tail N]     снимок для чата
 

@@ -68,7 +68,7 @@ agent-cms-v2-cli vaults path set /Users/<you>/vaults    # путь к катал
 agent-cms-v2-cli env set CMS_SITE_TITLE="Agent CMS"    # название сайта (проекта)
 
 # шаг 4) запуск
-agent-cms-v2-cli start    # PATH, Docker up; dev — каждый раз npm run build (apps/cms/public/build)
+agent-cms-v2-cli start    # PATH, npm run build, Docker up
 # если шаг 3 делаете после уже запущенного стека: agent-cms-v2-cli restart
 
 # шаг 5) мастер-пароль шифрования (файл в корне каталога vaults, см. ниже)
@@ -114,10 +114,10 @@ agent-cms-v2-cli https setup                      # сертификаты local
 agent-cms-v2-cli https setup --restart            # setup + proxy up
 agent-cms-v2-cli https reload                     # proxy перечитает .dev-certs
 
-agent-cms-v2-cli start                            # up -d --build; dev: npm run build перед compose
-agent-cms-v2-cli assets build                     # только фронт (без start/restart)
+agent-cms-v2-cli start                            # npm run build, затем up -d --build
+agent-cms-v2-cli assets build                     # только фронт (без compose)
 agent-cms-v2-cli stop                             # compose stop
-agent-cms-v2-cli restart                          # compose restart; dev: npm run build перед restart
+agent-cms-v2-cli restart                          # npm run build, затем compose restart
 agent-cms-v2-cli down                             # compose down
 agent-cms-v2-cli ps                               # compose ps
 agent-cms-v2-cli rebuild                          # up -d --build (образы)
@@ -130,13 +130,13 @@ agent-cms-v2-cli backup_zzz                       # WIP: архив vaults
 agent-cms-v2-cli restore_zzz                      # WIP: восстановление из архива
 
 agent-cms-v2-cli uninstall --keep-vaults          # TODO
-agent-cms-v2-cli update                           # git pull + копия CLI в ~/.local/bin
+agent-cms-v2-cli update                           # git pull + symlink CLI в ~/.local/bin
 agent-cms-v2-cli env show                         # ключи .env (секреты ***)
 agent-cms-v2-cli env show --reveal KEY            # один ключ без маски
 agent-cms-v2-cli env set KEY=VALUE                # запись в .env (whitelist .env.example)
 ```
 
-**Фронт (dev, `docker-compose.override.yml`):** при каждом `start` / `restart` CLI гоняет `scripts/npm-build.sh` → `apps/cms/public/build` (npm на хосте или Docker `node:22`). Только сборка: `agent-cms-v2-cli assets build`.
+**Фронт:** каждый `start` / `restart` сначала `scripts/npm-build.sh` → `apps/cms/public/build` (npm на хосте или Docker `node:22`). Без сборки: `AGENT_CMS_SKIP_FRONTEND_BUILD=1`. Только фронт: `agent-cms-v2-cli assets build`.
 
 ## Переменные окружения
 
