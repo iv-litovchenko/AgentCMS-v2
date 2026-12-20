@@ -4,6 +4,7 @@ set -euo pipefail
 
 CLI_VERSION="0.1.0"
 CONFIG="${HOME}/.config/agent-cms-v2/env"
+HTTPS_CERTS_REFRESH_PROXY=0
 MAINTENANCE_FILE="var/cli/maintenance-mode"
 MAINTENANCE_INC="var/cli/maintenance-check.inc"
 MAINTENANCE_INC_OFF="# maintenance off — agent-cms-v2-cli maintenance on|off"
@@ -181,6 +182,7 @@ ensure_var_cli_files() {
 }
 
 ensure_dev_https_certs() {
+    HTTPS_CERTS_REFRESH_PROXY=0
     load_config
     if ! https_override_has_mount; then
         return 0
@@ -199,6 +201,7 @@ ensure_dev_https_certs() {
     fi
     if [ "${need_mkcert}" = "1" ]; then
         if TLS_DEV_SETUP_QUIET=1 sh "${script}"; then
+            HTTPS_CERTS_REFRESH_PROXY=1
             return 0
         fi
         echo "mkcert setup не удалось — fallback self-signed (браузер: предупреждение TLS)" >&2
@@ -222,7 +225,20 @@ ensure_dev_https_certs() {
             -subj "/CN=localhost"
     fi
     chmod 600 "${dir}/key.pem" 2>/dev/null || true
+    HTTPS_CERTS_REFRESH_PROXY=1
     echo "HTTPS: self-signed в .dev-certs (доверенный: brew install mkcert && agent-cms-v2-cli start)" >&2
+}
+
+refresh_proxy_after_https_certs() {
+    if [ "${HTTPS_CERTS_REFRESH_PROXY}" != "1" ]; then
+        return 0
+    fi
+    load_config
+    if ! https_override_has_mount; then
+        return 0
+    fi
+    compose_exec up -d --force-recreate proxy
+    HTTPS_CERTS_REFRESH_PROXY=0
 }
 
 reload_proxy() {
@@ -374,6 +390,7 @@ cmd_start() {
     ensure_var_cli_files
     ensure_dev_https_certs
     compose_exec up -d --build "$@"
+    refresh_proxy_after_https_certs
     echo ""
     public_urls | while read -r url; do
         echo "→ ${url}"
