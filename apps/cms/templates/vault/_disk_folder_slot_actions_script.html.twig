@@ -861,6 +861,48 @@ function acmsSlotUploadReset(root) {
     }
 }
 
+function acmsSlotUploadFilesFromDataTransfer(dataTransfer) {
+    var out = [];
+    if (!dataTransfer) {
+        return out;
+    }
+    if (dataTransfer.files && dataTransfer.files.length > 0) {
+        var f = 0;
+        for (f = 0; f < dataTransfer.files.length; f = f + 1) {
+            var fromList = dataTransfer.files[f];
+            if (acmsSlotUploadIsValidFile(fromList)) {
+                out.push(fromList);
+            }
+        }
+        if (out.length > 0) {
+            return out;
+        }
+    }
+    var items = dataTransfer.items;
+    if (!items || items.length === 0) {
+        return out;
+    }
+    var i = 0;
+    for (i = 0; i < items.length; i = i + 1) {
+        var item = items[i];
+        if (!item || item.kind !== 'file') {
+            continue;
+        }
+        var asFile = item.getAsFile();
+        if (acmsSlotUploadIsValidFile(asFile)) {
+            out.push(asFile);
+        }
+    }
+    return out;
+}
+
+function acmsSlotUploadAfterFilesAdded(root) {
+    var uploadForm = root.closest('form');
+    if (uploadForm !== null && uploadForm.querySelector('[data-acms-slot-upload-submit]') !== null) {
+        acmsSlotUploadSubmitXhr(uploadForm, root);
+    }
+}
+
 function acmsSlotUploadFilesFromClipboardData(clipboardData) {
     var out = [];
     if (!clipboardData) {
@@ -927,10 +969,17 @@ function initSlotUploadForms(panel) {
         var browse = root.querySelector('[data-acms-slot-upload-browse]');
         var pasteBtn = root.querySelector('[data-acms-slot-upload-paste]');
         var drop = root.querySelector('[data-acms-slot-upload-drop]');
-        if (browse !== null && input !== null) {
+        if (browse !== null) {
             browse.addEventListener('click', function (event) {
                 event.preventDefault();
-                input.click();
+                var host = this.closest('[data-acms-slot-upload]');
+                if (host === null) {
+                    return;
+                }
+                var fileInput = host.querySelector('[data-acms-slot-upload-input]');
+                if (fileInput !== null) {
+                    fileInput.click();
+                }
             });
         }
         if (input !== null) {
@@ -960,6 +1009,9 @@ function initSlotUploadForms(panel) {
             });
             drop.addEventListener('dragover', function (event) {
                 event.preventDefault();
+                if (event.dataTransfer) {
+                    event.dataTransfer.dropEffect = 'copy';
+                }
                 this.classList.add('border-zinc-500', 'bg-zinc-100');
             });
             drop.addEventListener('dragleave', function (event) {
@@ -968,14 +1020,30 @@ function initSlotUploadForms(panel) {
             });
             drop.addEventListener('drop', function (event) {
                 event.preventDefault();
+                event.stopPropagation();
                 this.classList.remove('border-zinc-500', 'bg-zinc-100');
                 var host = this.closest('[data-acms-slot-upload]');
                 if (host === null) {
                     return;
                 }
-                var added = acmsSlotUploadMergeFiles(host, event.dataTransfer.files);
+                var dropped = acmsSlotUploadFilesFromDataTransfer(event.dataTransfer);
+                var added = acmsSlotUploadMergeFiles(host, dropped);
                 if (added > 0) {
                     acmsSlotUploadFlashHint(host, 'Добавлено: ' + String(added));
+                    acmsSlotUploadAfterFilesAdded(host);
+                    return;
+                }
+                var hadPayload = false;
+                if (event.dataTransfer !== null) {
+                    if (event.dataTransfer.files && event.dataTransfer.files.length > 0) {
+                        hadPayload = true;
+                    }
+                    if (!hadPayload && event.dataTransfer.items && event.dataTransfer.items.length > 0) {
+                        hadPayload = true;
+                    }
+                }
+                if (hadPayload) {
+                    acmsSlotUploadFlashHint(host, 'Не удалось принять файл (пустой или недоступен)');
                 }
             });
             drop.addEventListener('paste', function (event) {
@@ -1033,6 +1101,7 @@ function initDiskSlotActions(panel) {
                 return;
             }
             dialog.showModal();
+            initSlotUploadForms(dialog);
             var dialogForm = dialog.querySelector('form');
             if (dialogForm !== null) {
                 dialogForm.reset();
