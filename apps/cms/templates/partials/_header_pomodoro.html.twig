@@ -1,0 +1,43 @@
+{# Фокус-таймер (помодоро) в шапке — 25 мин по умолчанию, звук по окончании. #}
+<details class="group/pomodoro relative shrink-0" data-header-pomodoro>
+    <summary class="flex h-9 cursor-pointer list-none items-center gap-1.5 rounded-lg border border-transparent px-2 py-1 text-sm text-zinc-600 hover:bg-zinc-50 [&::-webkit-details-marker]:hidden group-data-[state=running]/pomodoro:border-red-200 group-data-[state=running]/pomodoro:bg-red-50 group-data-[state=running]/pomodoro:text-red-900 group-data-[state=paused]/pomodoro:border-amber-200 group-data-[state=paused]/pomodoro:bg-amber-50 group-data-[state=done]/pomodoro:border-emerald-200 group-data-[state=done]/pomodoro:bg-emerald-50"
+             title="Фокус · помодоро 25 мин"
+             aria-label="Фокус-таймер">
+        <span class="relative flex h-7 w-7 shrink-0 items-center justify-center" aria-hidden="true">
+            <svg class="h-6 w-6 text-red-500 group-data-[state=running]/pomodoro:animate-pulse" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="13.5" r="7" fill="currentColor"/>
+                <path fill="#16a34a" d="M12 4.5c-1.2 0-2.2.45-3 .9.5-.9 1.35-1.65 2.4-2.05.35 1.15 1.5 1.95 2.85 1.95.35 0 .7-.05 1-.15-.65.85-1.05 1.9-1.05 3.05 0 .35.05.7.15 1.02-.55-.35-1.2-.57-1.9-.57-.95 0-1.8.4-2.45 1.05z"/>
+            </svg>
+            <span class="pointer-events-none absolute -right-0.5 -top-0.5 hidden h-2 w-2 rounded-full bg-red-500 ring-2 ring-white group-data-[state=running]/pomodoro:block" data-pomodoro-live-dot></span>
+        </span>
+        <span class="tabular-nums font-medium tracking-tight text-zinc-800 group-data-[state=running]/pomodoro:text-red-900" data-pomodoro-display>25:00</span>
+        <span class="hidden text-xs text-zinc-500 sm:inline" data-pomodoro-phase-label>фокус</span>
+    </summary>
+    <div class="absolute left-0 z-50 mt-1 w-64 rounded-lg border border-zinc-200 bg-white py-3 text-sm shadow-lg" role="region" aria-label="Фокус-таймер">
+        <div class="border-b border-zinc-100 px-3 pb-3">
+            <p class="text-[10px] font-medium uppercase tracking-wide text-zinc-400">Помодоро</p>
+            <p class="mt-1 text-3xl font-semibold tabular-nums tracking-tight text-zinc-900" data-pomodoro-display-panel>25:00</p>
+            <p class="mt-0.5 text-xs text-zinc-500" data-pomodoro-status-text>Готов к фокусу · 25 минут</p>
+        </div>
+        <div class="flex flex-wrap gap-2 px-3 pt-3">
+            <button type="button" class="flex-1 rounded-md bg-red-600 px-3 py-2 text-center text-xs font-medium text-white hover:bg-red-700" data-pomodoro-start>
+                Старт
+            </button>
+            <button type="button" class="rounded-md border border-zinc-200 px-3 py-2 text-xs font-medium text-zinc-700 hover:bg-zinc-50" data-pomodoro-pause hidden>
+                Пауза
+            </button>
+            <button type="button" class="rounded-md border border-zinc-200 px-3 py-2 text-xs font-medium text-zinc-700 hover:bg-zinc-50" data-pomodoro-reset>
+                Сброс
+            </button>
+        </div>
+        <div class="mt-3 border-t border-zinc-100 px-3 pt-3">
+            <p class="text-[10px] font-medium uppercase tracking-wide text-zinc-400">Длительность</p>
+            <div class="mt-2 flex flex-wrap gap-1.5" role="group" aria-label="Длительность фокуса">
+                <button type="button" class="rounded-full border border-zinc-200 px-2.5 py-1 text-xs text-zinc-700 hover:bg-zinc-50 data-[active=true]:border-red-300 data-[active=true]:bg-red-50 data-[active=true]:font-medium data-[active=true]:text-red-800" data-pomodoro-preset="1500" data-active="true">25 мин</button>
+                <button type="button" class="rounded-full border border-zinc-200 px-2.5 py-1 text-xs text-zinc-700 hover:bg-zinc-50 data-[active=true]:border-red-300 data-[active=true]:bg-red-50 data-[active=true]:font-medium data-[active=true]:text-red-800" data-pomodoro-preset="900">15 мин</button>
+                <button type="button" class="rounded-full border border-zinc-200 px-2.5 py-1 text-xs text-zinc-700 hover:bg-zinc-50 data-[active=true]:border-emerald-300 data-[active=true]:bg-emerald-50 data-[active=true]:font-medium data-[active=true]:text-emerald-800" data-pomodoro-preset="300" data-pomodoro-break-preset>5 перерыв</button>
+            </div>
+        </div>
+        <p class="mt-3 px-3 text-[10px] leading-relaxed text-zinc-400">Таймер живёт в браузере · при окончании — «дзинь». Можно свернуть вкладку.</p>
+    </div>
+</details>

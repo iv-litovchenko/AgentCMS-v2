@@ -1,0 +1,5 @@
+{% set header_pomodoro_assets = vite_entry_assets('ui/header_pomodoro') %}
+{% include 'partials/vite_module_scripts.html.twig' with {
+    vite_module_scripts: header_pomodoro_assets.scripts,
+    vite_module_package: 'header_pomodoro',
+} %}

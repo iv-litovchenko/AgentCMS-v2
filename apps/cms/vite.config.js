@@ -29,6 +29,7 @@ module.exports = defineConfig({
         'ui/acms_copy_plain_click': path.resolve(__dirname, 'assets/ui/acms-copy-plain-click.js'),
         'ui/home_page_hero_slider': path.resolve(__dirname, 'assets/ui/home-page-hero-slider.js'),
         'ui/storages_force_graph': path.resolve(__dirname, 'assets/ui/storages-force-graph.js'),
+        'ui/header_pomodoro': path.resolve(__dirname, 'assets/ui/header-pomodoro.js'),
       },
     },
   },
