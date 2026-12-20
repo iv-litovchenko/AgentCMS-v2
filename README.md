@@ -32,18 +32,18 @@
 ```bash
 # macOS / Linux — по шагам
 
-# шаг 1) Docker + Compose v2 (отдельно «docker-compose» не ставим)
+# шаг 1) установка Docker + Compose v2 (отдельно «docker-compose» не ставим)
 
 # для macOS
-1. Установите Docker Desktop: https://docs.docker.com/desktop/setup/install/mac-install/
-2. Запустите Docker Desktop (иконка в menubar, Engine должен быть Running)
-3. Compose уже внутри Desktop (отдельно не ставить)
+# 1. Установите Docker Desktop: https://docs.docker.com/desktop/setup/install/mac-install/
+# 2. Запустите Docker Desktop (иконка в menubar, Engine должен быть Running)
+# 3. Compose уже внутри Desktop (отдельно не ставить)
 
 # для Linux (Docker Engine + плагин compose)
-1. curl -fsSL https://get.docker.com | sh
-2. sudo usermod -aG docker "$USER"   # затем выйти из сессии и зайти снова (или: newgrp docker)
-3. Если «unknown command» на docker compose:
-sudo apt install docker-compose-plugin    # Debian / Ubuntu
+# 1. curl -fsSL https://get.docker.com | sh
+# 2. sudo usermod -aG docker "$USER"   # затем выйти из сессии и перезайти (или: newgrp docker)
+# 3. Если «unknown command» на docker compose:
+# sudo apt install docker-compose-plugin    # Debian / Ubuntu
 
 # Проверка (Mac и Linux — обе строки должны отработать):
 docker --version
