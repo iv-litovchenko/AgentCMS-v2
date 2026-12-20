@@ -24,6 +24,7 @@ auth.json
 .env
 .env.*
 !.env.example
+!apps/cms/.env.example
 
 # CLI / proxy runtime (per-host: LAN IP, maintenance)
 /var/cli/lan-host

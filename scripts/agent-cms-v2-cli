@@ -181,6 +181,21 @@ ensure_var_cli_files() {
     fi
 }
 
+ensure_cms_dotenv() {
+    load_config
+    local cms_env="${AGENT_CMS_ROOT}/apps/cms/.env"
+    local cms_example="${AGENT_CMS_ROOT}/apps/cms/.env.example"
+    if [ -f "${cms_env}" ]; then
+        return 0
+    fi
+    if [ ! -f "${cms_example}" ]; then
+        echo "Нет apps/cms/.env — скопируйте apps/cms/.env.example или agent-cms-v2-cli update" >&2
+        return 0
+    fi
+    cp "${cms_example}" "${cms_env}"
+    echo "Создан apps/cms/.env из apps/cms/.env.example"
+}
+
 ensure_dev_https_certs() {
     HTTPS_CERTS_REFRESH_PROXY=0
     load_config
@@ -388,6 +403,7 @@ cmd_maintenance() {
 
 cmd_start() {
     ensure_var_cli_files
+    ensure_cms_dotenv
     ensure_dev_https_certs
     compose_exec up -d --build "$@"
     refresh_proxy_after_https_certs

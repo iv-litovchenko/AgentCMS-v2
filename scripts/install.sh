@@ -135,9 +135,23 @@ seed_var_cli() {
     fi
 }
 
+seed_cms_dotenv() {
+    local cms_env="${INSTALL_DIR}/apps/cms/.env"
+    local cms_example="${INSTALL_DIR}/apps/cms/.env.example"
+    if [ -f "${cms_env}" ]; then
+        return 0
+    fi
+    if [ ! -f "${cms_example}" ]; then
+        return 0
+    fi
+    cp "${cms_example}" "${cms_env}"
+    echo "Создан apps/cms/.env из apps/cms/.env.example"
+}
+
 prepare_env() {
     cd "${INSTALL_DIR}"
     seed_var_cli
+    seed_cms_dotenv
     if [ ! -f .env ] && [ -f .env.example ]; then
         cp .env.example .env
         echo "Создан .env из .env.example"
