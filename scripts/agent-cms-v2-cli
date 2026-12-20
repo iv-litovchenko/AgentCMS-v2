@@ -15,7 +15,8 @@ if ($skip_maint = 0) { return 503; }'
 
 maybe_reexec_repo_cli() {
     local cmd="${1:-help}"
-    if [ "${cmd}" = "help" ] || [ "${cmd}" = "-h" ] || [ "${cmd}" = "--help" ] || [ "${cmd}" = "version" ]; then
+    if [ "${cmd}" = "help" ] || [ "${cmd}" = "-h" ] || [ "${cmd}" = "--help" ] \
+        || [ "${cmd}" = "version" ] || [ "${cmd}" = "--version" ] || [ "${cmd}" = "-v" ]; then
         return 0
     fi
     if [ "${AGENT_CMS_SKIP_CLI_REEXEC:-0}" = "1" ]; then
@@ -110,12 +111,20 @@ compose_args() {
     echo "${files}"
 }
 
+mkcert_install_hint() {
+    if [ "$(uname -s)" = "Darwin" ]; then
+        echo "brew install mkcert && mkcert -install"
+    else
+        echo "mkcert (https://github.com/FiloSottile/mkcert#installation) && mkcert -install"
+    fi
+}
+
 sync_lan_host_file() {
     local script="${AGENT_CMS_ROOT}/scripts/sync-lan-host.sh"
     if [ ! -f "${script}" ]; then
         return 0
     fi
-    SYNC_LAN_HOST_QUIET=1 sh "${script}" || true
+    SYNC_LAN_HOST_QUIET=1 bash "${script}" || true
 }
 
 compose_exec() {
@@ -301,7 +310,7 @@ ensure_dev_https_certs() {
         fi
     fi
     if [ "${need_mkcert}" = "1" ]; then
-        if TLS_DEV_SETUP_QUIET=1 sh "${script}"; then
+        if TLS_DEV_SETUP_QUIET=1 bash "${script}"; then
             HTTPS_CERTS_REFRESH_PROXY=1
             return 0
         fi
@@ -311,7 +320,7 @@ ensure_dev_https_certs() {
         return 0
     fi
     if ! command -v openssl >/dev/null 2>&1; then
-        echo "Нет cert.pem в ${dir}; нужен openssl или: brew install mkcert" >&2
+        echo "Нет cert.pem в ${dir}; нужен openssl или: $(mkcert_install_hint)" >&2
         return 0
     fi
     mkdir -p "${dir}"
@@ -327,7 +336,7 @@ ensure_dev_https_certs() {
     fi
     chmod 600 "${dir}/key.pem" 2>/dev/null || true
     HTTPS_CERTS_REFRESH_PROXY=1
-    echo "HTTPS: self-signed в .dev-certs (доверенный: brew install mkcert && agent-cms-v2-cli start)" >&2
+    echo "HTTPS: self-signed в .dev-certs (доверенный: $(mkcert_install_hint))" >&2
 }
 
 refresh_proxy_after_https_certs() {
@@ -410,7 +419,7 @@ cmd_https() {
         if command -v mkcert >/dev/null 2>&1; then
             echo "mkcert: $(mkcert -version 2>/dev/null || echo ok)"
         else
-            echo "mkcert: не установлен (brew install mkcert)"
+            echo "mkcert: не установлен ($(mkcert_install_hint))"
         fi
         if command -v curl >/dev/null 2>&1; then
             local code
@@ -867,10 +876,12 @@ main() {
         usage
         exit 0
     fi
-    shift || true
-    if [ "${cmd}" = "version" ]; then
+    if [ "${cmd}" = "version" ] || [ "${cmd}" = "--version" ] || [ "${cmd}" = "-v" ]; then
         cmd_version
-    elif [ "${cmd}" = "doctor" ]; then
+        exit 0
+    fi
+    shift || true
+    if [ "${cmd}" = "doctor" ]; then
         cmd_doctor
     elif [ "${cmd}" = "paths" ]; then
         cmd_paths
