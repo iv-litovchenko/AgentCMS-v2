@@ -64,7 +64,16 @@ ensure_cli_symlink_to_repo() {
 refresh_installed_cli() {
     load_config
     ensure_cli_symlink_to_repo
-    echo "CLI: ${HOME}/.local/bin/agent-cms-v2-cli → ${AGENT_CMS_ROOT}/scripts/agent-cms-v2-cli"
+    local src="${AGENT_CMS_ROOT}/scripts/agent-cms-v2-cli"
+    if [ "$(uname -s)" = "Linux" ] && [ -f "${src}" ]; then
+        if [ "$(id -u)" = "0" ]; then
+            mkdir -p /usr/local/bin
+            ln -sf "${src}" /usr/local/bin/agent-cms-v2-cli
+        elif [ -d /usr/local/bin ] && [ -w /usr/local/bin ]; then
+            ln -sf "${src}" /usr/local/bin/agent-cms-v2-cli
+        fi
+    fi
+    echo "CLI: ${HOME}/.local/bin/agent-cms-v2-cli → ${src}"
 }
 
 load_config() {

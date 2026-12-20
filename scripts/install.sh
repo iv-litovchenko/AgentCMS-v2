@@ -199,6 +199,18 @@ install_cli() {
     rm -f "${bin_dir}/agent-cms-cli-v2"
     ln -sf "${cli_src}" "${bin_dir}/agent-cms-v2-cli"
 
+    if [ "$(uname -s)" = "Linux" ]; then
+        local system_bin="/usr/local/bin/agent-cms-v2-cli"
+        if [ "$(id -u)" = "0" ]; then
+            mkdir -p /usr/local/bin
+            ln -sf "${cli_src}" "${system_bin}"
+            echo "CLI: ${system_bin} → ${cli_src}"
+        elif [ -d /usr/local/bin ] && [ -w /usr/local/bin ]; then
+            ln -sf "${cli_src}" "${system_bin}"
+            echo "CLI: ${system_bin}"
+        fi
+    fi
+
     cat >"${config_dir}/env" <<EOF
 # Создано install.sh — не редактировать AGENT_CMS_ROOT вручную без причины
 AGENT_CMS_ROOT="${INSTALL_DIR}"
@@ -206,7 +218,7 @@ AGENT_CMS_PLATFORM="${platform}"
 AGENT_CMS_VPS="${VPS}"
 EOF
 
-    if [ "${VPS}" = "1" ] && [ "$(id -u)" = "0" ]; then
+    if [ "$(uname -s)" = "Linux" ] && [ "$(id -u)" = "0" ]; then
         cat >/etc/profile.d/agent-cms-v2-cli.sh <<'PROFILE_EOF'
 # Agent CMS CLI
 if [ -d "${HOME}/.local/bin" ]; then
@@ -252,8 +264,7 @@ print_next_steps() {
   Платформа: ${platform}
   Конфиг:   ~/.config/agent-cms-v2/env
 
-PATH дописан в shell-конфиг (~/.zshrc / ~/.profile). В этом окне: source ~/.zshrc
-или откройте новый терминал.
+Linux (root): команда agent-cms-v2-cli в /usr/local/bin. Иначе PATH в ~/.profile / ~/.zshrc — новый терминал или: source ~/.profile
 
   agent-cms-v2-cli status
   agent-cms-v2-cli start   # нужен Docker Desktop / Engine
