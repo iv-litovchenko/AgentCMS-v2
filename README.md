@@ -66,6 +66,7 @@ agent-cms-v2-cli env set CMS_SITE_TITLE="Agent CMS"    # название сай
 
 # шаг 4) запуск
 agent-cms-v2-cli start    # PATH дописывает install.sh в ~/.zshrc / ~/.profile
+# если шаг 3 делаете после уже запущенного стека: agent-cms-v2-cli restart
 ```
 
 | ОС                 | Пути                                                                                                                                                         |
