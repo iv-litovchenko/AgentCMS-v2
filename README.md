@@ -30,18 +30,35 @@
 ## Установка
 
 ```bash
-# macOS / Linux
+# macOS / Linux — по шагам
+
+# шаг 1) Docker + Compose v2
+# macOS: Docker Desktop (Engine + docker compose в комплекте)
+#   https://docs.docker.com/desktop/setup/install/mac-install/
+# Linux: Engine + плагин compose, например:
+#   curl -fsSL https://get.docker.com | sh
+#   sudo usermod -aG docker "$USER"    # перелогин или: newgrp docker
+docker --version
+docker compose version
+
 curl -fsSL https://raw.githubusercontent.com/iv-litovchenko/AgentCMS-v2/main/scripts/install.sh | bash
-# | sudo bash -s -- --vps
 # | bash -s -- --dir ~/Projects/agent-cms-v2
 # | bash -s -- --start
+# из клона: bash scripts/install.sh
+# Windows (PowerShell): irm …/scripts/install.ps1 | iex
+# Linux VPS: curl … | sudo bash -s -- --vps
 
-# Windows (PowerShell)
-# irm https://raw.githubusercontent.com/iv-litovchenko/AgentCMS-v2/main/scripts/install.ps1 | iex
+# шаг 2) порты ссылок в UI (.env); проброс хоста: proxy ports в compose (по умолчанию 8080/8443)
+agent-cms-v2-cli env set PUBLIC_HTTP_PORT=8000
+agent-cms-v2-cli env set PUBLIC_HTTPS_PORT=9000
 
-# из клона
-# bash scripts/install.sh
+# шаг 3) определение настройки "путь к каталогу с vaults" на хосте
+agent-cms-v2-cli vaults path set /Users/<UserName>/vaults
 
+# шаг 4) определение настройки "название сайта"
+agent-cms-v2-cli env set CMS_SITE_TITLE="Agent CMS"
+
+# шаг 5) запуск
 agent-cms-v2-cli start    # PATH дописывает install.sh в ~/.zshrc / ~/.profile
 ```
 
