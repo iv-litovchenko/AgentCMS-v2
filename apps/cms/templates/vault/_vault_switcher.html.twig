@@ -35,9 +35,22 @@
                 <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5"/>
             </svg>
         </summary>
-        <div class="absolute left-0 right-0 z-[100] mt-1 overflow-visible rounded-lg border border-zinc-200 bg-white py-1 text-sm shadow-lg" role="menu" aria-label="Хранилища">
+        <div class="absolute left-0 right-0 z-[100] mt-1 overflow-visible rounded-lg border border-zinc-200 bg-white text-sm shadow-lg" role="menu" aria-label="Хранилища">
+            <div class="border-b border-zinc-100 px-2 pb-2 pt-2">
+                <label class="sr-only" for="vault-switcher-filter">Поиск хранилища</label>
+                {% include 'partials/_search_input_with_icon.html.twig' with {
+                    input_id: 'vault-switcher-filter',
+                    placeholder: 'Поиск…',
+                    icon_size: 'sm',
+                    wrapper_class: 'h-8',
+                    input_class: 'text-xs text-zinc-900 placeholder:text-zinc-400',
+                    input_attrs: 'data-acms-vault-switcher-filter',
+                } %}
+            </div>
+            <div class="py-1" data-acms-vault-menu-list>
             {% for item in vaults %}
-                <div class="acms-vault-menu-row relative">
+                {% set _vault_menu_filter = (item.name ~ ' ' ~ item.slug ~ ' ' ~ item.acms_id|default(0))|lower %}
+                <div class="acms-vault-menu-row relative" data-filter-text="{{ _vault_menu_filter|e('html_attr') }}">
                     <a href="{{ path('vault_show', {slug: item.slug}) }}"
                        role="menuitem"
                        data-vault-menu="{{ item.slug|e('html_attr') }}"
@@ -69,9 +82,12 @@
                     </div>
                 </div>
             {% endfor %}
-            <div class="my-1 border-t border-zinc-100"></div>
+            <p class="hidden px-3 py-3 text-center text-xs text-zinc-500" data-acms-vault-menu-filter-empty role="status">Ничего не найдено</p>
+            </div>
+            <div class="border-t border-zinc-100 py-1">
             <a href="{{ path('vault_index') }}" role="menuitem" class="block px-3 py-2 text-zinc-600 hover:bg-zinc-50">Все хранилища</a>
             <a href="{{ path('vault_new') }}" role="menuitem" class="block px-3 py-2 text-zinc-600 hover:bg-zinc-50">+ Создать</a>
+            </div>
         </div>
     </details>
 
@@ -104,6 +120,47 @@
     var panels = root.querySelectorAll('[data-vault-ws-preview]');
     var menuItems = root.querySelectorAll('[data-vault-menu]');
     var details = root.querySelector('details');
+    var filterInput = root.querySelector('[data-acms-vault-switcher-filter]');
+    var menuList = root.querySelector('[data-acms-vault-menu-list]');
+    var filterEmpty = root.querySelector('[data-acms-vault-menu-filter-empty]');
+
+    function normalizeFilterText(value) {
+        if (typeof value !== 'string') {
+            return '';
+        }
+        return value.trim().toLowerCase();
+    }
+
+    function applyVaultSwitcherFilter() {
+        if (menuList === null) {
+            return;
+        }
+        var query = '';
+        if (filterInput !== null) {
+            query = normalizeFilterText(filterInput.value);
+        }
+        var rows = menuList.querySelectorAll('.acms-vault-menu-row');
+        var visible = 0;
+        var i;
+        for (i = 0; i < rows.length; i++) {
+            var row = rows[i];
+            var text = normalizeFilterText(row.getAttribute('data-filter-text'));
+            var match = query === '' || text.indexOf(query) !== -1;
+            if (match) {
+                row.classList.remove('hidden');
+                visible = visible + 1;
+            } else {
+                row.classList.add('hidden');
+            }
+        }
+        if (filterEmpty !== null) {
+            if (query !== '' && visible === 0) {
+                filterEmpty.classList.remove('hidden');
+            } else {
+                filterEmpty.classList.add('hidden');
+            }
+        }
+    }
 
     function showPreview(slug) {
         var i;
@@ -132,6 +189,32 @@
     if (details) {
         details.addEventListener('mouseleave', function () {
             showPreview(currentSlug);
+        });
+        details.addEventListener('toggle', function () {
+            if (!details.open) {
+                if (filterInput !== null) {
+                    filterInput.value = '';
+                    applyVaultSwitcherFilter();
+                }
+                return;
+            }
+            if (filterInput !== null) {
+                filterInput.focus();
+            }
+        });
+    }
+
+    if (filterInput !== null) {
+        filterInput.addEventListener('input', applyVaultSwitcherFilter);
+        filterInput.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape') {
+                filterInput.value = '';
+                applyVaultSwitcherFilter();
+                event.stopPropagation();
+            }
+        });
+        filterInput.addEventListener('click', function (event) {
+            event.stopPropagation();
         });
     }
 }());
