@@ -1,6 +1,7 @@
 var ROOT_SELECTOR = '[data-header-pomodoro]';
 var STORAGE_KEY = 'acms-header-pomodoro-v1';
 var DEFAULT_WORK_SEC = 25 * 60;
+var DEFAULT_BREAK_SEC = 10 * 60;
 var TICK_MS = 250;
 
 function parseSec(raw, fallback) {
@@ -36,7 +37,7 @@ function loadState() {
     endsAt: null,
     pausedRemainingSec: null,
     isBreak: false,
-    autoContinueAfterBreak: false,
+    autoCycle: false,
     lastWorkDurationSec: DEFAULT_WORK_SEC,
   };
   try {
@@ -54,7 +55,7 @@ function loadState() {
       endsAt: typeof parsed.endsAt === 'number' ? parsed.endsAt : null,
       pausedRemainingSec: typeof parsed.pausedRemainingSec === 'number' ? parsed.pausedRemainingSec : null,
       isBreak: parsed.isBreak === true,
-      autoContinueAfterBreak: parsed.autoContinueAfterBreak === true,
+      autoCycle: parsed.autoCycle === true || parsed.autoContinueAfterBreak === true,
       lastWorkDurationSec: parseSec(parsed.lastWorkDurationSec, DEFAULT_WORK_SEC),
     };
     return state;
@@ -121,7 +122,11 @@ function playDing() {
 function setSummaryState(root, state) {
   var visual = 'idle';
   if (state.mode === 'running') {
-    visual = 'running';
+    if (state.isBreak) {
+      visual = 'break';
+    } else {
+      visual = 'running';
+    }
   } else if (state.mode === 'paused') {
     visual = 'paused';
   } else if (state.mode === 'done') {
@@ -183,13 +188,9 @@ function updateUi(root, state, dingedThisTick, autoContinuedThisTick) {
       status.textContent = 'Пауза · ' + formatTime(sec) + ' на ' + label;
     } else if (state.mode === 'done') {
       if (state.isBreak) {
-        if (state.autoContinueAfterBreak) {
-          status.textContent = 'Перерыв окончен · включён авто-фокус';
-        } else {
-          status.textContent = 'Перерыв окончен — можно снова в фокус';
-        }
+        status.textContent = 'Перерыв окончен — нажми старт или включи цикл';
       } else {
-        status.textContent = 'Раунд готов! Отдохни 5 мин или снова старт';
+        status.textContent = 'Фокус готов! Перерыв 10 мин — старт или включи цикл';
       }
     } else {
       status.textContent = 'Готов · ' + Math.round(state.durationSec / 60) + ' мин (' + label + ')';
@@ -220,7 +221,7 @@ function updateUi(root, state, dingedThisTick, autoContinuedThisTick) {
   setPresetActive(root, state.durationSec, state.isBreak);
 
   if (autoCheckbox) {
-    autoCheckbox.checked = state.autoContinueAfterBreak === true;
+    autoCheckbox.checked = state.autoCycle === true;
   }
 
   if (dingedThisTick) {
@@ -238,7 +239,7 @@ function mergeState(state, patch) {
     endsAt: state.endsAt,
     pausedRemainingSec: state.pausedRemainingSec,
     isBreak: state.isBreak,
-    autoContinueAfterBreak: state.autoContinueAfterBreak,
+    autoCycle: state.autoCycle,
     lastWorkDurationSec: state.lastWorkDurationSec,
   };
   var key;
@@ -256,6 +257,10 @@ function workDurationFromState(state) {
     sec = DEFAULT_WORK_SEC;
   }
   return sec;
+}
+
+function isAutoCycle(state) {
+  return state.autoCycle === true;
 }
 
 function mount(root) {
@@ -300,15 +305,30 @@ function mount(root) {
       return false;
     }
     lastDingAt = now;
-    if (state.isBreak && state.autoContinueAfterBreak) {
-      var workSec = workDurationFromState(state);
+    if (isAutoCycle(state)) {
+      if (state.isBreak) {
+        var workSec = workDurationFromState(state);
+        applyState({
+          mode: 'running',
+          durationSec: workSec,
+          endsAt: Date.now() + workSec * 1000,
+          pausedRemainingSec: null,
+          isBreak: false,
+          lastWorkDurationSec: workSec,
+        }, true, true);
+        return true;
+      }
+      var savedWork = state.durationSec;
+      if (savedWork < 60) {
+        savedWork = workDurationFromState(state);
+      }
       applyState({
         mode: 'running',
-        durationSec: workSec,
-        endsAt: Date.now() + workSec * 1000,
+        durationSec: DEFAULT_BREAK_SEC,
+        endsAt: Date.now() + DEFAULT_BREAK_SEC * 1000,
         pausedRemainingSec: null,
-        isBreak: false,
-        lastWorkDurationSec: workSec,
+        isBreak: true,
+        lastWorkDurationSec: savedWork,
       }, true, true);
       return true;
     }
@@ -354,7 +374,7 @@ function mount(root) {
       if (state.mode === 'done') {
         if (!state.isBreak) {
           nextWorkSec = workDurationFromState(state);
-          secLeft = 300;
+          secLeft = DEFAULT_BREAK_SEC;
           nextIsBreak = true;
         } else {
           nextIsBreak = false;
@@ -442,7 +462,7 @@ function mount(root) {
   if (autoCheckbox) {
     autoCheckbox.addEventListener('change', function () {
       commit({
-        autoContinueAfterBreak: autoCheckbox.checked === true,
+        autoCycle: autoCheckbox.checked === true,
       });
     });
   }
