@@ -130,7 +130,7 @@ agent-cms-v2-cli backup_zzz                       # WIP: архив vaults
 agent-cms-v2-cli restore_zzz                      # WIP: восстановление из архива
 
 agent-cms-v2-cli uninstall --keep-vaults          # TODO
-agent-cms-v2-cli update                           # git pull --ff-only
+agent-cms-v2-cli update                           # git pull + копия CLI в ~/.local/bin
 agent-cms-v2-cli env show                         # ключи .env (секреты ***)
 agent-cms-v2-cli env show --reveal KEY            # один ключ без маски
 agent-cms-v2-cli env set KEY=VALUE                # запись в .env (whitelist .env.example)

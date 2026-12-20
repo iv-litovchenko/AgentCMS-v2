@@ -13,6 +13,46 @@ if ($request_uri = /health) { set $skip_maint 1; }
 if ($request_uri = /503-maintenance.html) { set $skip_maint 1; }
 if ($skip_maint = 0) { return 503; }'
 
+maybe_reexec_repo_cli() {
+    local cmd="${1:-help}"
+    if [ "${cmd}" = "help" ] || [ "${cmd}" = "-h" ] || [ "${cmd}" = "--help" ] || [ "${cmd}" = "version" ]; then
+        return 0
+    fi
+    if [ "${AGENT_CMS_SKIP_CLI_REEXEC:-0}" = "1" ]; then
+        return 0
+    fi
+    if [ ! -f "${CONFIG}" ]; then
+        return 0
+    fi
+    # shellcheck disable=SC1090
+    . "${CONFIG}"
+    if [ -z "${AGENT_CMS_ROOT:-}" ] || [ ! -d "${AGENT_CMS_ROOT}" ]; then
+        return 0
+    fi
+    local repo_cli="${AGENT_CMS_ROOT}/scripts/agent-cms-v2-cli"
+    if [ ! -f "${repo_cli}" ]; then
+        return 0
+    fi
+    if cmp -s "$0" "${repo_cli}" 2>/dev/null; then
+        return 0
+    fi
+    exec "${repo_cli}" "$@"
+}
+
+refresh_installed_cli() {
+    load_config
+    local bin_dir="${HOME}/.local/bin"
+    local bin="${bin_dir}/agent-cms-v2-cli"
+    local src="${AGENT_CMS_ROOT}/scripts/agent-cms-v2-cli"
+    if [ ! -f "${src}" ]; then
+        return 0
+    fi
+    mkdir -p "${bin_dir}"
+    cp "${src}" "${bin}"
+    chmod +x "${bin}"
+    echo "CLI: ${bin} (скопирован из репозитория)"
+}
+
 load_config() {
     if [ ! -f "${CONFIG}" ]; then
         echo "Конфиг не найден: ${CONFIG}" >&2
@@ -187,7 +227,7 @@ cms_override_binds_app_code() {
     if [ ! -f "${f}" ]; then
         return 1
     fi
-    if grep -q './apps/cms:/var/www/cms' "${f}" 2>/dev/null; then
+    if grep -Eq 'apps/cms:.*/var/www/cms' "${f}" 2>/dev/null; then
         return 0
     fi
     return 1
@@ -195,6 +235,11 @@ cms_override_binds_app_code() {
 
 ensure_cms_frontend_build() {
     if ! cms_override_binds_app_code; then
+        load_config
+        if [ -f "${AGENT_CMS_ROOT}/docker-compose.override.example.yml" ] \
+            && [ ! -f "${AGENT_CMS_ROOT}/docker-compose.override.yml" ]; then
+            echo "Фронт: пропуск — нет docker-compose.override.yml (cp docker-compose.override.example.yml docker-compose.override.yml)" >&2
+        fi
         return 0
     fi
     load_config
@@ -522,6 +567,7 @@ cmd_update() {
     else
         echo "Не git-репозиторий — пропуск pull"
     fi
+    refresh_installed_cli
 }
 
 cmd_backup_zzz() {
@@ -793,6 +839,7 @@ EOF
 }
 
 main() {
+    maybe_reexec_repo_cli "$@"
     local cmd="${1:-help}"
     if [ "${cmd}" = "help" ] || [ "${cmd}" = "-h" ] || [ "${cmd}" = "--help" ]; then
         usage
