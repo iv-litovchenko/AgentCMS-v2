@@ -135,6 +135,19 @@ seed_var_cli() {
     fi
 }
 
+set_override_host_platform() {
+    local platform="$1"
+    local f="${INSTALL_DIR}/docker-compose.override.yml"
+    if [ ! -f "${f}" ]; then
+        return 0
+    fi
+    if [ "$(uname -s)" = "Darwin" ]; then
+        sed -i '' -E "s/APP_HOST_PLATFORM: .*/APP_HOST_PLATFORM: ${platform}/" "${f}"
+    else
+        sed -i -E "s/APP_HOST_PLATFORM: .*/APP_HOST_PLATFORM: ${platform}/" "${f}"
+    fi
+}
+
 seed_cms_dotenv() {
     local cms_env="${INSTALL_DIR}/apps/cms/.env"
     local cms_example="${INSTALL_DIR}/apps/cms/.env.example"
@@ -248,7 +261,7 @@ PATH дописан в shell-конфиг (~/.zshrc / ~/.profile). В этом �
   CMS:  http://localhost:8080/
   HTTPS: https://localhost:8443/
 
-Опционально CSS: ${INSTALL_DIR}/scripts/npm-build.sh
+Фронт на start/restart: agent-cms-v2-cli start
 EOF
 }
 
@@ -257,9 +270,16 @@ main() {
         INSTALL_DIR="/var/www/agent-cms-v2"
     fi
 
+    local platform
+    platform="$(detect_platform)"
+    if [ -n "${AGENT_CMS_PLATFORM:-}" ]; then
+        platform="${AGENT_CMS_PLATFORM}"
+    fi
+
     ensure_git
     clone_or_use_repo
     prepare_env
+    set_override_host_platform "${platform}"
     install_cli
     print_next_steps
 

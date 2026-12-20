@@ -26,7 +26,7 @@ services:
     environment:
       APP_ENV: dev
       APP_DEBUG: "1"
-      APP_HOST_PLATFORM: mac
+      APP_HOST_PLATFORM: linux
       PROJECT_README_PATH: /var/www/README.md
     volumes:
       - ./apps/cms:/var/www/cms
