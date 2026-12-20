@@ -181,6 +181,31 @@ ensure_var_cli_files() {
     fi
 }
 
+cms_override_binds_app_code() {
+    load_config
+    local f="${AGENT_CMS_ROOT}/docker-compose.override.yml"
+    if [ ! -f "${f}" ]; then
+        return 1
+    fi
+    if grep -q './apps/cms:/var/www/cms' "${f}" 2>/dev/null; then
+        return 0
+    fi
+    return 1
+}
+
+ensure_cms_frontend_build() {
+    if ! cms_override_binds_app_code; then
+        return 0
+    fi
+    load_config
+    local script="${AGENT_CMS_ROOT}/scripts/npm-build.sh"
+    if [ ! -f "${script}" ]; then
+        echo "Нет ${script}" >&2
+        return 0
+    fi
+    run_cms_npm_build
+}
+
 ensure_cms_dotenv() {
     load_config
     local cms_env="${AGENT_CMS_ROOT}/apps/cms/.env"
@@ -404,6 +429,7 @@ cmd_maintenance() {
 cmd_start() {
     ensure_var_cli_files
     ensure_cms_dotenv
+    ensure_cms_frontend_build
     ensure_dev_https_certs
     compose_exec up -d --build "$@"
     refresh_proxy_after_https_certs
@@ -419,6 +445,8 @@ cmd_stop() {
 
 cmd_restart() {
     ensure_var_cli_files
+    ensure_cms_dotenv
+    ensure_cms_frontend_build
     ensure_dev_https_certs
     compose_exec restart "$@"
 }
@@ -457,6 +485,33 @@ cmd_logs_snap() {
 
 cmd_rebuild() {
     compose_exec up -d --build "$@"
+}
+
+run_cms_npm_build() {
+    load_config
+    local script="${AGENT_CMS_ROOT}/scripts/npm-build.sh"
+    if [ ! -f "${script}" ]; then
+        echo "Нет ${script}" >&2
+        exit 1
+    fi
+    echo "Сборка фронта (apps/cms → public/build)…"
+    if command -v npm >/dev/null 2>&1; then
+        bash "${script}"
+        return 0
+    fi
+    docker run --rm \
+        -v "${AGENT_CMS_ROOT}/apps/cms:/app" \
+        -v "${AGENT_CMS_ROOT}/packages:/packages" \
+        -w /app node:22-alpine sh -c "npm ci && npm run build"
+}
+
+cmd_assets() {
+    local sub="${1:-build}"
+    if [ "${sub}" != "build" ]; then
+        echo "usage: assets build" >&2
+        exit 1
+    fi
+    run_cms_npm_build
 }
 
 cmd_update() {
@@ -721,6 +776,7 @@ agent-cms-v2-cli — Agent CMS
   https reload             proxy с .dev-certs
 
   start | stop | restart | down | ps
+  assets build             Vite/Tailwind → apps/cms/public/build (то же, что на start/restart в dev)
   logs [service]           поток (-f)
   logs snap [--tail N]     снимок для чата
 
@@ -774,6 +830,8 @@ main() {
         cmd_ps "$@"
     elif [ "${cmd}" = "logs" ]; then
         cmd_logs "$@"
+    elif [ "${cmd}" = "assets" ]; then
+        cmd_assets "$@"
     elif [ "${cmd}" = "rebuild" ]; then
         cmd_rebuild "$@"
     elif [ "${cmd}" = "update" ]; then
