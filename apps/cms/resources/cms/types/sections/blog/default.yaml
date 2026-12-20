@@ -3,11 +3,14 @@ status: active
 sort: 20
 default: true
 extends: sections/blog/_base
-description: 'Как одиночка/тема по каркасу; один многофайловый слот posts/ — создать слот, затем .md-посты'
+description: 'Как одиночка/тема по каркасу; posts/, media/, inbox/ и однофайловые слоты'
 disk-default-open-slot-listings:
   - posts
+  - media
 storage-slots:
   - posts
+  - inbox
+  - media
   - todo
   - state
   - sessions

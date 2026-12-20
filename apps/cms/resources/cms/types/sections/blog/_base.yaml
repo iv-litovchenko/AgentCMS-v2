@@ -6,7 +6,7 @@ extends: sections/_base
 tree-ui:
   icon: file
   icon-class: text-violet-600
-description: 'Секция-блог — один слот posts/ (создать → писать посты)'
+description: 'Секция-блог — слоты posts/, media/, inbox/ и однофайловые todo/state/sessions'
 view:
   disk:
     template: vault/disk_nodes/blog/default.html.twig
