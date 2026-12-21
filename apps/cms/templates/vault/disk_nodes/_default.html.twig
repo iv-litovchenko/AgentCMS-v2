@@ -193,7 +193,7 @@
             {% set slot_content = slot.content|default('') %}
             <div class="mt-3 border-t border-zinc-100 pt-3">
                 {% if slot_content|trim != '' %}
-                    <div class="max-h-80 overflow-y-auto rounded-md border border-zinc-100 bg-zinc-50/80 px-3 py-2.5">
+                    <div class="rounded-md border border-zinc-100 bg-zinc-50/80 px-3 py-2.5">
                         {% include 'vault/_markdown_body_render.html.twig' with {
                             markdown_source: slot_content,
                             markdown_vault_slug: vault.slug,
