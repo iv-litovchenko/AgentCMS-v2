@@ -1,9 +1,12 @@
 {% set is_compact = is_compact|default(false) %}
 <section class="w-full rounded-lg border border-zinc-200 bg-white shadow-sm" aria-labelledby="interest-matrix-heading" data-interest-matrix-section>
-    <div class="flex items-center justify-between gap-2 border-b border-zinc-100 {{ is_compact ? 'px-3 py-2' : 'px-4 py-3' }}">
-        <h2 id="interest-matrix-heading" class="{{ is_compact ? 'text-xs' : 'text-sm' }} min-w-0 shrink font-semibold text-zinc-900">
-            <span class="font-normal text-zinc-500">2 уровень |</span> Матрица и банк интересов (не развитые данные)
-        </h2>
+    <div class="flex items-start justify-between gap-2 border-b border-zinc-100 {{ is_compact ? 'px-3 py-2' : 'px-4 py-3' }}">
+        <div class="min-w-0">
+            <h2 id="interest-matrix-heading" class="{{ is_compact ? 'text-xs' : 'text-sm' }} font-semibold text-zinc-900">
+                <span class="font-normal text-zinc-500">2 уровень |</span> Матрица и банк интересов (не развитые данные)
+            </h2>
+            <p class="{{ is_compact ? 'text-[10px]' : 'text-[11px]' }} mt-0.5 font-medium text-red-600">По идее это не должно быть разделением на два отдельных слоя и графа</p>
+        </div>
         <span class="shrink-0 rounded-md border border-dashed border-violet-200 bg-violet-50 px-2 py-0.5 text-[10px] font-medium text-violet-700">заготовка</span>
     </div>
     <div class="{{ is_compact ? 'space-y-3 p-3' : 'space-y-4 p-4' }}">
