@@ -1,4 +1,4 @@
-name: 'Код: Команда (заготовка — по сути это SKILL.md)'
+name: 'Код в(без) Docker: Команда (заготовка — по сути это SKILL.md)'
 status: active
 folder-slug-prefix: cmd--
 default: true

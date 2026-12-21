@@ -1,4 +1,4 @@
-name: 'Код: Скрипты и микросервисы (заготовка — по сути это SKILL.md)'
+name: 'Код в(без) Docker: Скрипты и микросервисы (заготовка — по сути это SKILL.md)'
 status: active
 folder-slug-prefix: scr--
 default: true
