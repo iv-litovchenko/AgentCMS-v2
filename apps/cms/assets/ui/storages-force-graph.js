@@ -10,6 +10,7 @@ var TYPE_COLORS = {
   root: { fill: '#18181b', stroke: '#3f3f46', glow: 'rgba(24,24,27,0.35)' },
   vault: { fill: '#4f46e5', stroke: '#6366f1', glow: 'rgba(99,102,241,0.45)' },
   section: { fill: '#0d9488', stroke: '#14b8a6', glow: 'rgba(20,184,166,0.4)' },
+  interest: { fill: '#7c3aed', stroke: '#a78bfa', glow: 'rgba(167,139,250,0.45)' },
 };
 
 function nodeRadius(type) {
@@ -18,6 +19,9 @@ function nodeRadius(type) {
   }
   if (type === 'vault') {
     return 10;
+  }
+  if (type === 'interest') {
+    return 5.5;
   }
   return 5;
 }
@@ -30,6 +34,23 @@ function normalizeFilter(value) {
 }
 
 function parsePayload(mountEl) {
+  var interestRoot = mountEl.closest('[data-interest-matrix-force-graph]');
+  if (interestRoot !== null) {
+    var interestDataEl = interestRoot.querySelector('[data-interest-matrix-force-graph-data]');
+    if (interestDataEl === null) {
+      var interestSection = mountEl.closest('[data-interest-matrix-section]');
+      if (interestSection !== null) {
+        interestDataEl = interestSection.querySelector('[data-interest-matrix-force-graph-data]');
+      }
+    }
+    if (interestDataEl !== null) {
+      try {
+        return JSON.parse(interestDataEl.textContent);
+      } catch (interestParseErr) {
+        return null;
+      }
+    }
+  }
   var panel = mountEl.closest('[data-storages-panel]');
   if (panel === null) {
     return null;
@@ -146,11 +167,15 @@ StoragesForceGraph.prototype._buildGraph = function _buildGraph() {
   }
 
   this._measure();
+  var graphAriaLabel = 'Интерактивный граф хранилищ';
+  if (this.mountEl.closest('[data-interest-matrix-force-graph]') !== null) {
+    graphAriaLabel = 'Интерактивный граф банка интересов';
+  }
   var svg = select(this.mountEl)
     .append('svg')
     .attr('class', 'storages-force-graph__svg block h-full w-full select-none')
     .attr('role', 'img')
-    .attr('aria-label', 'Интерактивный граф хранилищ');
+    .attr('aria-label', graphAriaLabel);
 
   this.svg = svg;
 

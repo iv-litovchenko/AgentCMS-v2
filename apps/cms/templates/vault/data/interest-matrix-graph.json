@@ -1,0 +1,432 @@
+{
+  "nodes": [
+    {
+      "id": "root",
+      "label": "MATRIX",
+      "type": "root",
+      "href": "",
+      "filter": "matrix банк интересов"
+    },
+    {
+      "id": "hub:politics",
+      "label": "Политика и общество",
+      "type": "vault",
+      "href": "",
+      "filter": "политика и общество"
+    },
+    {
+      "id": "atom:politics:0",
+      "label": "Трамп",
+      "type": "interest",
+      "href": "",
+      "filter": "трамп политика и общество"
+    },
+    {
+      "id": "atom:politics:1",
+      "label": "демография РФ",
+      "type": "interest",
+      "href": "",
+      "filter": "демография рф политика и общество"
+    },
+    {
+      "id": "atom:politics:2",
+      "label": "Китай",
+      "type": "interest",
+      "href": "",
+      "filter": "китай политика и общество"
+    },
+    {
+      "id": "atom:politics:3",
+      "label": "выборы США",
+      "type": "interest",
+      "href": "",
+      "filter": "выборы сша политика и общество"
+    },
+    {
+      "id": "atom:politics:4",
+      "label": "Африка",
+      "type": "interest",
+      "href": "",
+      "filter": "африка политика и общество"
+    },
+    {
+      "id": "hub:tech",
+      "label": "IT и агенты",
+      "type": "vault",
+      "href": "",
+      "filter": "it и агенты"
+    },
+    {
+      "id": "atom:tech:0",
+      "label": "Agent CMS",
+      "type": "interest",
+      "href": "",
+      "filter": "agent cms it и агенты"
+    },
+    {
+      "id": "atom:tech:1",
+      "label": "атомы",
+      "type": "interest",
+      "href": "",
+      "filter": "атомы it и агенты"
+    },
+    {
+      "id": "atom:tech:2",
+      "label": "MCP",
+      "type": "interest",
+      "href": "",
+      "filter": "mcp it и агенты"
+    },
+    {
+      "id": "atom:tech:3",
+      "label": "ECS",
+      "type": "interest",
+      "href": "",
+      "filter": "ecs it и агенты"
+    },
+    {
+      "id": "atom:tech:4",
+      "label": "Docker",
+      "type": "interest",
+      "href": "",
+      "filter": "docker it и агенты"
+    },
+    {
+      "id": "atom:tech:5",
+      "label": "YAML vault",
+      "type": "interest",
+      "href": "",
+      "filter": "yaml vault it и агенты"
+    },
+    {
+      "id": "atom:tech:6",
+      "label": "Cursor skills",
+      "type": "interest",
+      "href": "",
+      "filter": "cursor skills it и агенты"
+    },
+    {
+      "id": "hub:life",
+      "label": "Быт и жизнь",
+      "type": "vault",
+      "href": "",
+      "filter": "быт и жизнь"
+    },
+    {
+      "id": "atom:life:0",
+      "label": "наушники",
+      "type": "interest",
+      "href": "",
+      "filter": "наушники быт и жизнь"
+    },
+    {
+      "id": "atom:life:1",
+      "label": "квартира 42",
+      "type": "interest",
+      "href": "",
+      "filter": "квартира 42 быт и жизнь"
+    },
+    {
+      "id": "atom:life:2",
+      "label": "ремонт ванной",
+      "type": "interest",
+      "href": "",
+      "filter": "ремонт ванной быт и жизнь"
+    },
+    {
+      "id": "atom:life:3",
+      "label": "йога",
+      "type": "interest",
+      "href": "",
+      "filter": "йога быт и жизнь"
+    },
+    {
+      "id": "atom:life:4",
+      "label": "meal prep",
+      "type": "interest",
+      "href": "",
+      "filter": "meal prep быт и жизнь"
+    },
+    {
+      "id": "atom:life:5",
+      "label": "рамен",
+      "type": "interest",
+      "href": "",
+      "filter": "рамен быт и жизнь"
+    },
+    {
+      "id": "hub:money",
+      "label": "Финансы",
+      "type": "vault",
+      "href": "",
+      "filter": "финансы"
+    },
+    {
+      "id": "atom:money:0",
+      "label": "ипотека",
+      "type": "interest",
+      "href": "",
+      "filter": "ипотека финансы"
+    },
+    {
+      "id": "atom:money:1",
+      "label": "ETF",
+      "type": "interest",
+      "href": "",
+      "filter": "etf финансы"
+    },
+    {
+      "id": "atom:money:2",
+      "label": "крипта РФ",
+      "type": "interest",
+      "href": "",
+      "filter": "крипта рф финансы"
+    },
+    {
+      "id": "atom:money:3",
+      "label": "банкротство",
+      "type": "interest",
+      "href": "",
+      "filter": "банкротство финансы"
+    },
+    {
+      "id": "atom:money:4",
+      "label": "ЖКХ",
+      "type": "interest",
+      "href": "",
+      "filter": "жкх финансы"
+    },
+    {
+      "id": "hub:media",
+      "label": "Медиа и контент",
+      "type": "vault",
+      "href": "",
+      "filter": "медиа и контент"
+    },
+    {
+      "id": "atom:media:0",
+      "label": "YouTube Shorts",
+      "type": "interest",
+      "href": "",
+      "filter": "youtube shorts медиа и контент"
+    },
+    {
+      "id": "atom:media:1",
+      "label": "подкаст",
+      "type": "interest",
+      "href": "",
+      "filter": "подкаст медиа и контент"
+    },
+    {
+      "id": "atom:media:2",
+      "label": "ИИ пересказ",
+      "type": "interest",
+      "href": "",
+      "filter": "ии пересказ медиа и контент"
+    },
+    {
+      "id": "atom:media:3",
+      "label": "Telegram канал",
+      "type": "interest",
+      "href": "",
+      "filter": "telegram канал медиа и контент"
+    },
+    {
+      "id": "hub:health",
+      "label": "Здоровье",
+      "type": "vault",
+      "href": "",
+      "filter": "здоровье"
+    },
+    {
+      "id": "atom:health:0",
+      "label": "сон",
+      "type": "interest",
+      "href": "",
+      "filter": "сон здоровье"
+    },
+    {
+      "id": "atom:health:1",
+      "label": "интервальное голодание",
+      "type": "interest",
+      "href": "",
+      "filter": "интервальное голодание здоровье"
+    },
+    {
+      "id": "atom:health:2",
+      "label": "бег 5 км",
+      "type": "interest",
+      "href": "",
+      "filter": "бег 5 км здоровье"
+    },
+    {
+      "id": "atom:health:3",
+      "label": "КПТ",
+      "type": "interest",
+      "href": "",
+      "filter": "кпт здоровье"
+    }
+  ],
+  "links": [
+    {
+      "source": "root",
+      "target": "hub:politics"
+    },
+    {
+      "source": "hub:politics",
+      "target": "atom:politics:0"
+    },
+    {
+      "source": "hub:politics",
+      "target": "atom:politics:1"
+    },
+    {
+      "source": "hub:politics",
+      "target": "atom:politics:2"
+    },
+    {
+      "source": "hub:politics",
+      "target": "atom:politics:3"
+    },
+    {
+      "source": "hub:politics",
+      "target": "atom:politics:4"
+    },
+    {
+      "source": "root",
+      "target": "hub:tech"
+    },
+    {
+      "source": "hub:tech",
+      "target": "atom:tech:0"
+    },
+    {
+      "source": "hub:tech",
+      "target": "atom:tech:1"
+    },
+    {
+      "source": "hub:tech",
+      "target": "atom:tech:2"
+    },
+    {
+      "source": "hub:tech",
+      "target": "atom:tech:3"
+    },
+    {
+      "source": "hub:tech",
+      "target": "atom:tech:4"
+    },
+    {
+      "source": "hub:tech",
+      "target": "atom:tech:5"
+    },
+    {
+      "source": "hub:tech",
+      "target": "atom:tech:6"
+    },
+    {
+      "source": "root",
+      "target": "hub:life"
+    },
+    {
+      "source": "hub:life",
+      "target": "atom:life:0"
+    },
+    {
+      "source": "hub:life",
+      "target": "atom:life:1"
+    },
+    {
+      "source": "hub:life",
+      "target": "atom:life:2"
+    },
+    {
+      "source": "hub:life",
+      "target": "atom:life:3"
+    },
+    {
+      "source": "hub:life",
+      "target": "atom:life:4"
+    },
+    {
+      "source": "hub:life",
+      "target": "atom:life:5"
+    },
+    {
+      "source": "root",
+      "target": "hub:money"
+    },
+    {
+      "source": "hub:money",
+      "target": "atom:money:0"
+    },
+    {
+      "source": "hub:money",
+      "target": "atom:money:1"
+    },
+    {
+      "source": "hub:money",
+      "target": "atom:money:2"
+    },
+    {
+      "source": "hub:money",
+      "target": "atom:money:3"
+    },
+    {
+      "source": "hub:money",
+      "target": "atom:money:4"
+    },
+    {
+      "source": "root",
+      "target": "hub:media"
+    },
+    {
+      "source": "hub:media",
+      "target": "atom:media:0"
+    },
+    {
+      "source": "hub:media",
+      "target": "atom:media:1"
+    },
+    {
+      "source": "hub:media",
+      "target": "atom:media:2"
+    },
+    {
+      "source": "hub:media",
+      "target": "atom:media:3"
+    },
+    {
+      "source": "root",
+      "target": "hub:health"
+    },
+    {
+      "source": "hub:health",
+      "target": "atom:health:0"
+    },
+    {
+      "source": "hub:health",
+      "target": "atom:health:1"
+    },
+    {
+      "source": "hub:health",
+      "target": "atom:health:2"
+    },
+    {
+      "source": "hub:health",
+      "target": "atom:health:3"
+    },
+    {
+      "source": "atom:tech:0",
+      "target": "atom:tech:2"
+    },
+    {
+      "source": "atom:life:0",
+      "target": "atom:media:0"
+    },
+    {
+      "source": "atom:politics:0",
+      "target": "atom:media:2"
+    }
+  ]
+}
