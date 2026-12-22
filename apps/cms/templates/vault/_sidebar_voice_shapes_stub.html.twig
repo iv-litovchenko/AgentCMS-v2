@@ -1,0 +1,208 @@
+{# Заготовка: голосовой выбор фигур (прототип из 1.html) #}
+<section class="mt-3 border-t border-zinc-100 pt-3" aria-label="Идея: голос" data-acms-voice-shapes-stub>
+    <div class="flex items-center justify-between gap-2">
+        <h2 class="text-[11px] font-medium uppercase tracking-wide text-zinc-500">Голос</h2>
+        <span class="shrink-0 rounded-full bg-zinc-100 px-1.5 py-px text-[9px] font-semibold uppercase tracking-wide text-zinc-500"
+              title="Статичная заготовка">idea</span>
+    </div>
+    <p class="mt-1 text-[10px] leading-snug text-zinc-400">Скажи: треугольник, круг, квадрат… Chrome / Edge.</p>
+    <div class="mt-2 flex flex-wrap gap-1">
+        <button type="button"
+                class="acms-voice-shapes-listen rounded-md border border-zinc-200 bg-white px-2 py-1 text-[10px] font-medium text-zinc-700 hover:bg-zinc-50">
+            Слушать
+        </button>
+        <button type="button"
+                class="acms-voice-shapes-stop rounded-md border border-zinc-200 bg-white px-2 py-1 text-[10px] font-medium text-zinc-500 hover:bg-zinc-50 disabled:opacity-40"
+                disabled>
+            Стоп
+        </button>
+    </div>
+    <p class="acms-voice-shapes-status mt-1.5 min-h-[14px] text-[10px] text-zinc-500">—</p>
+    <div class="acms-voice-shapes-grid mt-2 grid grid-cols-3 gap-1" aria-label="Фигуры (пример)"></div>
+</section>
+<script>
+(function () {
+    var root = document.querySelector('[data-acms-voice-shapes-stub]');
+    if (!root || root.getAttribute('data-init') === '1') {
+        return;
+    }
+    root.setAttribute('data-init', '1');
+
+    var shapes = [
+        {
+            id: 'triangle',
+            label: '△',
+            title: 'Треугольник',
+            keywords: ['треугольник', 'треугольний', 'треугольника', 'triangle'],
+            svg: '<svg class="mx-auto" width="28" height="24" viewBox="0 0 64 56" aria-hidden="true"><polygon points="32,4 60,52 4,52" fill="#93c5fd" stroke="#2563eb" stroke-width="3"/></svg>'
+        },
+        {
+            id: 'circle',
+            label: '○',
+            title: 'Круг',
+            keywords: ['круг', 'кружок', 'окружность', 'circle'],
+            svg: '<svg class="mx-auto" width="28" height="28" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28" fill="#fde68a" stroke="#d97706" stroke-width="3"/></svg>'
+        },
+        {
+            id: 'square',
+            label: '□',
+            title: 'Квадрат',
+            keywords: ['квадрат', 'квадратик', 'square'],
+            svg: '<svg class="mx-auto" width="28" height="28" viewBox="0 0 64 64" aria-hidden="true"><rect x="8" y="8" width="48" height="48" fill="#bbf7d0" stroke="#059669" stroke-width="3"/></svg>'
+        },
+        {
+            id: 'rectangle',
+            label: '▭',
+            title: 'Прямоугольник',
+            keywords: ['прямоугольник', 'rectangle', 'прямоугольника'],
+            svg: '<svg class="mx-auto" width="32" height="22" viewBox="0 0 72 52" aria-hidden="true"><rect x="4" y="6" width="64" height="40" fill="#e9d5ff" stroke="#7c3aed" stroke-width="3"/></svg>'
+        },
+        {
+            id: 'star',
+            label: '★',
+            title: 'Звезда',
+            keywords: ['звезда', 'звёздочка', 'звездочка', 'star'],
+            svg: '<svg class="mx-auto" width="28" height="28" viewBox="0 0 64 64" aria-hidden="true"><polygon points="32,2 39,24 62,24 44,38 51,60 32,46 13,60 20,38 2,24 25,24" fill="#fecaca" stroke="#dc2626" stroke-width="2"/></svg>'
+        },
+        {
+            id: 'hexagon',
+            label: '⬡',
+            title: 'Шестиугольник',
+            keywords: ['шестиугольник', 'шестигранник', 'hexagon'],
+            svg: '<svg class="mx-auto" width="28" height="28" viewBox="0 0 64 64" aria-hidden="true"><polygon points="32,4 56,18 56,46 32,60 8,46 8,18" fill="#cbd5e1" stroke="#475569" stroke-width="3"/></svg>'
+        }
+    ];
+
+    var grid = root.querySelector('.acms-voice-shapes-grid');
+    var btnListen = root.querySelector('.acms-voice-shapes-listen');
+    var btnStop = root.querySelector('.acms-voice-shapes-stop');
+    var statusEl = root.querySelector('.acms-voice-shapes-status');
+
+    shapes.forEach(function (shape) {
+        var cell = document.createElement('button');
+        cell.type = 'button';
+        cell.className = 'acms-voice-shape-cell rounded border border-zinc-200 bg-zinc-50/80 p-1 text-center hover:bg-white';
+        cell.setAttribute('data-id', shape.id);
+        cell.setAttribute('title', shape.title);
+        cell.innerHTML = shape.svg + '<span class="mt-0.5 block text-[9px] text-zinc-500">' + shape.label + '</span>';
+        grid.appendChild(cell);
+    });
+
+    function setSelected(id) {
+        var cells = grid.querySelectorAll('.acms-voice-shape-cell');
+        cells.forEach(function (el) {
+            if (el.getAttribute('data-id') === id) {
+                el.classList.add('ring-2', 'ring-blue-500', 'border-blue-300', 'bg-white');
+            } else {
+                el.classList.remove('ring-2', 'ring-blue-500', 'border-blue-300', 'bg-white');
+            }
+        });
+    }
+
+    function normalizeText(text) {
+        return text.toLowerCase().replace(/ё/g, 'е').trim();
+    }
+
+    function findShapeBySpeech(text) {
+        var norm = normalizeText(text);
+        var found = null;
+        shapes.forEach(function (shape) {
+            if (found) {
+                return;
+            }
+            shape.keywords.forEach(function (kw) {
+                if (found) {
+                    return;
+                }
+                if (norm.indexOf(normalizeText(kw)) !== -1) {
+                    found = shape;
+                }
+            });
+        });
+        return found;
+    }
+
+    function setStatus(msg, kind) {
+        statusEl.textContent = msg;
+        statusEl.classList.remove('text-emerald-600', 'text-red-600', 'text-zinc-500');
+        if (kind === 'heard') {
+            statusEl.classList.add('text-emerald-600');
+        } else if (kind === 'err') {
+            statusEl.classList.add('text-red-600');
+        } else {
+            statusEl.classList.add('text-zinc-500');
+        }
+    }
+
+    var SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    var recognition = null;
+
+    if (!SpeechRecognition) {
+        setStatus('Нет Speech API', 'err');
+        btnListen.disabled = true;
+    } else {
+        recognition = new SpeechRecognition();
+        recognition.lang = 'ru-RU';
+        recognition.continuous = false;
+        recognition.interimResults = true;
+
+        recognition.onstart = function () {
+            btnListen.disabled = true;
+            btnStop.disabled = false;
+            setStatus('Говорите…');
+        };
+
+        recognition.onend = function () {
+            btnListen.disabled = false;
+            btnStop.disabled = true;
+        };
+
+        recognition.onerror = function (ev) {
+            if (ev.error === 'no-speech') {
+                setStatus('Тишина', 'err');
+            } else if (ev.error === 'not-allowed') {
+                setStatus('Нет микрофона', 'err');
+            } else {
+                setStatus(ev.error, 'err');
+            }
+        };
+
+        recognition.onresult = function (ev) {
+            var transcript = '';
+            var i;
+            for (i = ev.resultIndex; i < ev.results.length; i++) {
+                transcript += ev.results[i][0].transcript;
+            }
+            transcript = transcript.trim();
+            if (!transcript) {
+                return;
+            }
+            if (!ev.results[ev.results.length - 1].isFinal) {
+                setStatus('«' + transcript + '»…');
+                return;
+            }
+            var shape = findShapeBySpeech(transcript);
+            if (shape) {
+                setSelected(shape.id);
+                setStatus(shape.title, 'heard');
+            } else {
+                setStatus('Не понял', 'err');
+            }
+        };
+
+        btnListen.addEventListener('click', function () {
+            try {
+                recognition.start();
+            } catch (e) {
+                recognition.stop();
+                recognition.start();
+            }
+        });
+
+        btnStop.addEventListener('click', function () {
+            recognition.stop();
+            setStatus('Стоп');
+        });
+    }
+})();
+</script>
