@@ -3,10 +3,10 @@ group: markers
 status: active
 sort: 3
 icon: ✎
-description: 'Блок awn-marker-note в тексте конспекта'
+description: 'Блок acms-marker-note в тексте конспекта'
 template: |
-  ```awn-marker-note
-  awn-status: открыто
+  ```acms-marker-note
+  acms-status: открыто
   ---
   Текст заметки.
 

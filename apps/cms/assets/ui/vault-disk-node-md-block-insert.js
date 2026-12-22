@@ -3,6 +3,8 @@ var PANEL_SELECTOR = '[data-acms-md-block-panel]';
 var CATALOG_SELECTOR = '[data-acms-md-block-catalog]';
 var GROUP_TAB_SELECTOR = '[data-acms-md-block-group-filter]';
 var GROUP_SECTION_SELECTOR = '[data-acms-md-block-group]';
+var SEARCH_SELECTOR = '[data-acms-md-block-search]';
+var PICK_SELECTOR = '[data-acms-md-block-pick]';
 
 function syncCaretMemory(textarea) {
   if (!textarea._acmsLastCaret) {
@@ -142,12 +144,95 @@ function readCatalog(root) {
   }
 }
 
+function resetChipVisibility(root) {
+  var picks = root.querySelectorAll(PICK_SELECTOR);
+  var i;
+  for (i = 0; i < picks.length; i = i + 1) {
+    picks[i].hidden = false;
+  }
+}
+
+function clearSearchInput(root) {
+  var searchInput = root.querySelector(SEARCH_SELECTOR);
+  if (searchInput) {
+    searchInput.value = '';
+  }
+  root.removeAttribute('data-acms-md-block-search-active');
+  resetChipVisibility(root);
+}
+
+function chipMatchesQuery(chip, query) {
+  var title = chip.getAttribute('title') || '';
+  var label = '';
+  var labelEl = chip.querySelector('.acms-md-block-insert__chip-label');
+  if (labelEl) {
+    label = labelEl.textContent || '';
+  }
+  var blockId = chip.getAttribute('data-block-id') || '';
+  var hay = (title + ' ' + label + ' ' + blockId).toLowerCase();
+  if (hay.indexOf(query) !== -1) {
+    return true;
+  }
+  return false;
+}
+
+function applySearchFilter(root, rawQuery) {
+  var query = rawQuery.trim().toLowerCase();
+  if (query === '') {
+    clearSearchInput(root);
+    applyGroupFilter(root, root.getAttribute('data-acms-md-block-active-filter') || '');
+    return;
+  }
+
+  var panel = root.querySelector(PANEL_SELECTOR);
+  if (panel) {
+    if (root.getAttribute('data-acms-md-block-open') !== '1') {
+      openPanel(root, panel);
+    }
+  }
+
+  root.setAttribute('data-acms-md-block-search-active', '1');
+  root.setAttribute('data-acms-md-block-active-filter', '');
+
+  var tabs = root.querySelectorAll(GROUP_TAB_SELECTOR);
+  var i;
+  for (i = 0; i < tabs.length; i = i + 1) {
+    var tab = tabs[i];
+    tab.setAttribute('aria-selected', 'false');
+    tab.setAttribute('aria-expanded', 'false');
+    tab.classList.remove('acms-md-block-insert__group-tab--active');
+  }
+
+  var sections = root.querySelectorAll(GROUP_SECTION_SELECTOR);
+  for (i = 0; i < sections.length; i = i + 1) {
+    var section = sections[i];
+    var picks = section.querySelectorAll(PICK_SELECTOR);
+    var any = false;
+    var pi;
+    for (pi = 0; pi < picks.length; pi = pi + 1) {
+      var pick = picks[pi];
+      if (chipMatchesQuery(pick, query)) {
+        pick.hidden = false;
+        any = true;
+      } else {
+        pick.hidden = true;
+      }
+    }
+    if (any) {
+      section.hidden = false;
+    } else {
+      section.hidden = true;
+    }
+  }
+}
+
 function applyGroupFilter(root, groupId) {
   var filterId = '';
   if (groupId) {
     filterId = groupId;
   }
   root.setAttribute('data-acms-md-block-active-filter', filterId);
+  resetChipVisibility(root);
   var sections = root.querySelectorAll(GROUP_SECTION_SELECTOR);
   var i;
   for (i = 0; i < sections.length; i = i + 1) {
@@ -179,6 +264,7 @@ function closePanel(root, panel) {
   panel.classList.add('hidden');
   panel.hidden = true;
   root.removeAttribute('data-acms-md-block-open');
+  clearSearchInput(root);
   applyGroupFilter(root, '');
 }
 
@@ -228,6 +314,7 @@ function bindRoot(root) {
         if (!panelEl) {
           return;
         }
+        clearSearchInput(root);
         var activeFilter = root.getAttribute('data-acms-md-block-active-filter') || '';
         var isOpen = root.getAttribute('data-acms-md-block-open') === '1';
         if (isOpen && activeFilter === groupId) {
@@ -237,6 +324,20 @@ function bindRoot(root) {
         openPanelWithFilter(root, groupId);
       });
     })(groupTabs[ti]);
+  }
+
+  var searchInput = root.querySelector(SEARCH_SELECTOR);
+  if (searchInput) {
+    searchInput.addEventListener('input', function () {
+      applySearchFilter(root, searchInput.value);
+    });
+    searchInput.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape') {
+        searchInput.value = '';
+        applySearchFilter(root, '');
+        searchInput.blur();
+      }
+    });
   }
 
   applyGroupFilter(root, '');

@@ -9,7 +9,8 @@ acms.status: statuses/catalog
 acms.status.lite: statuses/catalog-lite
 awn.base.lite: base/base-lite
 awn.base.lite.row.sketch: base/base-lite.row.sketch
-awn.block.awn-dataview: md-blocks/dql/awn-dataview
+awn.block.awn-dataview: md-blocks/dql/acms-dataview
+awn.block.acms-dataview: md-blocks/dql/acms-dataview
 awn.block.base: md-blocks/_base
 awn.block.code: md-blocks/code/codeblock
 awn.block.code-bash: md-blocks/code/bash
@@ -50,7 +51,8 @@ awn.block.mermaid-state: md-blocks/visualization/state
 awn.block.note: md-blocks/misc/note
 awn.block.ol: md-blocks/lists/ol
 awn.block.paragraph: md-blocks/misc/paragraph
-awn.block.query: md-blocks/dql/awn-query
+awn.block.query: md-blocks/dql/acms-query
+awn.block.acms-query: md-blocks/dql/acms-query
 awn.block.quote: md-blocks/misc/quote
 awn.block.table: md-blocks/tables/table
 awn.block.tasks: md-blocks/lists/tasks

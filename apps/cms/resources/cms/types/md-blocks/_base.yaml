@@ -26,7 +26,7 @@ properties:
       - fence
   fence-tag:
     title: Fence-тег
-    description: 'Язык fenced-блока для render=fence (например awn-chart)'
+    description: 'Язык fenced-блока для render=fence (например acms-chart)'
   renderer:
     title: JS-рендер
-    description: 'Путь к JS в awn-system/renderers/ для render=fence'
+    description: 'Путь к JS в acms-system/renderers/ для render=fence'

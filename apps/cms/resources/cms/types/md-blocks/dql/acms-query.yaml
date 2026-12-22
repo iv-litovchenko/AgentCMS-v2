@@ -1,0 +1,17 @@
+name: DQL-запрос
+group: dql
+sort: 40
+icon: 🗃️
+description: 'DQL-lite: в WHERE — публичные acms-type (acms.content.document, acms.section…)'
+render: fence
+fence-tag: acms-query
+renderer: acms-system/renderers/dql-table.js
+template: |
+  ```acms-query
+  FROM .
+  WHERE acms-type = "acms.content.document"
+  SORT path ASC
+  LIMIT 20
+  SELECT path, acms-name
+  ```
+status: active

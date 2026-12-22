@@ -3,10 +3,10 @@ group: markers
 status: active
 sort: 8
 icon: §
-description: 'Блок awn-marker-term — определение термина'
+description: 'Блок acms-marker-term — определение термина'
 template: |
-  ```awn-marker-term
-  awn-status: открыто
+  ```acms-marker-term
+  acms-status: открыто
   ---
   **Термин** — краткое определение своими словами.
 

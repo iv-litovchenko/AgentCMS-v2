@@ -3,11 +3,11 @@ group: markers
 status: active
 sort: 6
 icon: '?'
-description: 'Блок awn-marker-question в тексте конспекта'
+description: 'Блок acms-marker-question в тексте конспекта'
 template: |
-  ```awn-marker-question
-  awn-status: открыто
-  awn-create: 2026-09-27
+  ```acms-marker-question
+  acms-status: открыто
+  acms-create: 2026-09-27
   ---
   Текст вопроса.
 

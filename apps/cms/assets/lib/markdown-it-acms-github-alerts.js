@@ -27,6 +27,9 @@ var acmsAlertIcons = {
   caution: mdAlertIcon(
     '<path d="M4.47.22A.749.749 0 0 1 5 0h6c.199 0 .389.079.53.22l4.25 4.25c.141.14.22.331.22.53v6a.749.749 0 0 1-.22.53l-4.25 4.25A.749.749 0 0 1 11 16H5a.749.749 0 0 1-.53-.22L.22 11.53A.749.749 0 0 1 0 11V5c0-.199.079-.389.22-.53Zm.84 1.28L1.5 5.31v5.38l3.81 3.81h5.38l3.81-3.81V5.31L10.69 1.5ZM8 4a.75.75 0 0 1 .75.75v3.5a.75.75 0 0 1-1.5 0v-3.5A.75.75 0 0 1 8 4Zm0 8a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z"></path>'
   ),
+  'acms-desc': mdAlertIcon(
+    '<path d="M3.75 1.5a.25.25 0 0 0-.25.25v12.5c0 .138.112.25.25.25h8.5a.25.25 0 0 0 .25-.25V5.621a.75.75 0 0 0-.22-.53L8.53 1.72a.75.75 0 0 0-.78-.22ZM4.5 2.56v11.44h7.5V6.311L8.811 2.56ZM6 9.25a.75.75 0 0 1 .75-.75h2.5a.75.75 0 0 1 0 1.5h-2.5a.75.75 0 0 1-.75-.75ZM6 6.5a.75.75 0 0 1 .75-.75h2.5a.75.75 0 0 1 0 1.5h-2.5a.75.75 0 0 1-.75-.75Z"></path>'
+  ),
   'awn-desc': mdAlertIcon(
     '<path d="M3.75 1.5a.25.25 0 0 0-.25.25v12.5c0 .138.112.25.25.25h8.5a.25.25 0 0 0 .25-.25V5.621a.75.75 0 0 0-.22-.53L8.53 1.72a.75.75 0 0 0-.78-.22ZM4.5 2.56v11.44h7.5V6.311L8.811 2.56ZM6 9.25a.75.75 0 0 1 .75-.75h2.5a.75.75 0 0 1 0 1.5h-2.5a.75.75 0 0 1-.75-.75ZM6 6.5a.75.75 0 0 1 .75-.75h2.5a.75.75 0 0 1 0 1.5h-2.5a.75.75 0 0 1-.75-.75Z"></path>'
   ),
@@ -38,7 +41,7 @@ export default function markdownItAcmsGithubAlerts(md, userOptions) {
     options = {};
   }
   var merged = {
-    markers: ['NOTE', 'TIP', 'IMPORTANT', 'WARNING', 'CAUTION', 'AWN-DESC'],
+    markers: ['NOTE', 'TIP', 'IMPORTANT', 'WARNING', 'CAUTION', 'ACMS-DESC', 'AWN-DESC'],
     classPrefix: 'md-alert',
     icons: acmsAlertIcons,
     matchCaseSensitive: false,

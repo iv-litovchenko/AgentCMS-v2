@@ -3,10 +3,10 @@ group: markers
 status: active
 sort: 1
 icon: ★
-description: 'Блок awn-marker-idea — идея на потом'
+description: 'Блок acms-marker-idea — идея на потом'
 template: |
-  ```awn-marker-idea
-  awn-status: отложено
+  ```acms-marker-idea
+  acms-status: отложено
   ---
   Описание идеи.
 

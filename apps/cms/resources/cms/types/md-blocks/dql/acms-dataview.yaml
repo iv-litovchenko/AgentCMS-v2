@@ -1,0 +1,15 @@
+name: 'ACMS Dataview (DQL)'
+group: dql
+sort: 42
+icon: 📊
+description: 'DQL-lite, fence-tag acms-dataview (```dataview — алиас Obsidian)'
+render: fence
+fence-tag: acms-dataview
+renderer: acms-system/renderers/dql-table.js
+template: |
+  ```acms-dataview
+  FROM .
+  WHERE acms-type = "acms.content.document"
+  LIMIT 20
+  ```
+status: active

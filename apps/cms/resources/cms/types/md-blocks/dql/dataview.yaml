@@ -2,14 +2,14 @@ name: 'Dataview (DQL)'
 group: dql
 sort: 41
 icon: 📊
-description: 'Алиас Obsidian — ```dataview (не awn-dataview), тот же рендер что awn-query'
+description: 'Алиас Obsidian — ```dataview, тот же рендер что acms-query'
 render: fence
 fence-tag: dataview
-renderer: awn-system/renderers/dql-table.js
+renderer: acms-system/renderers/dql-table.js
 template: |
   ```dataview
-  FROM awn-container/finansy
-  WHERE awn-type = "awn.content.document"
+  FROM .
+  WHERE acms-type = "acms.content.document"
   LIMIT 30
   ```
 status: active

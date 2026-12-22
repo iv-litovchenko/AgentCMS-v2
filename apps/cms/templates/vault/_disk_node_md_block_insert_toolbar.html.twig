@@ -4,6 +4,15 @@
     {% if _md_palette.groups|default([])|length > 0 %}
         <div class="acms-md-block-insert relative z-20" data-acms-md-block-insert>
             <div class="acms-md-block-insert__bar">
+                <label class="acms-md-block-insert__search-wrap">
+                    <span class="sr-only">Поиск блока</span>
+                    <input type="search"
+                           class="acms-md-block-insert__search"
+                           data-acms-md-block-search
+                           placeholder="Поиск…"
+                           autocomplete="off"
+                           enterkeyhint="search">
+                </label>
                 <div class="acms-md-block-insert__group-nav" role="tablist" aria-label="Группы блоков">
                     {% for group in _md_palette.groups %}
                         {% if group.blocks|default([])|length > 0 %}
