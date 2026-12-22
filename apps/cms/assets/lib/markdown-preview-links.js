@@ -1513,6 +1513,55 @@ function applyMarkdownLinkClasses(anchor, kind) {
   }
 }
 
+function paragraphIsAcmsLinkOnlyStack(paragraph) {
+  if (!paragraph || !paragraph.childNodes) {
+    return false;
+  }
+  var linkCount = 0;
+  var children = paragraph.childNodes;
+  var i;
+  for (i = 0; i < children.length; i++) {
+    var node = children[i];
+    if (node.nodeType === Node.TEXT_NODE) {
+      if (trimString(node.textContent || '') === '') {
+        continue;
+      }
+      return false;
+    }
+    if (node.nodeType !== Node.ELEMENT_NODE) {
+      return false;
+    }
+    var el = node;
+    if (el.tagName === 'BR') {
+      continue;
+    }
+    if (el.tagName === 'A' && el.classList.contains('acms-md-link')) {
+      linkCount = linkCount + 1;
+      continue;
+    }
+    return false;
+  }
+  return linkCount >= 2;
+}
+
+function stackAcmsLinkOnlyParagraphs(host) {
+  if (!host) {
+    return;
+  }
+  var root = host.querySelector('.acms-markdown-output');
+  if (!root) {
+    return;
+  }
+  var paragraphs = root.querySelectorAll('p');
+  var i;
+  for (i = 0; i < paragraphs.length; i++) {
+    var paragraph = paragraphs[i];
+    if (paragraphIsAcmsLinkOnlyStack(paragraph)) {
+      paragraph.classList.add('acms-md-link-stack');
+    }
+  }
+}
+
 export function enhanceMarkdownPreviewLinks(host) {
   if (!host) {
     return;
@@ -1536,4 +1585,5 @@ export function enhanceMarkdownPreviewLinks(host) {
   bindAllSecretAnchorsInHost(host);
   bindAllAliasAnchorsInHost(host);
   bindAllContactAnchorsInHost(host);
+  stackAcmsLinkOnlyParagraphs(host);
 }

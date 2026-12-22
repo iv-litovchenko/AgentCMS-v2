@@ -1,0 +1,86 @@
+{% import 'vault/_acms_row_markers.html.twig' as acms_markers %}
+{% set _pad = id_pad_width|default(0) %}
+<div class="storages-memory-cell-popover space-y-2">
+    {% if kind|default('') == 'section' %}
+        {% set _status_key = section.acms_status|default('') %}
+        {% set _status_label = _status_key|acms_status_label(storage.slug|default('')) %}
+        <p class="text-[10px] font-semibold uppercase tracking-wide text-teal-700">Секция</p>
+        <div class="flex items-start gap-2">
+            <span class="flex shrink-0 items-center gap-0.5 text-zinc-500">
+                {% include 'vault/_hub_tree_icon.html.twig' with {
+                    icon: section.tree_icon|default('folder'),
+                    icon_class: section.tree_icon_class|default('text-zinc-500'),
+                } %}
+                {{ acms_markers.status_emoji(section.acms_status|default(''), storage.slug, storage, true) }}
+            </span>
+            <p class="storages-memory-cell-popover__title min-w-0 flex-1 text-sm font-medium leading-snug text-zinc-900" title="{{ section.name }}">{{ section.name }}</p>
+        </div>
+        <table class="storages-memory-cell-popover__table w-full table-fixed border-collapse text-[11px] leading-snug text-zinc-600">
+            <tbody>
+                <tr>
+                    <th scope="row" class="w-[4.25rem] pr-2 align-baseline text-left font-normal text-zinc-400">ID</th>
+                    <td class="max-w-0 truncate align-baseline font-mono tabular-nums text-zinc-800">{{ section.acms_id|default(0)|acms_id_padded(_pad) }}</td>
+                </tr>
+                <tr>
+                    <th scope="row" class="pr-2 align-baseline text-left font-normal text-zinc-400">Статус</th>
+                    <td class="max-w-0 truncate align-baseline" title="{{ _status_label }}">{{ _status_label }}</td>
+                </tr>
+                <tr>
+                    <th scope="row" class="pr-2 align-baseline text-left font-normal text-zinc-400">Ключ</th>
+                    <td class="max-w-0 truncate align-baseline font-mono text-[10px] text-zinc-700" title="{{ section.disk_path }}">{{ section.disk_path }}</td>
+                </tr>
+                <tr>
+                    <th scope="row" class="pr-2 align-baseline text-left font-normal text-zinc-400">Vault</th>
+                    <td class="max-w-0 truncate align-baseline" title="{{ storage.name }}">{{ storage.name }}</td>
+                </tr>
+                <tr>
+                    <th scope="row" class="pr-2 align-baseline text-left font-normal text-zinc-400">Slug</th>
+                    <td class="max-w-0 truncate align-baseline font-mono text-[10px] text-zinc-500" title="{{ storage.slug }}">{{ storage.slug }}</td>
+                </tr>
+            </tbody>
+        </table>
+    {% else %}
+        {% set _status_key = storage.acms_status|default('') %}
+        {% set _status_label = _status_key|acms_status_label(storage.slug|default('')) %}
+        <p class="text-[10px] font-semibold uppercase tracking-wide text-indigo-700">Хранилище</p>
+        <div class="flex items-start gap-2">
+            {% include 'vault/_avatar.html.twig' with {
+                avatar: storage.avatar,
+                vault_slug: storage.slug,
+                initials: storage.initials,
+                size: 'h-8 w-8',
+            } only %}
+            <p class="storages-memory-cell-popover__title min-w-0 flex-1 text-sm font-medium leading-snug text-zinc-900" title="{{ storage.name }}">{{ storage.name }}</p>
+        </div>
+        <table class="storages-memory-cell-popover__table w-full table-fixed border-collapse text-[11px] leading-snug text-zinc-600">
+            <tbody>
+                <tr>
+                    <th scope="row" class="w-[4.25rem] pr-2 align-baseline text-left font-normal text-zinc-400">ID</th>
+                    <td class="max-w-0 truncate align-baseline font-mono tabular-nums text-zinc-800">{{ storage.acms_id|default(0)|acms_id_padded(_pad) }}</td>
+                </tr>
+                <tr>
+                    <th scope="row" class="pr-2 align-baseline text-left font-normal text-zinc-400">Статус</th>
+                    <td class="max-w-0 truncate align-baseline" title="{{ _status_label }}">{{ _status_label }}</td>
+                </tr>
+                <tr>
+                    <th scope="row" class="pr-2 align-baseline text-left font-normal text-zinc-400">Slug</th>
+                    <td class="max-w-0 truncate align-baseline font-mono text-[10px] text-zinc-700" title="{{ storage.slug }}">{{ storage.slug }}</td>
+                </tr>
+                <tr>
+                    <th scope="row" class="pr-2 align-baseline text-left font-normal text-zinc-400">Путь</th>
+                    <td class="max-w-0 truncate align-baseline font-mono text-[10px] text-zinc-500" title="{{ storage.path }}">{{ storage.path }}</td>
+                </tr>
+                {% if storage.description|default('') != '' %}
+                    <tr>
+                        <th scope="row" class="pr-2 align-baseline text-left font-normal text-zinc-400">Описание</th>
+                        <td class="max-w-0 truncate align-baseline text-zinc-700" title="{{ storage.description }}">{{ storage.description }}</td>
+                    </tr>
+                {% endif %}
+                <tr>
+                    <th scope="row" class="pr-2 align-baseline text-left font-normal text-zinc-400">UUID</th>
+                    <td class="max-w-0 truncate align-baseline font-mono text-[9px] text-zinc-400" title="{{ storage.id }}">{{ storage.id }}</td>
+                </tr>
+            </tbody>
+        </table>
+    {% endif %}
+</div>

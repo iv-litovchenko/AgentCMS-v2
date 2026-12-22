@@ -413,6 +413,18 @@
   margin-top: 0.15em;
 }
 
+/* Несколько pill-ссылок в одном абзаце — каждая с новой строки (как в md с переносами) */
+.acms-markdown-output p.acms-md-link-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.35em;
+}
+
+.acms-markdown-output p.acms-md-link-stack > br {
+  display: none;
+}
+
 .acms-markdown-output li a.acms-md-link {
   margin: 0.05em 0;
 }
