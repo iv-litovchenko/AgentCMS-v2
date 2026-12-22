@@ -16,6 +16,7 @@ class VaultRootServiceFilename
         'agents.md' => 'AGENTS.md',
         'auth.md' => 'AUTH.md',
         'skill.md' => 'SKILL.md',
+        'focus.md' => 'FOCUS.md',
         'README.md' => 'readme.md',
         'NOTE.md' => 'note.md',
         'PROTOCOL.md' => 'protocol.md',

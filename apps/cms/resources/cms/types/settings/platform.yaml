@@ -149,6 +149,9 @@ fields:
       -
         key: todo.md
         name: todo.md
+      -
+        key: FOCUS.md
+        name: FOCUS.md
     group: auto-context
     sort: 6
   always-context-ws-folder:

@@ -1,0 +1,19 @@
+name: 'FOCUS.md — текущий фокус'
+status: active
+extends: presets/_base
+target-file: FOCUS.md
+hint-title: 'FOCUS.md — приоритеты сейчас'
+hint-text: 'Служебный <code>FOCUS.md</code>: на чём сфокусированы работа и контекст агента в этом vault.'
+sort: 11
+body: |
+  # FOCUS
+
+  > Текущий фокус vault — одна тема или цель на сейчас.
+
+  ## Сейчас
+
+  -
+
+  ## Не трогаем
+
+  -
