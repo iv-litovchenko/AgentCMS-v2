@@ -1,0 +1,11 @@
+name: SQL
+status: active
+extends: md-blocks/_base
+group: code
+sort: 7
+icon: 🗃
+description: 'Запрос SQL'
+template: |
+  ```sql
+  SELECT 1;
+  ```

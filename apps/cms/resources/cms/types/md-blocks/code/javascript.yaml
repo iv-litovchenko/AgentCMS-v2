@@ -1,0 +1,11 @@
+name: JavaScript
+status: active
+extends: md-blocks/_base
+group: code
+sort: 6
+icon: 📜
+description: 'Код JavaScript'
+template: |
+  ```javascript
+  // код
+  ```

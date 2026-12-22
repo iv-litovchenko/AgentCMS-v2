@@ -1,5 +1,5 @@
 name: Абзац
-group: text
+group: misc
 sort: 1
 icon: 📝
 description: 'Пустой блок для текста'

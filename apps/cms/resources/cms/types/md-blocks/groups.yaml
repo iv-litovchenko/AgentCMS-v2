@@ -1,17 +1,19 @@
 status: active
 groupOrder:
-  - structure
-  - markers
-  - text
+  - headings
   - lists
+  - markers
   - code
+  - tables
   - visualization
+  - dql
   - misc
 groupNames:
-  structure: Структура
-  text: Текст
-  markers: 'Маркеры и пометки'
+  headings: Заголовки
   lists: Списки
-  code: 'Код и таблицы'
+  markers: Пометки
+  code: Код
+  tables: Таблицы
   visualization: Визуализация
+  dql: DQL
   misc: Прочее

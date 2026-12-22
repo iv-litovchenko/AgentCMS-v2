@@ -1,0 +1,11 @@
+name: 'Код без языка'
+status: active
+extends: md-blocks/_base
+group: code
+sort: 1
+icon: 💻
+description: 'Fenced-блок без подсветки языка'
+template: |
+  ```
+  код
+  ```

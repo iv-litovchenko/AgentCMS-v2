@@ -1,5 +1,5 @@
 name: 'Awn Dataview (DQL)'
-group: misc
+group: dql
 sort: 42
 icon: 📊
 description: 'Тот же DQL-lite, fence-tag awn-dataview (CMS-имя; ```dataview — алиас Obsidian)'

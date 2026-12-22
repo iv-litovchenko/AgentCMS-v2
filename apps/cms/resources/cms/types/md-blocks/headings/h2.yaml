@@ -1,11 +1,11 @@
 name: 'Заголовок H2'
 status: active
 extends: md-blocks/_base
-group: structure
-sort: 1
+group: headings
+sort: 2
 icon: 2️⃣
 description: 'Раздел второго уровня'
 template: |
   ## Заголовок
+  
 
-  Текст раздела.

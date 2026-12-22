@@ -143,6 +143,10 @@ services:
         arguments:
             $configPath: '%app.prosemirror_toolbar_config%'
 
+    App\Service\MdBlockPaletteService:
+        arguments:
+            $platformTypesDir: '%app.platform_types_dir%'
+
     App\Service\UiAssetPackageService:
         arguments:
             $registryPath: '%app.ui_asset_packages_registry%'

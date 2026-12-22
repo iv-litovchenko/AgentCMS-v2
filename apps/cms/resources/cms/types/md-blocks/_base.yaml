@@ -11,7 +11,7 @@ kind-ui:
 properties:
   group:
     title: Группа
-    description: 'В какой группе палитры блоков показывать (структура / текст / misc)'
+    description: 'Группа палитры — id из groups.yaml; папка типа совпадает с id группы (headings/, lists/, markers/, …)'
   icon:
     title: Иконка
     description: 'Эмодзи-иконка в палитре'

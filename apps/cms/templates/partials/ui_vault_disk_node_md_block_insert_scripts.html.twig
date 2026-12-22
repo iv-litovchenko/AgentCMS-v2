@@ -1,0 +1,7 @@
+{% if disk_node_md_block_insert_enabled|default(false) %}
+    {% set md_block_assets = vite_entry_assets('ui/vault_disk_node_md_block_insert') %}
+    {% include 'partials/vite_module_scripts.html.twig' with {
+        vite_module_scripts: md_block_assets.scripts,
+        vite_module_package: 'vault_disk_node_md_block_insert',
+    } only %}
+{% endif %}

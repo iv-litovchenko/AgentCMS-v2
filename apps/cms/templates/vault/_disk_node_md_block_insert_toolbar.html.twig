@@ -1,0 +1,52 @@
+{# vault.slug; disk_node_md_block_insert_enabled #}
+{% if disk_node_md_block_insert_enabled|default(false) %}
+    {% set _md_palette = md_block_palette(vault.slug|default('')) %}
+    {% if _md_palette.groups|default([])|length > 0 %}
+        <div class="acms-md-block-insert relative z-20" data-acms-md-block-insert>
+            <div class="acms-md-block-insert__bar">
+                <div class="acms-md-block-insert__group-nav" role="tablist" aria-label="Группы блоков">
+                    {% for group in _md_palette.groups %}
+                        {% if group.blocks|default([])|length > 0 %}
+                            <button type="button"
+                                    class="acms-md-block-insert__group-tab"
+                                    data-acms-md-block-group-filter="{{ group.id }}"
+                                    role="tab"
+                                    aria-selected="false"
+                                    aria-expanded="false">
+                                {{ group.label }}
+                            </button>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+            </div>
+            <div class="hidden"
+                 data-acms-md-block-panel
+                 role="dialog"
+                 aria-label="Вставка markdown-блока"
+                 hidden>
+                <div class="acms-md-block-insert__scroll">
+                    {% for group in _md_palette.groups %}
+                        {% if group.blocks|default([])|length > 0 %}
+                            <section class="acms-md-block-insert__group"
+                                     data-acms-md-block-group="{{ group.id }}">
+                                <p class="acms-md-block-insert__group-title">{{ group.label }}</p>
+                                <div class="acms-md-block-insert__chips">
+                                    {% for block in group.blocks %}
+                                        <button type="button"
+                                                data-acms-md-block-pick
+                                                data-block-id="{{ block.id }}"
+                                                title="{{ block.label }}">
+                                            {% if block.icon|default('') != '' %}<span class="acms-md-block-insert__chip-icon" aria-hidden="true">{{ block.icon }}</span>{% endif %}
+                                            <span class="acms-md-block-insert__chip-label">{{ block.label }}</span>
+                                        </button>
+                                    {% endfor %}
+                                </div>
+                            </section>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+            </div>
+            <script type="application/json" data-acms-md-block-catalog>{{ _md_palette|json_encode|raw }}</script>
+        </div>
+    {% endif %}
+{% endif %}

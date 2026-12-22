@@ -1,5 +1,5 @@
 name: 'Dataview (DQL)'
-group: misc
+group: dql
 sort: 41
 icon: 📊
 description: 'Алиас Obsidian — ```dataview (не awn-dataview), тот же рендер что awn-query'

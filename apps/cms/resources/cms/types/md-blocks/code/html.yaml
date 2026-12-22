@@ -1,0 +1,11 @@
+name: HTML
+status: active
+extends: md-blocks/_base
+group: code
+sort: 3
+icon: 🌐
+description: 'Разметка HTML'
+template: |
+  ```html
+  <p></p>
+  ```

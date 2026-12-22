@@ -1,0 +1,9 @@
+name: 'Заголовок H1'
+status: active
+extends: md-blocks/_base
+group: headings
+sort: 1
+icon: 1️⃣
+description: 'Заголовок документа'
+template: |
+  # Заголовок

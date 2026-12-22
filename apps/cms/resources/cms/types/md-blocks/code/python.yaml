@@ -1,0 +1,11 @@
+name: Python
+status: active
+extends: md-blocks/_base
+group: code
+sort: 5
+icon: 🐍
+description: 'Код Python'
+template: |
+  ```python
+  # код
+  ```

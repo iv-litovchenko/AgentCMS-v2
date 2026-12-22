@@ -1,0 +1,9 @@
+name: 'Заголовок H6'
+status: active
+extends: md-blocks/_base
+group: headings
+sort: 6
+icon: 6️⃣
+description: 'Самый мелкий заголовок'
+template: |
+  ###### Самый мелкий заголовок

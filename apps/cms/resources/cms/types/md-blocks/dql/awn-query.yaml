@@ -1,5 +1,5 @@
 name: DQL-запрос
-group: misc
+group: dql
 sort: 40
 icon: 🗃️
 description: 'Таблица по DQL-lite (storage-index)'

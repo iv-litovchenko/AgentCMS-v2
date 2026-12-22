@@ -1,0 +1,12 @@
+name: PHP
+status: active
+extends: md-blocks/_base
+group: code
+sort: 4
+icon: 🐘
+description: 'Код PHP'
+template: |
+  ```php
+  <?php
+
+  ```

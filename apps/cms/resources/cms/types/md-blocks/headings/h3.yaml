@@ -1,12 +1,9 @@
 name: 'Заголовок H3'
-group: structure
-sort: 2
+status: active
+extends: md-blocks/_base
+group: headings
+sort: 3
 icon: 3️⃣
 description: Подраздел
-template: |+
-
+template: |
   ### Подраздел
-
-  Текст подраздела.
-
-status: active

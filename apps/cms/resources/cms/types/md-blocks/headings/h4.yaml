@@ -1,0 +1,9 @@
+name: 'Заголовок H4'
+status: active
+extends: md-blocks/_base
+group: headings
+sort: 4
+icon: 4️⃣
+description: 'Подпункт'
+template: |
+  #### Подпункт

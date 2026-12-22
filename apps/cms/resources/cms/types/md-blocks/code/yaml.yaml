@@ -1,0 +1,11 @@
+name: YAML
+status: active
+extends: md-blocks/_base
+group: code
+sort: 8
+icon: 📋
+description: 'Фрагмент YAML'
+template: |
+  ```yaml
+  key: value
+  ```

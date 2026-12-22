@@ -1,0 +1,284 @@
+var INSERT_ROOT_SELECTOR = '[data-acms-md-block-insert]';
+var PANEL_SELECTOR = '[data-acms-md-block-panel]';
+var CATALOG_SELECTOR = '[data-acms-md-block-catalog]';
+var GROUP_TAB_SELECTOR = '[data-acms-md-block-group-filter]';
+var GROUP_SECTION_SELECTOR = '[data-acms-md-block-group]';
+
+function syncCaretMemory(textarea) {
+  if (!textarea._acmsLastCaret) {
+    textarea._acmsLastCaret = { start: 0, end: 0 };
+  }
+  if (textarea.selectionStart === undefined || textarea.selectionEnd === undefined) {
+    return;
+  }
+  textarea._acmsLastCaret.start = textarea.selectionStart;
+  textarea._acmsLastCaret.end = textarea.selectionEnd;
+}
+
+function bindCaretMemory(textarea) {
+  if (textarea.getAttribute('data-acms-md-block-caret') === '1') {
+    return;
+  }
+  textarea.setAttribute('data-acms-md-block-caret', '1');
+  textarea._acmsLastCaret = { start: textarea.value.length, end: textarea.value.length };
+  textarea.addEventListener('keyup', function () {
+    syncCaretMemory(textarea);
+  });
+  textarea.addEventListener('mouseup', function () {
+    syncCaretMemory(textarea);
+  });
+  textarea.addEventListener('select', function () {
+    syncCaretMemory(textarea);
+  });
+  textarea.addEventListener('input', function () {
+    syncCaretMemory(textarea);
+  });
+  syncCaretMemory(textarea);
+}
+
+function resolveInsertRange(textarea) {
+  if (document.activeElement === textarea) {
+    if (textarea.selectionStart !== undefined && textarea.selectionEnd !== undefined) {
+      return {
+        start: textarea.selectionStart,
+        end: textarea.selectionEnd,
+      };
+    }
+  }
+  if (textarea._acmsLastCaret) {
+    return {
+      start: textarea._acmsLastCaret.start,
+      end: textarea._acmsLastCaret.end,
+    };
+  }
+  var endPos = textarea.value.length;
+  return { start: endPos, end: endPos };
+}
+
+function focusTextarea(textarea) {
+  try {
+    textarea.focus({ preventScroll: true });
+  } catch (e) {
+    textarea.focus();
+  }
+}
+
+function insertMarkdownAtCursor(textarea, markdown) {
+  var range = resolveInsertRange(textarea);
+  var start = range.start;
+  var end = range.end;
+  var value = textarea.value;
+  var before = value.substring(0, start);
+  var after = value.substring(end);
+  var prefix = '';
+  if (before.length > 0 && before.charAt(before.length - 1) !== '\n') {
+    prefix = '\n';
+  }
+  var snippet = prefix + markdown;
+  if (after.length > 0 && after.charAt(0) !== '\n') {
+    snippet = snippet + '\n';
+  }
+  textarea.value = before + snippet + after;
+  var caret = before.length + snippet.length;
+  focusTextarea(textarea);
+  textarea.setSelectionRange(caret, caret);
+  syncCaretMemory(textarea);
+  textarea.dispatchEvent(new Event('input', { bubbles: true }));
+}
+
+function findBodyTextarea(root) {
+  var stack = root.closest('.acms-disk-node-body-stack');
+  if (stack) {
+    var stackArea = stack.querySelector('textarea[name="disk_node_body"]');
+    if (stackArea) {
+      return stackArea;
+    }
+  }
+  var field = root.closest('.acms-disk-node-body-field');
+  if (!field) {
+    return null;
+  }
+  return field.querySelector('textarea[name="disk_node_body"]');
+}
+
+function catalogTemplateById(catalog) {
+  var map = {};
+  if (!catalog || !catalog.groups) {
+    return map;
+  }
+  var gi;
+  for (gi = 0; gi < catalog.groups.length; gi = gi + 1) {
+    var group = catalog.groups[gi];
+    if (!group || !group.blocks) {
+      continue;
+    }
+    var bi;
+    for (bi = 0; bi < group.blocks.length; bi = bi + 1) {
+      var block = group.blocks[bi];
+      if (!block || !block.id || !block.template) {
+        continue;
+      }
+      map[block.id] = block.template;
+    }
+  }
+  return map;
+}
+
+function readCatalog(root) {
+  if (root._acmsMdBlockCatalog) {
+    return root._acmsMdBlockCatalog;
+  }
+  var node = root.querySelector(CATALOG_SELECTOR);
+  if (!node || !node.textContent) {
+    return null;
+  }
+  try {
+    var parsed = JSON.parse(node.textContent);
+    root._acmsMdBlockCatalog = parsed;
+    root._acmsMdBlockTemplates = catalogTemplateById(parsed);
+    return parsed;
+  } catch (e) {
+    return null;
+  }
+}
+
+function applyGroupFilter(root, groupId) {
+  var filterId = '';
+  if (groupId) {
+    filterId = groupId;
+  }
+  root.setAttribute('data-acms-md-block-active-filter', filterId);
+  var sections = root.querySelectorAll(GROUP_SECTION_SELECTOR);
+  var i;
+  for (i = 0; i < sections.length; i = i + 1) {
+    var section = sections[i];
+    var id = section.getAttribute('data-acms-md-block-group');
+    if (filterId === '' || filterId === id) {
+      section.hidden = false;
+    } else {
+      section.hidden = true;
+    }
+  }
+  var tabs = root.querySelectorAll(GROUP_TAB_SELECTOR);
+  var isOpen = root.getAttribute('data-acms-md-block-open') === '1';
+  for (i = 0; i < tabs.length; i = i + 1) {
+    var tab = tabs[i];
+    var tabId = tab.getAttribute('data-acms-md-block-group-filter');
+    var selected = isOpen && filterId !== '' && tabId === filterId;
+    tab.setAttribute('aria-selected', selected ? 'true' : 'false');
+    tab.setAttribute('aria-expanded', selected ? 'true' : 'false');
+    if (selected) {
+      tab.classList.add('acms-md-block-insert__group-tab--active');
+    } else {
+      tab.classList.remove('acms-md-block-insert__group-tab--active');
+    }
+  }
+}
+
+function closePanel(root, panel) {
+  panel.classList.add('hidden');
+  panel.hidden = true;
+  root.removeAttribute('data-acms-md-block-open');
+  applyGroupFilter(root, '');
+}
+
+function openPanel(root, panel) {
+  readCatalog(root);
+  panel.classList.remove('hidden');
+  panel.hidden = false;
+  root.setAttribute('data-acms-md-block-open', '1');
+}
+
+function openPanelWithFilter(root, groupId) {
+  var panel = root.querySelector(PANEL_SELECTOR);
+  if (!panel) {
+    return;
+  }
+  applyGroupFilter(root, groupId);
+  openPanel(root, panel);
+  applyGroupFilter(root, groupId);
+}
+
+function bindRoot(root) {
+  var panel = root.querySelector(PANEL_SELECTOR);
+  if (!panel) {
+    return;
+  }
+
+  var textarea = findBodyTextarea(root);
+  if (textarea) {
+    bindCaretMemory(textarea);
+  }
+
+  var groupTabs = root.querySelectorAll(GROUP_TAB_SELECTOR);
+  var ti;
+  for (ti = 0; ti < groupTabs.length; ti = ti + 1) {
+    (function (tab) {
+      tab.addEventListener('mousedown', function (event) {
+        event.preventDefault();
+      });
+      tab.addEventListener('click', function (event) {
+        event.preventDefault();
+        event.stopPropagation();
+        var groupId = tab.getAttribute('data-acms-md-block-group-filter');
+        if (!groupId) {
+          return;
+        }
+        var panelEl = root.querySelector(PANEL_SELECTOR);
+        if (!panelEl) {
+          return;
+        }
+        var activeFilter = root.getAttribute('data-acms-md-block-active-filter') || '';
+        var isOpen = root.getAttribute('data-acms-md-block-open') === '1';
+        if (isOpen && activeFilter === groupId) {
+          closePanel(root, panelEl);
+          return;
+        }
+        openPanelWithFilter(root, groupId);
+      });
+    })(groupTabs[ti]);
+  }
+
+  applyGroupFilter(root, '');
+
+  panel.addEventListener('mousedown', function (event) {
+    if (event.target.closest('[data-acms-md-block-pick]')) {
+      event.preventDefault();
+    }
+  });
+
+  panel.addEventListener('click', function (event) {
+    var pick = event.target.closest('[data-acms-md-block-pick]');
+    if (!pick) {
+      return;
+    }
+    readCatalog(root);
+    var blockId = pick.getAttribute('data-block-id');
+    var template = '';
+    if (blockId && root._acmsMdBlockTemplates && root._acmsMdBlockTemplates[blockId]) {
+      template = root._acmsMdBlockTemplates[blockId];
+    }
+    if (!template) {
+      return;
+    }
+    var bodyTextarea = findBodyTextarea(root);
+    if (!bodyTextarea) {
+      return;
+    }
+    insertMarkdownAtCursor(bodyTextarea, template);
+  });
+}
+
+function bootMdBlockInsert() {
+  var roots = document.querySelectorAll(INSERT_ROOT_SELECTOR);
+  var i;
+  for (i = 0; i < roots.length; i = i + 1) {
+    bindRoot(roots[i]);
+  }
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', bootMdBlockInsert);
+} else {
+  bootMdBlockInsert();
+}

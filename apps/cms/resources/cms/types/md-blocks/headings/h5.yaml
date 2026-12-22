@@ -1,0 +1,9 @@
+name: 'Заголовок H5'
+status: active
+extends: md-blocks/_base
+group: headings
+sort: 5
+icon: 5️⃣
+description: 'Мелкий заголовок'
+template: |
+  ##### Мелкий заголовок

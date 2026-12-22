@@ -1,0 +1,11 @@
+name: 'Bash / shell'
+status: active
+extends: md-blocks/_base
+group: code
+sort: 2
+icon: 🐚
+description: 'Команды Linux, shell'
+template: |
+  ```bash
+  # команда
+  ```

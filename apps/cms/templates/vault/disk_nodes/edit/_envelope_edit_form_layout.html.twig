@@ -35,6 +35,8 @@
                             {% include 'vault/_disk_node_body_textarea_field.html.twig' with {
                                 field_suffix: _field_suffix,
                                 edit_body_text: edit_body_text|default(''),
+                                disk_node_md_block_insert_enabled: disk_node_md_block_insert_enabled|default(false),
+                                vault: vault,
                             } %}
                             {% include 'vault/_disk_node_body_asset_paths.html.twig' %}
                         </div>
@@ -171,6 +173,8 @@
                     {% include 'vault/_disk_node_body_textarea_field.html.twig' with {
                         field_suffix: _field_suffix,
                         edit_body_text: edit_body_text|default(''),
+                        disk_node_md_block_insert_enabled: disk_node_md_block_insert_enabled|default(false),
+                        vault: vault,
                     } %}
                     {% include 'vault/_disk_node_body_asset_paths.html.twig' %}
                 </div>
