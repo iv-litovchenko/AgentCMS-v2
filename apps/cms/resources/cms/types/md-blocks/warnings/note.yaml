@@ -1,0 +1,10 @@
+name: NOTE
+status: active
+extends: md-blocks/_base
+group: warnings
+sort: 1
+icon: ℹ️
+description: 'GitHub Alert — заметка'
+template: |
+  > [!NOTE]
+  > Текст заметки для читателя.

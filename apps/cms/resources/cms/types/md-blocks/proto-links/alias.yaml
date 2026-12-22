@@ -1,0 +1,9 @@
+name: 'Wikilink с подписью'
+status: active
+extends: md-blocks/_base
+group: proto-links
+sort: 2
+icon: 🔗
+description: '[[путь|отображаемый текст]]'
+template: |
+  [[Путь/К записи|Подпись ссылки]]

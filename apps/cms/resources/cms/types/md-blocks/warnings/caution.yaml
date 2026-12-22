@@ -1,0 +1,10 @@
+name: CAUTION
+status: active
+extends: md-blocks/_base
+group: warnings
+sort: 5
+icon: 🛑
+description: 'GitHub Alert — осторожно'
+template: |
+  > [!CAUTION]
+  > Действуйте осторожно.

@@ -188,6 +188,9 @@ class MdBlockPaletteService
         $fallbackOrder = [
             'headings',
             'lists',
+            'proto-links',
+            'images',
+            'warnings',
             'markers',
             'code',
             'tables',
@@ -198,6 +201,9 @@ class MdBlockPaletteService
         $fallbackNames = [
             'headings' => 'Заголовки',
             'lists' => 'Списки',
+            'proto-links' => 'Прото-ссылки',
+            'images' => 'Картинки',
+            'warnings' => 'Предупреждения',
             'markers' => 'Пометки',
             'code' => 'Код',
             'tables' => 'Таблицы',

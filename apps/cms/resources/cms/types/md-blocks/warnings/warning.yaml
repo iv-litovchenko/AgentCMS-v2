@@ -1,0 +1,10 @@
+name: WARNING
+status: active
+extends: md-blocks/_base
+group: warnings
+sort: 4
+icon: ⚠️
+description: 'GitHub Alert — предупреждение (свой заголовок)'
+template: |
+  > [!WARNING] Внимание
+  > Текст предупреждения.

@@ -1,0 +1,10 @@
+name: IMPORTANT
+status: active
+extends: md-blocks/_base
+group: warnings
+sort: 3
+icon: ❗
+description: 'GitHub Alert — важно'
+template: |
+  > [!IMPORTANT]
+  > Важная информация.

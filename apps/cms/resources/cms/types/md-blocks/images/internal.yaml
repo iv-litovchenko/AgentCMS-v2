@@ -1,0 +1,9 @@
+name: 'Картинка из vault'
+status: active
+extends: md-blocks/_base
+group: images
+sort: 1
+icon: 🖼️
+description: 'Путь pasted/ или 0--storage/…'
+template: |
+  ![Описание изображения](pasted/demo.png)

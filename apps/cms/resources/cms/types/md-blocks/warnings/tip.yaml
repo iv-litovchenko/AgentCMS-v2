@@ -1,0 +1,10 @@
+name: TIP
+status: active
+extends: md-blocks/_base
+group: warnings
+sort: 2
+icon: 💡
+description: 'GitHub Alert — подсказка'
+template: |
+  > [!TIP]
+  > Полезная подсказка.

@@ -1,0 +1,9 @@
+name: 'Внешняя картинка'
+status: active
+extends: md-blocks/_base
+group: images
+sort: 2
+icon: 🌐
+description: 'URL https://…'
+template: |
+  ![Описание](https://example.com/image.png)
