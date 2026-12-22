@@ -2,6 +2,7 @@ name: 'Заголовок H5'
 status: active
 extends: md-blocks/_base
 group: headings
+insertMode: block
 sort: 5
 icon: 5️⃣
 description: 'Мелкий заголовок'

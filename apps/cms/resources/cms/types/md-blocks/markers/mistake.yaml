@@ -1,5 +1,6 @@
 name: 'Маркер · Ошибка'
 group: markers
+insertMode: block
 status: active
 sort: 7
 icon: ✕

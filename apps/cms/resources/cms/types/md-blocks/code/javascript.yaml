@@ -2,6 +2,7 @@ name: JavaScript
 status: active
 extends: md-blocks/_base
 group: code
+insertMode: block
 sort: 6
 icon: 📜
 description: 'Код JavaScript'

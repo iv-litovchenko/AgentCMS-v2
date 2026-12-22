@@ -2,6 +2,7 @@ name: 'Внешняя картинка'
 status: active
 extends: md-blocks/_base
 group: images
+insertMode: inline
 sort: 2
 icon: 🌐
 description: 'URL https://…'

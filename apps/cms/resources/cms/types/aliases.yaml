@@ -1,5 +1,5 @@
 # Автогенерация migrate-types-from-notes.php — dot-id → путь
-architecture: viz/architecture
+architecture: md-blocks/visualization/architecture
 awn.content.comment: content/comment
 awn.content.sidecar: content/sidecar
 awn.annotation.comment: content/comment
@@ -48,6 +48,11 @@ awn.block.mermaid-mindmap: md-blocks/visualization/mindmap
 awn.block.mermaid-pie: md-blocks/visualization/pie
 awn.block.mermaid-sequence: md-blocks/visualization/sequence
 awn.block.mermaid-state: md-blocks/visualization/state
+awn.block.mermaid-architecture: md-blocks/visualization/architecture
+awn.block.mermaid-concept: md-blocks/visualization/concept
+awn.block.mermaid-decision: md-blocks/visualization/decision
+awn.block.mermaid-timeline: md-blocks/visualization/timeline
+awn.block.mermaid-people: md-blocks/visualization/people
 awn.block.note: md-blocks/misc/note
 awn.block.ol: md-blocks/lists/ol
 awn.block.paragraph: md-blocks/misc/paragraph
@@ -376,13 +381,12 @@ awn.slot.todo-single: slots/single-file/todo
 awn.slot.state: slots/single-file/state
 awn.slot.main-env: slots/single-file/main-env
 awn.slot.archive: slots/multi-file/archive
-concept: viz/concept
-decision: viz/decision
-flowchart: viz/flowchart
+concept: md-blocks/visualization/concept
+decision: md-blocks/visualization/decision
+flowchart: md-blocks/visualization/flowchart
 geo: viz/geo
-goaltree: viz/goaltree
-mindmap: viz/mindmap
-people: viz/people
+mindmap: md-blocks/visualization/mindmap
+people: md-blocks/visualization/people
 roadmap: viz/roadmap
 scene3d: viz/scene3d
-timeline: viz/timeline
+timeline: md-blocks/visualization/timeline

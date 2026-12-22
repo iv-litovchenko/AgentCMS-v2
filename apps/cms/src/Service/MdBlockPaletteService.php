@@ -18,7 +18,7 @@ class MdBlockPaletteService
     }
 
     /**
-     * @return array{groups: list<array{id: string, label: string, blocks: list<array{id: string, label: string, icon: string, template: string}>}>}
+     * @return array{groups: list<array{id: string, label: string, blocks: list<array{id: string, label: string, icon: string, template: string, insertMode: string}>}>}
      */
     public function buildPalette(string $vaultSlug): array
     {
@@ -26,7 +26,7 @@ class MdBlockPaletteService
         $groupOrder = $meta['groupOrder'];
         $groupNames = $meta['groupNames'];
 
-        /** @var array<string, list<array{id: string, label: string, icon: string, template: string, sort: int}>> $bucket */
+        /** @var array<string, list<array{id: string, label: string, icon: string, template: string, insertMode: string, sort: int}>> $bucket */
         $bucket = [];
 
         foreach ($this->typeSchemaRegistry->listResolvedTypeIds($vaultSlug) as $typeId) {
@@ -43,7 +43,8 @@ class MdBlockPaletteService
             if ($this->isHiddenStatus($def)) {
                 continue;
             }
-            $template = $this->readTemplate($def);
+            $insertMode = $this->readInsertMode($def);
+            $template = $this->readTemplate($def, $insertMode);
             if ($template === '') {
                 continue;
             }
@@ -83,6 +84,7 @@ class MdBlockPaletteService
                 'label' => $label,
                 'icon' => $icon,
                 'template' => $template,
+                'insertMode' => $insertMode,
                 'sort' => $sort,
             ];
         }
@@ -112,6 +114,7 @@ class MdBlockPaletteService
                     'label' => $block['label'],
                     'icon' => $block['icon'],
                     'template' => $block['template'],
+                    'insertMode' => $block['insertMode'],
                 ];
             }
 
@@ -167,7 +170,7 @@ class MdBlockPaletteService
     /**
      * @param array<string, mixed> $def
      */
-    private function readTemplate(array $def): string
+    private function readTemplate(array $def, string $insertMode): string
     {
         if (!isset($def['template']) || !is_string($def['template'])) {
             return '';
@@ -177,7 +180,35 @@ class MdBlockPaletteService
             return '';
         }
 
-        return rtrim($template, "\n") . "\n";
+        $trimmed = rtrim($template, "\n");
+        if ($insertMode === 'wrap' || $insertMode === 'inline') {
+            return $trimmed;
+        }
+
+        return $trimmed . "\n";
+    }
+
+    /**
+     * @param array<string, mixed> $def
+     */
+    private function readInsertMode(array $def): string
+    {
+        $fallback = 'block';
+        if (!isset($def['insertMode']) || !is_string($def['insertMode'])) {
+            return $fallback;
+        }
+        $mode = trim($def['insertMode']);
+        if ($mode === 'inline') {
+            return 'inline';
+        }
+        if ($mode === 'wrap') {
+            return 'wrap';
+        }
+        if ($mode === 'block') {
+            return 'block';
+        }
+
+        return $fallback;
     }
 
     /**
@@ -187,6 +218,7 @@ class MdBlockPaletteService
     {
         $fallbackOrder = [
             'headings',
+            'format',
             'lists',
             'proto-links',
             'images',
@@ -200,8 +232,9 @@ class MdBlockPaletteService
         ];
         $fallbackNames = [
             'headings' => 'Заголовки',
+            'format' => 'Формат',
             'lists' => 'Списки',
-            'proto-links' => 'Прото-ссылки',
+            'proto-links' => 'Ссылки',
             'images' => 'Картинки',
             'warnings' => 'Предупреждения',
             'markers' => 'Пометки',

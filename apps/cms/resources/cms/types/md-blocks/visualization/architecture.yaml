@@ -1,0 +1,20 @@
+name: Архитектура
+status: active
+extends: md-blocks/_base
+group: visualization
+insertMode: block
+sort: 9
+icon: 🏗
+description: 'Компоненты и потоки данных — flowchart TB'
+template: |
+  ```mermaid
+  flowchart TB
+    subgraph Client["Клиент"]
+      UI[UI]
+    end
+    subgraph Server["Сервер"]
+      API[API]
+      Store[(Хранилище)]
+    end
+    UI --> API --> Store
+  ```

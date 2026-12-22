@@ -2,6 +2,7 @@ name: WARNING
 status: active
 extends: md-blocks/_base
 group: warnings
+insertMode: block
 sort: 4
 icon: ⚠️
 description: 'GitHub Alert — предупреждение (свой заголовок)'

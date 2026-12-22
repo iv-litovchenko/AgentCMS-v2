@@ -1,0 +1,9 @@
+name: Ссылка
+status: active
+extends: md-blocks/_base
+group: format
+sort: 8
+icon: 🔗
+insertMode: wrap
+description: '[текст](url)'
+template: '[{{selection}}](https://example.com)'

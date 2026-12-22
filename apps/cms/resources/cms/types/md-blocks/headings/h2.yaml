@@ -2,6 +2,7 @@ name: 'Заголовок H2'
 status: active
 extends: md-blocks/_base
 group: headings
+insertMode: block
 sort: 2
 icon: 2️⃣
 description: 'Раздел второго уровня'

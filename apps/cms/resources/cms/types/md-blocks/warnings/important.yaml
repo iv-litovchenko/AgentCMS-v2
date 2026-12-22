@@ -2,6 +2,7 @@ name: IMPORTANT
 status: active
 extends: md-blocks/_base
 group: warnings
+insertMode: block
 sort: 3
 icon: ❗
 description: 'GitHub Alert — важно'

@@ -1,5 +1,6 @@
 name: 'Маркер · Повторить'
 group: markers
+insertMode: block
 status: active
 sort: 9
 icon: ↻

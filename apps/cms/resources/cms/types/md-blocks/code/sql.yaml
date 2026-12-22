@@ -2,6 +2,7 @@ name: SQL
 status: active
 extends: md-blocks/_base
 group: code
+insertMode: block
 sort: 7
 icon: 🗃
 description: 'Запрос SQL'

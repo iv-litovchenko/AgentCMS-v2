@@ -1,5 +1,6 @@
 name: 'Нумерованный список'
 group: lists
+insertMode: block
 sort: 2
 icon: 🔢
 description: 'Шаги или порядок'

@@ -1,5 +1,6 @@
 name: 'Диаграмма Ганта'
 group: visualization
+insertMode: block
 sort: 3
 icon: 📅
 description: 'Roadmap и сроки задач'

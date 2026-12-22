@@ -1,7 +1,8 @@
-name: 'Картинка из vault'
+name: 'Внутренняя картинка'
 status: active
 extends: md-blocks/_base
 group: images
+insertMode: inline
 sort: 1
 icon: 🖼️
 description: 'Путь pasted/ или 0--storage/…'

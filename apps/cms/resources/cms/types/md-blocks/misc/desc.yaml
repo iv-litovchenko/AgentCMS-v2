@@ -1,5 +1,6 @@
 name: 'Краткое описание'
 group: misc
+insertMode: block
 sort: 1
 icon: 🏷️
 description: 'Превью + полный текст'

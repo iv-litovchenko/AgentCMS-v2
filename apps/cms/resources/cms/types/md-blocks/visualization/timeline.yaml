@@ -1,0 +1,16 @@
+name: 'Лента времени'
+status: active
+extends: md-blocks/_base
+group: visualization
+insertMode: block
+sort: 12
+icon: ⏳
+description: 'События на оси времени — mermaid timeline'
+template: |
+  ```mermaid
+  timeline
+    title История
+    section 2026
+      Q1 : Старт
+      Q2 : Этап 2
+  ```

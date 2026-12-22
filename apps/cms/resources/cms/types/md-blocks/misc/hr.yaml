@@ -1,5 +1,6 @@
 name: Разделитель
 group: misc
+insertMode: block
 sort: 3
 icon: ➖
 description: 'Горизонтальная линия'

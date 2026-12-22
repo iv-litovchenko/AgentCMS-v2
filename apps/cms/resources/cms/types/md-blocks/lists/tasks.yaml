@@ -1,5 +1,6 @@
 name: Чеклист
 group: lists
+insertMode: block
 sort: 3
 icon: ☑️
 description: 'Задачи с галочками'

@@ -1,5 +1,6 @@
 name: 'Диаграмма состояний'
 group: visualization
+insertMode: block
 sort: 6
 icon: 🔁
 description: 'Состояния и переходы'

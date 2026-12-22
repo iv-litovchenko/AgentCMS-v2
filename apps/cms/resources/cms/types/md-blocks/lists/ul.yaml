@@ -1,5 +1,6 @@
 name: 'Маркированный список'
 group: lists
+insertMode: block
 sort: 1
 icon: 📋
 description: 'Пункты с буллетами'

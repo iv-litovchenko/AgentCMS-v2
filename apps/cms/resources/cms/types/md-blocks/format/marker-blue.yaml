@@ -1,0 +1,9 @@
+name: 'Выделение синим'
+status: active
+extends: md-blocks/_base
+group: format
+sort: 7
+icon: 🔵
+insertMode: wrap
+description: '=={blue}текст=='
+template: '=={blue}{{selection}}=='

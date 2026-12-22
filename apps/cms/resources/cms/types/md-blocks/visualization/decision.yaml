@@ -1,0 +1,17 @@
+name: 'Дерево решений'
+status: active
+extends: md-blocks/_base
+group: visualization
+insertMode: block
+sort: 11
+icon: 🌳
+description: 'Ветвления «если — то»'
+template: |
+  ```mermaid
+  flowchart TD
+    Q{Вопрос?}
+    Q -->|вариант A| A[Действие A]
+    Q -->|вариант B| B[Действие B]
+    A --> R[Результат]
+    B --> R
+  ```

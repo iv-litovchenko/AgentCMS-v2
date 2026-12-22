@@ -1,0 +1,9 @@
+name: Курсив
+status: active
+extends: md-blocks/_base
+group: format
+sort: 3
+icon: 𝐼
+insertMode: wrap
+description: '*выделение*'
+template: '*{{selection}}*'

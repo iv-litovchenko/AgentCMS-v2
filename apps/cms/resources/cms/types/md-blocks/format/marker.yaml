@@ -1,0 +1,9 @@
+name: 'Выделение жёлтым'
+status: active
+extends: md-blocks/_base
+group: format
+sort: 6
+icon: 🖍️
+insertMode: wrap
+description: '==выделение=='
+template: '=={{selection}}=='

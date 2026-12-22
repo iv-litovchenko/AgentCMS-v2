@@ -1,0 +1,10 @@
+name: 'Вводный абзац'
+status: active
+extends: md-blocks/_base
+group: format
+sort: 1
+icon: 📝
+insertMode: block
+description: 'Текст с новой строки'
+template: |
+  Краткий вводный абзац.

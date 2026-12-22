@@ -1,5 +1,6 @@
 name: ER-диаграмма
 group: visualization
+insertMode: block
 sort: 7
 icon: 🗄️
 description: 'Сущности и связи в БД'

@@ -1,6 +1,7 @@
 status: active
 groupOrder:
   - headings
+  - format
   - lists
   - proto-links
   - images
@@ -13,8 +14,9 @@ groupOrder:
   - misc
 groupNames:
   headings: Заголовки
+  format: Формат
   lists: Списки
-  proto-links: Прото-ссылки
+  proto-links: Ссылки
   images: Картинки
   warnings: Предупреждения
   markers: Пометки

@@ -2,6 +2,7 @@ name: 'Код без языка'
 status: active
 extends: md-blocks/_base
 group: code
+insertMode: block
 sort: 1
 icon: 💻
 description: 'Fenced-блок без подсветки языка'

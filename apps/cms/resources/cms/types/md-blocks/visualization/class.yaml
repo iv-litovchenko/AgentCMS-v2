@@ -1,5 +1,6 @@
 name: 'Диаграмма классов'
 group: visualization
+insertMode: block
 sort: 5
 icon: 🏗️
 description: 'UML — классы и связи'

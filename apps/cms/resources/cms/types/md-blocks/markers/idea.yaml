@@ -1,5 +1,6 @@
 name: 'Маркер · Идея'
 group: markers
+insertMode: block
 status: active
 sort: 1
 icon: ★

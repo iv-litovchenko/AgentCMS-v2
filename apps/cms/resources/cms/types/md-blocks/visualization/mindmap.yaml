@@ -1,5 +1,6 @@
 name: 'Mind map'
 group: visualization
+insertMode: block
 sort: 8
 icon: 🧠
 description: 'Древовидная карта идей'

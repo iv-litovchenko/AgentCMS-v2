@@ -1,0 +1,15 @@
+name: 'Концептуальная карта'
+status: active
+extends: md-blocks/_base
+group: visualization
+insertMode: block
+sort: 10
+icon: 🔗
+description: 'Сеть понятий и связей'
+template: |
+  ```mermaid
+  flowchart LR
+    A[Понятие A] ---|связь| B[Понятие B]
+    B --> C[Понятие C]
+    A -.-> D[Понятие D]
+  ```

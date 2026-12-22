@@ -1,5 +1,6 @@
 name: Блок-схема
 group: visualization
+insertMode: block
 sort: 1
 icon: 🔀
 description: 'Flowchart — процессы и ветвления'

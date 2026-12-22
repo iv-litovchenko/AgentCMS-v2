@@ -1,5 +1,6 @@
 name: 'ACMS Dataview (DQL)'
 group: dql
+insertMode: block
 sort: 42
 icon: 📊
 description: 'DQL-lite, fence-tag acms-dataview (```dataview — алиас Obsidian)'

@@ -5,6 +5,10 @@ var GROUP_TAB_SELECTOR = '[data-acms-md-block-group-filter]';
 var GROUP_SECTION_SELECTOR = '[data-acms-md-block-group]';
 var SEARCH_SELECTOR = '[data-acms-md-block-search]';
 var PICK_SELECTOR = '[data-acms-md-block-pick]';
+var HINT_SELECTOR = '[data-acms-md-block-insert-hint]';
+var UNDO_BTN_SELECTOR = '[data-acms-md-block-undo]';
+var REDO_BTN_SELECTOR = '[data-acms-md-block-redo]';
+var SELECTION_PLACEHOLDER = '{{selection}}';
 
 function syncCaretMemory(textarea) {
   if (!textarea._acmsLastCaret) {
@@ -65,27 +69,150 @@ function focusTextarea(textarea) {
   }
 }
 
-function insertMarkdownAtCursor(textarea, markdown) {
-  var range = resolveInsertRange(textarea);
-  var start = range.start;
-  var end = range.end;
-  var value = textarea.value;
-  var before = value.substring(0, start);
-  var after = value.substring(end);
-  var prefix = '';
-  if (before.length > 0 && before.charAt(before.length - 1) !== '\n') {
-    prefix = '\n';
+function isLineStart(pos, value) {
+  if (pos === 0) {
+    return true;
   }
-  var snippet = prefix + markdown;
-  if (after.length > 0 && after.charAt(0) !== '\n') {
-    snippet = snippet + '\n';
+  if (value.charAt(pos - 1) === '\n') {
+    return true;
   }
-  textarea.value = before + snippet + after;
-  var caret = before.length + snippet.length;
+  return false;
+}
+
+function showInsertHint(root, message) {
+  var hint = root.querySelector(HINT_SELECTOR);
+  if (!hint) {
+    return;
+  }
+  if (!message) {
+    hint.hidden = true;
+    hint.textContent = '';
+    return;
+  }
+  hint.hidden = false;
+  hint.textContent = message;
+  if (root._acmsMdBlockHintTimer) {
+    clearTimeout(root._acmsMdBlockHintTimer);
+  }
+  root._acmsMdBlockHintTimer = setTimeout(function () {
+    showInsertHint(root, '');
+  }, 4500);
+}
+
+function applyWrapTemplate(template, selectionText) {
+  var parts = template.split(SELECTION_PLACEHOLDER);
+  var result = '';
+  var i;
+  for (i = 0; i < parts.length; i = i + 1) {
+    result = result + parts[i];
+    if (i < parts.length - 1) {
+      result = result + selectionText;
+    }
+  }
+  return result;
+}
+
+function commitTextareaEdit(textarea, replaceStart, replaceEnd, snippet) {
   focusTextarea(textarea);
+  textarea.setSelectionRange(replaceStart, replaceEnd);
+  var inserted = false;
+  if (typeof document.execCommand === 'function') {
+    try {
+      inserted = document.execCommand('insertText', false, snippet);
+    } catch (err) {
+      inserted = false;
+    }
+  }
+  if (!inserted) {
+    var value = textarea.value;
+    var before = value.substring(0, replaceStart);
+    var after = value.substring(replaceEnd);
+    textarea.value = before + snippet + after;
+  }
+  var caret = replaceStart + snippet.length;
   textarea.setSelectionRange(caret, caret);
   syncCaretMemory(textarea);
   textarea.dispatchEvent(new Event('input', { bubbles: true }));
+}
+
+function runTextareaHistoryCommand(textarea, command) {
+  if (!textarea) {
+    return;
+  }
+  focusTextarea(textarea);
+  if (typeof document.execCommand !== 'function') {
+    return;
+  }
+  try {
+    document.execCommand(command);
+  } catch (err) {
+    return;
+  }
+  syncCaretMemory(textarea);
+  textarea.dispatchEvent(new Event('input', { bubbles: true }));
+}
+
+function insertMarkdownBlock(textarea, root, blockDef) {
+  var mode = 'block';
+  if (blockDef.insertMode) {
+    mode = blockDef.insertMode;
+  }
+  var template = blockDef.template;
+  if (!template) {
+    return;
+  }
+  template = template.replace(/\r\n/g, '\n');
+  if (mode === 'wrap' || mode === 'inline') {
+    while (template.length > 0 && template.charAt(template.length - 1) === '\n') {
+      template = template.substring(0, template.length - 1);
+    }
+  }
+
+  var range = resolveInsertRange(textarea);
+  var value = textarea.value;
+  var start = range.start;
+  var end = range.end;
+
+  if (mode === 'wrap') {
+    if (start >= end) {
+      showInsertHint(root, 'Выделите фрагмент текста для обёртки.');
+      return;
+    }
+    var selected = value.substring(start, end);
+    var wrapped = applyWrapTemplate(template, selected);
+    commitTextareaEdit(textarea, start, end, wrapped);
+    showInsertHint(root, '');
+    return;
+  }
+
+  if (mode === 'inline') {
+    var inlineEnd = end;
+    if (inlineEnd < start) {
+      inlineEnd = start;
+    }
+    commitTextareaEdit(textarea, start, inlineEnd, template);
+    showInsertHint(root, '');
+    return;
+  }
+
+  start = range.start;
+  if (end > start) {
+    start = range.start;
+  }
+  if (!isLineStart(start, value)) {
+    showInsertHint(root, 'Блок вставляется только с начала строки — поставьте курсор после перевода строки.');
+    return;
+  }
+
+  var tailFromStart = value.substring(start);
+  var snippetBlock = template;
+  if (tailFromStart.length > 0 && tailFromStart.charAt(0) !== '\n') {
+    if (!snippetBlock.match(/\n$/)) {
+      snippetBlock = snippetBlock + '\n';
+    }
+  }
+  commitTextareaEdit(textarea, start, start, snippetBlock);
+  showInsertHint(root, '');
 }
 
 function findBodyTextarea(root) {
@@ -103,7 +230,7 @@ function findBodyTextarea(root) {
   return field.querySelector('textarea[name="disk_node_body"]');
 }
 
-function catalogTemplateById(catalog) {
+function catalogBlocksById(catalog) {
   var map = {};
   if (!catalog || !catalog.groups) {
     return map;
@@ -120,7 +247,14 @@ function catalogTemplateById(catalog) {
       if (!block || !block.id || !block.template) {
         continue;
       }
-      map[block.id] = block.template;
+      var insertMode = 'block';
+      if (block.insertMode) {
+        insertMode = block.insertMode;
+      }
+      map[block.id] = {
+        template: block.template,
+        insertMode: insertMode,
+      };
     }
   }
   return map;
@@ -137,7 +271,7 @@ function readCatalog(root) {
   try {
     var parsed = JSON.parse(node.textContent);
     root._acmsMdBlockCatalog = parsed;
-    root._acmsMdBlockTemplates = catalogTemplateById(parsed);
+    root._acmsMdBlockBlocks = catalogBlocksById(parsed);
     return parsed;
   } catch (e) {
     return null;
@@ -296,6 +430,30 @@ function bindRoot(root) {
     bindCaretMemory(textarea);
   }
 
+  var undoBtn = root.querySelector(UNDO_BTN_SELECTOR);
+  if (undoBtn) {
+    undoBtn.addEventListener('mousedown', function (event) {
+      event.preventDefault();
+    });
+    undoBtn.addEventListener('click', function (event) {
+      event.preventDefault();
+      var bodyTextarea = findBodyTextarea(root);
+      runTextareaHistoryCommand(bodyTextarea, 'undo');
+    });
+  }
+
+  var redoBtn = root.querySelector(REDO_BTN_SELECTOR);
+  if (redoBtn) {
+    redoBtn.addEventListener('mousedown', function (event) {
+      event.preventDefault();
+    });
+    redoBtn.addEventListener('click', function (event) {
+      event.preventDefault();
+      var bodyTextarea = findBodyTextarea(root);
+      runTextareaHistoryCommand(bodyTextarea, 'redo');
+    });
+  }
+
   var groupTabs = root.querySelectorAll(GROUP_TAB_SELECTOR);
   var ti;
   for (ti = 0; ti < groupTabs.length; ti = ti + 1) {
@@ -355,18 +513,18 @@ function bindRoot(root) {
     }
     readCatalog(root);
     var blockId = pick.getAttribute('data-block-id');
-    var template = '';
-    if (blockId && root._acmsMdBlockTemplates && root._acmsMdBlockTemplates[blockId]) {
-      template = root._acmsMdBlockTemplates[blockId];
+    var blockDef = null;
+    if (blockId && root._acmsMdBlockBlocks && root._acmsMdBlockBlocks[blockId]) {
+      blockDef = root._acmsMdBlockBlocks[blockId];
     }
-    if (!template) {
+    if (!blockDef || !blockDef.template) {
       return;
     }
     var bodyTextarea = findBodyTextarea(root);
     if (!bodyTextarea) {
       return;
     }
-    insertMarkdownAtCursor(bodyTextarea, template);
+    insertMarkdownBlock(bodyTextarea, root, blockDef);
   });
 }
 

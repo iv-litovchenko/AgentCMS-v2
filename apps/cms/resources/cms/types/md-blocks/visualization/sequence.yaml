@@ -1,5 +1,6 @@
 name: 'Диаграмма последовательности'
 group: visualization
+insertMode: block
 sort: 2
 icon: ↔️
 description: 'Взаимодействие участников во времени'

@@ -2,6 +2,7 @@ name: 'Wikilink на заголовок'
 status: active
 extends: md-blocks/_base
 group: proto-links
+insertMode: inline
 sort: 3
 icon: 🔗
 description: '[[страница#якорь заголовка]]'

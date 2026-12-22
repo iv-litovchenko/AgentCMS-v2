@@ -1,5 +1,6 @@
 name: 'Dataview (DQL)'
 group: dql
+insertMode: block
 sort: 41
 icon: 📊
 description: 'Алиас Obsidian — ```dataview, тот же рендер что acms-query'

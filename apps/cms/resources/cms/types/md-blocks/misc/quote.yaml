@@ -1,5 +1,6 @@
 name: Цитата
 group: misc
+insertMode: block
 sort: 2
 icon: 💬
 description: 'Выделенная цитата'

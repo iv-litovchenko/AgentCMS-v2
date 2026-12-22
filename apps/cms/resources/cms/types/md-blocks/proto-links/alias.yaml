@@ -2,6 +2,7 @@ name: 'Wikilink с подписью'
 status: active
 extends: md-blocks/_base
 group: proto-links
+insertMode: inline
 sort: 2
 icon: 🔗
 description: '[[путь|отображаемый текст]]'

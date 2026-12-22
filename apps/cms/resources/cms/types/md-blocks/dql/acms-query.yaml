@@ -1,5 +1,6 @@
 name: DQL-запрос
 group: dql
+insertMode: block
 sort: 40
 icon: 🗃️
 description: 'DQL-lite: в WHERE — публичные acms-type (acms.content.document, acms.section…)'

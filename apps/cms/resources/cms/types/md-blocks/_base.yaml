@@ -2,6 +2,7 @@ name: 'База блока'
 status: active
 extends: base/_base
 description: 'Общий шаблон markdown-блока редактора'
+insertMode: block
 kind-ui:
   label: Блок
   badge:
@@ -18,6 +19,13 @@ properties:
   sort:
     title: Порядок
     description: 'Позиция в группе (меньше — выше)'
+  insertMode:
+    title: 'Способ вставки'
+    description: 'block — с новой строки; inline — в позицию курсора; wrap — обёртка выделенного ({{selection}})'
+    enum:
+      - block
+      - inline
+      - wrap
   render:
     title: 'Способ рендера'
     description: 'template — вставить текст как есть; fence — рисовать через JS-рендер'

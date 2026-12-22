@@ -1,5 +1,6 @@
 name: Таблица
 group: tables
+insertMode: block
 sort: 2
 icon: 📊
 description: '2 колонки, шапка'

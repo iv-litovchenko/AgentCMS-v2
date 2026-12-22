@@ -1,5 +1,6 @@
 name: Примечание
 group: misc
+insertMode: block
 sort: 3
 icon: 💡
 description: 'Короткое выделение'

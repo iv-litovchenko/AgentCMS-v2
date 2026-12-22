@@ -1,5 +1,6 @@
 name: 'Маркер · Стикер'
 group: markers
+insertMode: block
 status: active
 sort: 4
 icon: ▤

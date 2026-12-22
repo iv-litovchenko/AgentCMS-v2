@@ -2,6 +2,7 @@ name: 'Wikilink на запись'
 status: active
 extends: md-blocks/_base
 group: proto-links
+insertMode: inline
 sort: 1
 icon: 🔗
 description: 'Ссылка [[имя записи]] в vault'

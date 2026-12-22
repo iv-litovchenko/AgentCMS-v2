@@ -1,0 +1,9 @@
+name: 'Инлайн-код'
+status: active
+extends: md-blocks/_base
+group: format
+sort: 5
+icon: ⌨️
+insertMode: wrap
+description: '`код`'
+template: '`{{selection}}`'
