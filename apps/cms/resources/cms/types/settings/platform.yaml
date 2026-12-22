@@ -120,11 +120,11 @@ fields:
     title: 'Корневые .md vault'
     description: 'Какие системные .md из корня vault добавлять в always-context всех агентов'
     default:
-      - agents.md
+      - AGENTS.md
     enum:
       -
-        key: agents.md
-        name: agents.md
+        key: AGENTS.md
+        name: AGENTS.md
       -
         key: instruction.md
         name: instruction.md
@@ -132,14 +132,14 @@ fields:
         key: protocols.md
         name: protocols.md
       -
-        key: auth.md
-        name: auth.md
+        key: AUTH.md
+        name: AUTH.md
       -
         key: bootstrap.md
         name: bootstrap.md
       -
-        key: skill.md
-        name: skill.md
+        key: SKILL.md
+        name: SKILL.md
       -
         key: readme.md
         name: readme.md

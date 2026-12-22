@@ -2,7 +2,7 @@ name: AUTH
 status: draft
 hub: root
 extends: sections/root/_file
-manifest-pattern: auth.md
+manifest-pattern: AUTH.md
 create-preset: presets/auth
 sort: 20
 description: 'Доступы и политика авторизации (черновик)'

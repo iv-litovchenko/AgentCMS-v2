@@ -1,8 +1,8 @@
-name: 'agents.md — инструкции для LLM'
+name: 'AGENTS.md — инструкции для LLM'
 status: active
 extends: presets/_base
-target-file: agents.md
-hint-title: 'agents.md — инструкции для LLM'
+target-file: AGENTS.md
+hint-title: 'AGENTS.md — инструкции для LLM'
 hint-text: ''
 sort: 4
 body: |
