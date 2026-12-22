@@ -397,15 +397,21 @@
     {% endif %}
     <div class="hidden {{ is_compact ? 'p-3' : 'p-4' }}" data-storages-cells aria-label="Кубики — ячейки памяти">
         {% if storages|length > 0 %}
-            <div class="mb-2 flex flex-wrap items-center justify-between gap-2 text-[10px] text-zinc-500">
-                <p class="font-medium text-zinc-600">Кубики · наведите — карточка · клик — открыть</p>
-                <div class="flex flex-wrap items-center gap-2">
-                    <span class="inline-flex items-center gap-1"><span class="storages-memory-cell storages-memory-cell--vault pointer-events-none" aria-hidden="true"></span>хранилище</span>
-                    <span class="inline-flex items-center gap-1"><span class="storages-memory-cell storages-memory-cell--section pointer-events-none" aria-hidden="true"></span>секция</span>
+            <div class="storages-memory-cells-panel storages-force-graph-panel relative overflow-hidden rounded-xl border border-zinc-200/80 bg-gradient-to-br from-zinc-50 via-white to-indigo-50/40 shadow-inner">
+                <div class="pointer-events-none absolute inset-0 opacity-[0.35]"
+                     style="background-image: radial-gradient(circle at 1px 1px, rgb(161 161 170 / 0.45) 1px, transparent 0); background-size: 22px 22px;"
+                     aria-hidden="true"></div>
+                <div class="relative flex items-center justify-between gap-2 border-b border-zinc-200/60 bg-white/70 px-3 py-2 backdrop-blur-sm">
+                    <p class="text-[11px] font-medium text-zinc-600">
+                        Кубики · наведите — карточка · клик — открыть
+                    </p>
+                    <div class="flex shrink-0 items-center gap-2 text-[10px] text-zinc-500">
+                        <span class="inline-flex items-center gap-1"><span class="h-2 w-2 rounded-full bg-indigo-600" aria-hidden="true"></span>хранилище</span>
+                        <span class="inline-flex items-center gap-1"><span class="h-2 w-2 rounded-full bg-teal-600" aria-hidden="true"></span>секция</span>
+                    </div>
                 </div>
-            </div>
-            <div class="storages-memory-bitmap rounded-md border border-zinc-200 bg-zinc-100 p-1.5"
-                 data-storages-cells-grid>
+                <div class="storages-memory-bitmap relative w-full {{ is_compact ? 'min-h-[min(52vh,380px)]' : 'min-h-[min(62vh,480px)]' }} p-3"
+                     data-storages-cells-grid>
                 {% for storage in storages %}
                     {% set storage_catalog = storages_sections_by_slug[storage.slug]|default(null) %}
                     {% set storage_filter_base = (storage.name ~ ' ' ~ storage.description|default('') ~ ' ' ~ storage.id ~ ' ' ~ storage.path ~ ' ' ~ storage.slug)|lower %}
@@ -453,6 +459,7 @@
                         {% endfor %}
                     </div>
                 {% endfor %}
+                </div>
             </div>
             <div data-storages-cells-popover
                  class="storages-cells-popover pointer-events-none fixed z-[120] hidden rounded-lg border border-zinc-200 bg-white shadow-lg"
@@ -489,7 +496,7 @@
             margin-left: -0.5rem;
             margin-right: -0.5rem;
         }
-        [data-storages-cells] .storages-memory-bitmap {
+        [data-storages-cells] [data-storages-cells-grid].storages-memory-bitmap {
             display: flex;
             flex-wrap: wrap;
             align-content: flex-start;

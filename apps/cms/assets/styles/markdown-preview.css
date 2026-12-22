@@ -409,19 +409,27 @@
   border-color: #7dd3fc;
 }
 
+.acms-markdown-output p > a.acms-md-link {
+  display: flex;
+  width: fit-content;
+  max-width: 100%;
+}
+
 .acms-markdown-output p > a.acms-md-link:only-child {
   margin-top: 0.15em;
 }
 
 /* Несколько pill-ссылок в одном абзаце — каждая с новой строки (как в md с переносами) */
-.acms-markdown-output p.acms-md-link-stack {
+.acms-markdown-output p.acms-md-link-stack,
+.acms-markdown-output p:has(> a.acms-md-link ~ a.acms-md-link) {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: 0.35em;
 }
 
-.acms-markdown-output p.acms-md-link-stack > br {
+.acms-markdown-output p.acms-md-link-stack > br,
+.acms-markdown-output p:has(> a.acms-md-link ~ a.acms-md-link) > br {
   display: none;
 }
 
