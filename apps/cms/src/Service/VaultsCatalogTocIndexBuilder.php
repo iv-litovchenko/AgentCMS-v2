@@ -4,7 +4,7 @@ namespace App\Service;
 
 class VaultsCatalogTocIndexBuilder
 {
-    public const INDEX_RELATIVE_PATH = 'INDEX.md';
+    public const INDEX_RELATIVE_PATH = 'index.md';
 
     public const CSRF_TOKEN_ID = 'vaults_toc_index_build';
 
@@ -34,18 +34,13 @@ class VaultsCatalogTocIndexBuilder
 
     public function indexExists(): bool
     {
-        $absolute = $this->resolveIndexAbsolutePath();
-        if ($absolute === null) {
-            return false;
-        }
-
-        return is_file($absolute);
+        return $this->resolveReadableIndexAbsolutePath() !== null;
     }
 
     public function readIndexBody(): string
     {
-        $absolute = $this->resolveIndexAbsolutePath();
-        if ($absolute === null || !is_file($absolute)) {
+        $absolute = $this->resolveReadableIndexAbsolutePath();
+        if ($absolute === null) {
             return '';
         }
 
@@ -238,6 +233,15 @@ class VaultsCatalogTocIndexBuilder
         }
 
         return $this->vaultsDir . '/' . self::INDEX_RELATIVE_PATH;
+    }
+
+    private function resolveReadableIndexAbsolutePath(): ?string
+    {
+        if ($this->vaultsDir === '') {
+            return null;
+        }
+
+        return VaultRootServiceFilename::resolveExistingFilePath($this->vaultsDir, self::INDEX_RELATIVE_PATH);
     }
 
     private function escapeTableCell(string $value): string

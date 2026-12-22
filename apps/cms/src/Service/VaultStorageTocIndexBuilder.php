@@ -6,7 +6,7 @@ use Symfony\Component\Finder\Finder;
 
 class VaultStorageTocIndexBuilder
 {
-    public const INDEX_RELATIVE_PATH = 'INDEX.md';
+    public const INDEX_RELATIVE_PATH = 'index.md';
 
     private VaultService $vaultService;
 
@@ -322,7 +322,7 @@ class VaultStorageTocIndexBuilder
 
     private function isIndexOutputFile(string $filename): bool
     {
-        if ($filename === self::INDEX_RELATIVE_PATH) {
+        if (VaultRootServiceFilename::canonicalize($filename) === self::INDEX_RELATIVE_PATH) {
             return true;
         }
         if ($filename === 'VAULT-MAP.md') {

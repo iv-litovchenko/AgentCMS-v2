@@ -2,7 +2,7 @@ name: INDEX
 status: active
 hub: root
 extends: sections/root/_file
-manifest-pattern: INDEX.md
+manifest-pattern: index.md
 create-preset: ''
 sort: 100
 description: 'Реестр узлов vault (оглавление, собирается индексатором)'

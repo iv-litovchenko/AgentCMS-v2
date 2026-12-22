@@ -1,8 +1,8 @@
-name: 'CATEGORIES.csv — справочник категорий'
+name: 'categories.csv — справочник категорий'
 status: active
 extends: presets/_base
-target-file: CATEGORIES.csv
-hint-title: 'CATEGORIES.csv — категории для секций и записей'
+target-file: categories.csv
+hint-title: 'categories.csv — категории для секций и записей'
 hint-text: 'Корневой реестр категорий vault: emoji, slug, name. Ссылки из manifest и frontmatter — по slug.'
 sort: 12
 body: |

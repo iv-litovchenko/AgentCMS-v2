@@ -2,10 +2,10 @@ name: CATEGORIES
 status: active
 hub: root
 extends: sections/root/_file
-manifest-pattern: CATEGORIES.csv
+manifest-pattern: categories.csv
 create-preset: presets/categories
 sort: 12
-description: 'Справочник категорий — CATEGORIES.csv'
+description: 'Справочник категорий — categories.csv'
 tree-ui:
   icon: table
   icon-class: text-emerald-600

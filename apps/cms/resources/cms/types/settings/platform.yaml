@@ -120,35 +120,35 @@ fields:
     title: 'Корневые .md vault'
     description: 'Какие системные .md из корня vault добавлять в always-context всех агентов'
     default:
-      - AGENTS.md
+      - agents.md
     enum:
       -
-        key: AGENTS.md
-        name: AGENTS.md
+        key: agents.md
+        name: agents.md
       -
-        key: INSTRUCTION.md
-        name: INSTRUCTION.md
+        key: instruction.md
+        name: instruction.md
       -
-        key: PROTOCOLS.md
-        name: PROTOCOLS.md
+        key: protocols.md
+        name: protocols.md
       -
-        key: AUTH.md
-        name: AUTH.md
+        key: auth.md
+        name: auth.md
       -
-        key: BOOTSTRAP.md
-        name: BOOTSTRAP.md
+        key: bootstrap.md
+        name: bootstrap.md
       -
-        key: SKILL.md
-        name: SKILL.md
+        key: skill.md
+        name: skill.md
       -
-        key: README.md
-        name: README.md
+        key: readme.md
+        name: readme.md
       -
-        key: NOTE.md
-        name: NOTE.md
+        key: note.md
+        name: note.md
       -
-        key: TODO.md
-        name: TODO.md
+        key: todo.md
+        name: todo.md
     group: auto-context
     sort: 6
   always-context-ws-folder:
@@ -337,7 +337,7 @@ fields:
   index-vault-map-enabled:
     type: fields/boolean
     title: 'INDEX'
-    description: 'Шаг 7 pipeline — собрать INDEX.md (реестр manifest) в корне vault'
+    description: 'Шаг 7 pipeline — собрать index.md (реестр manifest) в корне vault'
     default: true
     group: indexing
     sort: 26

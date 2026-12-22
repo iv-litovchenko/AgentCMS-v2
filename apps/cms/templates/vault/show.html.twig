@@ -66,19 +66,19 @@
                 {% set todo_body = vault_todo_body|default('')|trim %}
                 <div class="mt-3 border-t border-zinc-100 pt-3">
                     <div class="flex flex-wrap items-center justify-between gap-2">
-                        <h2 class="text-sm font-medium text-zinc-900">TODO.md</h2>
-                        <a href="{{ path('vault_disk_node_show', {slug: vault.slug, nodePath: 'TODO.md'}) }}"
+                        <h2 class="text-sm font-medium text-zinc-900">todo.md</h2>
+                        <a href="{{ path('vault_disk_node_show', {slug: vault.slug, nodePath: 'todo.md'}) }}"
                            class="text-xs font-medium text-zinc-500 hover:text-zinc-800">
                             Открыть файл
                         </a>
                     </div>
-                    <p class="mt-1 font-mono text-[11px] text-zinc-500">{{ 'TODO.md'|vault_disk_path(vault.slug) }}</p>
+                    <p class="mt-1 font-mono text-[11px] text-zinc-500">{{ 'todo.md'|vault_disk_path(vault.slug) }}</p>
                     {% if todo_body != '' %}
                         <div class="mt-2 rounded-md border border-zinc-100 bg-zinc-50/80 px-3 py-2.5">
                             {% include 'vault/_markdown_body_render.html.twig' with {
                                 markdown_source: todo_body,
                                 markdown_vault_slug: vault.slug,
-                                markdown_disk_base_path: 'TODO.md',
+                                markdown_disk_base_path: 'todo.md',
                             } %}
                         </div>
                     {% else %}

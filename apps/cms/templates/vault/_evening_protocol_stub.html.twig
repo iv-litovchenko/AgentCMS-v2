@@ -1,4 +1,4 @@
-{# Стартовая инструкция: vaults/PROTOCOL.md (как INDEX.md в том же каталоге). #}
+{# Стартовая инструкция: vaults/protocol.md (как index.md в том же каталоге). #}
 {% set _compact = is_compact|default(false) %}
 {% set _from_file = vaults_catalog_protocol_exists|default(false) %}
 {% set _default_body %}{# twig-raw #}Направляющая и(или) стартовая инструкция (что куда как?)
@@ -23,9 +23,9 @@
         </h2>
         <p class="mt-0.5 text-[10px] leading-snug text-zinc-400">
             {% if _from_file %}
-                Файл <span class="font-mono text-zinc-500">vaults/PROTOCOL.md</span> · только чтение
+                Файл <span class="font-mono text-zinc-500">vaults/protocol.md</span> · только чтение
             {% else %}
-                Создайте <span class="font-mono text-zinc-500">vaults/PROTOCOL.md</span> в корне каталога хранилищ (рядом с INDEX.md)
+                Создайте <span class="font-mono text-zinc-500">vaults/protocol.md</span> в корне каталога хранилищ (рядом с index.md)
             {% endif %}
         </p>
     </div>

@@ -951,7 +951,7 @@ class VaultController extends AbstractController
                 'disk_node_section_children_enabled' => true,
                 'disk_node_section_children' => $vaultRootSections,
                 'disk_node_section_children_title' => 'Секции',
-                'vault_todo_body' => $this->vaultService->readRootMarkdownBody($vault['slug'], 'TODO.md'),
+                'vault_todo_body' => $this->vaultService->readRootMarkdownBody($vault['slug'], 'todo.md'),
                 'vault_breadcrumbs' => $this->vaultBreadcrumbBuilder->buildForVaultOverview($vault),
                 'vault_toolbar' => ['reveal_enabled' => false, 'reveal_relative_path' => ''],
             ]

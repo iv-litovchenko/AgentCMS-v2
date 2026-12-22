@@ -70,7 +70,7 @@ class VaultViewAssembler
             'active_hub_family' => '',
             'active_hub_family_page' => false,
             'active_disk_node_path' => '',
-            'sidebar_root_todo_body' => $this->vaultService->readRootMarkdownBody($slug, 'TODO.md'),
+            'sidebar_root_todo_body' => $this->vaultService->readRootMarkdownBody($slug, 'todo.md'),
             'vault_toc_index_build_csrf_id' => 'vault_toc_index_build_' . md5($slug),
             'acms_status_choices' => $this->typeSchemaRegistry->listAcmsStatusChoices($slug),
             'acms_status_default' => $this->typeSchemaRegistry->defaultAcmsStatus($slug),

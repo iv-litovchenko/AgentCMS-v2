@@ -4,7 +4,7 @@ namespace App\Service;
 
 class VaultsCatalogProtocolFile
 {
-    public const PROTOCOL_RELATIVE_PATH = 'PROTOCOL.md';
+    public const PROTOCOL_RELATIVE_PATH = 'protocol.md';
 
     private string $vaultsDir;
 
@@ -42,6 +42,11 @@ class VaultsCatalogProtocolFile
     {
         if ($this->vaultsDir === '') {
             return null;
+        }
+
+        $resolved = VaultRootServiceFilename::resolveExistingFilePath($this->vaultsDir, self::PROTOCOL_RELATIVE_PATH);
+        if ($resolved !== null) {
+            return $resolved;
         }
 
         return $this->vaultsDir . '/' . self::PROTOCOL_RELATIVE_PATH;

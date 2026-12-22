@@ -1,7 +1,7 @@
 name: 'README.md — описание vault'
 status: active
 extends: presets/_base
-target-file: README.md
+target-file: readme.md
 hint-title: 'README.md — описание vault'
 hint-text: ''
 sort: 8

@@ -1,7 +1,7 @@
 name: 'PROTOCOLS.md — протоколы'
 status: active
 extends: presets/_base
-target-file: PROTOCOLS.md
+target-file: protocols.md
 hint-title: 'PROTOCOLS.md — протоколы взаимодействия'
 hint-text: 'Именованные правила: когда спрашивать, что нельзя без подтверждения, как эскалировать. Черновики помечайте «(идея)».'
 sort: 13

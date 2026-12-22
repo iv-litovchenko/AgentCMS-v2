@@ -734,7 +734,12 @@ class VaultService
             return '';
         }
 
-        $path = $this->vaultPath($slug) . '/' . $filename;
+        $filename = VaultRootServiceFilename::canonicalize($filename);
+        $base = $this->vaultPath($slug);
+        $path = VaultRootServiceFilename::resolveExistingFilePath($base, $filename);
+        if ($path === null) {
+            $path = $base . '/' . $filename;
+        }
         $parsed = $this->manifestReader->parseFile($path);
         if ($parsed === null) {
             return '';

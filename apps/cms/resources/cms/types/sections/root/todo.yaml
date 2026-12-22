@@ -2,7 +2,7 @@ name: TODO
 status: active
 hub: root
 extends: sections/root/_file
-manifest-pattern: TODO.md
+manifest-pattern: todo.md
 create-preset: presets/todo
 sort: 90
 description: 'Список задач по хранилищу'

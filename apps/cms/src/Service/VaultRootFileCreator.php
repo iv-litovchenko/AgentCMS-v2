@@ -49,7 +49,7 @@ class VaultRootFileCreator
         }
 
         $path = $base . '/' . $filename;
-        if (is_file($path)) {
+        if (is_file($path) || VaultRootServiceFilename::resolveExistingFilePath($base, $filename) !== null) {
             throw new \InvalidArgumentException('Файл уже существует.');
         }
 

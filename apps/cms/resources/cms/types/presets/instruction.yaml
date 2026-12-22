@@ -1,7 +1,7 @@
 name: 'INSTRUCTION.md — ритм и акценты'
 status: active
 extends: presets/_base
-target-file: INSTRUCTION.md
+target-file: instruction.md
 hint-title: 'INSTRUCTION.md — описание ритма и акцентов'
 hint-text: ''
 sort: 12

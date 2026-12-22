@@ -334,7 +334,7 @@ class VaultDiskNodeEditService
 
         $category = trim($category);
         if ($category !== '' && !$this->vaultCategoriesCsvReader->isKnownCategorySlug($vaultSlug, $category)) {
-            throw new \InvalidArgumentException('Выберите категорию из CATEGORIES.csv.');
+            throw new \InvalidArgumentException('Выберите категорию из categories.csv.');
         }
 
         if ($previewFile !== null) {

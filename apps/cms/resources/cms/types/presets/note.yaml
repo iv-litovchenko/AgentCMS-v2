@@ -1,7 +1,7 @@
 name: 'NOTE.md — быстрая заметка'
 status: active
 extends: presets/_base
-target-file: NOTE.md
+target-file: note.md
 hint-title: 'NOTE.md — быстрая заметка'
 hint-text: ''
 sort: 9

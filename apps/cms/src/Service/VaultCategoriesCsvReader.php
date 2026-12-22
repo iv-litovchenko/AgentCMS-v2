@@ -4,7 +4,7 @@ namespace App\Service;
 
 class VaultCategoriesCsvReader
 {
-    public const ROOT_FILENAME = 'CATEGORIES.csv';
+    public const ROOT_FILENAME = 'categories.csv';
 
     /** @var array<string, list<array{slug: string, name: string, emoji: string}>> */
     private array $choicesCache = [];
@@ -31,6 +31,15 @@ class VaultCategoriesCsvReader
         }
 
         $absolutePath = $this->vaultNodeScanner->resolveDiskNodeAbsolutePath($vaultSlug, self::ROOT_FILENAME);
+        if ($absolutePath === null || !is_file($absolutePath)) {
+            $legacy = VaultRootServiceFilename::legacyBasename(self::ROOT_FILENAME);
+            if ($legacy !== null) {
+                $legacyPath = $this->vaultNodeScanner->resolveDiskNodeAbsolutePath($vaultSlug, $legacy);
+                if ($legacyPath !== null && is_file($legacyPath)) {
+                    $absolutePath = $legacyPath;
+                }
+            }
+        }
         if ($absolutePath === null || !is_file($absolutePath)) {
             $this->choicesCache[$vaultSlug] = [];
 

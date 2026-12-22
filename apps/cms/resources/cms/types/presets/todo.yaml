@@ -1,8 +1,8 @@
-name: 'TODO.md — список задач'
+name: 'todo.md — список задач'
 status: active
 extends: presets/_base
-target-file: TODO.md
-hint-title: 'TODO.md — список задач'
+target-file: todo.md
+hint-title: 'todo.md — список задач'
 hint-text: ''
 sort: 10
 body: |

@@ -2258,7 +2258,7 @@ class VaultNodeScanner implements ResetInterface
             if ($file === '') {
                 continue;
             }
-            if (is_file($base . '/' . $file)) {
+            if (VaultRootServiceFilename::resolveExistingFilePath($base, $file) !== null) {
                 $result[$file] = true;
             }
         }
@@ -2272,6 +2272,8 @@ class VaultNodeScanner implements ResetInterface
         if ($filename === '') {
             return '';
         }
+
+        $filename = VaultRootServiceFilename::canonicalize($filename);
 
         if ($filename === VaultService::ROOT_MANIFEST_FILENAME
             || $this->nodeDiskManifestRegistry->isContentFolderManifestFilename($filename)
@@ -3169,7 +3171,7 @@ class VaultNodeScanner implements ResetInterface
         }
 
         $lowerBase = strtolower($basename);
-        if ($lowerBase === 'index.md' || $basename === 'INDEX.md') {
+        if ($lowerBase === 'index.md') {
             return true;
         }
 
