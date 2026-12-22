@@ -83,6 +83,13 @@
                         class="storages-view-mode-btn inline-flex h-7 items-center rounded px-2 text-xs font-medium text-zinc-600 hover:bg-zinc-50">
                     Граф
                 </button>
+                <button type="button"
+                        data-storages-view-mode="cells"
+                        aria-pressed="false"
+                        class="storages-view-mode-btn inline-flex h-7 items-center rounded px-2 text-xs font-medium text-zinc-600 hover:bg-zinc-50"
+                        title="Кубики — ячейки памяти">
+                    Кубики
+                </button>
             </div>
             <div class="w-[11rem] min-w-0 sm:w-48">
                 <label class="sr-only" for="storages-list-filter">Фильтр хранилищ и секций</label>
@@ -389,6 +396,66 @@
             </p>
         </div>
     {% endif %}
+    <div class="hidden {{ is_compact ? 'p-3' : 'p-4' }}" data-storages-cells aria-label="Кубики — ячейки памяти">
+        {% if storages|length > 0 %}
+            <div class="mb-2 flex flex-wrap items-center justify-between gap-2 text-[10px] text-zinc-500">
+                <p class="font-medium text-zinc-600">Карта ячеек · наведите или клик — открыть</p>
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="inline-flex items-center gap-1"><span class="storages-memory-cell storages-memory-cell--vault pointer-events-none" aria-hidden="true"></span>хранилище</span>
+                    <span class="inline-flex items-center gap-1"><span class="storages-memory-cell storages-memory-cell--section pointer-events-none" aria-hidden="true"></span>секция</span>
+                    <span class="inline-flex items-center gap-1"><span class="storages-memory-cell storages-memory-cell--idle pointer-events-none" aria-hidden="true"></span>свободно</span>
+                </div>
+            </div>
+            <div class="storages-memory-bitmap rounded-md border border-zinc-200 bg-zinc-300/90 p-1.5 shadow-inner"
+                 data-storages-cells-grid>
+                {% for storage in storages %}
+                    {% set storage_catalog = storages_sections_by_slug[storage.slug]|default(null) %}
+                    {% set storage_filter_base = (storage.name ~ ' ' ~ storage.description|default('') ~ ' ' ~ storage.id ~ ' ' ~ storage.path ~ ' ' ~ storage.slug)|lower %}
+                    {% if storage_catalog %}
+                        {% set storage_filter = storage_catalog.vault_filter %}
+                    {% else %}
+                        {% set storage_filter = storage_filter_base %}
+                    {% endif %}
+                    {% set storage_sections = storage_catalog.sections|default([]) %}
+                    <div class="storages-memory-vault-strip"
+                         data-storage-cell-vault-strip
+                         data-filter-text="{{ storage_filter|e('html_attr') }}"
+                         data-filter-text-vault="{{ storage_filter_base|e('html_attr') }}">
+                        {% if storage_sections|length > 0 %}
+                            {% for section in storage_sections %}
+                                {% set section_id_label = section.acms_id|default(0)|acms_id_padded(storages_acms_id_pad_width|default(0)) %}
+                                <a href="{{ path('vault_disk_node_show', {slug: storage.slug, nodePath: section.disk_path}) }}"
+                                   class="storages-memory-cell storages-memory-cell--section"
+                                   data-storage-cell
+                                   data-filter-text="{{ (storage_filter ~ ' ' ~ section.filter_text|default(''))|trim|e('html_attr') }}"
+                                   data-filter-text-vault="{{ storage_filter_base|e('html_attr') }}"
+                                   title="ID {{ section_id_label }} · {{ section.name }} · {{ storage.name }} · {{ section.disk_path }}">
+                                    <span class="sr-only">{{ section.name }}</span>
+                                </a>
+                            {% endfor %}
+                        {% else %}
+                            {% set vault_id_label = storage.acms_id|default(0)|acms_id_padded(storages_acms_id_pad_width|default(0)) %}
+                            <a href="{{ path('vault_show', {slug: storage.slug}) }}"
+                               class="storages-memory-cell storages-memory-cell--vault"
+                               data-storage-cell
+                               data-filter-text="{{ storage_filter|e('html_attr') }}"
+                               data-filter-text-vault="{{ storage_filter_base|e('html_attr') }}"
+                               title="ID {{ vault_id_label }} · {{ storage.name }} · {{ storage.slug }}">
+                                <span class="sr-only">{{ storage.name }}</span>
+                            </a>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="py-6 text-center text-sm text-zinc-500" data-storages-cells-empty-static>
+                Пока нет хранилищ{% if show_empty_create_link|default(true) %} · <a href="{{ path('vault_new') }}" class="text-blue-600 hover:underline">Создать</a>{% endif %}
+            </p>
+        {% endif %}
+        <p class="hidden py-6 text-center text-sm text-zinc-500" data-storages-cells-filter-empty>
+            Ничего не найдено
+        </p>
+    </div>
     {% include 'partials/ui_storages_force_graph_scripts.html.twig' %}
     <style>
         [data-storages-panel] [data-storage-vault-details] > summary [data-storage-vault-chevron] {
@@ -411,6 +478,50 @@
             margin-left: -0.5rem;
             margin-right: -0.5rem;
         }
+        [data-storages-cells] .storages-memory-bitmap {
+            display: flex;
+            flex-wrap: wrap;
+            align-content: flex-start;
+            gap: 2px;
+        }
+        [data-storages-cells] .storages-memory-vault-strip {
+            display: contents;
+        }
+        [data-storages-cells] .storages-memory-cell {
+            display: block;
+            flex: 0 0 auto;
+            width: 10px;
+            height: 10px;
+            border-radius: 1px;
+            box-sizing: border-box;
+            box-shadow:
+                inset 0 1px 0 rgb(255 255 255 / 0.38),
+                inset 0 -1px 0 rgb(0 0 0 / 0.12),
+                0 0 0 1px rgb(0 0 0 / 0.06);
+            transition: transform 80ms ease, box-shadow 80ms ease, filter 80ms ease;
+        }
+        [data-storages-cells] a.storages-memory-cell:hover,
+        [data-storages-cells] a.storages-memory-cell:focus-visible {
+            transform: scale(1.35);
+            z-index: 2;
+            filter: brightness(1.08);
+            box-shadow:
+                inset 0 1px 0 rgb(255 255 255 / 0.5),
+                0 0 0 1px rgb(99 102 241 / 0.55),
+                0 0 0 3px rgb(99 102 241 / 0.2);
+        }
+        [data-storages-cells] .storages-memory-cell--vault {
+            background: linear-gradient(180deg, rgb(99 102 241) 0%, rgb(79 70 229) 100%);
+        }
+        [data-storages-cells] .storages-memory-cell--section {
+            background: linear-gradient(180deg, rgb(20 184 166) 0%, rgb(15 118 110) 100%);
+        }
+        [data-storages-cells] .storages-memory-cell--idle {
+            background: linear-gradient(180deg, rgb(228 228 231) 0%, rgb(212 212 216) 100%);
+        }
+        [data-storages-cells] a.storages-memory-cell.hidden {
+            display: none;
+        }
     </style>
     <script>
     document.addEventListener('DOMContentLoaded', function () {
@@ -425,9 +536,13 @@
         var mapRoot = panel.querySelector('[data-storages-map]');
         var forceGraphRoot = panel.querySelector('[data-storages-force-graph]');
         var forceGraphMount = panel.querySelector('[data-storages-force-graph-mount]');
+        var cellsRoot = panel.querySelector('[data-storages-cells]');
+        var cellsGrid = panel.querySelector('[data-storages-cells-grid]');
+        var cellItems = panel.querySelectorAll('[data-storage-cell]');
         var filterEmpty = panel.querySelector('[data-storages-filter-empty]');
         var mapFilterEmpty = panel.querySelector('[data-storages-map-filter-empty]');
         var forceGraphFilterEmpty = panel.querySelector('[data-storages-force-graph-filter-empty]');
+        var cellsFilterEmpty = panel.querySelector('[data-storages-cells-filter-empty]');
         var viewModeButtons = panel.querySelectorAll('[data-storages-view-mode]');
         var storagesViewStorageKey = 'acms-storages-panel-view-v2';
         var storagesViewStorageKeyLegacy = 'acms-storages-panel-view';
@@ -442,6 +557,9 @@
                 return true;
             }
             if (mode === 'graph') {
+                return true;
+            }
+            if (mode === 'cells') {
                 return true;
             }
             return false;
@@ -488,6 +606,14 @@
                     }
                 } else {
                     forceGraphRoot.classList.add('hidden');
+                }
+            }
+            if (cellsRoot !== null) {
+                if (useMode === 'cells') {
+                    cellsRoot.classList.remove('hidden');
+                    storagesMemoryBitmapSyncIdlePad();
+                } else {
+                    cellsRoot.classList.add('hidden');
                 }
             }
             var b = 0;
@@ -640,6 +766,92 @@
             }
             return visible;
         }
+        function storagesMemoryBitmapSyncIdlePad() {
+            if (cellsGrid === null) {
+                return;
+            }
+            var existingPad = cellsGrid.querySelectorAll('[data-storages-memory-idle-pad]');
+            var e = 0;
+            for (e = 0; e < existingPad.length; e = e + 1) {
+                var padNode = existingPad[e];
+                if (padNode.parentNode !== null) {
+                    padNode.parentNode.removeChild(padNode);
+                }
+            }
+            var activeCells = cellsGrid.querySelectorAll('[data-storage-cell]');
+            var visibleCount = 0;
+            var v = 0;
+            for (v = 0; v < activeCells.length; v = v + 1) {
+                if (!activeCells[v].classList.contains('hidden')) {
+                    visibleCount = visibleCount + 1;
+                }
+            }
+            if (visibleCount === 0) {
+                return;
+            }
+            var cellStride = 12;
+            var cols = Math.floor(cellsGrid.clientWidth / cellStride);
+            if (cols < 1) {
+                cols = 1;
+            }
+            var remainder = visibleCount % cols;
+            var rowPad = 0;
+            if (remainder !== 0) {
+                rowPad = cols - remainder;
+            }
+            var extraRows = 2;
+            var totalPad = rowPad + extraRows * cols;
+            var p = 0;
+            for (p = 0; p < totalPad; p = p + 1) {
+                var idle = document.createElement('span');
+                idle.setAttribute('data-storages-memory-idle-pad', '1');
+                idle.setAttribute('aria-hidden', 'true');
+                idle.className = 'storages-memory-cell storages-memory-cell--idle pointer-events-none';
+                cellsGrid.appendChild(idle);
+            }
+        }
+        function applyStoragesCellsFilter() {
+            var query = normalize(input.value);
+            var visible = 0;
+            var c = 0;
+            for (c = 0; c < cellItems.length; c = c + 1) {
+                var cell = cellItems[c];
+                var vaultText = normalize(cell.getAttribute('data-filter-text-vault'));
+                if (vaultText === '') {
+                    vaultText = normalize(cell.getAttribute('data-filter-text'));
+                }
+                var fullText = normalize(cell.getAttribute('data-filter-text'));
+                var showCell = false;
+                if (query === '') {
+                    showCell = true;
+                } else if (vaultText.indexOf(query) !== -1) {
+                    showCell = true;
+                } else if (fullText.indexOf(query) !== -1) {
+                    showCell = true;
+                }
+                if (showCell) {
+                    cell.classList.remove('hidden');
+                    visible = visible + 1;
+                } else {
+                    cell.classList.add('hidden');
+                }
+            }
+            if (cellsFilterEmpty !== null) {
+                if (query !== '' && visible === 0 && cellItems.length > 0) {
+                    cellsFilterEmpty.classList.remove('hidden');
+                    if (cellsGrid !== null) {
+                        cellsGrid.classList.add('hidden');
+                    }
+                } else {
+                    cellsFilterEmpty.classList.add('hidden');
+                    if (cellsGrid !== null) {
+                        cellsGrid.classList.remove('hidden');
+                    }
+                }
+            }
+            storagesMemoryBitmapSyncIdlePad();
+            return visible;
+        }
         function normalize(value) {
             if (typeof value !== 'string') {
                 return '';
@@ -706,6 +918,8 @@
                         }
                     }
                 }
+            } else if (mode === 'cells') {
+                applyStoragesCellsFilter();
             } else {
                 applyStoragesFilterToItems(items, filterEmpty, 'data-storage-section-row', 'data-storage-section-filter-empty');
             }
@@ -732,6 +946,12 @@
         setStoragesViewMode(resolveInitialStoragesViewMode(), false);
         mountForceGraphIfNeeded();
         input.addEventListener('input', applyStoragesFilter);
+        window.addEventListener('resize', function () {
+            var modeOnResize = panel.getAttribute('data-storages-view');
+            if (modeOnResize === 'cells') {
+                storagesMemoryBitmapSyncIdlePad();
+            }
+        });
     });
     </script>
 </section>
