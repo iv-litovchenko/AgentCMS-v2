@@ -1,4 +1,4 @@
-# Agent CMS v2
+# Agent CMS v2 (context management system)
 
 Контейнер **внешней цифровой памяти** пользователя и агентов: хранилища на диске (YAML), веб-админка, API и MCP.
 
