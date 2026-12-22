@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="ru" class="h-full">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Финансы и Viz — Agent CMS</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['system-ui', '-apple-system', 'Segoe UI', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    .acms-mermaid-diagram svg { max-width: 100%; height: auto; }
+    .acms-scene3d canvas { display: block; width: 100%; height: 220px; border-radius: 0.5rem; }
+    #viz-geo-map { height: 220px; border-radius: 0.5rem; z-index: 0; }
+    .viz-source pre { tab-size: 2; }
+  </style>
+</head>
+<body class="min-h-full bg-zinc-50 text-zinc-900 antialiased">
+  <div class="mx-auto max-w-4xl px-4 py-6 sm:px-6 sm:py-8">
+    <section class="mb-10" id="finance-block" aria-labelledby="finance-title">
+      <header class="mb-5">
+        <h1 id="finance-title" class="text-lg font-semibold tracking-tight">Доходы и расходы</h1>
+        <p class="mt-1 text-sm text-zinc-500">ws--moe · Финансы · декабрь 2026 (данные из vault)</p>
+      </header>
+      <div class="grid gap-4 md:grid-cols-2">
+        <section class="rounded-lg border border-zinc-200 bg-white p-4 shadow-sm md:col-span-2">
+          <h2 class="mb-3 text-xs font-semibold uppercase tracking-wide text-zinc-500">Сводка</h2>
+          <div class="flex flex-wrap gap-x-8 gap-y-3" id="kpis"></div>
+        </section>
+        <section class="rounded-lg border border-zinc-200 bg-white p-4 shadow-sm md:col-span-2">
+          <h2 class="mb-3 text-xs font-semibold uppercase tracking-wide text-zinc-500">Доход vs расходы</h2>
+          <svg id="chart-balance" class="block h-auto w-full" viewBox="0 0 560 140" role="img" aria-label="Сравнение дохода и расходов"></svg>
+        </section>
+        <section class="rounded-lg border border-zinc-200 bg-white p-4 shadow-sm">
+          <h2 class="mb-3 text-xs font-semibold uppercase tracking-wide text-zinc-500">Расходы по категориям</h2>
+          <svg id="chart-donut" class="mx-auto block h-auto w-full max-w-[200px]" viewBox="0 0 200 200" role="img" aria-label="Доля расходов по категориям"></svg>
+          <div class="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-xs text-zinc-500" id="legend-cat"></div>
+        </section>
+        <section class="rounded-lg border border-zinc-200 bg-white p-4 shadow-sm">
+          <h2 class="mb-3 text-xs font-semibold uppercase tracking-wide text-zinc-500">Расходы по дням</h2>
+          <svg id="chart-days" class="block h-auto w-full" viewBox="0 0 400 180" role="img" aria-label="Расходы по дням"></svg>
+        </section>
+        <section class="rounded-lg border border-zinc-200 bg-white p-4 shadow-sm md:col-span-2">
+          <h2 class="mb-3 text-xs font-semibold uppercase tracking-wide text-zinc-500">Поток: секция → базы → файлы</h2>
+          <svg id="chart-flow" class="block h-auto w-full" viewBox="0 0 560 120" role="img" aria-label="Структура хранилища финансов"></svg>
+        </section>
+      </div>
+      <p class="mt-4 text-xs text-zinc-400">
+        Источник: db--dohody/slot--data-csv/2026/12.csv, db--rashody/slot--data-csv/2026/12.csv
+      </p>
+    </section>
+
+    <header class="mb-6 border-b border-zinc-200 pb-4">
+      <h2 class="text-lg font-semibold tracking-tight">Типы визуализаций <code class="text-sm font-normal text-zinc-500">apps/cms/resources/cms/types/viz</code></h2>
+      <p class="mt-1 text-sm text-zinc-500">Все 11 kinds из registry.yaml — демо с теми же движками, что в CMS: Mermaid (как в <code class="text-xs">acms-mermaid.js</code>), Leaflet для geo, Three.js для scene3d.</p>
+      <p class="mt-2 text-xs text-zinc-400">Библиотеки: Tailwind CDN · mermaid@11 (как в package.json CMS) · leaflet@1.9 (geo, «позже» в продукте) · three@0.160 (scene3d). D3 — только force-graph в apps/cms/assets/ui/storages-force-graph.js.</p>
+    </header>
+
+    <div class="space-y-6" id="viz-gallery"></div>
+
+    <header class="mb-6 mt-10 border-t border-zinc-200 pt-8">
+      <h2 class="text-lg font-semibold tracking-tight">Ещё варианты</h2>
+      <p class="mt-1 text-sm text-zinc-500">Не в registry — в основном Mermaid и md.</p>
+    </header>
+    <div class="space-y-6" id="viz-extra"></div>
+
+    <header class="mb-6 mt-10 border-t border-zinc-200 pt-8">
+      <h2 class="text-lg font-semibold tracking-tight">Без Mermaid</h2>
+      <p class="mt-1 text-sm text-zinc-500">Как обычно: Excel/Charts, draw.io, картинки, ASCII, embed дашбордов.</p>
+    </header>
+    <div class="space-y-6" id="viz-other"></div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+  <script>
+    function formatRub(n) {
+      return n.toLocaleString('ru-RU') + ' ₽';
+    }
+
+    function svgEl(name, attrs, text) {
+      var node = document.createElementNS('http://www.w3.org/2000/svg', name);
+      var k;
+      if (attrs) {
+        for (k in attrs) {
+          if (Object.prototype.hasOwnProperty.call(attrs, k)) {
+            node.setAttribute(k, attrs[k]);
+          }
+        }
+      }
+      if (text !== undefined) {
+        node.textContent = text;
+      }
+      return node;
+    }
+
+    function initFinanceCharts() {
+      var income = 55000;
+      var expensesTotal = 9731;
+      var byCategory = { eda: 8334, transport: 1397 };
+      var byDay = [
+        { day: '18.12', sum: 1539 },
+        { day: '19.12', sum: 1368 },
+        { day: '20.12', sum: 3684 },
+        { day: '21.12', sum: 2542 },
+        { day: '22.12', sum: 598 }
+      ];
+      var catLabels = { eda: 'Еда', transport: 'Транспорт' };
+      var catColors = { eda: '#f59e0b', transport: '#3b82f6' };
+      var catTw = { eda: 'bg-amber-500', transport: 'bg-blue-500' };
+      var balance = income - expensesTotal;
+
+      var kpis = document.getElementById('kpis');
+      kpis.innerHTML =
+        '<div><span class="text-xs text-zinc-500">Доход</span>' +
+        '<p class="text-xl font-semibold tabular-nums text-emerald-600">' + formatRub(income) + '</p></div>' +
+        '<div><span class="text-xs text-zinc-500">Расходы</span>' +
+        '<p class="text-xl font-semibold tabular-nums text-red-600">' + formatRub(expensesTotal) + '</p></div>' +
+        '<div><span class="text-xs text-zinc-500">Остаток (месяц)</span>' +
+        '<p class="text-xl font-semibold tabular-nums text-zinc-900">' + formatRub(balance) + '</p></div>';
+
+      var svgBal = document.getElementById('chart-balance');
+      var barH = 36;
+      var y1 = 30;
+      var y2 = 82;
+      var wInc = 480;
+      var wExp = (expensesTotal / income) * 480;
+      svgBal.appendChild(svgEl('text', { x: 8, y: y1 - 8, fill: '#71717a', 'font-size': '12' }, 'Доход'));
+      svgBal.appendChild(svgEl('rect', { x: 72, y: y1, width: wInc, height: barH, rx: 6, fill: '#059669' }));
+      svgBal.appendChild(svgEl('text', { x: 80 + wInc - 4, y: y1 + 23, fill: '#fff', 'font-size': '13', 'text-anchor': 'end' }, formatRub(income)));
+      svgBal.appendChild(svgEl('text', { x: 8, y: y2 - 8, fill: '#71717a', 'font-size': '12' }, 'Расходы'));
+      svgBal.appendChild(svgEl('rect', { x: 72, y: y2, width: Math.max(wExp, 4), height: barH, rx: 6, fill: '#dc2626' }));
+      svgBal.appendChild(svgEl('text', { x: 80 + wExp + 8, y: y2 + 23, fill: '#18181b', 'font-size': '13' }, formatRub(expensesTotal)));
+
+      var svgDonut = document.getElementById('chart-donut');
+      var cx = 100;
+      var cy = 100;
+      var r = 70;
+      var stroke = 28;
+      var circ = 2 * Math.PI * r;
+      var offset = 0;
+      var legendCat = document.getElementById('legend-cat');
+      var cats = ['eda', 'transport'];
+      var ci;
+      for (ci = 0; ci < cats.length; ci++) {
+        var key = cats[ci];
+        var frac = byCategory[key] / expensesTotal;
+        var dash = frac * circ;
+        svgDonut.appendChild(svgEl('circle', {
+          cx: cx,
+          cy: cy,
+          r: r,
+          fill: 'none',
+          stroke: catColors[key],
+          'stroke-width': stroke,
+          'stroke-dasharray': dash + ' ' + (circ - dash),
+          'stroke-dashoffset': -offset,
+          transform: 'rotate(-90 ' + cx + ' ' + cy + ')'
+        }));
+        offset += dash;
+        var pct = Math.round(frac * 100);
+        legendCat.innerHTML +=
+          '<span class="inline-flex items-center gap-1.5">' +
+          '<span class="inline-block h-2.5 w-2.5 rounded-sm ' + catTw[key] + '"></span>' +
+          catLabels[key] + ' — ' + formatRub(byCategory[key]) + ' (' + pct + '%)</span>';
+      }
+      svgDonut.appendChild(svgEl('text', {
+        x: cx, y: cy - 4, 'text-anchor': 'middle', fill: '#18181b', 'font-size': '14', 'font-weight': '600'
+      }, formatRub(expensesTotal)));
+      svgDonut.appendChild(svgEl('text', {
+        x: cx, y: cy + 14, 'text-anchor': 'middle', fill: '#71717a', 'font-size': '11'
+      }, 'всего'));
+
+      var svgDays = document.getElementById('chart-days');
+      var maxDay = 0;
+      var di;
+      for (di = 0; di < byDay.length; di++) {
+        if (byDay[di].sum > maxDay) {
+          maxDay = byDay[di].sum;
+        }
+      }
+      var chartW = 360;
+      var chartLeft = 32;
+      var chartBottom = 150;
+      var slotW = chartW / byDay.length;
+      var barMaxH = 100;
+      for (di = 0; di < byDay.length; di++) {
+        var d = byDay[di];
+        var bh = (d.sum / maxDay) * barMaxH;
+        var bx = chartLeft + di * slotW + slotW * 0.15;
+        var bw = slotW * 0.7;
+        var by = chartBottom - bh;
+        svgDays.appendChild(svgEl('rect', { x: bx, y: by, width: bw, height: bh, rx: 4, fill: '#6366f1' }));
+        svgDays.appendChild(svgEl('text', {
+          x: bx + bw / 2, y: by - 6, 'text-anchor': 'middle', fill: '#71717a', 'font-size': '10'
+        }, String(d.sum)));
+        svgDays.appendChild(svgEl('text', {
+          x: bx + bw / 2, y: chartBottom + 16, 'text-anchor': 'middle', fill: '#18181b', 'font-size': '11'
+        }, d.day));
+      }
+
+      var svgFlow = document.getElementById('chart-flow');
+      var boxes = [
+        { x: 8, w: 120, label: '0-area--finansy', sub: 'секция' },
+        { x: 148, w: 100, label: 'db--dohody', sub: 'доходы' },
+        { x: 268, w: 100, label: 'db--rashody', sub: 'расходы' },
+        { x: 388, w: 160, label: '2026/12.csv', sub: 'слот data-csv' }
+      ];
+      var defs = svgEl('defs', {});
+      var marker = svgEl('marker', {
+        id: 'finance-arrow',
+        markerWidth: 8,
+        markerHeight: 8,
+        refX: 6,
+        refY: 4,
+        orient: 'auto'
+      });
+      marker.appendChild(svgEl('path', { d: 'M0,0 L8,4 L0,8 Z', fill: '#a1a1aa' }));
+      defs.appendChild(marker);
+      svgFlow.appendChild(defs);
+      var bi;
+      for (bi = 0; bi < boxes.length; bi++) {
+        var b = boxes[bi];
+        svgFlow.appendChild(svgEl('rect', {
+          x: b.x, y: 24, width: b.w, height: 56, rx: 8, fill: '#ffffff', stroke: '#e4e4e7', 'stroke-width': 1.5
+        }));
+        svgFlow.appendChild(svgEl('text', {
+          x: b.x + b.w / 2, y: 48, 'text-anchor': 'middle', fill: '#18181b', 'font-size': '11', 'font-weight': '600'
+        }, b.label));
+        svgFlow.appendChild(svgEl('text', {
+          x: b.x + b.w / 2, y: 66, 'text-anchor': 'middle', fill: '#71717a', 'font-size': '10'
+        }, b.sub));
+        if (bi < boxes.length - 1) {
+          var nx = boxes[bi + 1];
+          svgFlow.appendChild(svgEl('line', {
+            x1: b.x + b.w, y1: 52, x2: nx.x, y2: 52, stroke: '#a1a1aa', 'stroke-width': 1.5,
+            'marker-end': 'url(#finance-arrow)'
+          }));
+        }
+      }
+    }
+
+    initFinanceCharts();
+
+    var kinds = [
+      {
+        id: 'viz/mindmap',
+        section: 'knowledge',
+        icon: '🧠',
+        label: 'Интеллект-карта',
+        format: 'mermaid-mindmap',
+        lib: 'Mermaid',
+        description: 'Структура темы без жёсткого порядка — mermaid mindmap',
+        mermaid: 'mindmap\n  root((Финансы))\n    Доходы\n      Зарплата\n    Расходы\n      Еда\n      Транспорт'
+      },
+      {
+        id: 'viz/concept',
+        section: 'knowledge',
+        icon: '🔗',
+        label: 'Концептуальная карта',
+        format: 'mermaid-flowchart',
+        lib: 'Mermaid',
+        description: 'Как понятия связаны между собой — сеть с подписями на связях',
+        mermaid: 'flowchart LR\n  A[Доход] ---|покрывает| B[Расходы]\n  B --> C[Остаток]\n  A -.-> D[Бюджет]'
+      },
+      {
+        id: 'viz/roadmap',
+        section: 'plans',
+        icon: '🗺',
+        label: 'Дорожная карта',
+        format: 'markdown-roadmap',
+        lib: 'Markdown (+ опционально Mermaid Gantt)',
+        description: 'Порядок и этапы — markdown или gantt',
+        markdown: '<h3 class="font-semibold text-zinc-800">Этап 1</h3><p class="text-sm text-zinc-500">статус: <span class="rounded bg-zinc-100 px-1.5 py-0.5 text-xs">не начато</span></p><p class="mt-1 text-sm">Настроить учёт расходов в vault.</p><h3 class="mt-4 font-semibold text-zinc-800">Этап 2</h3><p class="text-sm text-zinc-500">статус: <span class="rounded bg-amber-50 px-1.5 py-0.5 text-xs text-amber-800">в процессе</span></p><p class="mt-1 text-sm">Дашборд и отчёты за месяц.</p>',
+        markdownRaw: '## Этап 1\nстатус: не начато\n\nНастроить учёт расходов в vault.\n\n## Этап 2\nстатус: в процессе\n\nДашборд и отчёты за месяц.',
+        mermaidExtra: 'gantt\n    title Дорожная карта (gantt)\n    dateFormat YYYY-MM-DD\n    section Учёт\n    CSV расходов     :a1, 2026-12-01, 14d\n    Дашборд          :a2, after a1, 10d'
+      },
+      {
+        id: 'viz/goaltree',
+        section: 'plans',
+        icon: '🎯',
+        label: 'Дерево целей',
+        format: 'markdown-outline',
+        lib: 'Markdown',
+        description: 'Цели и подцели — иерархия «зачем → что сделать»',
+        markdown: '<h3 class="font-semibold">Главная цель: финансовая ясность</h3><ul class="mt-2 list-none space-y-1 text-sm pl-0"><li><label class="flex gap-2"><input type="checkbox" disabled class="mt-0.5 rounded border-zinc-300"> Подцель 1 — учёт каждой траты</label><ul class="ml-6 mt-1 space-y-1"><li><label class="flex gap-2"><input type="checkbox" disabled class="rounded border-zinc-300"> Шаг: db--rashody</label></li><li><label class="flex gap-2"><input type="checkbox" checked disabled class="rounded border-zinc-300"> Шаг: декабрьский CSV</label></li></ul></li><li><label class="flex gap-2"><input type="checkbox" disabled class="rounded border-zinc-300"> Подцель 2 — обзор доходов</label></li></ul>',
+        markdownRaw: '## Главная цель: финансовая ясность\n\n- [ ] Подцель 1 — учёт каждой траты\n  - [ ] Шаг: db--rashody\n  - [x] Шаг: декабрьский CSV\n- [ ] Подцель 2 — обзор доходов'
+      },
+      {
+        id: 'viz/flowchart',
+        section: 'process',
+        icon: '🔀',
+        label: 'Блок-схема',
+        format: 'mermaid-flowchart',
+        lib: 'Mermaid',
+        description: 'Процесс, ветвления — Mermaid flowchart',
+        mermaid: 'flowchart TD\n  START([Покупка]) --> STEP[Запись в CSV]\n  STEP --> CHECK{Сумма > 1000?}\n  CHECK -->|да| OK[Тег «крупная»]\n  CHECK -->|нет| ALT[Обычная строка]\n  OK --> END([Готово])\n  ALT --> END'
+      },
+      {
+        id: 'viz/architecture',
+        section: 'process',
+        icon: '🏗',
+        label: 'Архитектура',
+        format: 'mermaid-flowchart',
+        lib: 'Mermaid',
+        description: 'Устройство системы — компоненты и потоки данных',
+        mermaid: 'flowchart TB\n  subgraph Client["Клиент"]\n    UI[Админка CMS]\n  end\n  subgraph Vault["Vault на диске"]\n    CSV[(rashody/12.csv)]\n  end\n  UI --> CSV'
+      },
+      {
+        id: 'viz/decision',
+        section: 'process',
+        icon: '🔀',
+        label: 'Дерево решений',
+        format: 'mermaid-flowchart',
+        lib: 'Mermaid',
+        description: 'Ветвления «если — то» при выборе варианта',
+        mermaid: 'flowchart TD\n  Q{Оплата картой?}\n  Q -->|да| A[Безнал в CSV]\n  Q -->|нет| B[Наличные]\n  A --> R[Категория eda/transport]\n  B --> R'
+      },
+      {
+        id: 'viz/timeline',
+        section: 'time',
+        icon: '⏳',
+        label: 'Лента времени',
+        format: 'mermaid-timeline',
+        lib: 'Mermaid',
+        description: 'События и этапы на оси времени',
+        mermaid: 'timeline\n  title Декабрь 2026\n  section Неделя 3\n    18 : Первая запись расходов\n    21 : ЗП в доходах\n  section Неделя 4\n    22 : Дашборд viz'
+      },
+      {
+        id: 'viz/people',
+        section: 'viz/people',
+        icon: '👥',
+        label: 'Карта людей',
+        format: 'mermaid-flowchart',
+        lib: 'Mermaid',
+        description: 'Кто с кем связан — роли, контакты, проекты',
+        mermaid: 'flowchart LR\n  ME[Вы] --- COL1[Работодатель]\n  ME --- COL2[Бухгалтерия]\n  COL1 --- PRJ[Проект «Конструкции»]'
+      },
+      {
+        id: 'viz/geo',
+        section: 'places',
+        icon: '🌍',
+        label: 'Географическая карта',
+        format: 'markdown-geo',
+        lib: 'Markdown + Leaflet (OSM)',
+        description: 'Территория, маршруты, объекты — в типе пока md + координаты; карта — превью движка',
+        geo: true,
+        markdownRaw: '## Масштаб и область\n\n- **Регион:** Москва\n- **Центр / bbox:** 55.7558, 37.6173\n\n## Слой «места»\n\n| Метка | Где | Связь |\n|-------|-----|-------|\n| РГБ | Москва | расходы еды |\n| Пятёрочка | рядом | продукты |\n\n<!-- Живая карта (Leaflet/OSM) — превью ниже -->'
+      },
+      {
+        id: 'viz/scene3d',
+        section: 'space',
+        icon: '🧊',
+        label: '3D-сцена',
+        format: 'fence-scene3d',
+        lib: 'Three.js',
+        description: 'Примитивы и glTF; JSON в блоке scene3d',
+        scene3d: {
+          version: 1,
+          objects: [
+            { type: 'box', size: [4, 0.08, 3], position: [0, 0, 0], color: '#cbd5e1', name: 'пол' },
+            { type: 'box', size: [1, 1, 1], position: [0, 0.54, 0], color: '#7c6cff', name: 'блок' },
+            { type: 'sphere', radius: 0.35, position: [1.1, 0.35, 0.4], color: '#f97316', name: 'шар' },
+            { type: 'cylinder', radiusTop: 0.25, radiusBottom: 0.25, height: 0.9, position: [-0.9, 0.45, -0.5], color: '#22c55e', name: 'столб' }
+          ]
+        }
+      }
+    ];
+
+    var extraKinds = [
+      {
+        id: 'extra/pie',
+        section: 'финансы',
+        icon: '🥧',
+        label: 'Круговая (доли)',
+        format: 'mermaid-pie',
+        lib: 'Mermaid',
+        description: 'Доли категорий — альтернатива donut в SVG',
+        mermaid: 'pie showData\n  title Расходы декабрь\n  "Еда" : 8334\n  "Транспорт" : 1397'
+      },
+      {
+        id: 'extra/gantt',
+        section: 'планы',
+        icon: '📅',
+        label: 'Гантт',
+        format: 'mermaid-gantt',
+        lib: 'Mermaid',
+        description: 'Сроки задач на оси времени',
+        mermaid: 'gantt\n    title Квартал\n    dateFormat YYYY-MM-DD\n    section Учёт\n    CSV    :done, a1, 2026-12-01, 7d\n    Отчёт  :active, a2, 2026-12-15, 10d'
+      },
+      {
+        id: 'extra/sequence',
+        section: 'процесс',
+        icon: '↔️',
+        label: 'Sequence',
+        format: 'mermaid-sequence',
+        lib: 'Mermaid',
+        description: 'Обмен сообщениями UI → API → vault',
+        mermaid: 'sequenceDiagram\n    participant U as Пользователь\n    participant C as CMS\n    participant V as Vault CSV\n    U->>C: сохранить расход\n    C->>V: append row\n    V-->>C: ok\n    C-->>U: обновить экран'
+      },
+      {
+        id: 'extra/state',
+        section: 'процесс',
+        icon: '🔁',
+        label: 'Статусы (state)',
+        format: 'mermaid-state',
+        lib: 'Mermaid',
+        description: 'Жизненный цикл записи awn-status',
+        mermaid: 'stateDiagram-v2\n    [*] --> draft\n    draft --> open\n    open --> in_progress\n    in_progress --> done\n    done --> [*]'
+      },
+      {
+        id: 'extra/journey',
+        section: 'ux',
+        icon: '🚶',
+        label: 'User journey',
+        format: 'mermaid-journey',
+        lib: 'Mermaid',
+        description: 'Шаги и удовлетворённость по этапам',
+        mermaid: 'journey\n    title Добавить расход\n    section Приложение\n      Открыть финансы: 5: User\n      Ввести сумму: 4: User\n      Сохранить: 5: User'
+      },
+      {
+        id: 'extra/er',
+        section: 'данные',
+        icon: '🗄',
+        label: 'ER-схема',
+        format: 'mermaid-er',
+        lib: 'Mermaid',
+        description: 'Связи сущностей (метаданные БД)',
+        mermaid: 'erDiagram\n    DOHODY ||--o{ STROKA : contains\n    RASHODY ||--o{ STROKA : contains\n    STROKA {\n      date d\n      int suma\n      string kategoriya\n    }'
+      },
+      {
+        id: 'extra/gitgraph',
+        section: 'git',
+        icon: '🌿',
+        label: 'Git graph',
+        format: 'mermaid-git',
+        lib: 'Mermaid',
+        description: 'Ветки и merge (модуль git в vault)',
+        mermaid: 'gitGraph\n    commit id: "main"\n    branch feature\n    checkout feature\n    commit id: "viz demo"\n    checkout main\n    merge feature'
+      },
+      {
+        id: 'extra/quadrant',
+        section: 'приоритет',
+        icon: '⊞',
+        label: 'Матрица 2×2',
+        format: 'mermaid-quadrant',
+        lib: 'Mermaid',
+        description: 'Срочность × важность задач',
+        mermaid: 'quadrantChart\n    title Приоритеты\n    x-axis Низкая срочность --> Высокая\n    y-axis Низкая важность --> Высокая\n    quadrant-1 Сделать сейчас\n    quadrant-2 Запланировать\n    Учёт расходов: [0.7, 0.85]\n    Визуализации: [0.4, 0.6]'
+      },
+      {
+        id: 'extra/kanban',
+        section: 'работа',
+        icon: '📋',
+        label: 'Канбан (md)',
+        format: 'markdown-kanban',
+        lib: 'Markdown',
+        description: 'Колонки без отдельного типа — три заголовка',
+        markdown: '<div class="grid grid-cols-3 gap-2 text-xs"><div class="rounded border border-zinc-200 bg-white p-2"><p class="font-semibold text-zinc-600">Todo</p><p class="mt-1">Leaflet geo</p></div><div class="rounded border border-amber-200 bg-amber-50/50 p-2"><p class="font-semibold text-amber-800">Doing</p><p class="mt-1">3.html viz</p></div><div class="rounded border border-emerald-200 bg-emerald-50/50 p-2"><p class="font-semibold text-emerald-800">Done</p><p class="mt-1">CSV расходов</p></div></div>',
+        markdownRaw: '## Todo\n- Leaflet в CMS для geo\n\n## Doing\n- Галерея viz в 3.html\n\n## Done\n- db--rashody/12.csv'
+      },
+      {
+        id: 'extra/heatmap',
+        section: 'время',
+        icon: '🟩',
+        label: 'Календарь трат',
+        format: 'markdown-table',
+        lib: 'Markdown + CSS',
+        description: 'Таблица «день × сумма»; цвет ячейки = величина',
+        markdown: '<table class="w-full border-collapse text-center text-[10px]"><tr><td class="border p-1 bg-indigo-100">18</td><td class="border p-1 bg-indigo-200">19</td><td class="border p-1 bg-indigo-400 text-white">20</td><td class="border p-1 bg-indigo-300">21</td><td class="border p-1 bg-indigo-100">22</td></tr><tr><td colspan="5" class="border p-1 text-zinc-500">интенсивность = сумма за день</td></tr></table>',
+        markdownRaw: '| День | Сумма |\n|------|-------|\n| 18 | 1539 |\n| 20 | 3684 |\n\n<!-- в UI: класс ячейки по порогам -->'
+      },
+      {
+        id: 'extra/force',
+        section: 'граф',
+        icon: '🕸',
+        label: 'Граф связей vault',
+        format: 'd3-force',
+        lib: 'D3 (как storages-force-graph)',
+        description: 'Узлы = темы/записи, рёбра = wikilinks — уже в CMS для хранилищ',
+        markdown: '<p class="text-sm text-zinc-600">Рендер в админке: <code class="text-xs">apps/cms/assets/ui/storages-force-graph.js</code>. Для viz/* — тот же движок + список узлов в md или sidecar.</p>',
+        markdownRaw: 'engine: d3-force\nsource: wikilinks / dependencies.csv\nui: vault memory graph'
+      },
+      {
+        id: 'extra/geo-live',
+        section: 'места',
+        icon: '📍',
+        label: 'Живая карта (идея)',
+        format: 'yaml+leaflet',
+        lib: 'Frontmatter + Leaflet',
+        description: 'Блок <code> ```geojson ``` </code> или lat/lng в YAML — парсер → маркеры',
+        markdown: '<p class="text-sm text-zinc-600">Сейчас geo = картинка + таблица. Шаг 2: координаты в таблице или GeoJSON в fence → один компонент карты в превью.</p>',
+        markdownRaw: '```geo\n центр: [55.756, 37.617]\n маркеры:\n   - [55.752, 37.616, "РГБ"]\n```'
+      }
+    ];
+
+    var otherKinds = [
+      {
+        id: 'other/chartjs-bar',
+        section: 'отчёты',
+        icon: '📊',
+        label: 'Chart.js столбцы',
+        format: 'chartjs',
+        lib: 'Chart.js',
+        description: 'Типичные дашборды из CSV/JSON — как Excel',
+        chartjs: 'bar',
+        sourceRaw: 'new Chart(ctx, {\n  type: "bar",\n  data: { labels: ["18","19","20"], datasets: [{ data: [1539, 1368, 3684] }] }\n});'
+      },
+      {
+        id: 'other/chartjs-line',
+        section: 'отчёты',
+        icon: '📈',
+        label: 'Chart.js линия',
+        format: 'chartjs',
+        lib: 'Chart.js',
+        description: 'Тренд во времени',
+        chartjs: 'line',
+        sourceRaw: 'type: "line" — те же данные по дням'
+      },
+      {
+        id: 'other/echarts',
+        section: 'отчёты',
+        icon: '📉',
+        label: 'ECharts',
+        format: 'echarts',
+        lib: 'Apache ECharts',
+        description: 'Популярен в BI и китайских админках; pie/line/map',
+        echarts: 'pie',
+        sourceRaw: 'echarts.init(el).setOption({ series: [{ type: "pie", data: [...] }] });'
+      },
+      {
+        id: 'other/excel-csv',
+        section: 'данные',
+        icon: '📑',
+        label: 'Таблица / CSV',
+        format: 'csv-table',
+        lib: 'Excel · Google Sheets',
+        description: 'Сначала таблица, график — вторым шагом; у вас уже db--rashody CSV',
+        markdown: '<table class="w-full text-xs"><thead><tr class="border-b bg-white"><th class="p-1 text-left">data</th><th class="p-1 text-left">kategoriya</th><th class="p-1 text-right">suma</th></tr></thead><tbody><tr><td class="p-1">2026-12-20</td><td>eda</td><td class="text-right">1650</td></tr><tr><td class="p-1">2026-12-21</td><td>transport</td><td class="text-right">500</td></tr></tbody></table>',
+        markdownRaw: 'data,kategoriya,suma\n2026-12-20,eda,1650\n2026-12-21,transport,500'
+      },
+      {
+        id: 'other/sparkline',
+        section: 'отчёты',
+        icon: '〰️',
+        label: 'Sparkline (SVG)',
+        format: 'inline-svg',
+        lib: 'SVG в md',
+        description: 'Мини-график в строке таблицы — без JS-библиотеки',
+        markdown: '<svg viewBox="0 0 120 24" class="h-6 w-32 text-indigo-600"><polyline fill="none" stroke="currentColor" stroke-width="2" points="0,20 30,18 60,4 90,10 120,22"/></svg>',
+        markdownRaw: '<svg viewBox="0 0 120 24"><polyline points="..." /></svg>'
+      },
+      {
+        id: 'other/drawio',
+        section: 'дизайн',
+        icon: '✏️',
+        label: 'draw.io / FigJam',
+        format: 'svg-png-export',
+        lib: 'diagrams.net',
+        description: 'Рисуют мышью → экспорт SVG/PNG в медиатеку',
+        markdown: '<svg viewBox="0 0 280 80" class="w-full max-w-sm text-zinc-700"><rect x="8" y="20" width="70" height="40" rx="6" fill="#fff" stroke="#a1a1aa"/><text x="43" y="45" text-anchor="middle" font-size="11">Клиент</text><path d="M78 40 H112" stroke="#a1a1aa" marker-end="url(#arr)"/><rect x="112" y="20" width="70" height="40" rx="6" fill="#fff" stroke="#a1a1aa"/><text x="147" y="45" text-anchor="middle" font-size="11">API</text><defs><marker id="arr" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#a1a1aa"/></marker></defs></svg>',
+        markdownRaw: '![Схема](media/architecture.svg)\n\n<!-- файл из app.diagrams.net -->'
+      },
+      {
+        id: 'other/screenshot',
+        section: 'дизайн',
+        icon: '🖼',
+        label: 'Скрин + разметка',
+        format: 'png-annotated',
+        lib: 'Figma · Skitch',
+        description: 'Скриншот UI со стрелками и подписями',
+        markdown: '<div class="rounded border border-zinc-300 bg-zinc-200 p-4 text-center text-xs text-zinc-500">placeholder.png<br>← стрелки в Figma поверх скрина</div>',
+        markdownRaw: '![UX flow](media/screen-annotated.png)'
+      },
+      {
+        id: 'other/ascii',
+        section: 'dev',
+        icon: '⌨️',
+        label: 'ASCII-схема',
+        format: 'text-fence',
+        lib: 'plain text',
+        description: 'В README и чатах — блок ```text```',
+        ascii: '[User] --> [CMS] --> [CSV file]'
+      },
+      {
+        id: 'other/plantuml',
+        section: 'dev',
+        icon: '🌱',
+        label: 'PlantUML',
+        format: 'plantuml',
+        lib: 'PlantUML',
+        description: 'В Java/enterprise; рендер CLI или plantuml.com',
+        markdown: '<p class="text-sm text-zinc-600">В CMS: fence <code>plantuml</code> → сервер/превью по клику. Сейчас — только исходник.</p>',
+        markdownRaw: '@startuml\nactor User\nUser -> CMS : save\nCMS -> Vault : write\n@enduml'
+      },
+      {
+        id: 'other/graphviz',
+        section: 'dev',
+        icon: '⋮⋮',
+        label: 'Graphviz DOT',
+        format: 'dot',
+        lib: 'Graphviz',
+        description: 'Автолейаут графов из текста',
+        markdown: '<p class="text-sm text-zinc-600"><code>dot -Tsvg graph.dot</code> или WASM в браузере.</p>',
+        markdownRaw: 'digraph G {\n  vault -> rashody;\n  vault -> dohody;\n  rashody -> csv12;\n}'
+      },
+      {
+        id: 'other/excalidraw',
+        section: 'дизайн',
+        icon: '✍️',
+        label: 'Excalidraw',
+        format: 'excalidraw-json',
+        lib: 'Excalidraw',
+        description: 'Рисунок от руки: JSON-сцена в vault или PNG/SVG экспорт в md',
+        excalidrawEmbed: true,
+        markdownRaw: '---\nexcalidraw-plugin: parsed\n---\n\n# Схема\n\n```json\n{\n  "type": "excalidraw",\n  "version": 2,\n  "elements": [],\n  "appState": { "viewBackgroundColor": "#ffffff" }\n}\n```\n\n<!-- в Agent CMS пока нет редактора: PNG в media или окно Excalidraw -->'
+      },
+      {
+        id: 'other/grafana',
+        section: 'ops',
+        icon: '📺',
+        label: 'Embed дашборда',
+        format: 'iframe',
+        lib: 'Grafana · Metabase',
+        description: 'Внешний BI во frame; в md — URL + высота',
+        markdown: '<div class="flex h-24 items-center justify-center rounded border border-dashed border-zinc-300 bg-zinc-100 text-xs text-zinc-500">&lt;iframe src="grafana/..."&gt;</div>',
+        markdownRaw: '<iframe src="https://grafana.example/d/xyz" width="100%" height="400"></iframe>'
+      },
+      {
+        id: 'other/vega',
+        section: 'аналитика',
+        icon: '📐',
+        label: 'Vega-Lite / Observable',
+        format: 'json-spec',
+        lib: 'Vega',
+        description: 'Декларативный JSON графика — как в Datawrapper',
+        markdown: '<p class="text-sm text-zinc-600">Спека JSON в fence <code>vega-lite</code> → рендер в превью.</p>',
+        markdownRaw: '{\n  "mark": "bar",\n  "data": { "values": [{"d":"20","s":3684}] },\n  "encoding": { "x": {"field":"d"}, "y": {"field":"s"} }\n}'
+      },
+      {
+        id: 'other/mermaid-not',
+        section: 'заметка',
+        icon: '📝',
+        label: 'Просто md',
+        format: 'prose',
+        lib: 'Markdown',
+        description: 'Списки, цитаты, таблицы — без диаграмм; часто достаточно',
+        markdown: '<blockquote class="border-l-2 border-zinc-300 pl-3 text-sm italic text-zinc-600">Главное — данные в vault; визуализация опциональна.</blockquote>',
+        markdownRaw: '> Главное — данные в vault\n\n- доходы\n- расходы'
+      }
+    ];
+
+    function cardShell(kind) {
+      var wrap = document.createElement('article');
+      wrap.className = 'rounded-lg border border-zinc-200 bg-white p-4 shadow-sm';
+      wrap.id = 'card-' + kind.id.replace(/\//g, '-');
+      var meta = kind.section + ' · ' + kind.format + ' · ' + kind.lib;
+      wrap.innerHTML =
+        '<div class="mb-3 flex flex-wrap items-start justify-between gap-2">' +
+        '<div><h2 class="text-base font-semibold">' + kind.icon + ' ' + kind.label +
+        ' <span class="text-xs font-normal text-zinc-400">' + kind.id + '</span></h2>' +
+        '<p class="mt-0.5 text-sm text-zinc-500">' + kind.description + '</p></div>' +
+        '<span class="shrink-0 rounded-md bg-zinc-100 px-2 py-1 text-[10px] font-medium uppercase tracking-wide text-zinc-500">' + meta + '</span></div>' +
+        '<div class="viz-body rounded-md border border-zinc-100 bg-zinc-50/80 p-3">' +
+        '<div class="viz-preview overflow-x-auto"></div></div>';
+      return wrap;
+    }
+
+    function mountKindCards(list, container) {
+      var j;
+      for (j = 0; j < list.length; j++) {
+        container.appendChild(cardShell(list[j]));
+      }
+    }
+
+    mountKindCards(kinds, document.getElementById('viz-gallery'));
+    mountKindCards(extraKinds, document.getElementById('viz-extra'));
+    mountKindCards(otherKinds, document.getElementById('viz-other'));
+
+    mermaid.initialize({
+      startOnLoad: false,
+      theme: 'neutral',
+      securityLevel: 'loose',
+      fontFamily: 'ui-sans-serif, system-ui, sans-serif',
+    });
+
+    function appendVizSource(body, caption, sourceText) {
+      var wrap = document.createElement('div');
+      wrap.className = 'viz-source mt-4 border-t border-zinc-200 pt-3';
+      var title = document.createElement('p');
+      title.className = 'mb-1.5 text-xs font-medium text-zinc-500';
+      title.textContent = caption;
+      var pre = document.createElement('pre');
+      pre.className = 'overflow-x-auto rounded border border-zinc-200 bg-white p-2.5 text-xs leading-relaxed text-zinc-800';
+      var code = document.createElement('code');
+      code.className = 'font-mono whitespace-pre';
+      code.textContent = sourceText;
+      pre.appendChild(code);
+      wrap.appendChild(title);
+      wrap.appendChild(pre);
+      body.appendChild(wrap);
+    }
+
+    function fenceMermaid(source) {
+      return '```mermaid\n' + source + '\n```';
+    }
+
+    function fenceScene3d(obj) {
+      return '```scene3d\n' + JSON.stringify(obj, null, 2) + '\n```';
+    }
+
+    function renderMermaidInto(container, source, suffix) {
+      var pre = document.createElement('pre');
+      pre.className = 'mermaid acms-mermaid-diagram';
+      pre.textContent = source;
+      pre.id = 'mmd-' + suffix;
+      container.appendChild(pre);
+    }
+
+    function initGeo(preview) {
+      preview.innerHTML =
+        '<div class="space-y-3 text-sm">' +
+        '<p><strong>Регион:</strong> Москва</p>' +
+        '<p><strong>Центр:</strong> 55.7558, 37.6173</p>' +
+        '<table class="w-full text-left text-xs"><thead><tr class="border-b border-zinc-200">' +
+        '<th class="py-1 pr-2">Метка</th><th class="py-1 pr-2">Где</th><th class="py-1">Связь</th></tr></thead>' +
+        '<tbody><tr><td class="py-1">РГБ</td><td>Москва</td><td>расходы еды</td></tr>' +
+        '<tr><td class="py-1">Пятёрочка</td><td>рядом</td><td>продукты</td></tr></tbody></table>' +
+        '<div id="viz-geo-map" class="mt-2 border border-zinc-200"></div></div>';
+      var map = L.map('viz-geo-map', { scrollWheelZoom: false }).setView([55.7558, 37.6173], 12);
+      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '&copy; OpenStreetMap'
+      }).addTo(map);
+      L.marker([55.7522, 37.6156]).addTo(map).bindPopup('РГБ — столовая');
+      L.marker([55.758, 37.62]).addTo(map).bindPopup('Транспорт / метро');
+    }
+
+    function initScene3d(body, scene) {
+      var host = document.createElement('div');
+      host.className = 'acms-scene3d';
+      body.appendChild(host);
+      var width = host.clientWidth || 360;
+      var height = 220;
+      var renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      renderer.setSize(width, height);
+      renderer.setPixelRatio(window.devicePixelRatio || 1);
+      host.appendChild(renderer.domElement);
+
+      var scene3 = new THREE.Scene();
+      scene3.background = new THREE.Color(0xf4f4f5);
+      var camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 100);
+      camera.position.set(3.2, 2.4, 3.2);
+      camera.lookAt(0, 0.3, 0);
+
+      var light = new THREE.DirectionalLight(0xffffff, 1.1);
+      light.position.set(4, 6, 2);
+      scene3.add(light);
+      scene3.add(new THREE.AmbientLight(0xffffff, 0.45));
+
+      var oi;
+      var objs = scene.objects || [];
+      for (oi = 0; oi < objs.length; oi++) {
+        var o = objs[oi];
+        var mesh;
+        var color = new THREE.Color(o.color || '#94a3b8');
+        if (o.type === 'box') {
+          var sz = o.size || [1, 1, 1];
+          mesh = new THREE.Mesh(
+            new THREE.BoxGeometry(sz[0], sz[1], sz[2]),
+            new THREE.MeshStandardMaterial({ color: color })
+          );
+        } else if (o.type === 'sphere') {
+          mesh = new THREE.Mesh(
+            new THREE.SphereGeometry(o.radius || 0.5, 24, 24),
+            new THREE.MeshStandardMaterial({ color: color })
+          );
+        } else if (o.type === 'cylinder') {
+          mesh = new THREE.Mesh(
+            new THREE.CylinderGeometry(o.radiusTop || 0.3, o.radiusBottom || 0.3, o.height || 1, 24),
+            new THREE.MeshStandardMaterial({ color: color })
+          );
+        } else {
+          continue;
+        }
+        var pos = o.position || [0, 0, 0];
+        mesh.position.set(pos[0], pos[1], pos[2]);
+        scene3.add(mesh);
+      }
+
+      var t = 0;
+      function animate() {
+        t += 0.008;
+        camera.position.x = 3.2 * Math.cos(t);
+        camera.position.z = 3.2 * Math.sin(t);
+        camera.lookAt(0, 0.35, 0);
+        renderer.render(scene3, camera);
+        requestAnimationFrame(animate);
+      }
+      animate();
+    }
+
+    function initChartJs(preview, mode, slug) {
+      var canvas = document.createElement('canvas');
+      canvas.id = 'chartjs-' + slug;
+      preview.appendChild(canvas);
+      var labels = ['18', '19', '20', '21', '22'];
+      var values = [1539, 1368, 3684, 2542, 598];
+      var cfg;
+      if (mode === 'line') {
+        cfg = {
+          type: 'line',
+          data: {
+            labels: labels,
+            datasets: [{
+              label: 'Расходы ₽',
+              data: values,
+              borderColor: '#059669',
+              backgroundColor: 'rgba(5, 150, 105, 0.1)',
+              tension: 0.25,
+              fill: true
+            }]
+          },
+          options: {
+            plugins: { legend: { display: false } },
+            scales: { y: { beginAtZero: true } },
+            maintainAspectRatio: true
+          }
+        };
+      } else {
+        cfg = {
+          type: 'bar',
+          data: {
+            labels: labels,
+            datasets: [{
+              label: 'Расходы ₽',
+              data: values,
+              backgroundColor: '#6366f1'
+            }]
+          },
+          options: {
+            plugins: { legend: { display: false } },
+            scales: { y: { beginAtZero: true } }
+          }
+        };
+      }
+      new Chart(canvas.getContext('2d'), cfg);
+    }
+
+    function initEchartsPie(preview, slug) {
+      var el = document.createElement('div');
+      el.id = 'echarts-' + slug;
+      el.style.height = '200px';
+      preview.appendChild(el);
+      var chart = echarts.init(el);
+      chart.setOption({
+        tooltip: { trigger: 'item' },
+        series: [{
+          type: 'pie',
+          radius: ['40%', '70%'],
+          data: [
+            { value: 8334, name: 'Еда' },
+            { value: 1397, name: 'Транспорт' }
+          ]
+        }]
+      });
+    }
+
+    function populateKindCard(kind) {
+      var card = document.getElementById('card-' + kind.id.replace(/\//g, '-'));
+      if (!card) {
+        return;
+      }
+      var body = card.querySelector('.viz-body');
+      var preview = body.querySelector('.viz-preview');
+      if (kind.mermaid) {
+        renderMermaidInto(preview, kind.mermaid, kind.id.replace(/\//g, '-'));
+        appendVizSource(body, 'Исходник (как в .viz.md / defaultTemplate)', fenceMermaid(kind.mermaid));
+      }
+      if (kind.mermaidExtra) {
+        var sub = document.createElement('p');
+        sub.className = 'mb-2 mt-4 text-xs font-medium text-zinc-500';
+        sub.textContent = 'Вариант gantt (из описания roadmap):';
+        preview.appendChild(sub);
+        renderMermaidInto(preview, kind.mermaidExtra, kind.id.replace(/\//g, '-') + '-gantt');
+        appendVizSource(body, 'Исходник · gantt', fenceMermaid(kind.mermaidExtra));
+      }
+      if (kind.markdown) {
+        var md = document.createElement('div');
+        md.className = 'text-sm text-zinc-800';
+        md.innerHTML = kind.markdown;
+        preview.appendChild(md);
+        if (kind.markdownRaw) {
+          appendVizSource(body, 'Исходник (markdown)', kind.markdownRaw);
+        }
+      }
+      if (kind.geo) {
+        initGeo(preview);
+        if (kind.markdownRaw) {
+          appendVizSource(body, 'Исходник (markdown-geo)', kind.markdownRaw);
+        }
+      }
+      if (kind.scene3d) {
+        initScene3d(preview, kind.scene3d);
+        appendVizSource(body, 'Исходник (fence scene3d)', fenceScene3d(kind.scene3d));
+      }
+      if (kind.chartjs) {
+        initChartJs(preview, kind.chartjs, kind.id.replace(/\//g, '-'));
+        appendVizSource(body, 'Исходник', kind.sourceRaw || '');
+      }
+      if (kind.echarts) {
+        initEchartsPie(preview, kind.id.replace(/\//g, '-'));
+        appendVizSource(body, 'Исходник', kind.sourceRaw || '');
+      }
+      if (kind.ascii) {
+        var apre = document.createElement('pre');
+        apre.className = 'overflow-x-auto rounded border border-zinc-200 bg-white p-2 font-mono text-xs leading-snug text-zinc-800';
+        apre.textContent = kind.ascii;
+        preview.appendChild(apre);
+        appendVizSource(body, 'Исходник', '```text\n' + kind.ascii + '\n```');
+      }
+      if (kind.excalidrawEmbed) {
+        var tools = document.createElement('div');
+        tools.className = 'mb-2 flex flex-wrap gap-2 text-xs';
+        tools.innerHTML =
+          '<a class="rounded border border-zinc-200 bg-white px-2 py-1 text-zinc-700 hover:bg-zinc-50" href="https://excalidraw.com/" target="_blank" rel="noopener">Открыть excalidraw.com</a>' +
+          '<span class="text-zinc-500">→ Export PNG/SVG → слот media</span>';
+        preview.appendChild(tools);
+        var frame = document.createElement('iframe');
+        frame.src = 'https://excalidraw.com/?locale=ru-RU';
+        frame.title = 'Excalidraw';
+        frame.className = 'h-72 w-full rounded border border-zinc-200 bg-white';
+        frame.loading = 'lazy';
+        preview.appendChild(frame);
+        if (kind.markdownRaw) {
+          appendVizSource(body, 'Исходник (файл как в Obsidian / идея для CMS)', kind.markdownRaw);
+        }
+      }
+    }
+
+    var allKinds = kinds.concat(extraKinds).concat(otherKinds);
+    var i;
+    for (i = 0; i < allKinds.length; i++) {
+      populateKindCard(allKinds[i]);
+    }
+
+    mermaid.run({ querySelector: '.mermaid' }).catch(function (err) {
+      console.error('mermaid', err);
+    });
+  </script>
+</body>
+</html>
