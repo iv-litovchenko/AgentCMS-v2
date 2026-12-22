@@ -4,11 +4,9 @@ sort: 1
 icon: 🏷️
 description: 'Превью + полный текст'
 template: |+
-
   > [!ACMS-DESC] Краткое описание для превью.
 
   ---
 
   Полный текст ниже.
-
 status: active

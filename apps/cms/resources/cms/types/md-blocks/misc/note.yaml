@@ -4,7 +4,5 @@ sort: 3
 icon: 💡
 description: 'Короткое выделение'
 template: |+
-
   > **Примечание:** текст
-
 status: active

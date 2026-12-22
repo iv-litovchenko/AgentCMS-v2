@@ -440,7 +440,7 @@
   }
 
   .acms-disk-node-body-field__input:not(.acms-disk-node-body-field__input--compact) {
-    min-height: 36rem;
+    min-height: 32rem;
   }
 
   .acms-disk-node-body-field__input--compact {
