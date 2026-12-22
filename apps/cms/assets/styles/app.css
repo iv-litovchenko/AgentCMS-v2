@@ -279,38 +279,26 @@
 
   .acms-md-block-insert__bar {
     display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.35rem 0.5rem;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.35rem;
     padding: 0.35rem 0.55rem 0.35rem 0.65rem;
     background-color: rgb(245 243 255);
   }
 
   .acms-md-block-insert__search-wrap {
-    flex: 0 0 auto;
-    margin: 0;
+    width: 100%;
+    min-width: 0;
   }
 
-  .acms-md-block-insert__search {
-    display: block;
-    width: 6.75rem;
-    border-radius: 0.375rem;
-    border: 1px solid rgb(228 228 231);
-    background-color: rgb(255 255 255);
-    padding: 0.15rem 0.45rem;
-    font-size: 11px;
-    line-height: 1.35;
-    color: rgb(39 39 42);
+  .acms-md-block-insert__search-field {
+    width: 100%;
     box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.04);
   }
 
-  .acms-md-block-insert__search::placeholder {
-    color: rgb(161 161 170);
-  }
-
-  .acms-md-block-insert__search:focus {
-    outline: none;
+  .acms-md-block-insert__search-field:focus-within {
     border-color: rgb(161 161 170);
+    --tw-ring-color: rgb(254 240 138);
     box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.04), 0 0 0 2px rgb(254 240 138);
   }
 
@@ -320,7 +308,7 @@
 
   .acms-md-block-insert__group-nav {
     display: flex;
-    flex: 1 1 auto;
+    width: 100%;
     flex-wrap: wrap;
     align-items: center;
     gap: 0.35rem;
