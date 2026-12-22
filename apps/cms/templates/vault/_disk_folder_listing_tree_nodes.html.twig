@@ -66,7 +66,7 @@
                     </ul>
                 </details>
             {% else %}
-                <div class="rounded px-0.5 py-0.5{% if entry.is_dir|default(false) %} flex items-center gap-0.5 bg-amber-50 hover:bg-amber-100{% else %} flex flex-col gap-1 hover:bg-zinc-50{% if entry.use_file_media_preview|default(false) %} acms-listing-file-row{% endif %}{% endif %}">
+                <div class="rounded px-0.5 py-0.5{% if entry.is_dir|default(false) %} flex items-center gap-0.5 bg-amber-50 hover:bg-amber-100{% else %} flex flex-col gap-1 hover:bg-zinc-50 acms-listing-file-row{% endif %}">
                     <div class="flex min-w-0 items-center gap-0.5">
                         {% if isRootListingLevel %}
                             {{ _self.render_select_checkbox(entry) }}

@@ -16,6 +16,18 @@
 {% if not isDirRow and entry.use_file_media_preview|default(false) and entry.disk_path|default('') != '' %}
     {% set listingHoverPreviewUrl = path('vault_disk_file_thumb', {slug: vault.slug, nodePath: entry.disk_path, thumbSize: 1024}) %}
 {% endif %}
+{% if listingHoverPreviewUrl == '' and not isDirRow and listingShowPreviewThumb and entry.preview|default('') != '' and not entry.use_file_media_preview|default(false) %}
+    {% set listingPreviewIsExternal = (entry.preview starts with 'http://') or (entry.preview starts with 'https://') %}
+    {% if listingPreviewIsExternal %}
+        {% set listingHoverPreviewUrl = entry.preview %}
+    {% else %}
+        {% set listingHoverPreviewUrl = path('vault_disk_node_preview', {
+            slug: vault.slug,
+            nodePath: entry.preview_media_disk_path|default(entry.disk_path),
+            filename: entry.preview,
+        }) %}
+    {% endif %}
+{% endif %}
 {% set listingRowHrefPath = entry.disk_path|default('') %}
 {% if entry.envelope_attachment_view_node_path|default('') != '' %}
     {% set listingRowHrefPath = entry.envelope_attachment_view_node_path %}
@@ -24,7 +36,7 @@
 {% if entry.envelope_attachment_view_node_path|default('') != '' %}
     {% set listingRowRoute = 'vault_disk_node_attachment_view' %}
 {% endif %}
-{% set _hoverOnThumb = listing_hover_on_thumb|default(false) and listingShowPreviewThumb and listingHoverPreviewUrl != '' %}
+{% set _hoverOnThumb = listing_hover_on_thumb|default(true) and listingShowPreviewThumb and listingHoverPreviewUrl != '' %}
 {% set _hoverOnIcon = listingHoverPreviewUrl != '' and not _hoverOnThumb %}
 <div class="flex min-w-0 flex-1 items-center gap-1">
     <a href="{{ path(listingRowRoute, {slug: vault.slug, nodePath: listingRowHrefPath}) }}"

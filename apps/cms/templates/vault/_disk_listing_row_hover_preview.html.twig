@@ -1,5 +1,6 @@
 {# hover_preview_url — превью 1024; показ по hover на .acms-listing-file-row #}
 {% if hover_preview_url|default('') != '' %}
+    {% set hover_preview_is_external = (hover_preview_url starts with 'http://') or (hover_preview_url starts with 'https://') %}
     <span class="acms-listing-thumb-hover__pop" role="presentation">
         <span class="acms-listing-thumb-hover__bundle">
             <span class="acms-listing-thumb-hover__frame">
@@ -7,7 +8,7 @@
                      alt=""
                      class="acms-listing-thumb-hover__img"
                      loading="lazy"
-                     decoding="async">
+                     decoding="async"{% if hover_preview_is_external %} referrerpolicy="no-referrer"{% endif %}>
             </span>
             <span class="acms-listing-thumb-hover__arrow" aria-hidden="true">
                 <svg class="h-3 w-3" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
