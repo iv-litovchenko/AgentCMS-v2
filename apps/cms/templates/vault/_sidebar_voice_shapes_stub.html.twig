@@ -1,5 +1,5 @@
 {# Заготовка: голосовой выбор фигур (прототип из 1.html) #}
-<section class="mt-3 border-t border-zinc-100 pt-3" aria-label="Идея: голос" data-acms-voice-shapes-stub>
+<section aria-label="Идея: голос" data-acms-voice-shapes-stub>
     <div class="flex items-center justify-between gap-2">
         <h2 class="text-[11px] font-medium uppercase tracking-wide text-zinc-500">Голос</h2>
         <span class="shrink-0 rounded-full bg-zinc-100 px-1.5 py-px text-[9px] font-semibold uppercase tracking-wide text-zinc-500"
@@ -31,42 +31,36 @@
     var shapes = [
         {
             id: 'triangle',
-            label: '△',
             title: 'Треугольник',
             keywords: ['треугольник', 'треугольний', 'треугольника', 'triangle'],
             svg: '<svg class="mx-auto" width="28" height="24" viewBox="0 0 64 56" aria-hidden="true"><polygon points="32,4 60,52 4,52" fill="#93c5fd" stroke="#2563eb" stroke-width="3"/></svg>'
         },
         {
             id: 'circle',
-            label: '○',
             title: 'Круг',
             keywords: ['круг', 'кружок', 'окружность', 'circle'],
             svg: '<svg class="mx-auto" width="28" height="28" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28" fill="#fde68a" stroke="#d97706" stroke-width="3"/></svg>'
         },
         {
             id: 'square',
-            label: '□',
             title: 'Квадрат',
             keywords: ['квадрат', 'квадратик', 'square'],
             svg: '<svg class="mx-auto" width="28" height="28" viewBox="0 0 64 64" aria-hidden="true"><rect x="8" y="8" width="48" height="48" fill="#bbf7d0" stroke="#059669" stroke-width="3"/></svg>'
         },
         {
             id: 'rectangle',
-            label: '▭',
             title: 'Прямоугольник',
             keywords: ['прямоугольник', 'rectangle', 'прямоугольника'],
             svg: '<svg class="mx-auto" width="32" height="22" viewBox="0 0 72 52" aria-hidden="true"><rect x="4" y="6" width="64" height="40" fill="#e9d5ff" stroke="#7c3aed" stroke-width="3"/></svg>'
         },
         {
             id: 'star',
-            label: '★',
             title: 'Звезда',
             keywords: ['звезда', 'звёздочка', 'звездочка', 'star'],
             svg: '<svg class="mx-auto" width="28" height="28" viewBox="0 0 64 64" aria-hidden="true"><polygon points="32,2 39,24 62,24 44,38 51,60 32,46 13,60 20,38 2,24 25,24" fill="#fecaca" stroke="#dc2626" stroke-width="2"/></svg>'
         },
         {
             id: 'hexagon',
-            label: '⬡',
             title: 'Шестиугольник',
             keywords: ['шестиугольник', 'шестигранник', 'hexagon'],
             svg: '<svg class="mx-auto" width="28" height="28" viewBox="0 0 64 64" aria-hidden="true"><polygon points="32,4 56,18 56,46 32,60 8,46 8,18" fill="#cbd5e1" stroke="#475569" stroke-width="3"/></svg>'
@@ -84,7 +78,7 @@
         cell.className = 'acms-voice-shape-cell rounded border border-zinc-200 bg-zinc-50/80 p-1 text-center hover:bg-white';
         cell.setAttribute('data-id', shape.id);
         cell.setAttribute('title', shape.title);
-        cell.innerHTML = shape.svg + '<span class="mt-0.5 block text-[9px] text-zinc-500">' + shape.label + '</span>';
+        cell.innerHTML = shape.svg + '<span class="mt-0.5 block truncate px-0.5 text-[8px] leading-tight text-zinc-600">' + shape.title + '</span>';
         grid.appendChild(cell);
     });
 
