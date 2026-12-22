@@ -1,4 +1,4 @@
-{# NOTE.md и TODO.md в корне vault — компактно в сайдбаре #}
+{# TODO.md в корне vault — компактно в сайдбаре #}
 {% macro root_file_accordion(file_name, title, body, vault) %}
     {% set body_trim = body|default('')|trim %}
     {% set has_body = body_trim != '' %}
@@ -25,7 +25,6 @@
 
 {% import _self as sidebar_root %}
 <div class="mt-2 space-y-2">
-    {{ sidebar_root.root_file_accordion('NOTE.md', 'NOTE', sidebar_root_note_body|default(''), vault) }}
     {{ sidebar_root.root_file_accordion('TODO.md', 'TODO', sidebar_root_todo_body|default(''), vault) }}
 </div>
 <style>
