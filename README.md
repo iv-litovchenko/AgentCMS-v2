@@ -64,7 +64,7 @@ curl -fsSL https://raw.githubusercontent.com/iv-litovchenko/AgentCMS-v2/main/scr
 # шаг 3) определение основных настроек
 agent-cms-v2-cli env set PUBLIC_HTTP_PORT=8080    # HTTP proxy на хосте (docker-compose → proxy ports)
 agent-cms-v2-cli env set PUBLIC_HTTPS_PORT=8443    # HTTPS proxy на хосте
-agent-cms-v2-cli vaults path set /Users/<you>/vaults    # путь к каталогу с vaults
+agent-cms-v2-cli vaults path set /Users/<you>/Desktop/0--atlas    # каталог vaults на хосте
 agent-cms-v2-cli env set CMS_SITE_TITLE="Agent CMS"    # название сайта (проекта)
 
 # шаг 4) запуск
@@ -95,7 +95,7 @@ agent-cms-v2-cli version                          # версия CLI
 agent-cms-v2-cli doctor                           # Docker, compose, каталог, HTTP-порт
 agent-cms-v2-cli paths                            # пути: HOME, CLI, URL, vaults mount
 agent-cms-v2-cli vaults path                                    # VAULTS_HOST_PATH (показать)
-agent-cms-v2-cli vaults path set /Users/macbook/Desktop         # каталог vaults на хосте (пример)
+agent-cms-v2-cli vaults path set /Users/macbook/Desktop/0--atlas         # каталог vaults на хосте (пример)
 agent-cms-v2-cli vaults id                                      # счётчик acms-id (файл в корне vaults)
 agent-cms-v2-cli vaults id --next                               # выдать следующий id
 agent-cms-v2-cli vaults master-password status                  # мастер-пароль vaults
