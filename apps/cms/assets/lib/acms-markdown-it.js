@@ -105,7 +105,7 @@ export function createAcmsMarkdownIt() {
     typographer: false,
   });
   ensureMarkdownItUtilsAssign(md);
-  md.use(markdownItTaskLists, { enabled: true, label: true, labelAfter: true });
+  md.use(markdownItTaskLists, { enabled: true, label: true, labelAfter: false });
   md.use(markdownItAcmsGithubAlerts);
   md.use(markdownItMultimdTable, {
     multiline: true,
