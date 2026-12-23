@@ -12,7 +12,7 @@ kind-ui:
 properties:
   group:
     title: Группа
-    description: 'Группа палитры — id из groups.yaml; папка типа совпадает с id группы (headings/, lists/, markers/, …)'
+    description: 'Группа палитры — id из groups.yaml; папка типа совпадает с id группы (headings/, lists/, mermaid/, maps/, …)'
   icon:
     title: Иконка
     description: 'Эмодзи-иконка в палитре'
@@ -21,11 +21,12 @@ properties:
     description: 'Позиция в группе (меньше — выше)'
   insertMode:
     title: 'Способ вставки'
-    description: 'block — с новой строки; inline — в позицию курсора; wrap — обёртка выделенного ({{selection}})'
+    description: 'block — с новой строки; inline — в позицию курсора; wrap — обёртка выделенного ({{selection}}); none — только chip, в текст не вставлять'
     enum:
       - block
       - inline
       - wrap
+      - none
   render:
     title: 'Способ рендера'
     description: 'template — вставить текст как есть; fence — рисовать через JS-рендер'

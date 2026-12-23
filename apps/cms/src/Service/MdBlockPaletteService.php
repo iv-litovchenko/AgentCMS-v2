@@ -45,7 +45,7 @@ class MdBlockPaletteService
             }
             $insertMode = $this->readInsertMode($def);
             $template = $this->readTemplate($def, $insertMode);
-            if ($template === '') {
+            if ($template === '' && $insertMode !== 'none') {
                 continue;
             }
 
@@ -172,6 +172,9 @@ class MdBlockPaletteService
      */
     private function readTemplate(array $def, string $insertMode): string
     {
+        if ($insertMode === 'none') {
+            return '';
+        }
         if (!isset($def['template']) || !is_string($def['template'])) {
             return '';
         }
@@ -207,6 +210,9 @@ class MdBlockPaletteService
         if ($mode === 'block') {
             return 'block';
         }
+        if ($mode === 'none') {
+            return 'none';
+        }
 
         return $fallback;
     }
@@ -227,6 +233,8 @@ class MdBlockPaletteService
             'code',
             'tables',
             'mermaid',
+            'maps',
+            'graphics',
             'dql',
             'misc',
         ];
@@ -241,6 +249,8 @@ class MdBlockPaletteService
             'code' => 'Код',
             'tables' => 'Таблицы',
             'mermaid' => 'Mermaid',
+            'maps' => 'Карты',
+            'graphics' => 'Графика',
             'dql' => 'DQL',
             'misc' => 'Прочее',
         ];

@@ -157,6 +157,10 @@ function insertMarkdownBlock(textarea, root, blockDef) {
   if (blockDef.insertMode) {
     mode = blockDef.insertMode;
   }
+  if (mode === 'none') {
+    showInsertHint(root, '');
+    return;
+  }
   var template = blockDef.template;
   if (!template) {
     return;
@@ -244,7 +248,14 @@ function catalogBlocksById(catalog) {
     var bi;
     for (bi = 0; bi < group.blocks.length; bi = bi + 1) {
       var block = group.blocks[bi];
-      if (!block || !block.id || !block.template) {
+      if (!block || !block.id) {
+        continue;
+      }
+      var blockInsertMode = 'block';
+      if (block.insertMode) {
+        blockInsertMode = block.insertMode;
+      }
+      if (!block.template && blockInsertMode !== 'none') {
         continue;
       }
       var insertMode = 'block';
@@ -517,7 +528,14 @@ function bindRoot(root) {
     if (blockId && root._acmsMdBlockBlocks && root._acmsMdBlockBlocks[blockId]) {
       blockDef = root._acmsMdBlockBlocks[blockId];
     }
-    if (!blockDef || !blockDef.template) {
+    if (!blockDef) {
+      return;
+    }
+    var pickMode = 'block';
+    if (blockDef.insertMode) {
+      pickMode = blockDef.insertMode;
+    }
+    if (!blockDef.template && pickMode !== 'none') {
       return;
     }
     var bodyTextarea = findBodyTextarea(root);

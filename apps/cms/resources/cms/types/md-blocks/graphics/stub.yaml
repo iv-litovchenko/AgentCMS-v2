@@ -1,0 +1,8 @@
+name: Заглушка
+status: active
+extends: md-blocks/_base
+group: graphics
+insertMode: none
+sort: 1
+icon: 🎨
+description: 'Графика — рендер позже (SVG, canvas, редактор)'

@@ -1,0 +1,8 @@
+name: Заглушка
+status: active
+extends: md-blocks/_base
+group: maps
+insertMode: none
+sort: 1
+icon: 🗺️
+description: 'Карта — рендер позже (Leaflet, GeoJSON, embed)'

@@ -10,6 +10,8 @@ groupOrder:
   - code
   - tables
   - mermaid
+  - maps
+  - graphics
   - dql
   - misc
 groupNames:
@@ -23,5 +25,7 @@ groupNames:
   code: Код
   tables: Таблицы
   mermaid: Mermaid
+  maps: Карты
+  graphics: Графика
   dql: DQL
   misc: Прочее
