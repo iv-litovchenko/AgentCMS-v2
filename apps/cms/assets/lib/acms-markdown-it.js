@@ -97,6 +97,31 @@ function ensureMarkdownItUtilsAssign(md) {
   };
 }
 
+function applyAcmsHeadingBadgeLayout(md) {
+  var defaultHeadingOpen = md.renderer.rules.heading_open;
+  var defaultHeadingClose = md.renderer.rules.heading_close;
+
+  md.renderer.rules.heading_open = function (tokens, idx, options, env, self) {
+    var html = '';
+    if (defaultHeadingOpen) {
+      html = defaultHeadingOpen(tokens, idx, options, env, self);
+    } else {
+      html = self.renderToken(tokens, idx, options);
+    }
+    return html + '<span class="acms-md-heading__text">';
+  };
+
+  md.renderer.rules.heading_close = function (tokens, idx, options, env, self) {
+    var html = '</span>';
+    if (defaultHeadingClose) {
+      html = html + defaultHeadingClose(tokens, idx, options, env, self);
+    } else {
+      html = html + self.renderToken(tokens, idx, options);
+    }
+    return html;
+  };
+}
+
 export function createAcmsMarkdownIt() {
   var md = new MarkdownIt({
     html: true,
@@ -112,6 +137,7 @@ export function createAcmsMarkdownIt() {
     rowspan: true,
     headerless: true,
   });
+  applyAcmsHeadingBadgeLayout(md);
   var defaultValidateLink = md.validateLink.bind(md);
   md.validateLink = function (url) {
     if (!defaultValidateLink(url)) {

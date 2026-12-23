@@ -13,15 +13,19 @@
 .acms-markdown-output h1,
 .acms-markdown-output h2,
 .acms-markdown-output h3,
-.acms-markdown-output h4 {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.55rem;
+.acms-markdown-output h4,
+.acms-markdown-output h5,
+.acms-markdown-output h6 {
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr);
+  align-items: center;
+  column-gap: 0.55rem;
+  min-height: 2.25rem;
   font-weight: 600;
-  line-height: 1.22;
+  line-height: 1.2;
   color: #ffffff;
   margin-bottom: 0.5em;
-  padding: 0.45rem 0.75rem;
+  padding: 0.4rem 0.75rem;
   border: none;
   border-radius: 0.35rem;
   background-color: #0d9488;
@@ -33,7 +37,6 @@
 .acms-markdown-output h1 {
   font-size: 1.4rem;
   font-weight: 700;
-  line-height: 1.18;
   margin-top: 0;
   background-color: #0f4c47;
   background-image: linear-gradient(105deg, #134e4a 0%, #0f766e 100%);
@@ -42,18 +45,38 @@
 .acms-markdown-output h1::before,
 .acms-markdown-output h2::before,
 .acms-markdown-output h3::before,
-.acms-markdown-output h4::before {
-  flex-shrink: 0;
-  margin-top: 0.12em;
-  padding: 0.15rem 0.42rem;
+.acms-markdown-output h4::before,
+.acms-markdown-output h5::before,
+.acms-markdown-output h6::before {
+  grid-column: 1;
+  grid-row: 1;
+  justify-self: center;
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 2rem;
+  height: 1.375rem;
+  margin: 0;
+  padding: 0 0.25rem;
   font-size: 0.6875rem;
   font-weight: 700;
-  line-height: 1.2;
-  letter-spacing: 0.06em;
+  line-height: 1;
+  letter-spacing: 0.04em;
   border-radius: 0.25rem;
   color: #ffffff;
   background-color: rgba(255, 255, 255, 0.2);
   border: 1px solid rgba(255, 255, 255, 0.32);
+}
+
+.acms-markdown-output .acms-md-heading__text {
+  grid-column: 2;
+  grid-row: 1;
+  align-self: center;
+  min-width: 0;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
 }
 
 .acms-markdown-output h1::before {
@@ -63,7 +86,7 @@
 .acms-markdown-output h2 {
   font-size: 1.125rem;
   font-weight: 600;
-  margin-top: 1.35em;
+  margin-top: 0.85em;
   background-color: #0f766e;
   background-image: linear-gradient(105deg, #115e59 0%, #0d9488 100%);
 }
@@ -74,7 +97,7 @@
 
 .acms-markdown-output h3 {
   font-size: 1.025rem;
-  margin-top: 1.15em;
+  margin-top: 0.85em;
   background-color: #0d9488;
   background-image: linear-gradient(105deg, #0f766e 0%, #14b8a6 100%);
 }
@@ -85,7 +108,7 @@
 
 .acms-markdown-output h4 {
   font-size: 0.9375rem;
-  margin-top: 1em;
+  margin-top: 0.85em;
   font-weight: 600;
   background-color: #14b8a6;
   background-image: linear-gradient(105deg, #0d9488 0%, #2dd4bf 100%);
@@ -94,6 +117,38 @@
 
 .acms-markdown-output h4::before {
   content: "H4";
+}
+
+.acms-markdown-output h5 {
+  font-size: 0.875rem;
+  margin-top: 0.85em;
+  font-weight: 600;
+  background-color: #2dd4bf;
+  background-image: linear-gradient(105deg, #14b8a6 0%, #5eead4 100%);
+  color: #042f2e;
+}
+
+.acms-markdown-output h5::before {
+  content: "H5";
+  color: #115e59;
+  background-color: rgba(255, 255, 255, 0.55);
+  border-color: rgba(15, 118, 110, 0.28);
+}
+
+.acms-markdown-output h6 {
+  font-size: 0.8125rem;
+  margin-top: 0.85em;
+  font-weight: 600;
+  background-color: #99f6e4;
+  background-image: linear-gradient(105deg, #5eead4 0%, #ccfbf1 100%);
+  color: #134e4a;
+}
+
+.acms-markdown-output h6::before {
+  content: "H6";
+  color: #0f766e;
+  background-color: rgba(255, 255, 255, 0.65);
+  border-color: rgba(13, 148, 136, 0.22);
 }
 
 .acms-markdown-output p {
@@ -742,6 +797,18 @@
 
 /* breaks: true даёт <br> между картинками в одном <p> — убираем только там */
 .acms-markdown-output p:has(.acms-md-preview-figure) br {
+  display: none;
+}
+
+/* Чеклист: контент в <label>, не в <p>; figure — блочный, лишние <br> убираем в JS + запас под img до wrap */
+.acms-markdown-output .task-list-item label {
+  display: block;
+}
+
+.acms-markdown-output .task-list-item label br:has(+ img),
+.acms-markdown-output .task-list-item label br:has(+ .acms-md-preview-figure),
+.acms-markdown-output .task-list-item label .acms-md-preview-figure + br,
+.acms-markdown-output .task-list-item label img + br {
   display: none;
 }
 

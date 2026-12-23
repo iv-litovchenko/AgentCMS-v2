@@ -206,6 +206,43 @@ function buildFigureFooters(host) {
   }
 }
 
+function removeBreakSibling(node, direction) {
+  if (!node || !node.parentNode) {
+    return;
+  }
+  var sibling = null;
+  if (direction === 'before') {
+    sibling = node.previousSibling;
+  } else {
+    sibling = node.nextSibling;
+  }
+  while (sibling) {
+    if (sibling.nodeName !== 'BR') {
+      break;
+    }
+    var toRemove = sibling;
+    if (direction === 'before') {
+      sibling = sibling.previousSibling;
+    } else {
+      sibling = sibling.nextSibling;
+    }
+    toRemove.parentNode.removeChild(toRemove);
+  }
+}
+
+function stripTaskListLabelBreaksNearFigures(host) {
+  if (!host) {
+    return;
+  }
+  var figures = host.querySelectorAll('.contains-task-list .task-list-item label .acms-md-preview-figure');
+  var i;
+  for (i = 0; i < figures.length; i++) {
+    var figure = figures[i];
+    removeBreakSibling(figure, 'before');
+    removeBreakSibling(figure, 'after');
+  }
+}
+
 function markPreviewImages(host) {
   var images = host.querySelectorAll('.acms-markdown-output img[src]');
   var i;
@@ -222,6 +259,7 @@ function markPreviewImages(host) {
     var figure = img.closest('.acms-md-preview-figure');
     applyFigureHeaderLabel(figure, img);
   }
+  stripTaskListLabelBreaksNearFigures(host);
   buildFigureFooters(host);
 }
 
