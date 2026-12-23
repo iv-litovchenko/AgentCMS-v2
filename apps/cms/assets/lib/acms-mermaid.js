@@ -19,7 +19,7 @@ function ensureMermaidInitialized() {
   mermaid.initialize({
     startOnLoad: false,
     theme: 'neutral',
-    securityLevel: 'strict',
+    securityLevel: 'loose',
     fontFamily: 'ui-sans-serif, system-ui, sans-serif',
   });
   mermaidInitialized = true;

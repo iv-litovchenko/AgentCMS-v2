@@ -742,6 +742,10 @@
   height: auto;
 }
 
+.acms-markdown-output .acms-mermaid-diagram svg a {
+  cursor: pointer;
+}
+
 .acms-markdown-output blockquote {
   border-left: 3px solid #d4d4d8;
   margin: 0.65em 0 0;
