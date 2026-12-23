@@ -1513,8 +1513,45 @@ function applyMarkdownLinkClasses(anchor, kind) {
   }
 }
 
-function paragraphHasMultipleAcmsLinks(paragraph) {
-  if (!paragraph || !paragraph.querySelectorAll) {
+function paragraphHasNonLinkText(paragraph) {
+  if (!paragraph || !paragraph.childNodes) {
+    return false;
+  }
+  var nodes = paragraph.childNodes;
+  var i;
+  for (i = 0; i < nodes.length; i++) {
+    var node = nodes[i];
+    if (node.nodeType === Node.TEXT_NODE) {
+      if (trimString(node.textContent) !== '') {
+        return true;
+      }
+    }
+  }
+  return false;
+}
+
+function paragraphHasAcmsLinkLineBreak(paragraph) {
+  if (!paragraph || !paragraph.children) {
+    return false;
+  }
+  var children = paragraph.children;
+  var i;
+  for (i = 0; i < children.length; i++) {
+    if (children[i].tagName === 'BR') {
+      return true;
+    }
+  }
+  return false;
+}
+
+function paragraphIsAcmsLinkOnlyStack(paragraph) {
+  if (!paragraph || !paragraph.children) {
+    return false;
+  }
+  if (paragraphHasNonLinkText(paragraph)) {
+    return false;
+  }
+  if (!paragraphHasAcmsLinkLineBreak(paragraph)) {
     return false;
   }
   var directLinks = 0;
@@ -1524,7 +1561,12 @@ function paragraphHasMultipleAcmsLinks(paragraph) {
     var child = children[i];
     if (child.tagName === 'A' && child.classList.contains('acms-md-link')) {
       directLinks = directLinks + 1;
+      continue;
     }
+    if (child.tagName === 'BR') {
+      continue;
+    }
+    return false;
   }
   return directLinks >= 2;
 }
@@ -1541,7 +1583,7 @@ function stackAcmsLinkOnlyParagraphs(host) {
   var i;
   for (i = 0; i < paragraphs.length; i++) {
     var paragraph = paragraphs[i];
-    if (paragraphHasMultipleAcmsLinks(paragraph)) {
+    if (paragraphIsAcmsLinkOnlyStack(paragraph)) {
       paragraph.classList.add('acms-md-link-stack');
     }
   }
