@@ -3,7 +3,7 @@ status: active
 extends: md-blocks/_base
 group: format
 sort: 6
-icon: 🖍️
+icon: 🟡
 insertMode: wrap
 description: '==выделение=='
 template: '=={{selection}}=='
