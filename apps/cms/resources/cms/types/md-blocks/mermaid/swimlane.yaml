@@ -1,0 +1,20 @@
+name: 'Swimlanes'
+status: active
+extends: md-blocks/_base
+group: mermaid
+insertMode: block
+sort: 29
+icon: 🏊
+description: 'swimlane-beta'
+template: |
+  ```mermaid
+  swimlane-beta LR
+    subgraph Customer
+      request[Request service]
+    end
+    subgraph Support
+      triage[Triage request]
+    end
+    request --> triage
+  ```
+

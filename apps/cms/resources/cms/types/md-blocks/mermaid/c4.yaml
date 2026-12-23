@@ -1,0 +1,17 @@
+name: 'C4'
+status: active
+extends: md-blocks/_base
+group: mermaid
+insertMode: block
+sort: 12
+icon: 📐
+description: 'C4Context'
+template: |
+  ```mermaid
+  C4Context
+      title System Context diagram for Internet Banking System
+      Person(customerA, "Banking Customer A", "A customer of the bank.")
+      System(SystemAA, "Internet Banking System", "Allows customers to view accounts.")
+      Rel(customerA, SystemAA, "Uses")
+  ```
+

@@ -1,9 +1,5 @@
 sections:
   -
-    id: plans
-    label: Планы
-    icon: 🗺
-  -
     id: places
     label: Места
     icon: 📍
@@ -12,6 +8,5 @@ sections:
     label: Пространство
     icon: 🧊
 kinds:
-  - viz/roadmap
   - viz/geo
   - viz/scene3d

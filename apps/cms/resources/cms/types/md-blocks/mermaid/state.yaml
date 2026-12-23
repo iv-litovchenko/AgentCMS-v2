@@ -1,0 +1,17 @@
+name: 'Состояния'
+status: active
+extends: md-blocks/_base
+group: mermaid
+insertMode: block
+sort: 4
+icon: 🔁
+description: 'stateDiagram-v2'
+template: |
+  ```mermaid
+  stateDiagram-v2
+      [*] --> Still
+      Still --> [*]
+      Still --> Moving
+      Moving --> Still
+  ```
+

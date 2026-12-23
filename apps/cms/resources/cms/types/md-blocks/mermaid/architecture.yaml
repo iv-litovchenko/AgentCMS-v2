@@ -1,0 +1,17 @@
+name: 'Architecture'
+status: active
+extends: md-blocks/_base
+group: mermaid
+insertMode: block
+sort: 22
+icon: 🏛️
+description: 'architecture-beta'
+template: |
+  ```mermaid
+  architecture-beta
+      group api(cloud)[API]
+      service db(database)[Database] in api
+      service server(server)[Server] in api
+      db:L -- R:server
+  ```
+

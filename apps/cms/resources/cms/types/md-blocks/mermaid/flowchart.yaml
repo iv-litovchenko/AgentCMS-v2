@@ -1,0 +1,16 @@
+name: 'Блок-схема'
+status: active
+extends: md-blocks/_base
+group: mermaid
+insertMode: block
+sort: 1
+icon: 🔀
+description: 'flowchart'
+template: |
+  ```mermaid
+  flowchart LR
+      draft[Write a draft] --> review{Approved?}
+      review -->|Yes| publish[Publish]
+      review -->|No| revise[Revise]
+  ```
+

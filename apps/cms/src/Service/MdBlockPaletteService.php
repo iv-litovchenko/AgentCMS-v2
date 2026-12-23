@@ -226,7 +226,7 @@ class MdBlockPaletteService
             'markers',
             'code',
             'tables',
-            'visualization',
+            'mermaid',
             'dql',
             'misc',
         ];
@@ -240,7 +240,7 @@ class MdBlockPaletteService
             'markers' => 'Пометки',
             'code' => 'Код',
             'tables' => 'Таблицы',
-            'visualization' => 'Визуализация',
+            'mermaid' => 'Mermaid',
             'dql' => 'DQL',
             'misc' => 'Прочее',
         ];

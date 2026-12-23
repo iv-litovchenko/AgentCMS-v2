@@ -1,0 +1,22 @@
+name: 'ER-диаграмма'
+status: active
+extends: md-blocks/_base
+group: mermaid
+insertMode: block
+sort: 5
+icon: 🗄️
+description: 'erDiagram'
+template: |
+  ```mermaid
+  erDiagram
+      CUSTOMER ||--o{ ORDER : places
+      ORDER ||--|{ LINE-ITEM : contains
+      CUSTOMER {
+          string name
+          string custNumber
+      }
+      ORDER {
+          int orderNumber
+      }
+  ```
+

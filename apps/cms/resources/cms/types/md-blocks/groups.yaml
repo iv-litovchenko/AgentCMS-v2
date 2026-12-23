@@ -9,7 +9,7 @@ groupOrder:
   - markers
   - code
   - tables
-  - visualization
+  - mermaid
   - dql
   - misc
 groupNames:
@@ -22,6 +22,6 @@ groupNames:
   markers: Пометки
   code: Код
   tables: Таблицы
-  visualization: Визуализация
+  mermaid: Mermaid
   dql: DQL
   misc: Прочее
