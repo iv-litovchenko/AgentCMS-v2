@@ -1,0 +1,15 @@
+name: 'Packet'
+status: active
+extends: md-blocks/_base
+group: visualization
+insertMode: block
+sort: 18
+icon: 📦
+description: 'packet-beta'
+template: |
+  ```mermaid
+  packet
+  +16: "Source Port"
+  +16: "Destination Port"
+  ```
+

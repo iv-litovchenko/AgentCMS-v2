@@ -3,14 +3,16 @@ status: active
 extends: md-blocks/_base
 group: visualization
 insertMode: block
-sort: 12
+sort: 9
 icon: ⏳
-description: 'События на оси времени — mermaid timeline'
+description: 'timeline'
 template: |
   ```mermaid
   timeline
-    title История
-    section 2026
-      Q1 : Старт
-      Q2 : Этап 2
+      title History of Social Media Platform
+      2002 : LinkedIn
+      2004 : Facebook : Google
+      2005 : YouTube
+      2006 : Twitter
   ```
+

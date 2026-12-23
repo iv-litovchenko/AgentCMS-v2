@@ -1,16 +1,17 @@
-name: 'Диаграмма состояний'
+name: 'Состояния'
+status: active
+extends: md-blocks/_base
 group: visualization
 insertMode: block
-sort: 6
+sort: 4
 icon: 🔁
-description: 'Состояния и переходы'
+description: 'stateDiagram-v2'
 template: |
   ```mermaid
   stateDiagram-v2
-    [*] --> Черновик
-    Черновик --> На_ревью : отправить
-    На_ревью --> Опубликовано : одобрить
-    На_ревью --> Черновик : вернуть
-    Опубликовано --> [*]
+      [*] --> Still
+      Still --> [*]
+      Still --> Moving
+      Moving --> Still
   ```
-status: active
+

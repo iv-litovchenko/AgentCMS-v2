@@ -1,0 +1,16 @@
+name: 'Tree view'
+status: active
+extends: md-blocks/_base
+group: visualization
+insertMode: block
+sort: 21
+icon: 🌲
+description: 'treeView-beta'
+template: |
+  ```mermaid
+  treeView-beta
+      "root"
+          "src"
+              "index.ts"
+  ```
+

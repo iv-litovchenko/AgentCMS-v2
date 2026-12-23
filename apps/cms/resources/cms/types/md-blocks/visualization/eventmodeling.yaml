@@ -1,0 +1,17 @@
+name: 'Event modeling'
+status: active
+extends: md-blocks/_base
+group: visualization
+insertMode: block
+sort: 23
+icon: ⚡
+description: 'eventmodeling'
+template: |
+  ```mermaid
+  eventmodeling
+  
+  tf 01 ui CartUI
+  tf 02 cmd AddItem
+  tf 03 evt ItemAdded
+  ```
+

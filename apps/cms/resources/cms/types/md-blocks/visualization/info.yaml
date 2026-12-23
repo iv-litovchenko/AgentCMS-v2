@@ -1,0 +1,13 @@
+name: 'Info'
+status: active
+extends: md-blocks/_base
+group: visualization
+insertMode: block
+sort: 32
+icon: ℹ️
+description: 'info'
+template: |
+  ```mermaid
+  info
+  ```
+

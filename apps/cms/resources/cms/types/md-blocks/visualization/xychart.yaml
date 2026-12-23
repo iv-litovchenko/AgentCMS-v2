@@ -1,0 +1,17 @@
+name: 'XY-график'
+status: active
+extends: md-blocks/_base
+group: visualization
+insertMode: block
+sort: 15
+icon: 📈
+description: 'xychart-beta'
+template: |
+  ```mermaid
+  xychart-beta
+      title "Sales Revenue"
+      x-axis [jan, feb, mar, apr, may, jun]
+      y-axis "Revenue (in $)" 4000 --> 11000
+      bar [5000, 6000, 7500, 8200, 9500, 10500]
+  ```
+

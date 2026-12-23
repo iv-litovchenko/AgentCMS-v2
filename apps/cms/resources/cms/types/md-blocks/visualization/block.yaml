@@ -1,0 +1,15 @@
+name: 'Block'
+status: active
+extends: md-blocks/_base
+group: visualization
+insertMode: block
+sort: 20
+icon: ▦
+description: 'block-beta'
+template: |
+  ```mermaid
+  block-beta
+    columns 3
+    a b c d
+  ```
+

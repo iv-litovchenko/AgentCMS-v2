@@ -1,16 +1,16 @@
-name: Блок-схема
+name: 'Блок-схема'
+status: active
+extends: md-blocks/_base
 group: visualization
 insertMode: block
 sort: 1
 icon: 🔀
-description: 'Flowchart — процессы и ветвления'
+description: 'flowchart'
 template: |
   ```mermaid
   flowchart LR
-    A[Начало] --> B{Условие?}
-    B -->|да| C[Действие]
-    B -->|нет| D[Другое]
-    C --> E[Конец]
-    D --> E
+      draft[Write a draft] --> review{Approved?}
+      review -->|Yes| publish[Publish]
+      review -->|No| revise[Revise]
   ```
-status: active
+

@@ -1,0 +1,17 @@
+name: 'Венн'
+status: active
+extends: md-blocks/_base
+group: visualization
+insertMode: block
+sort: 25
+icon: ⭕
+description: 'venn-beta'
+template: |
+  ```mermaid
+  venn-beta
+    title "Team overlap"
+    set Frontend
+    set Backend
+    union Frontend,Backend["APIs"]
+  ```
+

@@ -1,17 +1,18 @@
-name: 'Диаграмма Ганта'
+name: 'Гант'
+status: active
+extends: md-blocks/_base
 group: visualization
 insertMode: block
-sort: 3
+sort: 6
 icon: 📅
-description: 'Roadmap и сроки задач'
+description: 'gantt'
 template: |
   ```mermaid
   gantt
-    title Пример roadmap
-    dateFormat YYYY-MM-DD
-    section Этап 1
-    Задача A     :done, a1, 2026-05-01, 7d
-    Задача B     :active, a2, 2026-05-20, 5d
-    Задача C     :a3, after a2, 7d
+      title A Gantt Diagram
+      dateFormat YYYY-MM-DD
+      section Section
+      A task           :a1, 2014-01-01, 30d
+      Another task     :after a1, 20d
   ```
-status: active
+

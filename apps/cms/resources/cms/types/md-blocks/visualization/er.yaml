@@ -1,21 +1,22 @@
-name: ER-диаграмма
+name: 'ER-диаграмма'
+status: active
+extends: md-blocks/_base
 group: visualization
 insertMode: block
-sort: 7
+sort: 5
 icon: 🗄️
-description: 'Сущности и связи в БД'
+description: 'erDiagram'
 template: |
   ```mermaid
   erDiagram
-    USER ||--o{ ORDER : places
-    ORDER ||--|{ LINE_ITEM : contains
-    USER {
-      int id
-      string email
-    }
-    ORDER {
-      int id
-      date created
-    }
+      CUSTOMER ||--o{ ORDER : places
+      ORDER ||--|{ LINE-ITEM : contains
+      CUSTOMER {
+          string name
+          string custNumber
+      }
+      ORDER {
+          int orderNumber
+      }
   ```
-status: active
+

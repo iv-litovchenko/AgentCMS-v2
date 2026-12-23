@@ -801,9 +801,6 @@
 }
 
 /* Чеклист: контент в <label>, не в <p>; figure — блочный, лишние <br> убираем в JS + запас под img до wrap */
-.acms-markdown-output .task-list-item label {
-  display: block;
-}
 
 .acms-markdown-output .task-list-item label br:has(+ img),
 .acms-markdown-output .task-list-item label br:has(+ .acms-md-preview-figure),
@@ -1123,15 +1120,72 @@
 .acms-markdown-output ul.contains-task-list {
   list-style-type: none;
   padding-left: 0;
+  margin-top: 0.5em;
 }
 
+/* Задача: статус «открыто / готово», не форма с чекбоксом */
 .acms-markdown-output .task-list-item {
   list-style-type: none;
+  margin-top: 0.4rem;
+  padding: 0.4rem 0.55rem 0.4rem 0.45rem;
+  border-radius: 0.375rem;
+  border-left: 3px solid #fbbf24;
+  background: #fffbeb;
 }
 
-.acms-markdown-output .task-list-item input {
-  margin-right: 0.35em;
-  vertical-align: middle;
+.acms-markdown-output .task-list-item:has(.task-list-item-checkbox:checked) {
+  border-left-color: #10b981;
+  background: #f0fdf4;
+}
+
+.acms-markdown-output .task-list-item label {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  min-width: 0;
+  cursor: default;
+}
+
+.acms-markdown-output .task-list-item:has(.task-list-item-checkbox:checked) label {
+  color: #71717a;
+  text-decoration: line-through;
+  text-decoration-color: #d4d4d8;
+}
+
+.acms-markdown-output .task-list-item input.task-list-item-checkbox {
+  flex-shrink: 0;
+  position: relative;
+  appearance: none;
+  -webkit-appearance: none;
+  box-sizing: border-box;
+  width: 1.125rem;
+  height: 1.125rem;
+  margin: 0.18em 0 0;
+  padding: 0;
+  border: 2px solid #f59e0b;
+  border-radius: 0.25rem;
+  background-color: #fff;
+  box-shadow: none;
+  cursor: default;
+}
+
+.acms-markdown-output .task-list-item input.task-list-item-checkbox:checked {
+  background-color: #10b981;
+  border-color: #059669;
+}
+
+.acms-markdown-output .task-list-item input.task-list-item-checkbox:checked::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0.2625rem;
+  height: 0.4625rem;
+  margin-left: 0.5px;
+  margin-top: -1px;
+  border: solid #ffffff;
+  border-width: 0 1.75px 1.75px 0;
+  transform: translate(-50%, -50%) rotate(45deg);
 }
 
 /* Верх превью: без двойного margin у первого блока */

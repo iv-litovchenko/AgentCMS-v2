@@ -1,17 +1,17 @@
 name: 'Mind map'
+status: active
+extends: md-blocks/_base
 group: visualization
 insertMode: block
 sort: 8
 icon: 🧠
-description: 'Древовидная карта идей'
+description: 'mindmap'
 template: |
   ```mermaid
   mindmap
-    root((Тема))
-      Раздел A
-        Подпункт 1
-        Подпункт 2
-      Раздел B
-        Подпункт 3
+      Root
+          A
+              B
+              C
   ```
-status: active
+

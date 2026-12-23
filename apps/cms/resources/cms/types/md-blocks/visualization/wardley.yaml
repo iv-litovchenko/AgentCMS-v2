@@ -1,0 +1,19 @@
+name: 'Wardley'
+status: active
+extends: md-blocks/_base
+group: visualization
+insertMode: block
+sort: 27
+icon: 🗺️
+description: 'wardley-beta'
+template: |
+  ```mermaid
+  wardley-beta
+  title Tea Shop Value Chain
+  anchor Business [0.95, 0.63]
+  component Cup of Tea [0.79, 0.61]
+  component Tea [0.63, 0.81]
+  Business -> Cup of Tea
+  Cup of Tea -> Tea
+  ```
+

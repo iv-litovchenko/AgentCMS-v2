@@ -1,0 +1,21 @@
+name: 'Git graph'
+status: active
+extends: md-blocks/_base
+group: visualization
+insertMode: block
+sort: 10
+icon: 🌿
+description: 'gitGraph'
+template: |
+  ```mermaid
+  gitGraph
+     commit
+     commit
+     branch develop
+     checkout develop
+     commit
+     checkout main
+     merge develop
+     commit
+  ```
+

@@ -1,19 +1,19 @@
-name: 'Диаграмма классов'
+name: 'Классы UML'
+status: active
+extends: md-blocks/_base
 group: visualization
 insertMode: block
-sort: 5
+sort: 3
 icon: 🏗️
-description: 'UML — классы и связи'
+description: 'classDiagram'
 template: |
   ```mermaid
   classDiagram
-    class Animal {
-      +String name
-      +makeSound()
-    }
-    class Dog {
-      +bark()
-    }
-    Animal <|-- Dog
+      class Animal {
+        +int age
+        +String gender
+      }
+      class Duck
+      Animal <|-- Duck
   ```
-status: active
+
