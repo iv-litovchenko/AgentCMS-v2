@@ -2,7 +2,7 @@
 
 Папочные сущности hub — каталог **`sections/`**. Манифест экземпляра: **`manifest.sec.md`** (legacy: `manifest.sect.md`, `manifest.section.md`; разделы в слотах — `manifest.md`).
 
-**Id = путь к файлу** (`viz/architecture.yaml` → `viz/architecture`). В YAML: без `id`, `kind`, `domain`; при необходимости только `status: active`. `kind` для UI — из пути в реестре. Dot-id — `aliases.yaml`.
+**Id = путь к файлу** (`md-blocks/mermaid/flowchart.yaml` → `md-blocks/mermaid/flowchart`). В YAML: без `id`, `kind`, `domain`; при необходимости только `status: active`. `kind` для UI — из пути в реестре. Dot-id — `aliases.yaml`.
 
 Слои merge (снизу вверх, верх побеждает):
 

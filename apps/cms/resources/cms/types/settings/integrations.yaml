@@ -11,7 +11,7 @@ consumer:
 valuesFile: .agent-cms/settings/integrations.yml
 fieldGroups:
   -
-    id: viz/concept
+    id: integrations/concept
     name: Концепция
     description: |
       Как устроены контейнеры интеграций — один плагин = группа полей с общим префиксом id (.agent-cms/settings/integrations.yml).
@@ -37,7 +37,7 @@ fields:
     description: |
       Маркер схемы stub-v1. В будущем — migrations при смене формата контейнеров.
     default: stub-v1
-    group: viz/concept
+    group: integrations/concept
     locked: true
     sort: 1
   integrations-containers-note:
@@ -46,7 +46,7 @@ fields:
     description: |
       План: реестр типов контейнеров (skill / mcp-tool / plugin / hook), UI для добавления экземпляров, опционально отдельный YAML на контейнер в .agent-cms/settings/integrations/.
     default: static-groups-stub
-    group: viz/concept
+    group: integrations/concept
     locked: true
     sort: 2
   module-git-default-branch:

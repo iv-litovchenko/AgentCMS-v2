@@ -387,8 +387,6 @@ awn.slot.archive: slots/multi-file/archive
 concept: md-blocks/mermaid/flowchart
 decision: md-blocks/mermaid/flowchart
 flowchart: md-blocks/mermaid/flowchart
-geo: viz/geo
 mindmap: md-blocks/mermaid/mindmap
 people: md-blocks/mermaid/flowchart
-scene3d: viz/scene3d
 timeline: md-blocks/mermaid/timeline
