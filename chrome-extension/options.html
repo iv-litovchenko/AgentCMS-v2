@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <title>Agent CMS — настройки</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 1rem;
+            font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+            font-size: 14px;
+            color: #18181b;
+            min-width: 18rem;
+        }
+        label {
+            display: block;
+            margin-bottom: 0.375rem;
+            font-weight: 500;
+        }
+        input {
+            width: 100%;
+            padding: 0.5rem 0.625rem;
+            border: 1px solid #d4d4d8;
+            border-radius: 0.5rem;
+            font-size: 13px;
+        }
+        p.hint {
+            margin: 0.5rem 0 0;
+            font-size: 12px;
+            color: #71717a;
+        }
+        #saved {
+            margin-top: 0.75rem;
+            font-size: 12px;
+            color: #16a34a;
+            visibility: hidden;
+        }
+    </style>
+</head>
+<body>
+    <label for="cms-base">URL Agent CMS</label>
+    <input id="cms-base" type="url" placeholder="https://localhost:8443" autocomplete="url">
+    <p class="hint">Без слэша в конце. Проверка: <code>/health</code></p>
+    <p id="saved">Сохранено</p>
+    <script src="options.js"></script>
+</body>
+</html>
