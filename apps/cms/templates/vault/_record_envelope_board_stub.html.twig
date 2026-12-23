@@ -1,0 +1,30 @@
+{# Заготовка: доска навигации записи — файл *.board.md (дорожные карты, карты знаний) #}
+{% import 'vault/_record_envelope_summary_macros.html.twig' as envelope_summary %}
+{% import 'vault/_record_envelope_section_styles.html.twig' as envelope_section %}
+{% set _board_pattern = '*.board.md' %}
+
+<div class="min-w-0 {{ wrapper_class|default('') }}">
+    <details class="group/navigation min-w-0 overflow-hidden {{ envelope_section.navigation_shell() }}">
+        <summary class="flex cursor-pointer list-none items-center justify-between gap-3 rounded-md px-3 py-2.5 text-xs font-semibold group-open/navigation:rounded-b-none {{ envelope_section.navigation_summary() }} [&::-webkit-details-marker]:hidden">
+            {% include 'vault/_record_envelope_summary_lead.html.twig' with {
+                title: _board_pattern ~ ' (подходит для дорожных карт, карт знаний)',
+                icon: 'navigation',
+                icon_tone: 'indigo',
+            } only %}
+            <span class="flex shrink-0 items-center gap-1">
+                <span class="{{ envelope_summary.chip_text() }} {{ envelope_section.navigation_chip_border() }} bg-white font-mono text-[10px] text-indigo-950"
+                      title="Имя файла на диске">board</span>
+                <span class="{{ envelope_summary.chip_text() }} {{ envelope_section.navigation_chip_border() }} bg-white text-indigo-950"
+                      title="Заготовка">заготовка</span>
+                <svg class="h-3.5 w-3.5 shrink-0 transition group-open/navigation:rotate-180 {{ envelope_section.navigation_chevron() }}" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5"/>
+                </svg>
+            </span>
+        </summary>
+        <div class="min-w-0 overflow-hidden rounded-b-lg bg-white px-3 py-3 {{ envelope_section.navigation_divider() }}">
+            <p class="text-[11px] leading-snug text-zinc-500">
+                Соседний markdown-файл <span class="font-mono text-indigo-950">{{ _board_pattern }}</span> у узла записи — содержимое и рендер подключим позже.
+            </p>
+        </div>
+    </details>
+</div>

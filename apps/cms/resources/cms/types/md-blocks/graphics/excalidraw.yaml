@@ -1,0 +1,8 @@
+name: Excalidraw
+status: active
+extends: md-blocks/_base
+group: graphics
+insertMode: none
+sort: 2
+icon: ✏️
+description: 'Excalidraw — редактор и embed позже; пока PNG в media или excalidraw.com'

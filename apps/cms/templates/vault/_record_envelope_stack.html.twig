@@ -33,6 +33,10 @@
         record_envelope_attachment_upload_existing_names: record_envelope_attachment_upload_existing_names|default([]),
         wrapper_class: _stack_wrap,
     } only %}
+    {% include 'vault/_record_envelope_board_stub.html.twig' with {
+        vault: vault,
+        wrapper_class: _stack_wrap,
+    } only %}
     {% if envelope_stack_include_manifest_body|default(true) %}
     {% include 'vault/_record_envelope_manifest_body.html.twig' with {
         vault: vault,

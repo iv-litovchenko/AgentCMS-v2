@@ -840,6 +840,15 @@
     background-color: color-mix(in srgb, rgb(254 249 195) 55%, transparent);
   }
 
+  details.acms-envelope-section--navigation {
+    background-color: color-mix(in srgb, rgb(238 242 255) 85%, white);
+    border-color: rgb(199 210 254);
+  }
+
+  details.acms-envelope-section--navigation > summary:hover {
+    background-color: color-mix(in srgb, rgb(224 231 255) 55%, transparent);
+  }
+
   details.acms-envelope-section--body {
     background-color: color-mix(in srgb, rgb(240 253 250) 75%, white);
     border-color: rgb(153 246 228);
@@ -868,6 +877,10 @@
 
   details.acms-envelope-section--attachments .acms-envelope-section__divider {
     border-top-color: rgb(254 249 195);
+  }
+
+  details.acms-envelope-section--navigation .acms-envelope-section__divider {
+    border-top-color: rgb(224 231 255);
   }
 
   details.acms-envelope-section--body .acms-envelope-section__divider {

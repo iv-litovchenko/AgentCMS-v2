@@ -1,4 +1,4 @@
-{# title; icon: tags | properties | relations | attachments | body; icon_tone: red | blue | violet | amber | teal #}
+{# title; icon: tags | properties | relations | attachments | navigation | body; icon_tone: red | blue | violet | amber | indigo | teal #}
 {% set _tone = icon_tone|default('zinc') %}
 {% set _icon_wrap = 'inline-flex h-5 w-5 shrink-0 items-center justify-center rounded' %}
 {% if _tone == 'red' %}
@@ -11,6 +11,8 @@
     {% set _icon_wrap = _icon_wrap ~ ' bg-white text-yellow-900 ring-1 ring-yellow-200' %}
 {% elseif _tone == 'teal' %}
     {% set _icon_wrap = _icon_wrap ~ ' bg-white text-teal-800 ring-1 ring-teal-200' %}
+{% elseif _tone == 'indigo' %}
+    {% set _icon_wrap = _icon_wrap ~ ' bg-white text-indigo-800 ring-1 ring-indigo-200' %}
 {% elseif _tone == 'dark' %}
     {% set _icon_wrap = _icon_wrap ~ ' bg-zinc-700 text-zinc-100 ring-1 ring-zinc-500' %}
 {% else %}
@@ -38,6 +40,10 @@
         {% elseif icon == 'attachments' %}
             <svg class="h-3 w-3" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" d="m18.375 12.739-7.693 7.693a4.5 4.5 0 0 1-6.364-6.364l10.94-10.94A3 3 0 1 1 19.5 7.372L8.552 18.32m.009-.01-.01.01m5.699-9.941-7.81 7.81a1.5 1.5 0 0 0 2.122 2.122l7.81-7.81"/>
+            </svg>
+        {% elseif icon == 'navigation' %}
+            <svg class="h-3 w-3" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 6.75V15m6-6v8.25m.503 3.498 4.875-2.437c.381-.19.622-.58.622-1.006V4.82c0-.836-.88-1.38-1.628-1.006l-3.869 1.934c-.317.159-.69.159-1.006 0L9.503 3.252a1.125 1.125 0 0 0-1.006 0L3.622 5.126c-.317.158-.622.58-.622 1.006v12.008c0 .836.88 1.38 1.628 1.006l3.869-1.934c.317-.159.69-.159 1.006 0l4.994 2.497c.317.158.622.58.622 1.006Z"/>
             </svg>
         {% elseif icon == 'body' %}
             <svg class="h-3 w-3" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor">
