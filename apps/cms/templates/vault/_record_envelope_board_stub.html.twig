@@ -1,7 +1,7 @@
-{# Заготовка: навигация записи — *.board.md или *.nav.md (дорожные карты, карты знаний) #}
+{# Заготовка: навигация записи — *.board.md, *.nav.md, *.nav.svg (дорожные карты, карты знаний) #}
 {% import 'vault/_record_envelope_summary_macros.html.twig' as envelope_summary %}
 {% import 'vault/_record_envelope_section_styles.html.twig' as envelope_section %}
-{% set _nav_title = 'Навигация *.board.md или *.nav.md (подходит для дорожных карт, карт знаний)' %}
+{% set _nav_title = 'Навигация *.board.md, *.nav.md или *.nav.svg (подходит для дорожных карт, карт знаний)' %}
 
 <div class="min-w-0 {{ wrapper_class|default('') }}">
     <details class="group/navigation min-w-0 overflow-hidden {{ envelope_section.navigation_shell() }}">
@@ -16,6 +16,8 @@
                       title="Имена файлов на диске">board</span>
                 <span class="{{ envelope_summary.chip_text() }} {{ envelope_section.navigation_chip_border() }} bg-white font-mono text-[10px] text-indigo-950"
                       title="Имена файлов на диске">nav</span>
+                <span class="{{ envelope_summary.chip_text() }} {{ envelope_section.navigation_chip_border() }} bg-white font-mono text-[10px] text-indigo-950"
+                      title="Векторная карта на диске">svg</span>
                 <span class="{{ envelope_summary.chip_text() }} {{ envelope_section.navigation_chip_border() }} bg-white text-indigo-950"
                       title="Заготовка">заготовка</span>
                 <svg class="h-3.5 w-3.5 shrink-0 transition group-open/navigation:rotate-180 {{ envelope_section.navigation_chevron() }}" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true">
@@ -25,8 +27,10 @@
         </summary>
         <div class="min-w-0 overflow-hidden rounded-b-lg bg-white px-3 py-3 {{ envelope_section.navigation_divider() }}">
             <p class="text-[11px] leading-snug text-zinc-500">
-                Соседний markdown-файл <span class="font-mono text-indigo-950">*.board.md</span> или
-                <span class="font-mono text-indigo-950">*.nav.md</span> у узла записи — содержимое и рендер подключим позже.
+                Соседние файлы у узла записи:
+                <span class="font-mono text-indigo-950">*.board.md</span>,
+                <span class="font-mono text-indigo-950">*.nav.md</span> (markdown) или
+                <span class="font-mono text-indigo-950">*.nav.svg</span> (векторная карта) — содержимое и рендер подключим позже.
             </p>
         </div>
     </details>
