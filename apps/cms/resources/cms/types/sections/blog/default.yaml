@@ -10,6 +10,7 @@ disk-default-open-slot-listings:
 storage-slots:
   - posts
   - inbox
+  - agents-research
   - media
   - todo
   - state

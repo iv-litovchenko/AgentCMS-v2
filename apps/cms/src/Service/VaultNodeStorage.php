@@ -43,6 +43,7 @@ class VaultNodeStorage
             'flex',
             'main',
             'inbox',
+            'agents-research',
             'outbox',
             'notes',
             'references',

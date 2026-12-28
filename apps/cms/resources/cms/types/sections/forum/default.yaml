@@ -6,6 +6,7 @@ extends: sections/forum/_base
 description: 'Заготовка под обсуждения и дискуссии'
 storage-slots:
   - main
+  - agents-research
   - todo
   - state
   - sessions

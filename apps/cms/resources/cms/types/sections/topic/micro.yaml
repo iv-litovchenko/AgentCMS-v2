@@ -5,6 +5,7 @@ extends: sections/topic/_base
 description: 'Только todo.md и state.md — служебная лёгкая тема без слотов памяти'
 storage-slots:
   - inbox
+  - agents-research
   - todo
   - state
   - sessions

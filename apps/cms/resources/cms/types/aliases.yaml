@@ -384,6 +384,7 @@ awn.slot.todo-single: slots/single-file/todo
 awn.slot.state: slots/single-file/state
 awn.slot.main-env: slots/single-file/main-env
 awn.slot.archive: slots/multi-file/archive
+awn.slot.agents-research: slots/multi-file/agents-research
 concept: md-blocks/mermaid/flowchart
 decision: md-blocks/mermaid/flowchart
 flowchart: md-blocks/mermaid/flowchart

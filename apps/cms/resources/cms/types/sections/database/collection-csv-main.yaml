@@ -7,6 +7,7 @@ description: 'Одна таблица slot--main.csv (слот main-csv), без
 storage-slots:
   - main-csv
   - inbox
+  - agents-research
   - task-queue
   - todo
   - state

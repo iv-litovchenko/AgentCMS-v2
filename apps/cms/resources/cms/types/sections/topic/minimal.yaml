@@ -10,6 +10,7 @@ storage-slots:
   - media
   - main-md
   - inbox
+  - agents-research
   - todo
   - state
   - sessions

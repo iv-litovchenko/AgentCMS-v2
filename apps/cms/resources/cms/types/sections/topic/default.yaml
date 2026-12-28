@@ -12,6 +12,7 @@ storage-slots:
   - main
   - main-md
   - inbox
+  - agents-research
   - notes
   - references
   - artefacts

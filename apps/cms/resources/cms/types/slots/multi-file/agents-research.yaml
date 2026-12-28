@@ -1,0 +1,13 @@
+name: 'Исследования и сбор информации агентами'
+status: active
+extends: slots/_base
+slot-category: memory
+storage-driver: external
+description: 'Выписки, гипотезы, черновые выводы и логи прогонов агентов; устойчивые источники — в references, итог — в main/notes'
+path: slot--agents-research/
+allowed-content:
+  - content/document-md
+  - content/folder/category
+  - content/sidecar
+accept-files:
+  - '*'

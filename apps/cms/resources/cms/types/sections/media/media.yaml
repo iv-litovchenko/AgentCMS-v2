@@ -13,6 +13,7 @@ disk-default-open-slot-listings:
 storage-slots:
   - files
   - inbox
+  - agents-research
   - todo
   - state
   - sessions

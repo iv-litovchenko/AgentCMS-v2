@@ -12,6 +12,7 @@ disk-default-open-slot-listings:
   - inbox
 storage-slots:
   - inbox
+  - agents-research
   - task-queue
   - outbox
   - files

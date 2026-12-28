@@ -11,6 +11,7 @@ tree-ui:
 allows-section-children: true
 storage-slots:
   - task-queue
+  - agents-research
   - todo
   - state
   - sessions

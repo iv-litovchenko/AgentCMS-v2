@@ -12,6 +12,7 @@ disk-default-open-slot-listings:
   - flexible
 storage-slots:
   - flexible
+  - agents-research
   - todo
   - state
   - sessions

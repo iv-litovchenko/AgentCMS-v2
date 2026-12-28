@@ -9,6 +9,7 @@ disk-default-open-slot-listings:
 storage-slots:
   - data
   - inbox
+  - agents-research
   - task-queue
   - todo
   - state

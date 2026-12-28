@@ -16,6 +16,7 @@ disk-default-open-slot-listings:
 storage-slots:
   - code
   - inbox
+  - agents-research
   - todo
   - state
   - sessions

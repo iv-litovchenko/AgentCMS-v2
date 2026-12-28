@@ -7,4 +7,5 @@ tree-ui:
   icon-class: text-emerald-600
 description: 'Секция в taxonomies/'
 storage-slots:
+  - agents-research
   - sessions

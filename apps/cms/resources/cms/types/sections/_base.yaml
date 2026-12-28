@@ -8,6 +8,7 @@ description: 'Секция vault — manifest.sec.md в папке зоны hub'
 allows-section-children: false
 # create-wizard-default-slot: (опц. на типе) слот при создании из мастера; иначе первый storage-slots или main
 storage-slots:
+  - agents-research
   - todo
   - state
   - sessions

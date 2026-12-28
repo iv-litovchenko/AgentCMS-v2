@@ -18,6 +18,7 @@ storage-slots:
   - flexible
   - main-md
   - inbox
+  - agents-research
   - todo
   - state
   - sessions

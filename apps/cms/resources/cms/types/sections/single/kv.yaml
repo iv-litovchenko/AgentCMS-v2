@@ -6,6 +6,7 @@ description: 'Один файл main.env (KEY=value) в корне узла'
 storage-slots:
   - main-env
   - inbox
+  - agents-research
   - task-queue
   - todo
   - state
