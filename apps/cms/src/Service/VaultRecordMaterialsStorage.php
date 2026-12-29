@@ -86,7 +86,7 @@ class VaultRecordMaterialsStorage
     {
         $absolute = $this->resolveExistingMaterialsFolderAbsolutePath($vaultSlug, $sourceDiskPath);
         if ($absolute === null) {
-            $absolute = $this->resolveSiblingMaterialsFolderAbsolutePath($vaultSlug, $sourceDiskPath);
+            $absolute = $this->resolveMaterialsFolderAbsolutePath($vaultSlug, $sourceDiskPath);
         }
         if ($absolute === null) {
             return '';
