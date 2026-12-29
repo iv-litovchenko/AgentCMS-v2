@@ -28,4 +28,17 @@ class VaultRecordMaterialsStorageTest extends TestCase
             '0m--note-slug/extra'
         ));
     }
+
+    public function testOmitNestedStorageInsideEnvelopeMaterialsListing(): void
+    {
+        $parent = 'repo/slot--flex/0--storage/note.md/materials';
+        $this->assertTrue(VaultRecordMaterialsStorage::shouldOmitNestedStorageContainerFromEnvelopeMaterialsListing(
+            '0--storage',
+            $parent
+        ));
+        $this->assertFalse(VaultRecordMaterialsStorage::shouldOmitNestedStorageContainerFromEnvelopeMaterialsListing(
+            '0--storage',
+            'repo/slot--flex'
+        ));
+    }
 }

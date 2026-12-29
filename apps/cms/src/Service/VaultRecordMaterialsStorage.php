@@ -192,6 +192,30 @@ class VaultRecordMaterialsStorage
     }
 
     /**
+     * Вложенный 0--storage внутри конверта materials/ (хвост старых 0m--) — не показывать в disk-folder-listing.
+     */
+    public static function shouldOmitNestedStorageContainerFromEnvelopeMaterialsListing(
+        string $dirName,
+        string $parentDiskPath
+    ): bool {
+        if (!VaultNodeStorage::isStorageContainerDirName($dirName)) {
+            return false;
+        }
+
+        $parentDiskPath = trim(str_replace('\\', '/', $parentDiskPath), '/');
+        if ($parentDiskPath === '') {
+            return false;
+        }
+
+        $padded = '/' . $parentDiskPath . '/';
+        if (preg_match('#/(?:0--storage|0-storage|awn-storage)/[^/]+/materials(?:/|$)#', $padded) === 1) {
+            return true;
+        }
+
+        return false;
+    }
+
+    /**
      * Путь md-записи, если current лежит в каталоге материалов (конверт materials/, 0m--, legacy).
      */
     public function isDiskPathUnderRecordMaterialsFolder(string $diskPath): bool

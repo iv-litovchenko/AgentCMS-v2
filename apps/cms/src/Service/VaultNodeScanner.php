@@ -1511,6 +1511,9 @@ class VaultNodeScanner implements ResetInterface
             if ($isDir && VaultNodeStorage::omitLegacyStorageContainerFromDiskListing($name, $diskPath)) {
                 continue;
             }
+            if ($isDir && VaultRecordMaterialsStorage::shouldOmitNestedStorageContainerFromEnvelopeMaterialsListing($name, $diskPath)) {
+                continue;
+            }
             if (VaultNodeStorage::omitSlotStorageEntryFromDiskListing($name, $diskPath, $isDir)) {
                 continue;
             }
@@ -1583,6 +1586,9 @@ class VaultNodeScanner implements ResetInterface
             $childAbsolute = $absolute . '/' . $name;
             $isDir = is_dir($childAbsolute);
             if ($isDir && VaultNodeStorage::omitLegacyStorageContainerFromDiskListing($name, $diskPath)) {
+                continue;
+            }
+            if ($isDir && VaultRecordMaterialsStorage::shouldOmitNestedStorageContainerFromEnvelopeMaterialsListing($name, $diskPath)) {
                 continue;
             }
             if (VaultNodeStorage::omitSlotStorageEntryFromDiskListing($name, $diskPath, $isDir)) {
