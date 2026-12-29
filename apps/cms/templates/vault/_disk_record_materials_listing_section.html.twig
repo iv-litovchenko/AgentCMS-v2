@@ -7,7 +7,7 @@
             icon: 'materials',
         } %}
         <p class="mt-2 text-sm text-zinc-500">
-            Каталог <span class="font-mono text-[11px]">0m--{slug}/</span> рядом с записью, <span class="font-mono text-[11px]">manifest.md</span>.
+            Каталог <span class="font-mono text-[11px]">0--storage/{запись}/materials/</span>, <span class="font-mono text-[11px]">manifest.md</span>.
         </p>
         <form method="post"
               action="{{ path('vault_disk_file_create_materials', {slug: vault.slug, nodePath: disk_node_path ~ '~create-materials'}) }}"

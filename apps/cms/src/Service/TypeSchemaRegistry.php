@@ -2200,7 +2200,7 @@ class TypeSchemaRegistry
             return false;
         }
 
-        return VaultRecordMaterialsStorage::isMaterialsSiblingDirectoryName($segments[0]);
+        return VaultRecordMaterialsStorage::diskPathSuffixIsRecordMaterialsLocation($tail);
     }
 
     public function resolveStorageSlotCreatePreset(string $slotFolderKey, string $vaultSlug = ''): string

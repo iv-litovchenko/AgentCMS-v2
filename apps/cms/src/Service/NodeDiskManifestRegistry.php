@@ -38,7 +38,7 @@ class NodeDiskManifestRegistry
     }
 
     /**
-     * Канон: manifest.md в 0m--{stem}/; legacy — 0m-{stem}/, manifest.materials.md.
+     * Канон: manifest.md в 0--storage/{record}/materials/; legacy — 0m--, 0m-, manifest.materials.md.
      */
     public function resolveExistingMaterialsManifestPath(string $folderAbsolute): ?string
     {

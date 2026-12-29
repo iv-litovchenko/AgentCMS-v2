@@ -6,10 +6,10 @@ navigation-file-patterns:
   - '*.nav.svg'
 description: |
   Навигация записи (дорожные карты, карты знаний) — соседние файлы navigation-file-patterns (markdown или *.nav.svg) у manifest/файла узла.
-  Подпапки у manifest/файла записи узла (не слот vault): 0--storage/{manifest-or-file}/comments, preview, attachments, files.
-  Папки создаются при первой записи. Комментарии — content/comment; preview — производные; attachments и files — материалы.
+  Подпапки у manifest/файла записи узла (не слот vault): 0--storage/{manifest-or-file}/comments, preview, attachments, materials, files.
+  Папки создаются при первой записи. Комментарии — content/comment; preview — производные; attachments — вложения; materials (record-materials) — доп. материалы записи.
   Каталог history/ (файлы {Y-m-d-H-i-s}.vhist по порядку) — не этот миксин: только record-history: true на типе content (VaultRecordHistoryService).
-  Материалы записи (record-materials: true) — сосед {parent}/0m--{slug}/, не в 0--storage; legacy 0m-{slug}, --{slug} и materials/ в конверте — чтение.
+  Legacy чтение материалов: сосед {parent}/0m--{slug}/, 0m-{slug}, --{slug}/.
   Флаги в frontmatter записи (листинг): acms-attachments-flag, acms-materials-flag, acms-comments-flag; превью — acms-preview (basename).
 envelope-subdirs:
   comments:

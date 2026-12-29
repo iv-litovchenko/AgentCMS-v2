@@ -3,11 +3,12 @@
 namespace App\Service;
 
 /**
- * Папка материалов записи: {parent}/0m--{stem}/manifest.md (stem = имя md без расширения); legacy manifest.materials.md.
- * Legacy чтение: {parent}/0m-{stem}/, {parent}/--{stem}/; {owner}/0--storage/{file.md}/materials/.
+ * Канон: {owner}/0--storage/{record.md}/materials/manifest.md.
+ * Legacy чтение: {parent}/0m--{stem}/, 0m-{stem}/, --{stem}/; manifest.materials.md в конверте или соседе.
  */
 class VaultRecordMaterialsStorage
 {
+    /** @deprecated legacy sibling; новые материалы — конверт SUBDIR_MATERIALS */
     public const SIBLING_DIR_PREFIX = '0m--';
 
     private const LEGACY_SIBLING_DIR_PREFIX_SINGLE_DASH = '0m-';
@@ -118,11 +119,25 @@ class VaultRecordMaterialsStorage
     }
 
     /**
-     * Каталог для создания новых материалов ({parent}/0m--{stem}).
+     * Каталог для создания новых материалов (0--storage/{record}/materials/).
      */
     public function resolveMaterialsFolderAbsolutePath(string $vaultSlug, string $sourceDiskPath): ?string
     {
-        return $this->resolveSiblingMaterialsFolderAbsolutePath($vaultSlug, $sourceDiskPath);
+        $relative = $this->resolveEnvelopeMaterialsFolderDiskRelative($vaultSlug, $sourceDiskPath);
+        if ($relative === '') {
+            return null;
+        }
+
+        if (!$this->isValidSourceRecordDiskPath($vaultSlug, $sourceDiskPath)) {
+            return null;
+        }
+
+        $vaultDir = $this->vaultDir($vaultSlug);
+        if ($vaultDir === null) {
+            return null;
+        }
+
+        return $vaultDir . '/' . $relative;
     }
 
     public function recordMaterialsSiblingDirName(string $sourceDiskPath): string
@@ -135,8 +150,49 @@ class VaultRecordMaterialsStorage
         return self::SIBLING_DIR_PREFIX . $stem;
     }
 
+    public static function resolveOwnerRecordDiskPathFromMaterialsLocationDiskPath(string $materialsDiskPath): string
+    {
+        $materialsDiskPath = trim(str_replace('\\', '/', $materialsDiskPath), '/');
+        if ($materialsDiskPath === '' || !preg_match('#/materials(?:/|$)#', $materialsDiskPath)) {
+            return '';
+        }
+
+        $envelopePath = preg_replace('#/materials(?:/.*)?$#', '', $materialsDiskPath);
+        $envelopePath = trim($envelopePath, '/');
+        if ($envelopePath === '') {
+            return '';
+        }
+
+        $manifestFile = basename($envelopePath);
+
+        return VaultRecordEnvelope::resolveOwnerNodeDiskPath($envelopePath, $manifestFile);
+    }
+
     /**
-     * Путь md-записи, если current лежит в каталоге материалов (0m--, legacy 0m-, --).
+     * Хвост folder_suffix внутри слота — каталог материалов (0m-- или конверт …/materials).
+     */
+    public static function diskPathSuffixIsRecordMaterialsLocation(string $tail): bool
+    {
+        $tail = trim(str_replace('\\', '/', $tail), '/');
+        if ($tail === '') {
+            return false;
+        }
+
+        $segments = explode('/', $tail);
+        if (count($segments) > 0 && self::isMaterialsSiblingDirectoryName($segments[0])) {
+            return true;
+        }
+
+        $padded = '/' . $tail . '/';
+        if (preg_match('#/(?:0--storage|0-storage|awn-storage)/[^/]+/materials(?:/|$)#', $padded) === 1) {
+            return true;
+        }
+
+        return false;
+    }
+
+    /**
+     * Путь md-записи, если current лежит в каталоге материалов (конверт materials/, 0m--, legacy).
      */
     public function isDiskPathUnderRecordMaterialsFolder(string $diskPath): bool
     {
@@ -166,6 +222,11 @@ class VaultRecordMaterialsStorage
         $currentDiskPath = trim(str_replace('\\', '/', $currentDiskPath), '/');
         if ($currentDiskPath === '' || str_contains($currentDiskPath, '..')) {
             return '';
+        }
+
+        $fromEnvelope = self::resolveOwnerRecordDiskPathFromMaterialsLocationDiskPath($currentDiskPath);
+        if ($fromEnvelope !== '' && $this->isValidSourceRecordDiskPath($vaultSlug, $fromEnvelope)) {
+            return $fromEnvelope;
         }
 
         $segments = explode('/', $currentDiskPath);
@@ -199,13 +260,18 @@ class VaultRecordMaterialsStorage
 
     private function resolveExistingMaterialsFolderAbsolutePath(string $vaultSlug, string $sourceDiskPath): ?string
     {
-        $fromSibling = $this->resolveExistingSiblingMaterialsFolderAbsolutePath($vaultSlug, $sourceDiskPath);
-        if ($fromSibling !== null) {
-            return $fromSibling;
+        $fromEnvelope = $this->resolveExistingEnvelopeMaterialsFolderAbsolutePath($vaultSlug, $sourceDiskPath);
+        if ($fromEnvelope !== null) {
+            return $fromEnvelope;
         }
 
-        $legacyRelative = $this->resolveLegacyEnvelopeMaterialsFolderDiskRelative($vaultSlug, $sourceDiskPath);
-        if ($legacyRelative === '') {
+        return $this->resolveExistingSiblingMaterialsFolderAbsolutePath($vaultSlug, $sourceDiskPath);
+    }
+
+    private function resolveExistingEnvelopeMaterialsFolderAbsolutePath(string $vaultSlug, string $sourceDiskPath): ?string
+    {
+        $relative = $this->resolveEnvelopeMaterialsFolderDiskRelative($vaultSlug, $sourceDiskPath);
+        if ($relative === '') {
             return null;
         }
 
@@ -214,12 +280,16 @@ class VaultRecordMaterialsStorage
             return null;
         }
 
-        $legacyAbsolute = $vaultDir . '/' . $legacyRelative;
-        if ($this->nodeDiskManifestRegistry->resolveExistingMaterialsManifestPath($legacyAbsolute) === null) {
+        if (!$this->isValidSourceRecordDiskPath($vaultSlug, $sourceDiskPath)) {
             return null;
         }
 
-        return $legacyAbsolute;
+        $absolute = $vaultDir . '/' . $relative;
+        if ($this->nodeDiskManifestRegistry->resolveExistingMaterialsManifestPath($absolute) === null) {
+            return null;
+        }
+
+        return $absolute;
     }
 
     private function resolveExistingSiblingMaterialsFolderAbsolutePath(string $vaultSlug, string $sourceDiskPath): ?string
@@ -247,25 +317,6 @@ class VaultRecordMaterialsStorage
         }
 
         return null;
-    }
-
-    private function resolveSiblingMaterialsFolderAbsolutePath(string $vaultSlug, string $sourceDiskPath): ?string
-    {
-        $relative = $this->resolveSiblingMaterialsFolderDiskRelative($sourceDiskPath);
-        if ($relative === '') {
-            return null;
-        }
-
-        if (!$this->isValidSourceRecordDiskPath($vaultSlug, $sourceDiskPath)) {
-            return null;
-        }
-
-        $vaultDir = $this->vaultDir($vaultSlug);
-        if ($vaultDir === null) {
-            return null;
-        }
-
-        return $vaultDir . '/' . $relative;
     }
 
     private function resolveSiblingMaterialsFolderDiskRelative(string $sourceDiskPath): string
@@ -354,7 +405,7 @@ class VaultRecordMaterialsStorage
         return trim($parent, '/') . '/' . $dirName;
     }
 
-    private function resolveLegacyEnvelopeMaterialsFolderDiskRelative(string $vaultSlug, string $sourceDiskPath): string
+    private function resolveEnvelopeMaterialsFolderDiskRelative(string $vaultSlug, string $sourceDiskPath): string
     {
         $sourceDiskPath = trim(str_replace('\\', '/', $sourceDiskPath), '/');
         if ($sourceDiskPath === '' || str_contains($sourceDiskPath, '..')) {
