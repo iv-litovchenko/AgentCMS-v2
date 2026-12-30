@@ -1184,3 +1184,36 @@ a.acms-dev-marker .acms-dev-marker__name {
   transform: scale(1.25);
   background-color: rgb(255 255 255 / 0.95);
 }
+
+@media print {
+  .acms-no-print {
+    display: none !important;
+  }
+
+  body > header,
+  body > footer {
+    display: none !important;
+  }
+
+  body {
+    background: #fff !important;
+  }
+
+  main.flex {
+    overflow: visible !important;
+  }
+
+  .acms-vault-main-column {
+    width: 100% !important;
+    max-width: none !important;
+  }
+
+  main .max-w-6xl {
+    max-width: none !important;
+    padding: 0 !important;
+  }
+
+  .acms-listing-thumb-hover__pop {
+    display: none !important;
+  }
+}

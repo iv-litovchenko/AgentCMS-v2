@@ -1,7 +1,7 @@
 {# vault_breadcrumbs, vault_toolbar, vault #}
 {% set toolbar = vault_toolbar|default({}) %}
 {% if vault_breadcrumbs|default([])|length > 0 %}
-    <div class="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-zinc-200 bg-white px-3 py-2 shadow-sm">
+    <div class="acms-no-print flex flex-wrap items-center justify-between gap-2 rounded-lg border border-zinc-200 bg-white px-3 py-2 shadow-sm">
         <nav class="min-w-0 flex-1 text-xs text-zinc-600" aria-label="Хлебные крошки">
             <ol class="flex flex-wrap items-center gap-1">
                 {% for crumb in vault_breadcrumbs %}
