@@ -2,7 +2,7 @@
     <div class="mx-auto flex max-w-lg items-center gap-2 px-4 py-3">
         <a href="{{ path('mobile_capture') }}"
            class="flex min-h-11 min-w-0 flex-1 items-stretch overflow-hidden rounded-lg border border-zinc-200 bg-white shadow-sm hover:bg-zinc-50"
-           title="{% if header_quote %}Цитата · {{ cms_site_title }}{% else %}{{ cms_site_title }}{% endif %}">
+           title="Мобильный ввод · {{ cms_site_title }}">
             <span class="flex shrink-0 items-center border-r border-zinc-200 bg-zinc-50 px-2.5"
                   aria-hidden="true">
                 <span class="flex h-7 w-7 items-center justify-center rounded-md bg-zinc-900 text-white">
@@ -12,7 +12,8 @@
                 </span>
             </span>
             <span class="flex min-w-0 flex-1 flex-col justify-center gap-px px-2.5 py-1.5">
-                {% include 'partials/_header_brand_title_lines.html.twig' %}
+                <span class="truncate text-sm font-semibold leading-tight tracking-tight text-zinc-900">Мобильный ввод</span>
+                <span class="truncate text-[10px] leading-snug text-zinc-500">{{ cms_site_title }}<span class="text-zinc-300"> · </span>{{ ui_menu_instance_label }}</span>
             </span>
         </a>
     </div>

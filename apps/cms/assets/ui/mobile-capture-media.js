@@ -63,10 +63,10 @@ function startRecorder(stream, mimeCandidates, onBlob) {
   return recorder;
 }
 
-function initPhoto() {
-  var input = document.querySelector('[data-mc-photo-input]');
-  var preview = document.querySelector('[data-mc-photo-preview]');
-  var placeholder = document.querySelector('[data-mc-photo-placeholder]');
+function initPhoto(root) {
+  var input = root.querySelector('[data-mc-photo-input]');
+  var preview = root.querySelector('[data-mc-photo-preview]');
+  var placeholder = root.querySelector('[data-mc-photo-placeholder]');
   if (!input || !preview) {
     return;
   }
@@ -89,10 +89,14 @@ function initPhoto() {
   });
 }
 
-function initToggleRecorder(config) {
-  var btn = document.querySelector(config.buttonSelector);
-  var statusEl = document.querySelector(config.statusSelector);
-  var playbackEl = document.querySelector(config.playbackSelector);
+function initToggleRecorder(root, config) {
+  var btn = root.querySelector(config.buttonSelector);
+  var statusEl = root.querySelector(config.statusSelector);
+  var playbackEl = root.querySelector(config.playbackSelector);
+  var liveVideoEl = null;
+  if (config.liveVideoSelector) {
+    liveVideoEl = root.querySelector(config.liveVideoSelector);
+  }
   if (!btn) {
     return;
   }
@@ -129,9 +133,9 @@ function initToggleRecorder(config) {
         return;
       }
       stream = acquiredStream;
-      if (config.liveVideoEl) {
-        config.liveVideoEl.srcObject = stream;
-        config.liveVideoEl.classList.remove('hidden');
+      if (liveVideoEl) {
+        liveVideoEl.srcObject = stream;
+        liveVideoEl.classList.remove('hidden');
       }
       try {
         recorder = startRecorder(stream, config.mimeCandidates, function (blob) {
@@ -139,9 +143,9 @@ function initToggleRecorder(config) {
             playbackEl.src = URL.createObjectURL(blob);
             playbackEl.classList.remove('hidden');
           }
-          if (config.liveVideoEl) {
-            config.liveVideoEl.srcObject = null;
-            config.liveVideoEl.classList.add('hidden');
+          if (liveVideoEl) {
+            liveVideoEl.srcObject = null;
+            liveVideoEl.classList.add('hidden');
           }
           stream = null;
         });
@@ -157,8 +161,8 @@ function initToggleRecorder(config) {
   });
 }
 
-function initVoice() {
-  initToggleRecorder({
+function initVoice(root) {
+  initToggleRecorder(root, {
     buttonSelector: '[data-mc-voice-btn]',
     statusSelector: '[data-mc-voice-status]',
     playbackSelector: '[data-mc-voice-playback]',
@@ -182,12 +186,12 @@ function initVoice() {
   });
 }
 
-function initVideoCamera() {
-  initToggleRecorder({
+function initVideoCamera(root) {
+  initToggleRecorder(root, {
     buttonSelector: '[data-mc-video-btn]',
     statusSelector: '[data-mc-video-status]',
     playbackSelector: '[data-mc-video-playback]',
-    liveVideoEl: document.querySelector('[data-mc-video-live]'),
+    liveVideoSelector: '[data-mc-video-live]',
     startLabel: 'Снять видео',
     stopLabel: 'Остановить съёмку',
     recordingHint: 'Идёт съёмка с камеры…',
@@ -214,10 +218,10 @@ function initVideoCamera() {
   });
 }
 
-function initVideoFile() {
-  var input = document.querySelector('[data-mc-video-file-input]');
-  var playback = document.querySelector('[data-mc-video-file-playback]');
-  var placeholder = document.querySelector('[data-mc-video-file-placeholder]');
+function initVideoFile(root) {
+  var input = root.querySelector('[data-mc-video-file-input]');
+  var playback = root.querySelector('[data-mc-video-file-playback]');
+  var placeholder = root.querySelector('[data-mc-video-file-placeholder]');
   if (!input || !playback) {
     return;
   }
@@ -249,11 +253,11 @@ function formatFileSize(bytes) {
   return (bytes / 1048576).toFixed(2) + ' MiB';
 }
 
-function initFile() {
-  var input = document.querySelector('[data-mc-file-input]');
-  var placeholder = document.querySelector('[data-mc-file-placeholder]');
-  var meta = document.querySelector('[data-mc-file-meta]');
-  var preview = document.querySelector('[data-mc-file-preview]');
+function initFile(root) {
+  var input = root.querySelector('[data-mc-file-input]');
+  var placeholder = root.querySelector('[data-mc-file-placeholder]');
+  var meta = root.querySelector('[data-mc-file-meta]');
+  var preview = root.querySelector('[data-mc-file-preview]');
   if (!input) {
     return;
   }
@@ -291,13 +295,13 @@ function initFile() {
   });
 }
 
-function initScreen() {
-  var screenHint = document.querySelector('[data-mc-screen-hint]');
+function initScreen(root) {
+  var screenHint = root.querySelector('[data-mc-screen-hint]');
   if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
     if (screenHint) {
       screenHint.textContent = 'Запись экрана здесь недоступна (часто только ПК / Safari с ограничениями).';
     }
-    var btnOff = document.querySelector('[data-mc-screen-btn]');
+    var btnOff = root.querySelector('[data-mc-screen-btn]');
     if (btnOff) {
       btnOff.disabled = true;
       btnOff.classList.add('opacity-50', 'cursor-not-allowed');
@@ -305,11 +309,11 @@ function initScreen() {
     return;
   }
 
-  initToggleRecorder({
+  initToggleRecorder(root, {
     buttonSelector: '[data-mc-screen-btn]',
     statusSelector: '[data-mc-screen-status]',
     playbackSelector: '[data-mc-screen-playback]',
-    liveVideoEl: document.querySelector('[data-mc-screen-live]'),
+    liveVideoSelector: '[data-mc-screen-live]',
     startLabel: 'Записать экран',
     stopLabel: 'Остановить запись',
     recordingHint: 'Идёт запись экрана…',
@@ -326,13 +330,21 @@ function initScreen() {
   });
 }
 
+function initCaptureRoot(root) {
+  initPhoto(root);
+  initVoice(root);
+  initVideoCamera(root);
+  initVideoFile(root);
+  initScreen(root);
+  initFile(root);
+}
+
 function init() {
-  initPhoto();
-  initVoice();
-  initVideoCamera();
-  initVideoFile();
-  initScreen();
-  initFile();
+  var roots = document.querySelectorAll('[data-mobile-capture-root]');
+  var i;
+  for (i = 0; i < roots.length; i++) {
+    initCaptureRoot(roots[i]);
+  }
 }
 
 if (document.readyState === 'loading') {
