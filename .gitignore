@@ -7,11 +7,7 @@
 /node_modules/
 /public/hot
 /public/storage
-/vaults/*
-!/vaults/avatars/
-!/vaults/avatars/.gitkeep
-!/vaults/*/manifest.md
-!/vaults/*/manifest.root.md
+/vaults/
 /bootstrap/cache/*.php
 /bootstrap/cache/packages.php
 /bootstrap/cache/services.php
