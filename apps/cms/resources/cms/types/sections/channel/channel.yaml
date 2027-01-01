@@ -1,4 +1,4 @@
-name: Канал
+name: 'Канал (для сбора и агрегации информации)'
 status: active
 folder-slug-prefix: ch--
 hub: channel
