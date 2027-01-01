@@ -1,0 +1,11 @@
+name: browser-bookmarks
+status: active
+hub: root
+extends: sections/root/_file
+manifest-pattern: browser-bookmarks.md
+create-preset: presets/browser-bookmarks
+sort: 43
+description: 'Закладки браузера — постоянные ссылки vault'
+tree-ui:
+  icon: bookmark
+  icon-class: text-amber-600

@@ -1,0 +1,8 @@
+name: browser-tabs
+status: active
+hub: root
+extends: sections/root/_file
+manifest-pattern: browser-tabs.md
+create-preset: presets/browser-tabs
+sort: 42
+description: 'Открытые вкладки браузера — снимок для агента и человека'

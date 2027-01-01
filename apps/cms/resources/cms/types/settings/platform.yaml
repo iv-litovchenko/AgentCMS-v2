@@ -152,6 +152,12 @@ fields:
       -
         key: focus.md
         name: focus.md
+      -
+        key: browser-tabs.md
+        name: browser-tabs.md
+      -
+        key: browser-bookmarks.md
+        name: browser-bookmarks.md
     group: auto-context
     sort: 6
   always-context-ws-folder:

@@ -1,0 +1,15 @@
+name: 'browser-tabs.md — открытые вкладки'
+status: active
+extends: presets/_base
+target-file: browser-tabs.md
+hint-title: 'browser-tabs.md — вкладки сейчас'
+hint-text: 'Служебный <code>browser-tabs.md</code>: заголовок и URL открытых вкладок для контекста агента.'
+sort: 12
+body: |
+  # Открытые вкладки
+
+  > Снимок вкладок браузера. Обновляйте вручную или через интеграцию.
+
+  ## Сейчас
+
+  - **заголовок** — https://example.com/

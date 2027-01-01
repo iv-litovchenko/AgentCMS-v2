@@ -1,0 +1,15 @@
+name: 'browser-bookmarks.md — закладки'
+status: active
+extends: presets/_base
+target-file: browser-bookmarks.md
+hint-title: 'browser-bookmarks.md — закладки'
+hint-text: 'Служебный <code>browser-bookmarks.md</code>: избранные ссылки браузера для vault.'
+sort: 13
+body: |
+  # Закладки браузера
+
+  > Постоянные ссылки — не путать с временным списком вкладок в browser-tabs.md.
+
+  ## Избранное
+
+  - **название** — https://example.com/
