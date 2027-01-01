@@ -39,7 +39,13 @@ alwaysApply: true
 
 **Типы (YAML):** defaults в `resources/cms/types/`; override vault — в `storage/app/vaults/{uuid}/` (или через setting корня).
 
-**Настройки:** всё, что может быть setting — в setting, не хардкод.
+**Настройки и конфиг (не хардкод в коде):** всё, что может меняться без миграции диска и без смены протокола API/MCP — не `const` и не magic number в PHP/Twig. Уровни:
+1. **Константа в коде** — контракт платформы (имена папок/манифестов на диске, префиксы sidecar, стабильные id в ядре); смена = миграция vault или major.
+2. **`config/` + env** — деплой и инфра (Redis, TTL кеша, rate limit, пути к `resources/cms`, dev/prod).
+3. **YAML типов** (`resources/cms/types/`, override в vault) — поведение и UI сущности: имена, слоты, формы, hub, tree-ui.
+4. **Settings** — схема `resources/cms/schemas/settings.platform.yaml`, значения platform и `vaults/{slug}/.agent-cms/settings.yaml` — то, что админ/vault может менять без релиза.
+
+Критерий: если новое значение не ломает уже записанные пути и контракт агентов — выносим в (2), (3) или (4), не в константу.
 
 **Vaults (hybrid):** метаданные, ACL, индекс — **БД**; контент пользователя — **файлы** в `storage/app/vaults/{uuid}/`.
 
