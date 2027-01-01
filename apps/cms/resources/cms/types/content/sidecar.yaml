@@ -1,7 +1,7 @@
 name: Sidecar
 status: active
 extends: content/_base
-description: 'Метаданные файла (.{файл}.sidecar.md рядом с исходником)'
+description: 'Метаданные файла (0-sidecar--{файл}.md рядом с исходником; legacy .{файл}.sidecar.md)'
 record-history: true
 mixins:
   - mixins/runtime

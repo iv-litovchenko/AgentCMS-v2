@@ -3,10 +3,14 @@
 namespace App\Service;
 
 /**
- * Co-located sidecar: .{basename}.sidecar.md рядом с исходником (legacy: {basename}.sidecar.md).
+ * Co-located sidecar рядом с исходником.
+ * Канон: 0-sidecar--{basename}.md
+ * Legacy чтение: .{basename}.sidecar.md, {basename}.sidecar.md
  */
 class VaultRecordSidecarPaths
 {
+    public const CANON_PREFIX = '0-sidecar--';
+
     public const SUFFIX = '.sidecar.md';
 
     public static function isSidecarFilename(string $filename): bool
@@ -14,6 +18,10 @@ class VaultRecordSidecarPaths
         $filename = trim($filename);
         if ($filename === '') {
             return false;
+        }
+
+        if (self::isCanonSidecarFilename($filename)) {
+            return true;
         }
 
         $lower = strtolower($filename);
@@ -27,7 +35,7 @@ class VaultRecordSidecarPaths
     }
 
     /**
-     * Путь для нового сайдкара (с точкой в начале имени).
+     * Путь для нового сайдкара (0-sidecar--{basename}.md).
      */
     public static function sidecarDiskPathForSource(string $sourceDiskPath): string
     {
@@ -50,6 +58,16 @@ class VaultRecordSidecarPaths
     }
 
     public static function sidecarFilenameForSourceBasename(string $sourceBasename): string
+    {
+        $sourceBasename = trim($sourceBasename);
+        if ($sourceBasename === '' || str_contains($sourceBasename, '/') || str_contains($sourceBasename, '..')) {
+            return '';
+        }
+
+        return self::CANON_PREFIX . $sourceBasename . '.md';
+    }
+
+    public static function dottedSidecarFilenameForSourceBasename(string $sourceBasename): string
     {
         $sourceBasename = trim($sourceBasename);
         if ($sourceBasename === '' || str_contains($sourceBasename, '/') || str_contains($sourceBasename, '..')) {
@@ -83,7 +101,12 @@ class VaultRecordSidecarPaths
         $base = basename($sourceAbsolute);
         $candidates = [];
 
-        $dotted = self::sidecarFilenameForSourceBasename($base);
+        $canon = self::sidecarFilenameForSourceBasename($base);
+        if ($canon !== '') {
+            $candidates[] = $dir . '/' . $canon;
+        }
+
+        $dotted = self::dottedSidecarFilenameForSourceBasename($base);
         if ($dotted !== '') {
             $candidates[] = $dir . '/' . $dotted;
         }
@@ -131,6 +154,16 @@ class VaultRecordSidecarPaths
         $sidecarFilename = trim($sidecarFilename);
         if ($sidecarFilename === '' || !self::isSidecarFilename($sidecarFilename)) {
             return '';
+        }
+
+        if (self::isCanonSidecarFilename($sidecarFilename)) {
+            $prefixLength = strlen(self::CANON_PREFIX);
+            $withoutMd = substr($sidecarFilename, 0, -strlen('.md'));
+            if ($withoutMd === '' || strlen($withoutMd) <= $prefixLength) {
+                return '';
+            }
+
+            return substr($withoutMd, $prefixLength);
         }
 
         $suffixLength = strlen(self::SUFFIX);
@@ -204,5 +237,26 @@ class VaultRecordSidecarPaths
         }
 
         return $parent . '/' . $sourceBasename;
+    }
+
+    private static function isCanonSidecarFilename(string $filename): bool
+    {
+        $filename = trim($filename);
+        $prefix = self::CANON_PREFIX;
+        $prefixLength = strlen($prefix);
+        if (strlen($filename) <= $prefixLength + 2) {
+            return false;
+        }
+
+        if (substr($filename, 0, $prefixLength) !== $prefix) {
+            return false;
+        }
+
+        $lower = strtolower($filename);
+        if (strlen($lower) < 4) {
+            return false;
+        }
+
+        return substr($lower, -3) === '.md';
     }
 }

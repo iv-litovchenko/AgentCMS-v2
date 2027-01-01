@@ -256,7 +256,7 @@ class VaultSlotFolderWriter
     }
 
     /**
-     * content/sidecar рядом с исходным файлом (.{basename}.sidecar.md).
+     * content/sidecar рядом с исходным файлом (0-sidecar--{basename}.md).
      *
      * @return array{disk_path: string}
      */
