@@ -2,7 +2,7 @@ name: FOCUS
 status: active
 hub: root
 extends: sections/root/_file
-manifest-pattern: FOCUS.md
+manifest-pattern: focus.md
 create-preset: presets/focus
 sort: 88
 description: 'Текущий фокус работы в vault — приоритеты агента и человека'
